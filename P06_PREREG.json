@@ -1,0 +1,161 @@
+{
+  "experiment": "P0.6 - broader retention battery (eval-only)",
+  "written": "2026-11-16",
+  "status": "pre-registered before any P0.6 row was generated and before any checkpoint was scored on any P0.6 cell",
+  "kind": "eval-only; no training, no checkpoint modified",
+  "question": "Did the CPT arms (H4/H5/H6, 3 seeds each) retain the old 2-operand OBSERVE-1 capability, and is the retention broad (k ladder, carry strata, other bases, selection controls) rather than measured on one ceiling test as until now?",
+  "parent": "RESEARCH_PLAN.md P0.6. All prior retention reads (H5/H6_RESULT retention 0.998-1.000, replay reads in AUDIT) were single-cell ceiling tests. This is the broad battery the plan called for.",
+  "design": {
+    "task": "the old 2-operand task: AAA+BBB=CCCC, width 3, answer width 4, the OBSERVE-1 format",
+    "checkpoints": {
+      "base_reference": [
+        "obs1_s1337 = kaggle/out/dflite/runs/observe1_xfer_s1337/ckpt.pt",
+        "obs1_s2024 = kaggle/out_s2024/dflite/runs/observe1_xfer_s2024/ckpt.pt",
+        "obs1_s7    = kaggle/out_s7/dflite/runs/observe1_xfer_s7/ckpt.pt"
+      ],
+      "post_cpt_arms": [
+        "h4_cpt_s1337", "h4_cpt_s2024", "h4_cpt_s7",
+        "h5_cpt_s1337", "h5_cpt_s2024", "h5_cpt_s7",
+        "h6_cpt_s1337", "h6_cpt_s2024", "h6_cpt_s7"
+      ],
+      "pairing": "each arm is compared paired (same rows, McNemar) against the same-seed base checkpoint; 12 checkpoints total score every cell"
+    },
+    "rows": {
+      "one_shared_row_set_for_all_checkpoints": true,
+      "generator": "data/gen_p06_retention.py",
+      "seed": 20261121,
+      "n_per_cell": 300,
+      "freshness": "query (a, b, base) triples have zero overlap against every 2-operand jsonl row set in data/ (observe1_xfer, observe1_ctx, both *_repeat sets, structure1_*, s1b_*, and any other dir with 2-operand meta), and are unique across the battery"
+    },
+    "cells": {
+      "kladder": {
+        "k": [0, 1, 2, 3, 5, 8],
+        "policy": "base 10, query carries = 3 (the OBSERVE-1 test policy), demos drawn naturally (any carries)",
+        "k0_note": "k=0 rows are bare prompts; the CPT curricula contained no k=0 rows (ks_train 1-6), so this cell measures whether the floor survived their absence"
+      },
+      "carry_strata": {
+        "strata": [0, 1, 2, 3],
+        "policy": "base 10, query carries exactly c, k=3 demos natural"
+      },
+      "base_sweep": {
+        "bases": [6, 7, 12, 16],
+        "policy": "the full row (demos and query) rendered in base B, query and demos drawn uniformly from the base's own pair space (the natural mix each base checkpoint was trained on), k=3 demos natural in base B. Interpretation note: the plan's phrase 'same queries, rewritten demos' is operationalized here as 'the same task, rewritten in base B'; the underlying query integers cannot be shared across bases because base-3 width-3 cannot represent a 3-digit base-10 query.",
+        "answer_width": 4,
+        "base3_excluded": "base 3 has 729 possible width-3 (a,b) pairs in total and all 729 were consumed by the original 200k-row multi-base training set, so no fresh base-3 query exists (base 4 has 9 fresh pairs of 4,096). Base 6 replaces base 3: 26,758 fresh pairs of 46,656. This is measured, not assumed."
+      },
+      "controls": {
+        "ctl_wrong": "the kladder k=8 queries re-rendered with 8 base-10 demos whose answers are (s+1) mod base^4 - the OBSERVE-1 wrong-answer control, paired against the k=8 cell",
+        "ctl_capped": "the same queries re-rendered with 8 base-10 demos each with <=1 carry - the OBSERVE-1 capped control, paired against the k=8 cell"
+      },
+      "total_cells": 16,
+      "total_rows": 4800,
+      "generations": "12 checkpoints x 16 cells x 300 rows = 57,600 greedy generations"
+    },
+    "generation": "greedy, up to 6 new characters, stop at newline; block 128; max prompt 112 so every cell has >= 12 tokens of headroom",
+    "cost_estimate": "~15-25 min GPU, $0"
+  },
+  "manipulation_checks": {
+    "M1_base_reference": "the three base checkpoints score every cell; their k=8 exact must be >= 0.90 on 3/3 (they scored 0.967/0.973/1.000 on the original k=8 test); every base score is reported regardless",
+    "M2_roundtrip": "every row's answer equals a+b in its base (generator assert); every prompt's query line parses",
+    "M3_freshness": "0 query (a,b,base) overlaps vs all prior 2-operand jsonl data; all 4,800 query triples unique",
+    "M4_headroom": "max prompt + 4 <= 128 in every cell",
+    "M5_control_paired": "ctl_wrong and ctl_capped share their queries byte-for-byte with the kladder k=8 cell; only the demo block differs"
+  },
+  "registered_predictions": [
+    {
+      "id": "P1",
+      "claim": "Replay preserved the top of the ladder.",
+      "statistic": "post-CPT exact at k=8 minus same-seed base exact at k=8, per arm",
+      "criterion": "delta >= -5 pp on >= 8 of 9 arms",
+      "rationale": "every CPT run replayed 75% of the OBSERVE-1 distribution; the single prior read gave 0.998-1.000 retention on one ceiling cell"
+    },
+    {
+      "id": "P2",
+      "claim": "The k=0 floor survived the CPT curricula that contained no k=0 rows.",
+      "statistic": "post-CPT exact at k=0 minus same-seed base exact at k=0, per arm",
+      "criterion": "delta <= +10 pp on >= 8 of 9 arms (the floor must not have been lifted by CPT)",
+      "rationale": "P0.4 established the floor is a property of the learned circuit; if CPT lifted it, the 'trigger' story would need revision"
+    },
+    {
+      "id": "P3",
+      "claim": "The ladder shape is retained, not just its endpoints.",
+      "statistic": "per family (mean over 3 seeds), the post-CPT k-ladder must be non-decreasing within 5 pp slack at every adjacent step (k0<=k1<=...<=k8, each step allowed -5 pp)",
+      "criterion": "3 of 3 families",
+      "rationale": "the base ladder 0.005/0.620/0.967 is the shape the growth loop depends on"
+    },
+    {
+      "id": "P4",
+      "claim": "Multi-base ability survived CPT (both the base checkpoints and the arms trained on bases 3-16).",
+      "statistic": "post-CPT exact minus same-seed base exact, per family-mean, per swept base (3/7/12/16)",
+      "criterion": "delta >= -10 pp on >= 10 of 12 family-x-base cells; every absolute value reported",
+      "rationale": "relative criterion because the base checkpoints' score in small bases at k=3 has not been measured before"
+    },
+    {
+      "id": "P5",
+      "claim": "Carry-strata competence survived CPT at every depth.",
+      "statistic": "post-CPT exact minus same-seed base exact, per family-mean, per stratum (0/1/2/3)",
+      "criterion": "delta >= -10 pp on >= 10 of 12 family-x-stratum cells; strata profile reported",
+      "rationale": "carry-2 coverage was P0.3's mechanism; retention must hold on the shallow strata too, not only on the 3-carry ceiling"
+    },
+    {
+      "id": "P6",
+      "claim": "The selection circuit survived: wrong-answer demos still cost nothing.",
+      "statistic": "|ctl_wrong exact - kladder k8 exact| per checkpoint (12 checkpoints incl. base)",
+      "criterion": "<= 5 pp on >= 10 of 12; ctl_capped vs k8 reported descriptively for every checkpoint",
+      "rationale": "OBSERVE-1 measured wrong-demos at <= 0.002 on the base checkpoints; if CPT arms now copy wrong demos or break on them, the trigger story changed"
+    }
+  ],
+  "statistics": {
+    "accuracy": "exact match, 4-character string equality; binomial 95% CI per cell (n=300)",
+    "retention_ratio": "post-CPT exact / base exact per same-seed pair per cell, reported beside the delta; a ratio is undefined and reported as null when the base cell is 0",
+    "paired_tests": "McNemar exact (two-sided) post-CPT vs same-seed base on the same rows, every cell, every arm",
+    "reporting": "all 12 x 16 cell values reported; no cell dropped after the read"
+  },
+  "falsification": {
+    "P1_fails": ">= 2 arms lose > 5 pp at k=8 -> replay did not preserve the binding at the top of the ladder; report which families degraded",
+    "P2_fails": ">= 2 arms lift the k=0 floor by > 10 pp -> CPT changed bare-prompt behavior; the floor is not a stable circuit property",
+    "P3_fails": "any family's post-CPT ladder inverts beyond the 5 pp slack -> the growth loop's operating shape is not stable under CPT",
+    "P4_fails": ">= 3 of 12 family-base cells lose > 10 pp -> multi-base ability degraded in a identifiable base; report which",
+    "P5_fails": ">= 3 of 12 family-stratum cells lose > 10 pp -> retention is carry-dependent; connects to P0.3's coverage rule",
+    "P6_fails": ">= 3 checkpoints move > 5 pp under wrong demos -> the trigger circuit's content-insensitivity did not survive CPT"
+  },
+  "stopping_rule": "single pass, no early stop, no optional cells; all 16 cells x 12 checkpoints are scored and reported",
+  "out_of_scope": [
+    "no training; the 3 CPT seeds for P0.7 are a separate registered experiment",
+    "no claim about bases outside {3,7,10,12,16} or widths other than 3",
+    "no claim about 3-operand geometry (that is P0.5b/P0.5c territory)",
+    "no mechanism claims; this is a retention measurement"
+  ],
+  "artifacts": {
+    "prereg": "P06_PREREG.json",
+    "rows": "data/p06_retention",
+    "generator": "data/gen_p06_retention.py",
+    "evaluator": "eval/p06_eval.py",
+    "runner": "scripts/run_p06_eval.py",
+    "analysis": "scripts/p06_analyze.py",
+    "result": "P06_RESULT.md"
+  },
+  "amendments": [
+    {
+      "date": "2026-11-16",
+      "when": "before any P0.6 row was generated (the first generator run failed its freshness audit and wrote no files)",
+      "change": "base-sweep query policy changed from 'query carries = 3' to 'natural (uniform) carry mix', for all four swept bases.",
+      "reason": "measured pool sizes: base 3 has exactly 108 three-carry pairs and 297 >=2-carry pairs in its entire width-3 space, and ALL of them are already in prior data (observe1_xfer trained on bases 2-16); a 300-row fresh 3-carry base-3 cell is impossible. Rather than drop base 3 from the plan's sweep or relax it alone, all four sweep cells use the uniform pair mix - which is also the exact distribution the base checkpoints were trained on in each base, making the retention read distribution-matched.",
+      "impact": "the sweep measures retention on each base's own natural mix instead of a 3-carry stress test; the 3-carry stress remains covered by the kladder and strat_c3 cells in base 10"
+    },
+    {
+      "date": "2026-11-16",
+      "when": "before any P0.6 row was generated (second generator run failed its freshness audit and wrote no files)",
+      "change": "base sweep changed from {3,7,12,16} to {6,7,12,16}: base 3 dropped, base 6 added.",
+      "reason": "measured fresh-pair supply at width 3 after the whole prior corpus: base 2 = 0 of 64 pairs, base 3 = 0 of 729, base 4 = 9 of 4,096, base 5 = 2,916 of 15,625, base 6 = 26,758 of 46,656, base 7 = 94,123 of 117,649, base 12 = 2.96M, base 16 = 16.7M. A 300-row cell with zero reuse is mathematically impossible in base 3 (and unusable in base 4). Base 6 is the smallest swept base with a comfortable fresh supply.",
+      "impact": "the sweep still covers four bases spanning a 10x range of radix; base 3/4 coverage is unavailable under the zero-reuse rule and is reported as a data limitation"
+    }
+  ],
+  "seed_ledger": {
+    "burned_before": [1337, 7331, 4242, 987654, 121212, 31337, 31338, 20261117, 20261118, 20261119, 20261120],
+    "reserved_phase1": [911, 5150, 2718],
+    "reserved_p07_cpt_seeds": [9001, 9002, 9003],
+    "used_here": [20261121],
+    "note": "20261121 is fresh: not in any prior row set or checkpoint seed. P0.7 will use 9001/9002/9003 as CPT seeds and needs its own fresh row seed at registration time."
+  }
+}

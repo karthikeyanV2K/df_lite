@@ -1,0 +1,112 @@
+[{"stream_name":"stderr","time":6.911443822,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":6.911491534,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":7.842466187,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.842499546,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.842505452,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.842510164,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.442479353,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.442521791,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.442527597,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.442532107,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":16.477543859,"data":"torch 2.11.0+cu130 gpus 2\n"}
+,{"stream_name":"stdout","time":16.477576161,"data":"  0 Tesla T4\n"}
+,{"stream_name":"stdout","time":16.477581031,"data":"  1 Tesla T4\n"}
+,{"stream_name":"stdout","time":16.501256842,"data":"Writing /kaggle/working/dflite/model/gpt.py\n"}
+,{"stream_name":"stdout","time":16.528831817,"data":"Writing /kaggle/working/dflite/train/train.py\n"}
+,{"stream_name":"stdout","time":16.554297908,"data":"Writing /kaggle/working/dflite/train/cpt_h4.py\n"}
+,{"stream_name":"stdout","time":16.579818874,"data":"Writing /kaggle/working/dflite/train/ckpt_utils.py\n"}
+,{"stream_name":"stdout","time":16.604646737,"data":"Writing /kaggle/working/dflite/data/gen_observe1.py\n"}
+,{"stream_name":"stdout","time":16.629175096,"data":"Writing /kaggle/working/dflite/data/gen_h4.py\n"}
+,{"stream_name":"stdout","time":16.650084881,"data":"Writing /kaggle/working/dflite/data/prepare.py\n"}
+,{"stream_name":"stdout","time":16.671175978,"data":"Writing /kaggle/working/dflite/eval/batchgen.py\n"}
+,{"stream_name":"stdout","time":16.694015636,"data":"Writing /kaggle/working/dflite/scripts/screen_base_k8.py\n"}
+,{"stream_name":"stdout","time":16.720890786,"data":"Writing /kaggle/working/dflite/scripts/p2_kaggle_driver.py\n"}
+,{"stream_name":"stdout","time":16.753841632,"data":"inputs:\n"}
+,{"stream_name":"stdout","time":16.753859034,"data":"  /kaggle/input/notebooks\n"}
+,{"stream_name":"stdout","time":16.753863899,"data":"\n"}
+,{"stream_name":"stdout","time":16.753867355,"data":"gate files:\n"}
+,{"stream_name":"stdout","time":17.931108207,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs/p2_gate.json\n"}
+,{"stream_name":"stdout","time":17.931128959,"data":"\n"}
+,{"stream_name":"stdout","time":17.931131934,"data":"base checkpoints:\n"}
+,{"stream_name":"stdout","time":18.137387357,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs/observe1_s16180_12m/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.137412327,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs/observe1_s27182_12m/ckpt.pt\n"}
+,{"stream_name":"stdout","time":19.852097832,"data":"GPUs visible: 2 -\u003e ['0', '1']\r\n"}
+,{"stream_name":"stdout","time":19.852128783,"data":"\r\n"}
+,{"stream_name":"stdout","time":19.852132268,"data":"== shared data (regenerate with the registered parameters) ==\r\n"}
+,{"stream_name":"stdout","time":19.852135426,"data":"+ gen observe1_xfer\r\n"}
+,{"stream_name":"stdout","time":29.009978088,"data":"  -\u003e rc=0 in 9s\r\n"}
+,{"stream_name":"stdout","time":29.010009281,"data":"+ gen h4_xfer (d1 curriculum, \u003c=1 carry)\r\n"}
+,{"stream_name":"stdout","time":46.089241143,"data":"  -\u003e rc=0 in 17s\r\n"}
+,{"stream_name":"stdout","time":46.08928104,"data":"+ gen h6_xfer (d0 curriculum, natural)\r\n"}
+,{"stream_name":"stdout","time":52.035088693,"data":"  -\u003e rc=0 in 6s\r\n"}
+,{"stream_name":"stdout","time":52.035126102,"data":"  upstream tree found via /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs/p2_gate.json\r\n"}
+,{"stream_name":"stdout","time":52.131773068,"data":"gate file copied from upstream kernel: /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs/p2_gate.json\r\n"}
+,{"stream_name":"stdout","time":52.131800326,"data":"\r\n"}
+,{"stream_name":"stdout","time":52.131811355,"data":"== base checkpoints from /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs ==\r\n"}
+,{"stream_name":"stdout","time":52.844122472,"data":"  base s27182: copied /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs/observe1_s27182_12m/ckpt.pt -\u003e /kaggle/working/dflite/runs/observe1_s27182_12m/ckpt.pt\r\n"}
+,{"stream_name":"stdout","time":53.661471186,"data":"  base s16180: copied /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs/observe1_s16180_12m/ckpt.pt -\u003e /kaggle/working/dflite/runs/observe1_s16180_12m/ckpt.pt\r\n"}
+,{"stream_name":"stdout","time":53.661501899,"data":"+ gen observe1_s27182\r\n"}
+,{"stream_name":"stdout","time":62.996208876,"data":"  -\u003e rc=0 in 9s\r\n"}
+,{"stream_name":"stdout","time":63.047098844,"data":"+ pack observe1_s27182\r\n"}
+,{"stream_name":"stdout","time":67.512888564,"data":"  -\u003e rc=0 in 4s\r\n"}
+,{"stream_name":"stdout","time":67.512921338,"data":"+ gen observe1_s16180\r\n"}
+,{"stream_name":"stdout","time":76.741988619,"data":"  -\u003e rc=0 in 9s\r\n"}
+,{"stream_name":"stdout","time":76.742021599,"data":"+ pack observe1_s16180\r\n"}
+,{"stream_name":"stdout","time":81.150479021,"data":"  -\u003e rc=0 in 4s\r\n"}
+,{"stream_name":"stdout","time":81.150507781,"data":"\r\n"}
+,{"stream_name":"stdout","time":81.152718601,"data":"== CPT arms ==\r\n"}
+,{"stream_name":"stdout","time":81.152739148,"data":"+ [gpu 0] h4 arm s27182\r\n"}
+,{"stream_name":"stdout","time":81.152745481,"data":"+ [gpu 1] h6 arm s27182\r\n"}
+,{"stream_name":"stdout","time":1177.478958908,"data":"  -\u003e [done] h4 arm s27182: rc=0 in 1096s\r\n"}
+,{"stream_name":"stdout","time":1212.878481895,"data":"  -\u003e [done] h6 arm s27182: rc=0 in 1132s\r\n"}
+,{"stream_name":"stdout","time":1212.878512335,"data":"+ [gpu 0] h4 arm s16180\r\n"}
+,{"stream_name":"stdout","time":1212.878517697,"data":"+ [gpu 1] h6 arm s16180\r\n"}
+,{"stream_name":"stdout","time":2292.997482197,"data":"  -\u003e [done] h4 arm s16180: rc=0 in 1080s\r\n"}
+,{"stream_name":"stdout","time":2343.921749733,"data":"  -\u003e [done] h6 arm s16180: rc=0 in 1131s\r\n"}
+,{"stream_name":"stdout","time":2343.921786227,"data":"\r\n"}
+,{"stream_name":"stdout","time":2343.921792091,"data":"== summary ==\r\n"}
+,{"stream_name":"stdout","time":2343.921806413,"data":"{\r\n"}
+,{"stream_name":"stdout","time":2343.921810342,"data":"  \"stage\": \"arms\",\r\n"}
+,{"stream_name":"stdout","time":2343.92181385,"data":"  \"seeds\": [\r\n"}
+,{"stream_name":"stdout","time":2343.921817589,"data":"    27182,\r\n"}
+,{"stream_name":"stdout","time":2343.921821517,"data":"    16180\r\n"}
+,{"stream_name":"stdout","time":2343.921825453,"data":"  ],\r\n"}
+,{"stream_name":"stdout","time":2343.921829607,"data":"  \"started\": \"2026-11-17 17:43:02\",\r\n"}
+,{"stream_name":"stdout","time":2343.921833487,"data":"  \"gate\": \"PASS\",\r\n"}
+,{"stream_name":"stdout","time":2343.921837241,"data":"  \"screens\": {},\r\n"}
+,{"stream_name":"stdout","time":2343.921840877,"data":"  \"artifacts\": {\r\n"}
+,{"stream_name":"stdout","time":2343.921844545,"data":"    \"base_s27182\": \"runs/observe1_s27182_12m/ckpt.pt\",\r\n"}
+,{"stream_name":"stdout","time":2343.921848577,"data":"    \"p2_h4_cpt_s27182\": \"runs/p2_h4_cpt_s27182/ckpt.pt\",\r\n"}
+,{"stream_name":"stdout","time":2343.921852428,"data":"    \"p2_h6_cpt_s27182\": \"runs/p2_h6_cpt_s27182/ckpt.pt\",\r\n"}
+,{"stream_name":"stdout","time":2343.921856457,"data":"    \"base_s16180\": \"runs/observe1_s16180_12m/ckpt.pt\",\r\n"}
+,{"stream_name":"stdout","time":2343.921860222,"data":"    \"p2_h4_cpt_s16180\": \"runs/p2_h4_cpt_s16180/ckpt.pt\",\r\n"}
+,{"stream_name":"stdout","time":2343.921864048,"data":"    \"p2_h6_cpt_s16180\": \"runs/p2_h6_cpt_s16180/ckpt.pt\"\r\n"}
+,{"stream_name":"stdout","time":2343.921867907,"data":"  },\r\n"}
+,{"stream_name":"stdout","time":2343.921871449,"data":"  \"errors\": [],\r\n"}
+,{"stream_name":"stdout","time":2343.921875539,"data":"  \"gpus\": [\r\n"}
+,{"stream_name":"stdout","time":2343.921879102,"data":"    \"0\",\r\n"}
+,{"stream_name":"stdout","time":2343.921882679,"data":"    \"1\"\r\n"}
+,{"stream_name":"stdout","time":2343.921886253,"data":"  ],\r\n"}
+,{"stream_name":"stdout","time":2343.92188954,"data":"  \"copied_bases\": [\r\n"}
+,{"stream_name":"stdout","time":2343.921893539,"data":"    \"/kaggle/working/dflite/runs/observe1_s27182_12m/ckpt.pt\",\r\n"}
+,{"stream_name":"stdout","time":2343.921897059,"data":"    \"/kaggle/working/dflite/runs/observe1_s16180_12m/ckpt.pt\"\r\n"}
+,{"stream_name":"stdout","time":2343.921905431,"data":"  ],\r\n"}
+,{"stream_name":"stdout","time":2343.921907853,"data":"  \"finished\": \"2026-11-17 18:21:48\"\r\n"}
+,{"stream_name":"stdout","time":2343.921910445,"data":"}\r\n"}
+,{"stream_name":"stdout","time":2344.324442391,"data":"\n"}
+,{"stream_name":"stdout","time":2344.325467235,"data":"/kaggle/working/dflite/runs/observe1_s16180_12m/ckpt.pt  148.8 MB\n"}
+,{"stream_name":"stdout","time":2344.325485324,"data":"/kaggle/working/dflite/runs/observe1_s27182_12m/ckpt.pt  148.8 MB\n"}
+,{"stream_name":"stdout","time":2344.325490423,"data":"/kaggle/working/dflite/runs/p2_h4_cpt_s16180/ckpt.pt  49.6 MB\n"}
+,{"stream_name":"stdout","time":2344.325494389,"data":"/kaggle/working/dflite/runs/p2_h4_cpt_s27182/ckpt.pt  49.6 MB\n"}
+,{"stream_name":"stdout","time":2344.325497674,"data":"/kaggle/working/dflite/runs/p2_h6_cpt_s16180/ckpt.pt  49.6 MB\n"}
+,{"stream_name":"stdout","time":2344.325501002,"data":"/kaggle/working/dflite/runs/p2_h6_cpt_s27182/ckpt.pt  49.6 MB\n"}
+,{"stream_name":"stdout","time":2344.442986698,"data":"474M\t/kaggle/working/dflite/runs\r\n"}
+,{"stream_name":"stderr","time":2347.634796245,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2347.634820193,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2347.820964702,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2347.82099091,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2348.624813177,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":2348.715728674,"data":"[NbConvertApp] Writing 126682 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":2351.204736055,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2351.987270789,"data":"[NbConvertApp] Writing 750969 bytes to __results__.html\n"}
+]

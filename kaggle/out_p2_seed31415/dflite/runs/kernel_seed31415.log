@@ -1,0 +1,61 @@
+GPUs visible: 2 -> ['0', '1']
+
+== shared data (regenerate with the registered parameters) ==
++ gen observe1_xfer
+  -> rc=0 in 9s
++ gen h4_xfer (d1 curriculum, <=1 carry)
+  -> rc=0 in 17s
++ gen h6_xfer (d0 curriculum, natural)
+  -> rc=0 in 6s
++ gen observe1_s31415
+  -> rc=0 in 9s
++ pack observe1_s31415
+  -> rc=0 in 5s
+
+== 12.4M bases ==
++ [gpu 0] base s31415
+  -> [done] base s31415: rc=0 in 2949s
+
+== base competence screen ==
++ screen base_s31415
+  -> rc=0 in 6s
+  s31415: k8 1.0000 -> valid
+
+GATE PASS: 3 valid base(s) ({'27182': 0.922, '16180': 1.0, '31415': 1.0}) -> written to runs/p2_gate.json
+*** no upstream tree found under /kaggle/input ***
+
+== CPT arms ==
++ [gpu 0] h4 arm s31415
++ [gpu 1] h6 arm s31415
+  -> [done] h4 arm s31415: rc=0 in 1056s
+  -> [done] h6 arm s31415: rc=0 in 1077s
+
+== summary ==
+{
+  "stage": "all",
+  "seeds": [
+    31415
+  ],
+  "started": "2026-11-17 22:10:15",
+  "gate": "PASS",
+  "screens": {
+    "31415": 1.0
+  },
+  "artifacts": {
+    "base_s31415": "runs/observe1_s31415_12m/ckpt.pt",
+    "p2_h4_cpt_s31415": "runs/p2_h4_cpt_s31415/ckpt.pt",
+    "p2_h6_cpt_s31415": "runs/p2_h6_cpt_s31415/ckpt.pt"
+  },
+  "errors": [],
+  "gpus": [
+    "0",
+    "1"
+  ],
+  "all_screens": {
+    "27182": 0.922,
+    "16180": 1.0,
+    "31415": 1.0
+  },
+  "n_valid": 3,
+  "finished": "2026-11-17 23:18:15"
+}

@@ -1,0 +1,16 @@
+== 1. collect the 9 checkpoints ==
+  checkpoint manifest: /kaggle/input/p2-seed31415-ckpts/manifest.json
+  base_s31415: base_s31415.pt sha256 eb80b8fe3149139d... OK (step 15000)
+  base_s27182: ckpt.pt sha256 253eb2a32cd7ec24... OK (step 15000)
+  base_s16180: ckpt.pt sha256 2493fb0c5b96aa00... OK (step 15000)
+  p2_h4_cpt_s31415: p2_h4_cpt_s31415.pt sha256 b955de66e243cb24... OK (step 5000)
+  p2_h6_cpt_s31415: p2_h6_cpt_s31415.pt sha256 d03d69d903631825... OK (step 5000)
+  p2_h4_cpt_s27182: ckpt.pt sha256 7d897c15df8627b3... OK (step 5000)
+  p2_h6_cpt_s27182: ckpt.pt sha256 96529a54a91eaeee... OK (step 5000)
+  p2_h4_cpt_s16180: ckpt.pt sha256 9435c172b2df7eb7... OK (step 5000)
+  p2_h6_cpt_s16180: ckpt.pt sha256 1e74a1b27f8e8197... OK (step 5000)
+all 9 checkpoints collected and hash-verified
+
+== 2. verify the frozen read set ==
+  verified meta.json                    sha256 a0399602a77d8290... OK
+ABORT: read-set file _source_of/meta.json is missing from the dataset

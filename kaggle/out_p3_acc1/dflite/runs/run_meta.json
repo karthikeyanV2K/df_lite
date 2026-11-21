@@ -1,0 +1,41 @@
+{
+  "owner": "acc1",
+  "input_layout": "relay",
+  "inputs_sha256_verified": 5,
+  "arms": [
+    [
+      "d1",
+      "777002"
+    ],
+    [
+      "d0",
+      "777002"
+    ]
+  ],
+  "gpu_names": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "torch": "2.11.0+cu130",
+  "python": "3.13.16",
+  "tokenizer_sha256": "26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727",
+  "relay_corpus": "/kaggle/input/notebooks/karthikeyanv2k/lm44m-relay/relay/pretrain_data",
+  "relay_base": "/kaggle/input/notebooks/karthikeyanv2k/lm44m-relay/relay/base/lm44m_s1_ckpt.pt",
+  "base_ckpt_bytes": 524777857,
+  "base_step": 45000,
+  "base_english_val_loss": 3.533969962596893,
+  "read_set_files_verified": 17,
+  "read_limit": 500,
+  "read_batch_size": 16,
+  "read_max_new": 40,
+  "seeds": {
+    "cpt": [
+      "777002",
+      "777002"
+    ],
+    "data_d1": 777011,
+    "data_d0": 777012,
+    "read_rows": 20261203,
+    "control_rows": 777099
+  }
+}

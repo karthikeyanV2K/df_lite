@@ -1,0 +1,150 @@
+[{"stream_name":"stderr","time":7.211258309,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":7.211301538,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":8.116028881,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.116063427,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.116067898,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.116071021,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.729960516,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.729990217,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.729994916,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.729998816,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":16.531912178,"data":"torch 2.11.0+cu130 gpu Tesla T4\n"}
+,{"stream_name":"stdout","time":16.554509114,"data":"Writing /kaggle/working/dflite/model/gpt.py\n"}
+,{"stream_name":"stdout","time":16.575801888,"data":"Writing /kaggle/working/dflite/eval/h4_eval.py\n"}
+,{"stream_name":"stdout","time":16.593101186,"data":"Writing /kaggle/working/dflite/eval/batchgen.py\n"}
+,{"stream_name":"stdout","time":16.614125211,"data":"Writing /kaggle/working/dflite/data/gen_observe1.py\n"}
+,{"stream_name":"stdout","time":16.633471393,"data":"Writing /kaggle/working/dflite/scripts/screen_base_k8.py\n"}
+,{"stream_name":"stdout","time":16.657347567,"data":"Writing /kaggle/working/dflite/scripts/p2_read_kaggle.py\n"}
+,{"stream_name":"stdout","time":16.731368464,"data":"mounts:\n"}
+,{"stream_name":"stdout","time":16.731386482,"data":"  /kaggle/input/notebooks\n"}
+,{"stream_name":"stdout","time":16.731391012,"data":"  /kaggle/input/p2-common-readset\n"}
+,{"stream_name":"stdout","time":16.731394658,"data":"  /kaggle/input/p2-seed31415-ckpts\n"}
+,{"stream_name":"stdout","time":16.731398426,"data":"\n"}
+,{"stream_name":"stdout","time":16.731402119,"data":"kernel-output checkpoints (nested layout):\n"}
+,{"stream_name":"stdout","time":18.199129064,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/observe1_s16180_12m/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.199158797,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/observe1_s27182_12m/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.199163601,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h4_cpt_s16180/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.199167228,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h4_cpt_s27182/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.199170764,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h6_cpt_s16180/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.199176042,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h6_cpt_s27182/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.199183037,"data":"\n"}
+,{"stream_name":"stdout","time":18.199196247,"data":"dataset checkpoints (flat layout):\n"}
+,{"stream_name":"stdout","time":18.199198825,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/observe1_s16180_12m/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.199201217,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/observe1_s27182_12m/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.199203571,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h4_cpt_s16180/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.199205927,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h4_cpt_s27182/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.199208333,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h6_cpt_s16180/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.199211142,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h6_cpt_s27182/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.199213631,"data":"  /kaggle/input/p2-seed31415-ckpts/base_s31415.pt\n"}
+,{"stream_name":"stdout","time":18.199215921,"data":"  /kaggle/input/p2-seed31415-ckpts/p2_h4_cpt_s31415.pt\n"}
+,{"stream_name":"stdout","time":18.199218317,"data":"  /kaggle/input/p2-seed31415-ckpts/p2_h6_cpt_s31415.pt\n"}
+,{"stream_name":"stdout","time":18.199220634,"data":"\n"}
+,{"stream_name":"stdout","time":18.199222824,"data":"manifests:\n"}
+,{"stream_name":"stdout","time":18.41334348,"data":"  /kaggle/input/p2-common-readset/manifest.json\n"}
+,{"stream_name":"stdout","time":18.413373965,"data":"  /kaggle/input/p2-seed31415-ckpts/manifest.json\n"}
+,{"stream_name":"stdout","time":18.549618446,"data":"== 1. collect the 9 checkpoints ==\r\n"}
+,{"stream_name":"stdout","time":32.84315093,"data":"  checkpoint manifest: /kaggle/input/p2-seed31415-ckpts/manifest.json\r\n"}
+,{"stream_name":"stdout","time":32.843182896,"data":"  base_s31415: base_s31415.pt sha256 eb80b8fe3149139d... OK (step 15000)\r\n"}
+,{"stream_name":"stdout","time":32.843200625,"data":"  base_s27182: ckpt.pt sha256 253eb2a32cd7ec24... OK (step 15000)\r\n"}
+,{"stream_name":"stdout","time":32.843204912,"data":"  base_s16180: ckpt.pt sha256 2493fb0c5b96aa00... OK (step 15000)\r\n"}
+,{"stream_name":"stdout","time":32.843208659,"data":"  p2_h4_cpt_s31415: p2_h4_cpt_s31415.pt sha256 b955de66e243cb24... OK (step 5000)\r\n"}
+,{"stream_name":"stdout","time":32.843212494,"data":"  p2_h6_cpt_s31415: p2_h6_cpt_s31415.pt sha256 d03d69d903631825... OK (step 5000)\r\n"}
+,{"stream_name":"stdout","time":32.843216782,"data":"  p2_h4_cpt_s27182: ckpt.pt sha256 7d897c15df8627b3... OK (step 5000)\r\n"}
+,{"stream_name":"stdout","time":32.843220378,"data":"  p2_h6_cpt_s27182: ckpt.pt sha256 96529a54a91eaeee... OK (step 5000)\r\n"}
+,{"stream_name":"stdout","time":32.843223718,"data":"  p2_h4_cpt_s16180: ckpt.pt sha256 9435c172b2df7eb7... OK (step 5000)\r\n"}
+,{"stream_name":"stdout","time":32.843227185,"data":"  p2_h6_cpt_s16180: ckpt.pt sha256 1e74a1b27f8e8197... OK (step 5000)\r\n"}
+,{"stream_name":"stdout","time":32.84323062,"data":"all 9 checkpoints collected and hash-verified\r\n"}
+,{"stream_name":"stdout","time":32.843234042,"data":"\r\n"}
+,{"stream_name":"stdout","time":32.84323721,"data":"== 2. verify the frozen read set ==\r\n"}
+,{"stream_name":"stdout","time":35.119717566,"data":"  verified meta.json                    sha256 a0399602a77d8290... OK\r\n"}
+,{"stream_name":"stdout","time":35.119746869,"data":"  verified test_indist/test.jsonl       sha256 0e173fd28a2e3b8c... OK\r\n"}
+,{"stream_name":"stdout","time":35.119751628,"data":"  verified test_k0/test.jsonl           sha256 e5f17bd6050ad840... OK\r\n"}
+,{"stream_name":"stdout","time":35.11976403,"data":"  verified test_k1/test.jsonl           sha256 a21244d6bea082a3... OK\r\n"}
+,{"stream_name":"stdout","time":35.119768364,"data":"  verified test_k2/test.jsonl           sha256 0609c4c857416066... OK\r\n"}
+,{"stream_name":"stdout","time":35.119772392,"data":"  verified test_k3/test.jsonl           sha256 a67681c4e13ece79... OK\r\n"}
+,{"stream_name":"stdout","time":35.11977603,"data":"  verified test_k4/test.jsonl           sha256 68c337ad10942dc9... OK\r\n"}
+,{"stream_name":"stdout","time":35.119779907,"data":"  verified test_k5/test.jsonl           sha256 fd3d0d0c73862305... OK\r\n"}
+,{"stream_name":"stdout","time":35.119783648,"data":"  verified test_k6/test.jsonl           sha256 820f3fd5ce8e60b7... OK\r\n"}
+,{"stream_name":"stdout","time":35.119787352,"data":"read set restored and hash-verified (9 files, audit PASS, seed 20261202)\r\n"}
+,{"stream_name":"stdout","time":35.119791104,"data":"\r\n"}
+,{"stream_name":"stdout","time":35.11979462,"data":"== 3. the shared OBSERVE-1 data ==\r\n"}
+,{"stream_name":"stdout","time":35.119798337,"data":"+ gen observe1_xfer\r\n"}
+,{"stream_name":"stdout","time":44.743424211,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":44.743455912,"data":"\r\n"}
+,{"stream_name":"stdout","time":44.743461979,"data":"== 4. re-screen the bases on this device ==\r\n"}
+,{"stream_name":"stdout","time":44.743466984,"data":"+ screen base_s31415\r\n"}
+,{"stream_name":"stdout","time":53.812839672,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":53.812888381,"data":"  base_s31415: k8 1.0000 (valid)\r\n"}
+,{"stream_name":"stdout","time":53.812896377,"data":"+ screen base_s27182\r\n"}
+,{"stream_name":"stdout","time":59.430637762,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":59.430670021,"data":"  base_s27182: k8 0.9220 (valid)\r\n"}
+,{"stream_name":"stdout","time":59.430676348,"data":"+ screen base_s16180\r\n"}
+,{"stream_name":"stdout","time":65.155700741,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":65.155849069,"data":"  base_s16180: k8 1.0000 (valid)\r\n"}
+,{"stream_name":"stdout","time":65.155934384,"data":"gate inputs: {'31415': 1.0, '27182': 0.922, '16180': 1.0} -\u003e 3/3 valid (the registered gate was already decided PASS on the training kernels; this screen is the homogeneous covariate, not a new decision)\r\n"}
+,{"stream_name":"stdout","time":65.155948387,"data":"\r\n"}
+,{"stream_name":"stdout","time":65.155953435,"data":"== 5. the one-shot read ==\r\n"}
+,{"stream_name":"stdout","time":65.155958401,"data":"+ read base_s31415\r\n"}
+,{"stream_name":"stdout","time":81.148560713,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":81.148592468,"data":"+ read base_s27182\r\n"}
+,{"stream_name":"stdout","time":113.769345305,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":113.769375818,"data":"+ read base_s16180\r\n"}
+,{"stream_name":"stdout","time":147.607473563,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":147.607508899,"data":"+ read p2_h4_cpt_s31415\r\n"}
+,{"stream_name":"stdout","time":179.73930832,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":179.739344644,"data":"+ read p2_h6_cpt_s31415\r\n"}
+,{"stream_name":"stdout","time":212.781509551,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":212.781558899,"data":"+ read p2_h4_cpt_s27182\r\n"}
+,{"stream_name":"stdout","time":245.537619637,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":245.537656516,"data":"+ read p2_h6_cpt_s27182\r\n"}
+,{"stream_name":"stdout","time":278.231716345,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":278.231764816,"data":"+ read p2_h4_cpt_s16180\r\n"}
+,{"stream_name":"stdout","time":311.024917656,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":311.024947833,"data":"+ read p2_h6_cpt_s16180\r\n"}
+,{"stream_name":"stdout","time":343.732973367,"data":"  -\u003e rc=0\r\n"}
+,{"stream_name":"stdout","time":343.733023694,"data":"\r\n"}
+,{"stream_name":"stdout","time":343.733031481,"data":"read complete: 18 result files\r\n"}
+,{"stream_name":"stdout","time":343.733040883,"data":"\r\n"}
+,{"stream_name":"stdout","time":343.73304679,"data":"TOTAL 325s\r\n"}
+,{"stream_name":"stdout","time":343.858173761,"data":"screens on the read device: {\n"}
+,{"stream_name":"stdout","time":343.858199826,"data":"  \"screens\": {\n"}
+,{"stream_name":"stdout","time":343.858205684,"data":"    \"31415\": 1.0,\n"}
+,{"stream_name":"stdout","time":343.858210193,"data":"    \"27182\": 0.922,\n"}
+,{"stream_name":"stdout","time":343.858214523,"data":"    \"16180\": 1.0\n"}
+,{"stream_name":"stdout","time":343.858218691,"data":"  },\n"}
+,{"stream_name":"stdout","time":343.85822267,"data":"  \"threshold\": 0.92,\n"}
+,{"stream_name":"stdout","time":343.858227849,"data":"  \"device\": \"kaggle T4 (the read device)\"\n"}
+,{"stream_name":"stdout","time":343.858233257,"data":"}\n"}
+,{"stream_name":"stdout","time":343.858238561,"data":"\n"}
+,{"stream_name":"stdout","time":343.858243143,"data":"base_s16180          k6 0.0\n"}
+,{"stream_name":"stderr","time":344.693006392,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":344.693667372,"data":"  File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":344.693693482,"data":"    import sys;import papermill as pm;pm.execute_notebook(\"__notebook__.ipynb\",\"__notebook__.ipynb\",progress_bar=False,log_output=True,stdout_file=sys.stdout,stderr_file=sys.stderr,allow_errors=False,timeout=43200)\n"}
+,{"stream_name":"stderr","time":344.693720958,"data":"                                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":344.693727534,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 131, in execute_notebook\n"}
+,{"stream_name":"stderr","time":344.693733234,"data":"    raise_for_execution_errors(nb, output_path)\n"}
+,{"stream_name":"stderr","time":344.693737877,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":344.693742197,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 251, in raise_for_execution_errors\n"}
+,{"stream_name":"stderr","time":344.693747007,"data":"    raise error\n"}
+,{"stream_name":"stderr","time":344.693874275,"data":"papermill.exceptions.PapermillExecutionError: \n"}
+,{"stream_name":"stderr","time":344.693884296,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":344.693889202,"data":"Exception encountered at \"In [10]\":\n"}
+,{"stream_name":"stderr","time":344.693893803,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":344.693898399,"data":"AttributeError                            Traceback (most recent call last)\n"}
+,{"stream_name":"stderr","time":344.693902927,"data":"/tmp/ipykernel_23/1459076484.py in \u003ccell line: 0\u003e()\n"}
+,{"stream_name":"stderr","time":344.693907988,"data":"      8     d = json.loads(p.read_text())\n"}
+,{"stream_name":"stderr","time":344.693924885,"data":"      9     for name, cells_ in d.items():\n"}
+,{"stream_name":"stderr","time":344.693928617,"data":"---\u003e 10         k6 = cells_.get('k6')\n"}
+,{"stream_name":"stderr","time":344.693942901,"data":"     11         print(f\"{p.stem:20s} k6 {k6}\")\n"}
+,{"stream_name":"stderr","time":344.693947648,"data":"\n"}
+,{"stream_name":"stderr","time":344.693951383,"data":"AttributeError: 'int' object has no attribute 'get'\n"}
+,{"stream_name":"stderr","time":344.693955861,"data":"\n"}
+,{"stream_name":"stderr","time":346.897964772,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":346.897992911,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":347.068072066,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":347.068098449,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":347.849405837,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":347.941023519,"data":"[NbConvertApp] Writing 81324 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":350.499480864,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":351.225637869,"data":"[NbConvertApp] Writing 543928 bytes to __results__.html\n"}
+]

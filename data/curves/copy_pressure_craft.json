@@ -1,0 +1,197 @@
+{
+  "ckpt": "kaggle\\out_p4_s3_v4\\dflite\\runs\\lm126m_craft\\ckpt.pt",
+  "label": "craft126m",
+  "step": 45000,
+  "seed": 20261120,
+  "windows": 6,
+  "ks": [
+    4,
+    8,
+    16
+  ],
+  "agg": {
+    "4": {
+      "n_positions": 338,
+      "p_target_mean": 0.7378563185532888,
+      "p_target_median": 0.8757571578025818,
+      "greedy_is_copy_rate": 0.8640099962552389,
+      "runner_up_mean": 0.13621467476089796,
+      "margin_mean": 0.6016416301329931
+    },
+    "8": {
+      "n_positions": 135,
+      "p_target_mean": 0.836324080824852,
+      "p_target_median": 0.9219525456428528,
+      "greedy_is_copy_rate": 0.942474976181984,
+      "runner_up_mean": 0.06892396183684468,
+      "margin_mean": 0.7674001008272171
+    },
+    "16": {
+      "n_positions": 33,
+      "p_target_mean": 0.8464458386103312,
+      "p_target_median": 0.8366660873095194,
+      "greedy_is_copy_rate": 0.9866666595141093,
+      "runner_up_mean": 0.05892665342738231,
+      "margin_mean": 0.7875191768010458
+    }
+  },
+  "per_window": [
+    {
+      "4": {
+        "n": 94,
+        "p_target_mean": 0.8224794864654541,
+        "p_target_median": 0.9577376842498779,
+        "p_target_p90": 0.9930341243743896,
+        "greedy_is_copy_rate": 0.8936170339584351,
+        "runner_up_mean": 0.08704578876495361,
+        "margin_mean": 0.7354337573051453,
+        "p_target_over_runner_mean": 181.37986755371094
+      },
+      "8": {
+        "n": 40,
+        "p_target_mean": 0.815983772277832,
+        "p_target_median": 0.9569972157478333,
+        "p_target_p90": 0.9826052188873291,
+        "greedy_is_copy_rate": 0.8500000238418579,
+        "runner_up_mean": 0.09267716109752655,
+        "margin_mean": 0.7233065366744995,
+        "p_target_over_runner_mean": 66.16454315185547
+      },
+      "16": {
+        "n": 0
+      }
+    },
+    {
+      "4": {
+        "n": 5,
+        "p_target_mean": 0.5176154375076294,
+        "p_target_median": 0.7455699443817139,
+        "p_target_p90": 0.8532596826553345,
+        "greedy_is_copy_rate": 0.6000000238418579,
+        "runner_up_mean": 0.33335795998573303,
+        "margin_mean": 0.1842574179172516,
+        "p_target_over_runner_mean": 3.857879161834717
+      },
+      "8": {
+        "n": 0
+      },
+      "16": {
+        "n": 0
+      }
+    },
+    {
+      "4": {
+        "n": 143,
+        "p_target_mean": 0.8010788559913635,
+        "p_target_median": 0.9043757915496826,
+        "p_target_p90": 0.9965389370918274,
+        "greedy_is_copy_rate": 0.9510489702224731,
+        "runner_up_mean": 0.07253597676753998,
+        "margin_mean": 0.7285428643226624,
+        "p_target_over_runner_mean": 512.7904663085938
+      },
+      "8": {
+        "n": 47,
+        "p_target_mean": 0.842696487903595,
+        "p_target_median": 0.9043757915496826,
+        "p_target_p90": 0.9974163770675659,
+        "greedy_is_copy_rate": 0.978723406791687,
+        "runner_up_mean": 0.060159530490636826,
+        "margin_mean": 0.7825369238853455,
+        "p_target_over_runner_mean": 457.1368408203125
+      },
+      "16": {
+        "n": 2,
+        "p_target_mean": 0.7486547231674194,
+        "p_target_median": 0.6651126742362976,
+        "p_target_p90": 0.8154882788658142,
+        "greedy_is_copy_rate": 1.0,
+        "runner_up_mean": 0.09149947017431259,
+        "margin_mean": 0.6571552157402039,
+        "p_target_over_runner_mean": 10.230367660522461
+      }
+    },
+    {
+      "4": {
+        "n": 22,
+        "p_target_mean": 0.720802366733551,
+        "p_target_median": 0.8425705432891846,
+        "p_target_p90": 0.9957869648933411,
+        "greedy_is_copy_rate": 0.8636363744735718,
+        "runner_up_mean": 0.1660045087337494,
+        "margin_mean": 0.554797887802124,
+        "p_target_over_runner_mean": 339.1352844238281
+      },
+      "8": {
+        "n": 0
+      },
+      "16": {
+        "n": 0
+      }
+    },
+    {
+      "4": {
+        "n": 44,
+        "p_target_mean": 0.7742412686347961,
+        "p_target_median": 0.8754211664199829,
+        "p_target_p90": 0.9914778470993042,
+        "greedy_is_copy_rate": 0.9090909361839294,
+        "runner_up_mean": 0.08941659331321716,
+        "margin_mean": 0.6848245859146118,
+        "p_target_over_runner_mean": 179.78173828125
+      },
+      "8": {
+        "n": 34,
+        "p_target_mean": 0.7807050347328186,
+        "p_target_median": 0.857669472694397,
+        "p_target_p90": 0.9914778470993042,
+        "greedy_is_copy_rate": 0.9411764740943909,
+        "runner_up_mean": 0.09205508977174759,
+        "margin_mean": 0.6886499524116516,
+        "p_target_over_runner_mean": 134.22930908203125
+      },
+      "16": {
+        "n": 25,
+        "p_target_mean": 0.8120760321617126,
+        "p_target_median": 0.8761178851127625,
+        "p_target_p90": 0.9946075677871704,
+        "greedy_is_copy_rate": 0.9599999785423279,
+        "runner_up_mean": 0.07487127929925919,
+        "margin_mean": 0.7372047305107117,
+        "p_target_over_runner_mean": 165.81161499023438
+      }
+    },
+    {
+      "4": {
+        "n": 30,
+        "p_target_mean": 0.7909204959869385,
+        "p_target_median": 0.9288678169250488,
+        "p_target_p90": 0.9987678527832031,
+        "greedy_is_copy_rate": 0.9666666388511658,
+        "runner_up_mean": 0.06892722100019455,
+        "margin_mean": 0.7219932675361633,
+        "p_target_over_runner_mean": 4735.99560546875
+      },
+      "8": {
+        "n": 14,
+        "p_target_mean": 0.9059110283851624,
+        "p_target_median": 0.9687677025794983,
+        "p_target_p90": 0.9995759129524231,
+        "greedy_is_copy_rate": 1.0,
+        "runner_up_mean": 0.030804065987467766,
+        "margin_mean": 0.8751069903373718,
+        "p_target_over_runner_mean": 10104.4453125
+      },
+      "16": {
+        "n": 6,
+        "p_target_mean": 0.9786067605018616,
+        "p_target_median": 0.9687677025794983,
+        "p_target_p90": 0.9987528920173645,
+        "greedy_is_copy_rate": 1.0,
+        "runner_up_mean": 0.010409210808575153,
+        "margin_mean": 0.9681975841522217,
+        "p_target_over_runner_mean": 12650.44921875
+      }
+    }
+  ]
+}

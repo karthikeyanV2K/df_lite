@@ -1,0 +1,12 @@
+rank=0 world=1 device=cuda params=125,854,464 vocab=16384
+train=2,000,000,000 tokens  val=5,000,000 tokens
+tokenizer sha256 26b1f9c67e08... recorded in checkpoints
+initial val_loss 9.8655
+step     20/120 loss 9.8591 lr 1.20e-05 tok/s 9,154
+step     40/120 loss 9.6320 lr 2.40e-05 tok/s 11,606
+step     60/120 loss 9.2632 lr 3.60e-05 tok/s 11,406
+step     80/120 loss 8.9574 lr 4.80e-05 tok/s 11,230
+step    100/120 loss 8.7088 lr 6.00e-05 tok/s 11,057
+step    120/120 loss 8.5762 lr 7.20e-05 tok/s 10,871
+EVAL step    120 val_loss 8.6489
+DONE val_loss 8.6462 steps 120

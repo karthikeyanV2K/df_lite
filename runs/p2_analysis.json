@@ -1,0 +1,288 @@
+{
+  "valid_bases": [
+    31415,
+    27182,
+    16180
+  ],
+  "seeds": [
+    31415,
+    27182,
+    16180
+  ],
+  "cells": [
+    "k0",
+    "k1",
+    "k2",
+    "k3",
+    "k4",
+    "k5",
+    "k6",
+    "k6_wrong",
+    "k6_capped",
+    "k6_zeros",
+    "indist",
+    "retention"
+  ],
+  "checks": {
+    "M0_base_competence": {
+      "per_seed": {
+        "31415": {
+          "k8_exact": 1.0,
+          "threshold": 0.92,
+          "pass": true
+        },
+        "27182": {
+          "k8_exact": 0.922,
+          "threshold": 0.92,
+          "pass": true
+        },
+        "16180": {
+          "k8_exact": 1.0,
+          "threshold": 0.92,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "M0b_min_bases": {
+      "n_valid": 3,
+      "required": 2,
+      "pass": true
+    },
+    "M1_outside_prior": {
+      "base_k6": {
+        "31415": 0.0,
+        "27182": 0.0,
+        "16180": 0.0
+      },
+      "pass": true
+    },
+    "M2_arms_trained": {
+      "per_arm": {
+        "p2_h4_cpt_s31415": {
+          "step": 5000,
+          "trained_to_4999": true,
+          "metrics_ok": true
+        },
+        "p2_h6_cpt_s31415": {
+          "step": 5000,
+          "trained_to_4999": true,
+          "metrics_ok": true
+        },
+        "p2_h4_cpt_s27182": {
+          "step": 5000,
+          "trained_to_4999": true,
+          "metrics_ok": true
+        },
+        "p2_h6_cpt_s27182": {
+          "step": 5000,
+          "trained_to_4999": true,
+          "metrics_ok": true
+        },
+        "p2_h4_cpt_s16180": {
+          "step": 5000,
+          "trained_to_4999": true,
+          "metrics_ok": true
+        },
+        "p2_h6_cpt_s16180": {
+          "step": 5000,
+          "trained_to_4999": true,
+          "metrics_ok": true
+        }
+      },
+      "pass": true
+    },
+    "M3_freshness": {
+      "query_overlap_vs_train": {
+        "test_k0": 0,
+        "test_k1": 0,
+        "test_k2": 0,
+        "test_k3": 0,
+        "test_k4": 0,
+        "test_k5": 0,
+        "test_k6": 0
+      },
+      "demo_overlap_vs_train": {
+        "test_k0": 0,
+        "test_k1": 0,
+        "test_k2": 0,
+        "test_k3": 0,
+        "test_k4": 0,
+        "test_k5": 0,
+        "test_k6": 0,
+        "test_indist": 0
+      },
+      "read_set_audit_PASS": true,
+      "pass": true
+    },
+    "M4_headroom": {
+      "max_prompt_len": 114,
+      "block_size": 128,
+      "free_slots": 14,
+      "pass": true
+    },
+    "M5_read_complete": {
+      "n_checkpoints": 9,
+      "n_cells": 12,
+      "pass": true
+    }
+  },
+  "predictions": {
+    "P1_capacity_d1": {
+      "criterion": "d1(k=6) >= 0.8 on >= 2 of 3 VALID bases",
+      "per_valid_base": {
+        "31415": 0.0,
+        "27182": 0.002,
+        "16180": 0.0
+      },
+      "n_hitting": 0,
+      "n_valid": 3,
+      "verdict": "FAIL"
+    },
+    "P2_d0_ceiling": {
+      "criterion": "d0(k=6) >= 0.9 on >= 2 of 3 VALID bases",
+      "per_valid_base": {
+        "31415": 0.948,
+        "27182": 0.966,
+        "16180": 0.984
+      },
+      "n_hitting": 3,
+      "n_valid": 3,
+      "verdict": "PASS"
+    },
+    "P3_ordering": {
+      "criterion": "d2 < d1 < d0 on >= 2 of 3 VALID bases",
+      "per_valid_base": {
+        "31415": {
+          "d2": 0.0,
+          "d1": 0.0,
+          "d0": 0.948
+        },
+        "27182": {
+          "d2": 0.0,
+          "d1": 0.002,
+          "d0": 0.966
+        },
+        "16180": {
+          "d2": 0.0,
+          "d1": 0.0,
+          "d0": 0.984
+        }
+      },
+      "n_hitting": 1,
+      "n_valid": 3,
+      "verdict": "FAIL"
+    },
+    "P4_controls": {
+      "criterion": "on >= 2 valid h4 arms AND >= 2 valid h6 arms: |wrong-k6| <= 0.1, |capped-k6| <= 0.1, zeros <= 0.3",
+      "h4_arms_ok": 3,
+      "h6_arms_ok": 3,
+      "n_valid": 3,
+      "verdict": "PASS"
+    },
+    "P5_retention": {
+      "criterion": "retention >= 0.95 on >= 2 valid arms of EACH curriculum",
+      "h4_arms_ok": 2,
+      "h6_arms_ok": 3,
+      "n_valid": 3,
+      "verdict": "PASS"
+    }
+  },
+  "family": {
+    "d2_base_k6": {
+      "per_seed": {
+        "31415": 0.0,
+        "27182": 0.0,
+        "16180": 0.0
+      },
+      "mean": 0.0,
+      "sd": 0.0,
+      "n": 3
+    },
+    "d1_h4_k6": {
+      "per_seed": {
+        "31415": 0.0,
+        "27182": 0.002,
+        "16180": 0.0
+      },
+      "mean": 0.0006666666666666666,
+      "sd": 0.0011547005383792516,
+      "n": 3
+    },
+    "d0_h6_k6": {
+      "per_seed": {
+        "31415": 0.948,
+        "27182": 0.966,
+        "16180": 0.984
+      },
+      "mean": 0.9659999999999999,
+      "sd": 0.018000000000000016,
+      "n": 3
+    },
+    "base_k8": {
+      "per_seed": {
+        "31415": 1.0,
+        "27182": 0.922,
+        "16180": 1.0
+      },
+      "mean": 0.9740000000000001,
+      "sd": 0.045033320996790784,
+      "n": 3
+    }
+  },
+  "paired_mcnemar_exact": {
+    "31415": {
+      "d1_vs_d2": [
+        0,
+        0,
+        1.0
+      ],
+      "d0_vs_d1": [
+        474,
+        0,
+        4.100266178934991e-143
+      ],
+      "d0_vs_d2": [
+        474,
+        0,
+        4.100266178934991e-143
+      ]
+    },
+    "27182": {
+      "d1_vs_d2": [
+        1,
+        0,
+        1.0
+      ],
+      "d0_vs_d1": [
+        482,
+        0,
+        1.6016664761464807e-145
+      ],
+      "d0_vs_d2": [
+        483,
+        0,
+        8.008332380732404e-146
+      ]
+    },
+    "16180": {
+      "d1_vs_d2": [
+        0,
+        0,
+        1.0
+      ],
+      "d0_vs_d1": [
+        492,
+        0,
+        1.5641274181117976e-148
+      ],
+      "d0_vs_d2": [
+        492,
+        0,
+        1.5641274181117976e-148
+      ]
+    }
+  },
+  "covariate_corr_k8_vs_d1": -1.0,
+  "covariate_note": "descriptive only (n=3)"
+}

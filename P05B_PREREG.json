@@ -1,0 +1,113 @@
+{
+  "experiment": "P0.5b - geometry dissociation ladder (length dose-response x demo count)",
+  "written": "2026-11-16",
+  "status": "pre-registered before the P0.5b rows were generated and before any checkpoint was scored on any P0.5b condition; amended three times before any row existed (see amendments)",
+  "amendments": [
+    {
+      "id": "A1",
+      "written": "2026-11-16",
+      "when": "before any P0.5b row was generated and before any checkpoint was scored on any P0.5b condition",
+      "what": "Count rules made explicit: P1 and P2 PASS if the stated criterion holds on >= 3 of the 4 template-locked checkpoints; P5 must hold on both seed-7 checkpoints; P6 is descriptive and reported as an n/4 count. Every individual checkpoint value is always reported.",
+      "why": "The registered text stated the criteria 'on the four template-locked checkpoints' without a count rule. This fixes the reading rule in advance; it changes no threshold and no direction."
+    },
+    {
+      "id": "A2",
+      "written": "2026-11-16",
+      "when": "same; no row generated, no checkpoint scored",
+      "what": "M1 changes from 'base >= 0.80 at every k' to 'base >= 0.50 at every cell, with every base value reported'. P2's primary statistic becomes the conditional penalty, defined as 1 - (accuracy on the rows that checkpoint gets right under base at the same k); the originally registered absolute-accuracy delta is reported alongside, and any pass/fail disagreement between the two is reported explicitly.",
+      "why": "At k=1 the base is expected to be far below k=6: P0.4 measured k=1 at 0.610/0.736/0.784 vs k=6 at 0.908/0.980/0.988 on the same curriculum. An absolute 0.80 floor at every k would void the k=1 cell by construction and make P2 unscorable, and raw absolute deltas are ceiling-limited in the direction of P2's hypothesis. The conditional statistic removes the ceiling artifact; the hypothesis and its 5-point threshold are unchanged."
+    },
+    {
+      "id": "A3",
+      "written": "2026-11-16",
+      "when": "same",
+      "what": "Generation-count correction: each checkpoint is scored on its own family's rows only (as stated in design.rows.policy and as in P0.5), so each checkpoint sees 14 cells = 8,400 generations, and the battery total is 6 x 8,400 = 50,400. The registered figure '16,800 generations per checkpoint' counted both families (28 cells) per checkpoint, contradicting the own-family policy.",
+      "why": "Arithmetic correction only; no design change."
+    }
+  ],
+  "kind": "eval-only; no training, no new checkpoints",
+  "parent": "P0.5 (P05_RESULT.md) established that demo-block geometry is first-order while values are nearly free, but its conditions moved three geometry variables together: total demo-line length, the character offset of '=', and operand field width. P0.5b moves ONE variable at a time and adds a demo-count axis that separates absolute-position from per-line-local explanations.",
+  "motivation": "P0.5's strongest single result is that padding each demo operand by one character (values unchanged, demo line 16 -> 19 chars) takes all six checkpoints to 0.000, each emitting exactly one character (the correct leading digit) and stopping. P0.5 could not say WHY. Three candidate mechanisms make different predictions: (i) ABSOLUTE POSITION: the model has bound the answer's start/end to a character offset in the prompt, so the damage should grow with the number of demo lines, because each shifted line accumulates; (ii) PER-LINE LOCAL RULE: the model has bound 'this line's answer field is 4 characters' locally, so the damage should be independent of how many demo lines precede the query; (iii) OPERAND-WIDTH / leading-zero novelty: the damage is about the digit strings, not geometry, and should not scale with demo count at all while length changes of the answer field are harmless. P0.5b is built so that these three diverge.",
+  "design": {
+    "rows": {
+      "policy": "same family-specific rows as P0.5: H5 checkpoints on <=2-carry rows (H5's curriculum), H6 checkpoints on natural <=3-carry rows",
+      "demo_counts": [1, 2, 3, 6],
+      "n_per_cell": 600,
+      "seed": 20261119,
+      "freshness": "zero exact (a,b,c,base) overlap against the queries of ALL SIX CPT training sets (train+val), data/p02_common (all k), and data/p05_schema (both families)"
+    },
+    "checkpoints": [
+      "runs/h5_cpt_s{1337,2024,7}/ckpt.pt",
+      "runs/h6_cpt_s{1337,2024,7}/ckpt.pt"
+    ],
+    "conditions": {
+      "all_k": {
+        "base": "the row's own prompt (demo lines 16 chars, '=' at index 11, answer field 4)",
+        "ans_w5": "demo answer rendered as 5 digits: one leading '0' + the correct 4 digits. Line 17 chars, '=' still at 11, values unchanged.",
+        "ans_w6": "demo answer rendered as 6 digits: two leading '0' + the correct 4 digits. Line 18 chars, '=' still at 11, values unchanged."
+      },
+      "k6_only": {
+        "ans_w3": "demo answer rendered as 3 digits (leading digit dropped). Line 15 chars, '=' still at 11. Continuity with P0.5; changes length AND truncates the value.",
+        "arity2_w5": "2-operand demo lines with operands at width 5 (leading zeros), answer width 4: exactly 16 chars, '=' exactly at 11. The P0.5 fixed-geometry control, repeated here as a positive control."
+      }
+    },
+    "why_this_separates_the_hypotheses": {
+      "ans_w5_vs_ans_w6": "moves ONLY the demo line's length (+1 vs +2), holding operand width, arity, '=' offset and all values fixed. A monotone dose-response is direct evidence for length.",
+      "k_axis": "the same per-line change shifts the query line's absolute start by k characters (k=1 -> 1 char, k=6 -> 6 chars) while the per-line rule is identical at every k. If damage grows with k, absolute position; if flat, per-line local rule.",
+      "arity2_w5": "at 16 chars and '=' at 11 with 5-digit operands and 2 operands, it controls for operand-width novelty and arity at matched geometry."
+    },
+    "protocol": "greedy decode, <=6 new tokens, stop at newline, exact 4-digit match against the unchanged query answer. The query line is byte-identical across conditions within a k. Per-row correctness retained.",
+    "n_cells": "per family: 3 conditions x 4 k + 2 conditions at k=6 = 14 cells; 28 cells total; 16,800 generations per checkpoint"
+  },
+  "registered_predictions": {
+    "P1_length_dose_response": "At k=6, on the four template-locked checkpoints (h5_s1337, h5_s2024, h6_s1337, h6_s2024), |delta(ans_w6)| > |delta(ans_w5)| by at least 5 percentage points, i.e. +2 characters is worse than +1. Predicted sign: both negative, ans_w6 more negative.",
+    "P2_absolute_position": "On the four template-locked checkpoints, the ans_w5 penalty grows with demo count: |delta(ans_w5, k=6)| - |delta(ans_w5, k=1)| >= 5 percentage points. This is the discriminator: a per-line local rule predicts a flat penalty across k.",
+    "P3_per_line_local_rule": "The registered alternative to P2: if the ans_w5 penalty is flat across k (difference < 5 points on >= 3 of the 4 template-locked checkpoints), the mechanism is a per-line local format rule, not absolute position. This is reported as the finding, not as a failure of the experiment.",
+    "P4_arity_positive_control": "At k=6, arity2_w5 stays within 20 points of base on >= 5 of 6 checkpoints (replicates P0.5's fixed-geometry control at a new seed).",
+    "P5_s7_flat": "On the two seed-7 checkpoints (the format-robust solution found in P0.5), the ans_w5 penalty at k=6 is <= 10 points, replicating its robustness on fresh rows.",
+    "P6_truncation_worse_than_padding": "DESCRIPTIVE: at k=6, ans_w3 (length -1 AND a truncated value) is at least as damaging as ans_w5 (length +1, values intact) on the template-locked checkpoints. Reported, not gated."
+  },
+  "manipulation_checks": {
+    "M1_ceiling": "At every k and for every checkpoint, base >= 0.80. Below that the cell is void for that checkpoint.",
+    "M2_query_preserved": "In every condition the query line and target answer are byte-identical to the row (checked per cell, reported as counts).",
+    "M3_geometry_assertions": "Programmatic asserts on every rendered prompt: demo line length == 16/17/18 for base/ans_w5/ans_w6; '=' index == 11 in all three; arity2_w5 line length == 16 and '=' index == 11. Any violation voids the battery."
+  },
+  "falsification": {
+    "length_is_not_the_variable": "if P1 fails in the direction of ans_w5 and ans_w6 being indistinguishable (< 5 points apart) on >= 3 of the 4 template-locked checkpoints, then per-line length is NOT the load-bearing variable and P0.5's geometry claim must be restated as a separator-position or operand-width effect.",
+    "both_positional_and_local_fail": "if ans_w5 at k=6 is within 10 points of base on every template-locked checkpoint, the P0.5 geometry result did not replicate at a new seed and must be reported as seed- or row-set-specific.",
+    "battery_invalid": "if M2 or M3 fails, no prediction is scored."
+  },
+  "statistics": {
+    "unit": "row (n=600 per cell); checkpoint-level values reported individually plus the mean of the four template-locked checkpoints",
+    "within_k": "exact two-sided McNemar of each condition vs base on the same rows",
+    "across_k": "the k-axis uses DIFFERENT rows per k (independent samples), so cross-k comparisons are between-samples: penalties are reported with row-level 95% binomial CIs, and the penalty difference with a two-proportion z interval. No pairing is claimed across k.",
+    "multiplicity": "five registered predictions, each a single count-rule; everything else descriptive"
+  },
+  "stopping_rule": "All 14 cells per family on all 6 checkpoints in one pass, one read, no re-runs. Any amendment is written into this file before the read.",
+  "out_of_scope": [
+    "no training and no new checkpoints",
+    "no attention/activation probing (that is a mechanism probe, not an eval battery)",
+    "no base sweep (P0.6 territory)",
+    "no claim about other widths than 3-digit operands at base 10"
+  ],
+  "artifacts": {
+    "generator": "data/gen_p05b.py",
+    "data": "data/p05b_geom",
+    "evaluator": "eval/p05b_eval.py",
+    "raw_results": "runs/p05b_eval/",
+    "analysis": "runs/p05b_analysis.json",
+    "result_doc": "P05B_RESULT.md"
+  },
+  "post_read_findings": {
+    "date": "2026-11-16",
+    "status": "recorded after the single registered read; changes no prediction and no threshold",
+    "M4_context_headroom": "Post-hoc audit of prompt length vs block_size=128: k6:ans_w6 is a 126-token prompt, i.e. 2 generation slots. All six checkpoints emitted exactly 2 characters in that cell, equal to the headroom, while the same condition at k<=3 emits 4-character outputs (4-digit fraction 0.958-0.998). The cell is VOID for mechanism: model behaviour and harness cap are confounded. P1, whose comparison is defined at k=6, is therefore unscorable rather than failed; the registered 2/4 count is reported but not interpreted.",
+    "same_audit_on_p05": "The audit also found P0.5's sch_lead_zero at 132 tokens (4 over the block) and with the answer beginning past the context limit. That condition is invalid; the P0.5 mechanism claim is corrected in P05_RESULT.md section 12 and AUDIT.md section 9.",
+    "valid_cells": "k=1,2,3 for base/ans_w5/ans_w6; k=6 for base/ans_w5/ans_w3/arity2_w5. Headroom at k=6: base 14, ans_w5 8, ans_w3 20, arity2_w5 14."
+  },
+  "seed_ledger": {
+    "used_here": 20261119,
+    "burned_before": [1337, 7331, 4242, 987654, 121212, 31337, 31338, 20261117, 20261118],
+    "reserved_phase1": [911, 5150, 2718]
+  }
+}

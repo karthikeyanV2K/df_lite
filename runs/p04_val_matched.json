@@ -1,0 +1,26 @@
+{
+  "n_val_k0": 746,
+  "n_val_k0_test_matched": 41,
+  "per_seed": {
+    "s1337": {
+      "val_k0_all_bases": 0.181,
+      "val_k0_test_matched": 0.0488,
+      "n_matched_scored": 41
+    },
+    "s2024": {
+      "val_k0_all_bases": 0.2252,
+      "val_k0_test_matched": 0.0488,
+      "n_matched_scored": 41
+    },
+    "s7": {
+      "val_k0_all_bases": 0.315,
+      "val_k0_test_matched": 0.1463,
+      "n_matched_scored": 41
+    }
+  },
+  "test_k0_per_seed": {
+    "s1337": 0.034,
+    "s2024": 0.046,
+    "s7": 0.096
+  }
+}

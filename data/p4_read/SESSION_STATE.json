@@ -1,0 +1,32 @@
+{
+  "session": "s3",
+  "kernel": "karthikeyanv2k/p4-craft-s3-read",
+  "started_at": "2026-11-20T08:02:30Z",
+  "finished_at": "2026-11-20T08:11:13Z",
+  "target_steps": 45000,
+  "final_step": 45000,
+  "complete": true,
+  "resumed_from": {
+    "from": "/kaggle/input/p4-craft-ckpts",
+    "step": 45000,
+    "final_val_loss": 3.294689345359802,
+    "bytes": 1510374085,
+    "sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729",
+    "tokenizer_sha256": "26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727"
+  },
+  "probe": {
+    "reused": false,
+    "reason": "no probe.json in the mounted session output; the gate ran on the fresh-start session only",
+    "gate_session": "karthikeyanv2k/p4-craft-s1 (fresh start)"
+  },
+  "read": {
+    "read": true,
+    "step": 45000,
+    "newline_predictions": 0,
+    "predictions": 3200,
+    "newline_rate": 0.0,
+    "v4_pass": true,
+    "v1_pass": true
+  },
+  "next": "none: schedule complete, run the analysis locally"
+}

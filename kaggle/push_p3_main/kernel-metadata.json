@@ -1,0 +1,18 @@
+{
+ "id": "karthikeyanv2k/p3-arms-main",
+ "title": "P3 arms main",
+ "code_file": "p3_arms.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "kernel_sources": [
+  "karthikeyanv2k/lm44m-pretrain-data",
+  "karthikeyanv2k/lm44m-s2"
+ ],
+ "dataset_sources": [
+  "karthikeyanv2k/p3-common"
+ ],
+ "notes": "Phase 3 arms (main): d1@777001, d0@777001. P3_PREREG.json A3; inputs layout=direct; read in-session after training."
+}

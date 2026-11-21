@@ -1,0 +1,19 @@
+{
+ "id": "karthikeyanv2k/p4-craft-s1",
+ "title": "P4 craft s1",
+ "code_file": "p4_craft.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "machine_shape": "NvidiaTeslaT4",
+ "kernel_sources": [
+  "karthikeyanv2k/lm44m-pretrain-data",
+  "karthikeyanv2k/lm44m-s2"
+ ],
+ "dataset_sources": [
+  "karthikeyanv2k/p3-common"
+ ],
+ "notes": "P4 craft run session s1 (P4_PREREG.json). 126M/16L/768d, 2x T4 DDP, clean stop at 650 min, resume from scratch."
+}

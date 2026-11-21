@@ -1,0 +1,15 @@
+{
+ "id": "karthikeyanv2k/p3-cpt",
+ "title": "P3 CPT",
+ "code_file": "p3_cpt.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "kernel_sources": [
+  "karthikeyanv2k/lm44m-pretrain-data",
+  "karthikeyanv2k/lm44m-s2"
+ ],
+ "notes": "Phase 3 (P3_PREREG.json): word-order reversal CPT on the 44M English base. Inputs: the FineWeb replay kernel output and the lm44m-s2 kernel output (the 44M base)."
+}

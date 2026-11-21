@@ -1,0 +1,32 @@
+{
+  "sessions": [
+    {
+      "name": "s1 (v7)",
+      "wall_h": 11.01,
+      "outcome": "COMPLETE: fresh start, probe + stop smoke, 24,168 steps, clean stop, ckpt + both RNG files"
+    },
+    {
+      "name": "s2 (v1)",
+      "wall_h": 9.47,
+      "outcome": "ERROR after the last step: 24,168 -> 45,000 steps, ckpt written, read cell died on ModuleNotFoundError"
+    },
+    {
+      "name": "s3 (v1, runaway)",
+      "wall_h": 0.17,
+      "outcome": "CANCELLED: pushed without its kernel source (Kaggle rejects an errored source); would have trained from scratch"
+    },
+    {
+      "name": "s3 (v3)",
+      "wall_h": 0.08,
+      "outcome": "ERROR: dataset checkpoint found and sha-verified, then KeyError in the probe-absence fallback"
+    },
+    {
+      "name": "s3 (v4)",
+      "wall_h": 0.21,
+      "outcome": "COMPLETE: no training, registered read only"
+    }
+  ],
+  "total_gpu_h": 20.94,
+  "quota_note": "about 70% of the 30 h weekly pool",
+  "note": "Kaggle bills wall-clock per session, not per GPU, so 2x T4 costs the same as 1x T4. Training itself is 10.83 h (s1) + 9.38 h (s2) = 20.21 h of the total; probe, stop smoke, input verification, the registered read and two small failures account for the other 0.73 h. The only pure waste is the cancelled runaway (0.17 h)."
+}

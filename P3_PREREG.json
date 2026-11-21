@@ -1,0 +1,209 @@
+{
+  "experiment": "P3 - Phase 3: the natural-language bridge (word-order reversal with a length axis) on the 44M English base",
+  "written": "2026-11-17",
+  "status": "REGISTERED before any Phase-3 data, row, checkpoint, generation or read. No prediction below is altered after this file is committed.",
+  "kind": "train + eval",
+  "parent": "RESEARCH_PLAN.md section 4 (Phase 3), P2_PREREG.json (the curriculum ladder that this phase mirrors), P1_RESULT.md (methodology corrections), the infra B-table (B1/B3/B4/B6 done 2026-11-17).",
+  "question": "Can the 44M English base be taught, by continued pretraining alone and with no in-context demonstrations, to reverse the order of a word list whose length it never saw in training? And how much of that ability was already in its English prior?",
+  "hypothesis": "If the d1 curriculum (word lists of length 2-7) installs the reversal rule as a length-agnostic procedure, the model should reverse an 8-word list (L*=8) far above its pre-CPT rate, while the d0 curriculum (lengths 2-8, which INCLUDES L*=8) should sit at the ceiling. The pre-CPT base is the d2 rung: it measures how much reversal is already in the English prior, which is the confound this design makes measurable rather than assumes away.",
+  "design": {
+    "task": "Word-order reversal in natural language. A prompt states an instruction and a list of real English words; the model must emit the same words in reverse order. There are NO in-context demonstrations anywhere in this phase: a prompt is exactly one instruction plus one list.",
+    "formats": {
+      "D_direct": "instruction: 'Reverse: w1 w2 w3'. The model must emit 'w3 w2 w1'.",
+      "ID_indirect": "instruction: 'From last to first: w1 w2 w3'. The model must emit 'w3 w2 w1'.",
+      "why_two": "D and ID are the same task with two instruction wordings. The axis is INSTRUCTION SURFACE, not demo layout (the project has no demos in this phase; see the deviation note below). It tests whether the ability is bound to one wording.",
+      "answer_terminator": "the answer text ends with a newline; the newline is the generation stop token (BPE id 1 in the registered tokenizer)."
+    },
+    "words": {
+      "kind": "real English words only (no pseudo-words, no digit strings). The vocabulary is a fixed list written into the generator source (844 distinct words), so the data is byte-reproducible with no network dependency.",
+      "split": "TRAIN WORDS and TEST WORDS are DISJOINT. The read set uses only test words, so a model cannot pass by memorising word identities or word pairs and must apply the rule to unseen words.",
+      "n_train_words": 700,
+      "n_test_words": 144,
+      "split_seed": 20261117
+    },
+    "length_axis": {
+      "lengths": [2, 3, 4, 5, 6, 7, 8],
+      "target": "L* = 8",
+      "d1_curriculum": "CPT rows with list lengths 2-7 ONLY (the target length 8 is never shown)",
+      "d0_curriculum": "CPT rows with list lengths 2-8 (the target length 8 IS shown)",
+      "why": "this mirrors Phase 2's carry-chaining rung (d1 = the composition is not shown, d0 = it is), so the ladder logic is the same and the two phases are comparable in shape."
+    },
+    "base": {
+      "checkpoint": "kaggle/out_s2/dflite/runs/lm44m_s1/ckpt.pt",
+      "config": "vocab 16384, block 1024, 11 layers, 8 heads, 512 embd, tied embeddings, z_loss_weight 1e-4",
+      "params_unique": 43724288,
+      "step": 45000,
+      "final_val_loss": 3.515705442428589,
+      "tokenizer": "kaggle/out_data/pretrain_data/tokenizer.json (BPE, vocab 16384, eot id 0, newline id 1), sha256 recorded in every checkpoint this phase writes",
+      "note": "the base is FIXED: Phase 3 is NOT a capacity comparison, so the A1 token-budget caveat (which applies to the 12.4M vs 3.2M arms of Phase 2) does not apply here. The d1 vs d0 contrast is within one model."
+    },
+    "cpt": {
+      "script": "train/cpt_bpe.py (B1 BPE encode path + B3 FineWeb packed replay + B4 padding mask)",
+      "replay": "kaggle/out_data/pretrain_data (FineWeb, 2e9 tokens, raw uint16 memmap), sampled as random contiguous 1024-token windows",
+      "replay_frac": 0.75,
+      "replay_frac_mode": "tokens (the replay supplies 75% of the supervised TOKEN budget; with BPE a replay window is 1024 tokens and a task row is tens of tokens, so a row-wise 75% rule would hand ~99% of the tokens to English and starve the task)",
+      "batch_size": 32768,
+      "batch_size_unit": "supervised tokens per step (task answer tokens + replay tokens)",
+      "steps": 5000,
+      "lr": 1e-4,
+      "schedule": "cosine to 0 over the 5000 steps, warmup 100, AdamW betas (0.9, 0.95), wd 0, grad clip 1.0, AMP fp16",
+      "z_loss": "1e-4, UNCHANGED from the base (infra B6). Changing it during CPT would change the loss surface of a model that was trained with it.",
+      "seeds": {
+        "cpt_seed_1": 777001,
+        "cpt_seed_2": 777002,
+        "cpt_seed_3": 777003,
+        "seed_3_rule": "seed 3 is run ONLY if seeds 1 and 2 both PASS P1 (the plan's '2 seeds first; proceed to seed 3 only if both pass'). Seed 3 is not run to rescue a failure."
+      }
+    },
+    "data": {
+      "d1_train": "50,000 rows, lengths 2-7 uniformly, train words only, seed 777011",
+      "d1_val": "2,000 rows, lengths 2-7, train words only, seed 777011",
+      "d0_train": "50,000 rows, lengths 2-8 uniformly, train words only, seed 777012",
+      "d0_val": "2,000 rows, lengths 2-8, train words only, seed 777012",
+      "note": "the two curricula use different data seeds on purpose: each curriculum is an independent draw, and the read set is a third, separate draw"
+    },
+    "read": {
+      "row_set": "data/p3_common",
+      "seed": 20261203,
+      "cells": "2 formats (D, ID) x 7 lengths (2..8) = 14 cells; 500 scored rows per cell (the first 500 of each cell's 1,000 drawn rows); plus 2 control cells of 500 rows each (see the controls below)",
+      "test_words_only": "every read row uses only TEST words (disjoint from the CPT training words)",
+      "freshness": "the generator asserts (a) zero word overlap between the train vocabulary and the test vocabulary, (b) zero duplicate (format, length, ordered word list) triples between the read set and any CPT training row, and (c) zero duplicate triples within the read set. It writes NOTHING unless every audit passes.",
+      "evaluator": "eval/batchgen.py greedy decoding, token-length bucketed, one evaluator for all checkpoints",
+      "one_shot": "exactly one read; no re-read after seeing results"
+    },
+    "checkpoints_scored": "1 base (the d2 rung) + 4 arms (2 seeds x 2 curricula) = 5 checkpoints x 16 cells"
+  },
+  "controls": {
+    "C1_instruction_surface": "the ID (indirect) cell must score within 0.10 of the D (direct) cell on the same rows' task family. If the ability only exists for one wording, it is a surface artifact.",
+    "C2_wrong_instruction": "seed 777099 generates 500 rows whose instruction asks for the list UNCHANGED ('From first to last: ...'). The correct behaviour is to copy. A model that ignores the instruction and always reverses will score HIGH on the reversed output here. The control records BOTH the copy-exact rate and the reversed-output rate.",
+    "C3_wrong_task": "500 rows with an unrelated instruction ('Sort these words alphabetically: ...'). The reversed-output rate must be low. NOTE: this control is descriptive only, because the model may have no way to sort alphabetically and a failure here is not interpretable as 'the model ignored the instruction'. It is reported, never used as a criterion.",
+    "why_no_demo_control": "this project has historically required a wrong-DEMO control because demos carried the signal. Phase 3 has NO demos, so the demo-content control has no analogue; the instruction controls above are its replacement, and the wrong-task control is explicitly marked descriptive."
+  },
+  "manipulation_checks": {
+    "M0_base_english": "the base's English val loss is 3.5157 on the registered val.bin windows (recorded at pretraining time). Re-measured with the SAME windows before CPT and reported as the pre-CPT covariate.",
+    "M1_prior_confound": "the pre-CPT base's L*=8 exact rate (D and ID pooled) is the d2 rung. If the base scores >= 0.50 on L*=8, the reversal competence is largely ALREADY IN THE PRIOR and the length-axis rung is not measurable in this design: the phase then reports the prior competence and the d1/d0 contrast descriptively, and NO curriculum claim is made. This is a kill condition, not a prediction.",
+    "M2_freshness": "word-disjoint train/test, zero triple overlap, zero intra-set duplicates (generator writes nothing on failure).",
+    "M3_headroom": "the longest prompt fits the 1024-token block with at least 32 generation slots free (the longest prompt is 8 words plus the instruction, ~40 tokens; the check is executed, not assumed).",
+    "M4_arms_trained": "every arm reaches step 5000 and reports task_val_exact and english_val_loss at the end.",
+    "M5_read_complete": "all 5 checkpoints are scored on all 16 cells; no missing cell enters a criterion.",
+    "M6_retention": "the post-CPT English val loss minus the pre-CPT English val loss is <= +0.05 nats for every arm (the plan's registered kill condition). An arm that fails M6 is reported as a retention failure; it is not deleted and its task numbers are still reported."
+  },
+  "registered_predictions": [
+    {
+      "id": "P1_d1_length_axis",
+      "statement": "the d1 curriculum (lengths 2-7, target length never shown) generalises to the target length 8",
+      "criterion": "d1 exact on L*=8 (D and ID pooled over the 500 rows of each cell) >= 0.80 on BOTH seeds",
+      "pass_means": "the reversal rule was installed as a length-agnostic procedure at 44M, without ever seeing length 8"
+    },
+    {
+      "id": "P2_d0_ceiling",
+      "statement": "the d0 curriculum (lengths 2-8, target length shown) reaches the ceiling",
+      "criterion": "d0 exact on L*=8 (D and ID pooled) >= 0.90 on BOTH seeds",
+      "pass_means": "the ceiling replicates at 44M"
+    },
+    {
+      "id": "P3_ordering",
+      "statement": "the ladder ordering survives the modality change",
+      "criterion": "d2 < d1 < d0 on L*=8 on BOTH seeds, where d2 = the pre-CPT base",
+      "pass_means": "the shape is not an artifact of the arithmetic substrate"
+    },
+    {
+      "id": "P4_controls",
+      "statement": "the ability is instruction-driven, not a fixed reverse prior",
+      "criterion": "on BOTH seeds and for BOTH curricula: |ID - D| <= 0.10 on L*=8, AND the wrong-instruction control's reversed-output rate <= 0.20",
+      "pass_means": "the model follows the instruction rather than always reversing"
+    },
+    {
+      "id": "P5_retention",
+      "statement": "CPT does not damage the English prior at 44M",
+      "criterion": "english_val_loss(post) - english_val_loss(pre) <= +0.05 nats for EVERY arm (the plan's kill condition, repeated here as a scored prediction)",
+      "pass_means": "the offline loop preserves the prior at 44M"
+    }
+  ],
+  "statistics": {
+    "accuracy": "exact-match rate on 500 scored rows per cell; Wilson 95% CI",
+    "paired_tests": "McNemar exact on the same rows: d1 vs d2 and d0 vs d1 per seed; arm vs base",
+    "family": "per-seed values first; the family mean and SD over the 2 seeds is reported alongside, never instead",
+    "multiplicity": "5 registered predictions, each with a stated threshold; no post-hoc threshold changes",
+    "reporting": "PASS / FAIL / n/a per prediction. n/a means NOT EVALUATED at the registered scope, never 'failed'.",
+    "covariates": "the pre-CPT base's L*=8 rate (d2) and its English val loss are reported for every arm"
+  },
+  "falsification": {
+    "P1_fails": "d1 < 0.80 on L*=8 on >= 1 of 2 seeds -> the length-axis extrapolation does not happen at 44M; the reversal competence installed by CPT is tied to the trained lengths",
+    "P1_lands_in_band": "d1 in [0.50, 0.79] -> partial length generalisation: report the band, do not call it a pass",
+    "P2_fails": "d0 < 0.90 on L*=8 -> the ceiling does not replicate at 44M, which makes the whole ladder non-comparable to Phase 2 and must be reported as a negative result about the 44M substrate",
+    "P3_fails": "the ordering d2 < d1 < d0 does not hold on >= 1 of 2 seeds -> the ladder shape is not modality-invariant",
+    "P4_fails": "|ID - D| > 0.10 or the wrong-instruction reversed-output rate > 0.20 -> the ability is a fixed prior, not an instruction-bound procedure, and the Phase-3 numbers must not be read as 'learning the rule'",
+    "P5_fails": "english val loss rises by more than 0.05 nats on any arm -> CPT at 44M damages the prior",
+    "M1_prior_confound": "pre-CPT base >= 0.50 on L*=8 -> the phase is not evaluable for the length-axis claim; report and stop",
+    "M6_fails": "retention broken on any arm -> that arm is flagged, the others still report"
+  },
+  "stopping_rule": "Train the d1 and d0 arms for seed 1, read nothing yet. If seed 1's d1 arm reaches >= 0.80 on its VALIDATION rows (the in-training validation metric, not the read set), train seed 2; otherwise train seed 2 anyway (both seeds are required for a PASS and one seed cannot decide). Seed 3 is trained ONLY if seeds 1 and 2 both PASS P1. The read happens ONCE, after every planned arm is trained, and no arm is ever re-trained after a read.",
+  "deviation_from_research_plan": {
+    "what": "RESEARCH_PLAN.md section 4 says 'frozen deployment with k demos'. This registration has NO in-context demonstrations: a prompt is one instruction plus one list.",
+    "why": "user decision on 2026-11-17 ('no demo only real ok', confirmed as 'No demos; D = direct, ID = indirect instruction').",
+    "what_it_costs": "Phase 3 therefore does NOT measure the in-context teach/select/bind question. It measures whether a natural-language model can acquire a length-agnostic reversal procedure by CPT alone, and how much of that competence was already in its prior. The two formats (D/ID) are instruction wordings, not demo layouts. Any statement about demos, demo content or demo layout is OUT OF SCOPE for this phase and must not be inferred from it.",
+    "what_it_does_not_change": "the phase question, the d1/d0 length-axis contrast, the d2 pre-CPT rung, the retention kill condition, the seeds, the read set or any threshold."
+  },
+  "cost_estimate": {
+    "arms": "4 arms x 5000 steps x 32768 supervised tokens = 164M supervised tokens per arm; 6 x 44M x 164M FLOPs per arm -> ~1.5-2.5 h per arm on one T4, ~3-5 h for 4 arms on 2 T4s",
+    "eval": "5 checkpoints x 16 cells x 500 rows = 40,000 greedy generations on a 44M model, batched: ~20-40 min",
+    "total": "~5-8 T4-h, $0, inside the 30 h weekly quota (of which ~0.7 h is already spent by Phase 2). Phase 3 may only START after Phase 2's read (the plan's gate) and after the Phase-3 infra blockers B1/B3/B4/B6/B8 are done.",
+    "quota_guard": "if the remaining weekly quota is below 12 h when Phase 3 would start, Phase 3 does not start in that week and the quota refreshes 2026-11-21T00:00:00Z."
+  },
+  "seed_ledger": {
+    "cpt_seeds": [777001, 777002],
+    "cpt_seed_conditional": 777003,
+    "data_seeds": {"d1": 777011, "d0": 777012},
+    "read_rows_seed": 20261203,
+    "control_rows_seed": 777099,
+    "burned_after_this_phase": "777001, 777002, (777003 if used), 777011, 777012, 20261203, 777099"
+  },
+  "amendments": [
+    {
+      "id": "A1",
+      "written": "2026-11-17",
+      "when": "BEFORE any Phase-3 data, row, checkpoint, generation or read existed. The Phase-3 generator source had just been written; no dataset directory, no row and no checkpoint existed, and nothing had been scored.",
+      "kind": "DESIGN COMPLETION. NO criterion, threshold, seed, arm, row count, cell or registered prediction changes.",
+      "title": "the word vocabulary size and the instruction-format mix of the CPT rows",
+      "text": "Two details the registration left implicit are now fixed. (1) The vocabulary: the generator's source list turned out to hold 844 distinct real English words, not the 500 the registration assumed, so the split is 700 TRAIN words and 144 TEST words (still disjoint, still deterministic, split seed 20261117). The registration's 400/100 figures are superseded by 700/144; no other number moves. (2) The CPT training rows contain BOTH instruction formats, 50/50 D and ID. The registration fixed the two formats for the READ but did not say which formats the training rows use. Training on both keeps the primary prediction (length-axis generalisation to L*=8) about LENGTH rather than about surface mismatch, and it keeps the wrong-instruction control (C2, 'From first to last') clean: the model has seen two reversal instructions and no copy instruction, so if it reverses under the copy instruction it is applying a fixed prior rather than reading the instruction. The D-vs-ID gap on the read is still a robustness probe (a narrow wording binding would show a gap), and the P4 criterion is unchanged.",
+      "not_changed": "the seeds, the doses, the read cells and row counts, M0-M6, every registered prediction, every threshold and the stopping rule."
+    },
+    {
+      "id": "A2",
+      "written": "2026-11-18",
+      "when": "BEFORE any Phase-3 arm was trained and before the Phase-3 kernel was pushed. Only synthetic selftest data existed at this point.",
+      "kind": "IMPLEMENTATION NOTE. NO criterion, threshold, seed, arm, row set, row count, dose, stopping rule or registered prediction changes.",
+      "title": "gradient micro-batching in the CPT loop (a memory bound, not a dose change)",
+      "text": "The registered step budget (32,768 supervised tokens/step) at 44M parameters with a 16,384-word vocabulary is at the edge of a T4's 16 GB when computed as ONE forward/backward. train/cpt_bpe.py therefore splits each step's ALREADY-DRAWN data into gradient micro-batches (default: 8 replay windows and 512 task rows per micro). The data drawn per step is byte-identical to the single-batch path (the same RNG calls produce the same rows and windows; only the forward/backward is split), and each micro's loss is scaled by 1/N where N is the step's total supervised token count, so the accumulated gradient equals the full-batch gradient exactly (d(sum/N)/dtheta = (1/N) d(sum)/dtheta); only the floating-point reduction order and the per-chunk padding width differ. The registered dose -- 32,768 supervised tokens per optimizer step, 5,000 steps, 75% of them replay -- is unchanged. The selftest scripts/_selftest_cpt_bpe.py verifies the equivalence: the single-batch and micro-batch runs report the same losses at steps 0, 1 and 2 (identical to 4 decimals on the smoke corpus).",
+      "not_changed": "the seeds, the doses, the read cells and row counts, M0-M6, every registered prediction, every threshold and the stopping rule."
+    },
+    {
+      "id": "A3",
+      "written": "2026-11-18",
+      "when": "BEFORE any Phase-3 arm was trained, before any Phase-3 GPU kernel was pushed or run, and before any Phase-3 read. The only Phase-3 Kaggle action so far was a CPU-free `--no-run` attach test on family-acc1, which produced no version output and consumed no GPU time.",
+      "kind": "EXECUTION amendment (session distribution + input delivery + a read-homogeneity control). NO criterion, threshold, seed, arm, curriculum, dose, cell, row count, stopping rule or registered prediction changes.",
+      "title": "two concurrent sessions, one arm per T4, a public input relay, the read set materialised in-kernel, and a session-homogeneity control (R0)",
+      "text": "(1) WALL-TIME MOTIVE. The registered cost estimate assumed four arms on two T4s in one session (~3-5 h). Two accounts that can each run one GPU session therefore train the four arms in ONE wave of two concurrent sessions, two arms per session, one arm per T4: karthikeyanv2k trains the seed-777001 pair (d1 on GPU 0, d0 on GPU 1), family-acc1 trains the seed-777002 pair. No arm changes: same repo source bytes, same hyperparameters, same registered CPT seeds, same 5,000 steps, same 32,768 supervised tokens/step, same 75% replay, same data seeds. (2) INPUT DELIVERY, TESTED. A private kernel's output cannot be attached by another account: on 2026-11-18 family-acc1 pushed a `--no-run` kernel whose kernel_sources were karthikeyanv2k/lm44m-pretrain-data and karthikeyanv2k/lm44m-s2 and Kaggle rejected BOTH ('The following are not valid kernel sources'), saving version 1 without running. The workaround is a CPU-only relay kernel on the main account (karthikeyanv2k/lm44m-relay) that attaches the two private kernels, verifies every copied file against the sha256 table in data/p3_input_hashes.json (tokenizer.json, train.bin, val.bin, meta.json and the 44M base checkpoint, hashed from the local Phase-2 downloads on 2026-11-18), copies them into its own output (relay/pretrain_data + relay/base), and refuses to publish if any hash differs. Both arm kernels attach the relay and read the corpus and the base checkpoint FROM THE MOUNT (no second copy: the 3.8 GB corpus is not duplicated into the working tree). The relay is PUBLIC, so the tokenized FineWeb sample and the 44M base checkpoint become publicly downloadable. Both are public-web-derived or self-trained artefacts and contain no personal data; this is the accepted cost of the speed-up, and nothing else in the phase is public. (3) THE READ SET IS MATERIALISED IN-KERNEL AND HASH-PINNED. The registered row set stays data/p3_common. Because the read generator is deterministic and is embedded in each notebook, every session regenerates the read set with the registered seeds (20261203 / 777099) and refuses to proceed unless ALL 17 files match the sha256 table pinned in the notebook (that table is the frozen data/p3_common manifest; reproducing it byte-for-byte was verified on 2026-11-18). So the read set is never published, no flat-name mapping is needed, and the scored bytes are still provably the registered bytes. The check runs BEFORE training starts, so a mismatch costs minutes, not a session. (4) THE READ IS SPLIT BY SESSION ON AN IDENTICAL READ PATH. Each session reads only the checkpoints it produced, immediately after its two arms finish: main reads base (the d2 rung) + d1@777001 + d0@777001; family-acc1 reads d1@777002 + d0@777002. The evaluator file is byte-identical in both kernels (the same repo file is embedded), the read set is the same hash-verified bytes, decoding is the same (greedy, batch 16, max_new 40, the first 500 rows of each cell in cell order), and the device is the same accelerator class (T4). No checkpoint is read twice for a registered number, and no arm is retrained after its read. (5) R0, THE SESSION-HOMOGENEITY CONTROL. The base checkpoint is in the relay output, so both sessions can read it. main's base read is the registered d2 rung (500 rows/cell). family-acc1 additionally reads the base on the FIRST 100 ROWS of each of the 16 cells (1,600 generations, ~3-5 min) into a separate file base_r0.json. R0 never enters a registered number. Decision rule, fixed now: the distributed read is accepted as homogeneous only if (a) the two base reads agree row-for-row on at least 0.99 of the 1,600 rows (at most 16 differing prediction strings) AND (b) every cell's exact-match rate differs by at most 0.03. If either test fails, the distributed read is declared heterogeneous and the registered read is redone in ONE session (main attaches family-acc1's checkpoints as a dataset; nothing is retrained and no threshold changes); if both hold, R0 is reported as a manipulation check and the distributed read stands. (6) QUOTA. main had 27.21 h and family-acc1 30 h of the weekly GPU allowance at registration time; each session is expected to use 3-4 h including its read, each account runs at most one GPU session at a time, and no account's allowance is shared. The registered >=12 h guard holds for both. (7) IF A SESSION SEES ONE GPU. The two arms of that session then run sequentially in the same session (identical arms and results, longer wall time); the per-account seed assignment does not change. (8) M0 IS MEASURED FROM THE BASE CHECKPOINT ITSELF. The in-training step-0 eval runs after one optimizer step. To implement M0 literally, each session loads the base checkpoint from the relay and calls the SAME english_val_loss on the SAME val.bin windows (20 batches, seed 12345) BEFORE training, writing base_english.json. This value is the pre-CPT covariate for M6/P5; the step-0 in-training row is reported alongside but is not used for the retention delta. (9) WHAT DOES NOT CHANGE: four arms (2 curricula x 2 seeds), 5,000 steps, 32,768 supervised tokens/step, 75% replay by token budget, lr 1e-4 cosine with warmup 100, z_loss 1e-4, five scored checkpoints, 16 cells x 500 rows, controls C1-C3, M0-M6, predictions P1-P5 and their thresholds, the stopping rule, the seed ledger, and the one-scored-read rule.",
+      "not_changed": "the seeds, the doses, the read cells and row counts, M0-M6, every registered prediction, every threshold and the stopping rule."
+    },
+    {
+      "id": "A4",
+      "written": "2026-11-18",
+      "when": "BEFORE any Phase-3 arm was trained. No arm kernel had run; the relay kernel was still copying its inputs and had no completed version.",
+      "kind": "INPUT-DELIVERY completion of A3. NO design, criterion, threshold, seed, arm, dose, cell, row count or registered prediction change.",
+      "title": "the main account reads the two private kernels directly; the relay exists only to reach the second account",
+      "text": "A3 said both arm kernels attach the relay. Kaggle will not accept a kernel that has no COMPLETED version as a kernel_source: a `--no-run` push of the main arm kernel on 2026-11-18 was told 'karthikeyanv2k/lm44m-relay is not a valid kernel source' while the relay's version 1 was still running. The main account does not need the relay at all -- it can attach karthikeyanv2k/lm44m-pretrain-data and karthikeyanv2k/lm44m-s2 directly, which is exactly what every Phase-2 kernel did. So main now runs with layout=direct and the second account runs with layout=relay. To make 'the same bytes' a checked fact rather than a claim, BOTH layouts verify all FIVE input files (tokenizer.json, train.bin, val.bin, meta.json, base/lm44m_s1_ckpt.pt) against the sha256 table in data/p3_input_hashes.json inside the kernel, BEFORE the read set is generated and before any training, and abort on any mismatch. The read plan, the R0 control, the arms, the seeds, the doses, the read set and every criterion are unchanged.",
+      "not_changed": "the seeds, the doses, the read cells and row counts, M0-M6, every registered prediction, every threshold and the stopping rule."
+    },
+    {
+      "id": "A5",
+      "written": "2026-11-18",
+      "when": "BEFORE any Phase-3 arm was trained and before any Phase-3 read. Two arm kernels had reached the read-set gate and stopped there; no training step had run on either account, so no GPU time was spent on an arm and no checkpoint exists.",
+      "kind": "DATA-DELIVERY amendment (supersedes A3 item 3 only). NO design, criterion, threshold, seed, arm, curriculum, dose, cell, row count, stopping rule or registered prediction change. The scored bytes are unchanged: they are the same 17 files, hash-pinned.",
+      "title": "the frozen read set is shipped as a dataset instead of being regenerated in-kernel, because CPython 3.13 and 3.14 do not draw the same RNG stream",
+      "text": "(1) WHAT WAS OBSERVED. A3 item 3 required each arm kernel to regenerate `data/p3_common` with the registered seeds and refuse to train unless all 17 files matched the pinned sha256 table. Both arm kernels did exactly that on 2026-11-18 and both stopped at the gate: main reported `MISMATCH` on all 17 files with `missing []` and `extra []`, i.e. every file was present, correctly named, and different. (2) THE CAUSE IS THE INTERPRETER, NOT THE GENERATOR. Kaggle runs Python 3.13; this machine runs 3.14. Running `data/gen_p3_reverse.py --mode read --n_per_cell 1000 --n_control 500 --seed 20261203 --control_seed 777099` under CPython 3.13.13 (installed locally) reproduces `data/p3_common` BYTE-FOR-BYTE: 17/17 files, 0 mismatched. The same command under CPython 3.14 produces 17/17 different files. The generator is deterministic and the frozen bytes are the bytes the registered seeds produce on the interpreter the experiment is registered to run on; the `random.Random` stream for this call pattern (sample/shuffle with these arguments) simply changed between 3.13 and 3.14. Nothing about the rows, the vocabulary split, the formats, the lengths or the seeds is altered, and the audit that passed on the frozen set (word-disjointness 0, intra-set duplicates 0, read/train overlap 0 over 100,000 training rows) still describes the bytes that will be scored. (3) THE FIX. The frozen read set is published as the public dataset `karthikeyanv2k/p3-common` (flat `<cell>.jsonl` + `meta.json` + `manifest.json`, 3.43 MB, sha256 per file). Each arm kernel attaches it, rebuilds the evaluator layout `data/p3_common/<cell>/test.jsonl` from the flat names, and verifies all 17 hashes against the pinned table BEFORE training, exactly as before. The gate is not weakened: it now compares the mounted bytes to the same table instead of comparing regenerated bytes to it. If any hash differs the kernel aborts with no training, as it did today. (4) PUBLICATION IS THE ACCEPTED COST, AS WITH THE RELAY. The read set is 16 cells of common English words with their reversed/ordered answers; it contains no personal data. It is published because a private dataset cannot be attached by the second account, and both sessions must score provably identical rows. The read remains one-shot: it happens in the same session as the training that produced the checkpoints, and no arm was trained on these rows (the word split is disjoint by construction and the audit confirms zero overlap with the 100,000 training rows). (5) WHAT DOES NOT CHANGE: the four arms, their seeds, the curricula, 5,000 steps, 32,768 supervised tokens/step, 75% replay, lr 1e-4 cosine with warmup 100, z_loss 1e-4, five scored checkpoints, 16 cells x 500 rows (R0: 100 rows), controls C1-C3, M0-M6, predictions P1-P5 and their thresholds, the R0 acceptance rule, the stopping rule and the one-scored-read rule.",
+      "not_changed": "the seeds, the doses, the read cells and row counts, M0-M6, every registered prediction, every threshold and the stopping rule."
+    }
+  ]
+}

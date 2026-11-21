@@ -1,0 +1,177 @@
+{
+  "experiment": "P4 - the craft run: a ~126M-parameter from-scratch English model on free Kaggle (DDP + session resume + the P3-audit fixes)",
+  "written": "2026-11-19",
+  "status": "REGISTERED before any craft-run training step, generation, read or analysis. No prediction below was written after seeing craft-run data. The only craft-run artefacts that existed at registration are the smoke-test runs on a tiny random corpus (2x64-token toy model, 20-66 steps), which validated the infrastructure and produced no English text.",
+  "kind": "train + eval",
+  "parent": "RESEARCH_PLAN.md Phase 4; P3_AUDIT.md Part D (fix list); P3_RESULT.md sections 6 and 8; the 2026-11-19 decision that the craft run validates the corrected pipeline on Kaggle free GPUs before any rented GPU is spent",
+  "question": "Does the corrected pipeline - DDP across the two Kaggle T4s, 12-hour session chaining with full RNG-state resume, gradient checkpointing, stop-all-newlines read, exact z-loss - train a 16-layer/768-wide from-scratch model that writes coherent multi-word English and beats the 44M base by a registered margin, at $0?",
+  "hypothesis": "With ~2.9x the base's parameters and ~2x its token budget under the same house architecture (RMSNorm/RoPE/SwiGLU, tied embeddings, 16k BPE), the craft model reaches a harmonized English val loss at least 0.15 nats below the 44M base's 3.5340, and its samples are readable English rather than word salad. The infrastructure gates (DDP speedup, resume continuity) pass on Kaggle where they could not be tested on the Windows laptop.",
+  "design": {
+    "model": {
+      "n_layer": 16, "n_head": 12, "n_embd": 768, "block_size": 1024,
+      "vocab_size": 16384, "tie_embeddings": true, "dropout": 0.0,
+      "bias": false, "z_loss_weight": 1e-4,
+      "params_expected": "~125.9M (exact count printed and recorded in-kernel)",
+      "init": "from scratch, random init (house _init_weights, normal 0.02); the 44M base checkpoint is NOT an input"
+    },
+    "data": {
+      "corpus": "the existing Phase-1/2 packed corpus: train.bin 4,000,000,000 bytes = 2,000,000,000 uint16 tokens, val.bin, meta.json",
+      "tokenizer": "the registered decode-repaired BPE tokenizer, sha256 26b1f9c6... (vocab 16384); its sha is recorded in every checkpoint and verified by the read",
+      "epochs": 1,
+      "no_new_data": "no new FineWeb download; 2B tokens is 16 tokens/param for a 126M model, slightly under Chinchilla's 20 - accepted for the craft run and registered as such"
+    },
+    "optimization": {
+      "global_batch_tokens": 32768,
+      "batch_size_per_gpu": 16, "gpus": 2,
+      "steps": 61035,
+      "tokens_total": 2000097280,
+      "lr": 6e-4, "schedule": "cosine to a 0.1x floor (house get_lr)", "warmup_steps": 1000,
+      "weight_decay": 0.1, "betas": [0.9, 0.95], "grad_clip": 1.0,
+      "precision": "fp16 autocast + GradScaler (T4 is Turing: no bf16)",
+      "grad_checkpointing": "available via --grad_checkpoint; NOT used for the craft run (126M fits in 16 GB without it); it is the registered path for any future >300M run"
+    },
+    "sessions": {
+      "layout": "one Kaggle account, one notebook, T4 x2, torchrun --nproc_per_node=2 (DDP, nccl)",
+      "chaining": "each session runs --max_minutes 650 and stops cleanly at a checkpoint; the next session (notebook version) resumes with --resume, which restores model, optimizer, scaler and the per-rank torch/numpy RNG states (rng_rank{r}.pt)",
+      "expected_sessions": "2 (16-22 GPU-hours total); a third is budgeted for the read",
+      "ddp_stop_safety": "the clean-stop decision is taken on rank 0 and broadcast within the last 2 minutes of the budget, so no rank can leave the loop alone and deadlock the gradient all-reduce"
+    },
+    "infra_fixes_carried_from_the_p3_audit": {
+      "stop_all_newlines_read": "eval/p3_eval.py --stop_all_newlines: generation stops at ANY token whose decode contains a newline (218 tokens with the registered tokenizer), not only the bare newline id 1. Registered ON for the P4 read; P3 reads remain byte-reproducible with the flag off.",
+      "z_loss_position_mean": "train/cpt_bpe.py z_term is now a sum over positions divided by the step's total real-position count (P3_AUDIT F3). Not exercised by the craft run (pure LM, no task/replay mix); pretrain.py's own z-loss was always a correct per-batch position-mean because every window is the same length.",
+      "dose": "not applicable to pure LM pretraining (no task/replay mixing); the token-budget dose fix remains registered for any future CPT phase."
+    }
+  },
+  "controls": {
+    "base_model": "the 44M base checkpoint (step 45,000) is re-read with the SAME harmonized estimator as the craft model, so the comparison shares estimator, corpus and val windows",
+    "harmonized_estimator": "20 single 1,024-token windows of val.bin, batch size 1, seed 12345, CE only, no z-loss - exactly the P3 CPT english_val_loss estimator; the 44M base measured 3.533970 with it on 2026-11-18 in both P3 sessions",
+    "read_set": "the frozen data/p3_common read set (17 files, sha256-pinned) is re-used for the descriptive reversal read so craft-vs-P3 numbers are comparable"
+  },
+  "manipulation_checks": {
+    "G1_input_hashes": "in-kernel sha256 verification of train.bin, val.bin, meta.json and tokenizer.json against data/p3_input_hashes.json BEFORE training; abort on any mismatch",
+    "G2_ddp_speedup": "a 100-step probe: throughput of the 2-GPU DDP run must be >= 1.6x a single-GPU run of the same config, measured in-kernel before the long run starts",
+    "G3_resume_continuity": "at each resume, mean logged loss over the first 100 post-resume steps must lie within 0.05 nats of the mean over the last 100 pre-save steps (the loss must not jump; the schedule is continuous by construction)",
+    "G4_no_nan": "no NaN/inf in any loss or metric; abort the run otherwise",
+    "G5_ckpt_roundtrip": "every checkpoint write asserts config-vs-tensor consistency (house ckpt_utils semantics as in pretrain save), and the final checkpoint loads into a fresh GPT instance before the read"
+  },
+  "registered_predictions": [
+    {
+      "id": "V1_val_loss",
+      "primary": true,
+      "threshold": "harmonized val loss of the craft checkpoint <= 3.35 AND >= 0.15 nats below the 44M base's 3.5340 on the same estimator",
+      "rationale": "2.9x params, 2x tokens, same tokenizer and architecture family; 3.35 leaves margin for the sub-Chinchilla token budget"
+    },
+    {
+      "id": "V2_ddp_speedup",
+      "threshold": "2-GPU DDP throughput >= 1.6x single-GPU on the 100-step probe (>= 1.6x, not 2.0x, to allow for all-reduce overhead)"
+    },
+    {
+      "id": "V3_resume_continuity",
+      "threshold": "|mean loss post-resume (100 steps) - mean loss pre-save (100 steps)| <= 0.05 nats at every session boundary"
+    },
+    {
+      "id": "V4_stop_fix",
+      "threshold": "on the reversal read (first 100 rows/cell, 16 cells), >= 99% of predictions contain no newline character (P3 arms: 74-77%); requires --stop_all_newlines ON and 218 registered stop tokens"
+    },
+    {
+      "id": "V5_samples_descriptive",
+      "descriptive_only": "20 greedy/temperature-1.0 samples of up to 200 tokens from fixed prompts are published verbatim; no threshold is registered on subjective quality"
+    },
+    {
+      "id": "V6_reversal_descriptive",
+      "descriptive_only": "reversal read rates at L8 pooled are published for comparability with P3 (base 0.000, d1 0.195-0.205, d0 0.322-0.329). The craft model is NOT trained on the task; no threshold is registered and no claim either way."
+    }
+  ],
+  "statistics": {
+    "val_loss": "mean over 20 fixed windows, seed 12345; no confidence interval (deterministic given seed and device)",
+    "device_note": "losses are device-dependent at float tolerance; the harmonized comparison runs both checkpoints on the SAME device in the SAME session",
+    "rates": "Wilson 95% intervals for any rate quoted from the reversal read"
+  },
+  "falsification": {
+    "V1_miss": "if the craft model fails V1, the corrected pipeline is still validated or falsified by V2/V3/V4 independently; a V1 miss triggers diagnosis (data quality, schedule, effective dose) BEFORE any 350M run - no scaling of a broken recipe",
+    "V2_miss": "DDP speedup < 1.6x: find the bottleneck (all-reduce, dataloader, launch overhead) before burning quota on the long run",
+    "V3_miss": "resume jump > 0.05 nats: the resume path is broken (optimizer/scaler/RNG); fix before the next session",
+    "nan": "any NaN aborts the session; the previous checkpoint is the recovery point"
+  },
+  "stopping_rule": "Run the 100-step probe (G2). If it passes, chain 12-hour sessions to step 61,035 with no reads in between except the logged train/val losses. The registered read (harmonized loss + samples + reversal read) happens ONCE at the end. If quota runs out mid-schedule, the checkpoint stands and the read runs on the last checkpoint with the achieved step recorded.",
+  "deviation_from_research_plan": {
+    "local_ddp_smoke_test_impossible": "the laptop's Windows CUDA torch build cannot run even a minimal 2-process gloo all-reduce (verified 2026-11-19: a bare init_process_group+all_reduce probe hangs; torchrun's TCP store additionally requires libuv, absent from this build). DDP/nccl is therefore validated in-kernel on Kaggle by G2/V2, and the single-process resume/RNG/checkpoint logic was validated locally (T1-T4).",
+    "smoke_tests_do_not_touch_registered_data": "all local smoke runs used a toy random corpus with vocab 64 and a 2-layer/64-wide model; no craft-run data existed locally"
+  },
+  "cost_estimate": {
+    "gpu_hours": "17-22 h on 2x T4 (6*126e6*32,768 FLOPs/step * 61,035 steps at 15-25% MFU)",
+    "sessions": "2 x 12 h + read session",
+    "quota": "~1 week of the 30 h/week free pool",
+    "cash": "$0"
+  },
+  "seed_ledger": {
+    "pretrain_seed": 424243,
+    "per_rank_streams": "torch.manual_seed(424243 + rank); numpy default_rng(424243 + rank) for data windows; states saved to rng_rank{r}.pt at every checkpoint and restored on resume",
+    "harmonized_eval_seed": 12345,
+    "generation_seed": 777123,
+    "ddp_probe_seed": 777123
+  },
+  "amendments": [
+    {
+      "id": "A1",
+      "written": "2026-11-19",
+      "before_any_craft_run": true,
+      "change": "The G2 probe is 120 steps (the registered text said 100: a longer steady-state measurement, same design) and gates on TWO numbers: DDP speedup >= 1.60x AND projected total GPU-hours for the full schedule <= 22.0 h. The projection is 61,035 steps * 32,768 tokens / measured DDP tok/s. If either fails, the session stops after the probe and no long run starts.",
+      "reason": "The main account has ~24 GPU-hours left in its weekly pool; 22 h leaves room for the probe and the read inside one quota window. A run that cannot finish its registered schedule inside the available quota would silently become a shorter, unregistered run.",
+      "if_projection_exceeds_22h": "Re-register before training: either a reduced step count (with the achieved-token budget stated) or a different execution plan. No craft step is trained before that decision is recorded.",
+      "does_not_change": "Model, data, seed, V1 threshold, V2 speedup threshold, V3/V4 thresholds, read set, decoding settings."
+    },
+    {
+      "id": "A2",
+      "written": "2026-11-19",
+      "before_any_craft_step": true,
+      "evidence": "Probe v2 (kernel p4-craft-s1 version 2) allocated 14.24 GB of a 15 GB T4 inside the first training forward at batch 16x1024 and OOM'd before computing any loss (the chunked loss was not reached). No optimizer step completed; no craft data exists.",
+      "change": "Per-GPU micro-batch 8 with gradient accumulation 2 (--batch_size 8 --accum 2). The effective global batch is unchanged: 8 * 2 * 2 GPUs * 1,024 = 32,768 tokens per optimizer step. LR, warmup, cosine schedule, weight decay, total steps and token budget are unchanged.",
+      "also": "The training loss now runs in position chunks: CE = sum of chunk sums / non-ignored count, z = sum of chunk lse^2 / all positions. scripts/_selftest_chunked_loss.py shows a 0.0e+00 difference from the full-tensor reference, including -100 targets and a multi-chunk batch. This is a memory fix, not an objective change.",
+      "does_not_change": "Model, data, tokens total, steps, seed, V1-V4 thresholds, read set."
+    },
+    {
+      "id": "A3",
+      "written": "2026-11-19",
+      "before_any_craft_step": true,
+      "evidence": "Kernel p4-craft-s1 version 4 ran the A1 gate on a fresh start: single-GPU 10,797 tok/s, 2-GPU DDP 19,698 tok/s aggregate (speedup 1.824x over 120 steps, steady-state medians of the last three log lines; the first log line 17,520 was excluded by the median). The registered 61,035-step schedule therefore projects to 28.20 h, above the 22.0 h ceiling, so G2 returned FAIL by projection and the kernel raised SystemExit in the probe cell. No craft optimizer step has ever run; no craft checkpoint, loss curve or sample exists. Numbers: kaggle/out_p4_s1_v4/dflite/runs/probe.json.",
+      "change": "Total steps 61,035 -> 45,000; total tokens 2,000,097,280 -> 1,474,560,000 (45,000 x 32,768).",
+      "why_45000": "45,000 steps x 32,768 tokens is EXACTLY the 44M base's budget (its result.json: steps 45000, tokens_seen 1474560000, same batch unit). The craft-vs-base comparison therefore becomes a fixed-token comparison: same corpus, same tokenizer, same block size, same number of steps, same 32,768 tokens/step, only the model differs (125.9M vs 43.7M, 2.88x). This is a stronger control than the registered 2B (1.36x the base's tokens), and it is the step count that the measured 19,698 tok/s turns into 20.79 h, inside both A1's ceiling and the remaining weekly quota.",
+      "cost": "45,000 x 32,768 / 19,698 tok/s = 20.79 h training + ~0.15 h probe (v4, already spent) + ~0.5 h read = ~21.4 h, against ~23.7 h of quota left at the v4 push. Two 650-minute sessions; if the second stops just short, one short third session finishes the schedule and runs the read.",
+      "consequence_for_V1": "The budget is 26% below the registered 2B, so V1 (craft <= 3.35 nats AND >= 0.15 nats below the base's 3.5340) is HARDER than registered, not easier. A PASS is therefore stronger evidence. A FAIL no longer cleanly separates 'pipeline is wrong' from 'budget too small'; the registered falsification rule still applies - diagnose data quality, schedule and effective dose BEFORE any 350M run, and never scale a broken recipe.",
+      "unchanged": "Model config (16L/12H/768d/1024 block/16,384 vocab, tied embeddings, z_loss 1e-4), corpus and tokenizer hashes, seed 424243 with per-rank streams, lr 6e-4, warmup 1,000, cosine to a 0.1x floor (now over 45,000 steps, as the trainer derives the schedule from --steps), betas, weight decay 0.1, grad clip 1.0, micro-batch 8 x accum 2 x 2 GPUs, the frozen read set, decoding settings, and V1-V6 thresholds including V2 >= 1.6x, V3 <= 0.05 nats, V4 <= 1% newline predictions."
+    },
+    {
+      "id": "A4",
+      "written": "2026-11-19",
+      "before_any_craft_step": true,
+      "change": "The G2 probe runs ONLY in a fresh-start session. A resume session loads runs/probe.json from the previous session's mounted output and asserts it exists; it does not re-run the 2 x 3.5-minute probe.",
+      "reason": "The gate is a property of the execution plan, measured once on a fresh start; re-measuring it in every session would spend ~7 minutes of quota per resume to reproduce a number that cannot change the decision. If probe.json is missing the session aborts rather than training ungated.",
+      "does_not_change": "The gate's thresholds, the fact that no long run starts before a PASS, and every registered prediction."
+    },
+    {
+      "id": "A5",
+      "written": "2026-11-19",
+      "before_any_craft_step": true,
+      "evidence": "Kernel p4-craft-s1 version 5 (the first long run under A3) deadlocked at the FIRST training step and was killed by the NCCL watchdog after 600 s: rank 1 sat in torch.distributed.broadcast(flag, src=0) at train/pretrain.py:293 (1-element BROADCAST, last enqueued 5, last completed 4) while rank 0 sat in a 125,854,464-element ALLREDUCE. Both ranks died (rc -15/-6). No step line, checkpoint, loss curve or sample exists; ~0.35 h of quota was spent. ROOT CAUSE: rank 0 alone ran the initial validation forward, and DDP syncs parameters on a module's first forward, so rank 0 issued collectives that rank 1 did not. From then on the two ranks' collective sequences were offset; the 120-step G2 probe survived because its mismatched ops happened to have matching sizes, and the per-step 1-element broadcast was the first op that could not pair.",
+      "change_1_clean_stop_without_collectives": "The per-step broadcast is deleted. Rank 0 publishes 'step + 50' to runs/lm126m_craft/STOP_AT (atomic tmp+replace) once its clock passes --max_minutes, and EVERY rank leaves the loop at exactly that step, so no rank can block in an all-reduce alone. DDP keeps ranks within one step, so the 50-step margin is never consumed by skew. Rank 0 clears a stale marker at startup so a previous session can never end this one.",
+      "change_2_validation_on_all_ranks": "The initial and per-eval val_loss() forwards now run on ALL ranks (same collective order by construction); only rank 0 prints and records. This removes the offset that caused the deadlock. Rank 1's val windows advance its own RNG stream exactly as rank 0's do, so the ranks stay in lockstep.",
+      "change_3_timeout": "init_process_group timeout 10 min -> 5 min, so a future deadlock costs half the quota before failing.",
+      "change_4_preflight_gate": "On a fresh start, after G2 passes, a 200-step DDP run with --max_minutes 0.25 must (a) print 'stop marker reached', (b) exit 0 on both ranks, and (c) write a checkpoint whose step equals the logged stop step. If any of these fails the session aborts BEFORE the long run. This path is now exercised on every fresh start instead of first being exercised by a 10-hour run.",
+      "local_tests": "CPU single-process, all four cases: (1) fresh run stops at the marker step and the marker file holds that step; (2) a stale STOP_AT=5 is cleared and the run stops at its own marker (step 182), not at 5; (3) resume from the stopped checkpoint restores step and RNG and runs on; (4) a stale STOP_AT=100 below the resumed step is cleared and the run stops at its own marker (step 586).",
+      "does_not_change": "Model, corpus, tokenizer, seed, 45,000 steps, 32,768 tokens/step, lr 6e-4, warmup 1,000, cosine floor 0.1, z_loss 1e-4, weight decay 0.1, grad clip 1.0, micro-batch 8 x accum 2, read set, decoding, and V1-V6 thresholds."
+    },
+    {
+      "id": "A6",
+      "written": "2026-11-20",
+      "before_any_read": true,
+      "evidence": "Kernel p4-craft-s2 v1 COMPLETED THE ENTIRE REGISTERED SCHEDULE: it resumed at step 24,168 with both RNG streams restored, trained to step 45,000 (result.json: steps 45000, tokens_seen 1,474,560,000, final val 3.2947), wrote ckpt.pt (1,440 MB) and both rng files, and then died in the read cell on `ModuleNotFoundError: No module named 'train'` - the notebook process runs with /kaggle/working on sys.path, not the repo root, and only the evaluator subprocesses had ever imported the package before. Zero registered read numbers were produced. The checkpoint, its sha and the session logs are intact in kaggle/out_p4_s2_v1.",
+      "change_1_import": "The read cell inserts the repo root into sys.path before importing train.pretrain / train.cpt_bpe / model.gpt. This is an import-path fix; the estimator, the windows and the decoding are untouched.",
+      "change_2_no_retrain_when_complete": "A session whose mounted checkpoint is already at/after the target step skips training and the checkpoint rewrite entirely (it does not even copy-and-resave: the copied file is the scored artefact and its sha256 is asserted against the mounted one), so the registered checkpoint bytes stay the ones session 2 wrote.",
+      "change_3_probe_absence_tolerated": "A resume session records the absence of a mounted probe.json instead of aborting on it. p4-craft-s2's output has no probe.json because a resume session reuses the mounted file without rewriting it, so the copy stops after one hop. A4 requires the gate on the FRESH start only; the gate was measured there (1.944x, 21,270 tok/s, 19.26 h projected, PASS) and its numbers travel in session 1's output.",
+      "change_4_checkpoint_delivery_by_dataset": "p4-craft-s2 v1 ERRORED, and Kaggle rejects an errored kernel version as a kernel source (the same rule P2 hit with seed 31415). A first s3 push therefore went out WITHOUT its checkpoint source, started a from-scratch run, and was cancelled by an immediate no-op re-push (~10 min of quota). The checkpoint is instead exported to the dataset karthikeyanv2k/p4-craft-ckpts (lm126m_craft/ckpt.pt + both rng files + manifest.json), and the read session asserts in-kernel that the mounted ckpt.pt sha256 equals the exported e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729 before anything is scored.",
+      "what_this_means": "The craft model at the registered step count EXISTS and is unchanged by this amendment; only the read remains, and it runs in a short session against the same bytes session 2 produced.",
+      "does_not_change": "Every registered number, threshold, seed and artefact."
+    }
+  ]
+}

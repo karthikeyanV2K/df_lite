@@ -1,0 +1,29 @@
+{
+  "31415": {
+    "status": "valid",
+    "void": false,
+    "screened": true,
+    "observe1_k8_exact": 1.0,
+    "quality_covariate": 1.0,
+    "threshold": 0.92,
+    "device": "kaggle T4 (read device)"
+  },
+  "27182": {
+    "status": "valid",
+    "void": false,
+    "screened": true,
+    "observe1_k8_exact": 0.922,
+    "quality_covariate": 0.922,
+    "threshold": 0.92,
+    "device": "kaggle T4 (read device)"
+  },
+  "16180": {
+    "status": "valid",
+    "void": false,
+    "screened": true,
+    "observe1_k8_exact": 1.0,
+    "quality_covariate": 1.0,
+    "threshold": 0.92,
+    "device": "kaggle T4 (read device)"
+  }
+}

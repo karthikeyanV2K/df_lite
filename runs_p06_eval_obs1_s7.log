@@ -1,0 +1,20 @@
+
+=== obs1_s7 === X:\Ai\df_lite\kaggle\out_s7\dflite\runs\observe1_xfer_s7\ckpt.pt step=8000
+  k0           exact 0.0000
+  k1           exact 0.6900
+  k2           exact 0.9100
+  k3           exact 0.9533
+  k5           exact 0.9967
+  k8           exact 0.9967
+  strat_c0     exact 0.9800
+  strat_c1     exact 0.9500
+  strat_c2     exact 0.9733
+  strat_c3     exact 0.9600
+  base6        exact 0.9967
+  base7        exact 0.9900
+  base12       exact 0.9400
+  base16       exact 0.8900
+  ctl_wrong    exact 0.9967
+  ctl_capped   exact 0.9967
+
+wrote X:\Ai\df_lite\runs\p06_eval\obs1_s7.json

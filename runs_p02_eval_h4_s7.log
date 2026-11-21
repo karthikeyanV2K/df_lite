@@ -1,0 +1,12 @@
+
+=== h4_s7 === X:\Ai\df_lite\runs\h4_cpt_s7\ckpt.pt step=3000
+  k0         exact 0.0000  fmt 0.434  by_c2 {'0': {'n': 267, 'exact': 0.0}, '1': {'n': 182, 'exact': 0.0}, '2': {'n': 48, 'exact': 0.0}, '3': {'n': 3, 'exact': 0.0}}
+  k1         exact 0.0020  fmt 0.230  by_c2 {'0': {'n': 260, 'exact': 0.0038}, '1': {'n': 182, 'exact': 0.0}, '2': {'n': 54, 'exact': 0.0}, '3': {'n': 4, 'exact': 0.0}}
+  k2         exact 0.0000  fmt 0.262  by_c2 {'0': {'n': 265, 'exact': 0.0}, '1': {'n': 182, 'exact': 0.0}, '2': {'n': 52, 'exact': 0.0}, '3': {'n': 1, 'exact': 0.0}}
+  k3         exact 0.0000  fmt 0.256  by_c2 {'0': {'n': 266, 'exact': 0.0}, '1': {'n': 184, 'exact': 0.0}, '2': {'n': 46, 'exact': 0.0}, '3': {'n': 4, 'exact': 0.0}}
+  k4         exact 0.0000  fmt 0.268  by_c2 {'0': {'n': 258, 'exact': 0.0}, '1': {'n': 183, 'exact': 0.0}, '2': {'n': 55, 'exact': 0.0}, '3': {'n': 4, 'exact': 0.0}}
+  k5         exact 0.0000  fmt 0.254  by_c2 {'0': {'n': 268, 'exact': 0.0}, '1': {'n': 181, 'exact': 0.0}, '2': {'n': 49, 'exact': 0.0}, '3': {'n': 2, 'exact': 0.0}}
+  k6         exact 0.0000  fmt 0.270  by_c2 {'0': {'n': 267, 'exact': 0.0}, '1': {'n': 175, 'exact': 0.0}, '2': {'n': 53, 'exact': 0.0}, '3': {'n': 5, 'exact': 0.0}}
+  indist     exact 0.0000  fmt 0.296  by_c2 {'0': {'n': 285, 'exact': 0.0}, '1': {'n': 163, 'exact': 0.0}, '2': {'n': 44, 'exact': 0.0}, '3': {'n': 8, 'exact': 0.0}}
+
+wrote X:\Ai\df_lite\runs\p02_eval\h4_s7.json

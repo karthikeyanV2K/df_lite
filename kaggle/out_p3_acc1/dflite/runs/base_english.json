@@ -1,0 +1,8 @@
+{
+  "base_ckpt": "/kaggle/input/notebooks/karthikeyanv2k/lm44m-relay/relay/base/lm44m_s1_ckpt.pt",
+  "step": 45000,
+  "english_val_loss": 3.533969962596893,
+  "val_batches": 20,
+  "seed": 12345,
+  "val_bin": "/kaggle/input/notebooks/karthikeyanv2k/lm44m-relay/relay/pretrain_data/val.bin"
+}

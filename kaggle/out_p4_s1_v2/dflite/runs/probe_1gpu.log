@@ -1,0 +1,19 @@
+rank=0 world=1 device=cuda params=125,854,464 vocab=16384
+train=2,000,000,000 tokens  val=5,000,000 tokens
+tokenizer sha256 26b1f9c67e08... recorded in checkpoints
+initial val_loss 9.8642
+Traceback (most recent call last):
+  File "/kaggle/working/dflite/train/pretrain.py", line 351, in <module>
+    main()
+    ~~~~^^
+  File "/kaggle/working/dflite/train/pretrain.py", line 305, in main
+    _, loss = model(x, y)
+              ~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/kaggle/working/dflite/model/gpt.py", line 204, in forward
+    lg = self.lm_head(flat_x[i:i + chunk]).float()
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 128.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 134.81 MiB is free. Including non-PyTorch memory, this process has 14.43 GiB memory in use. Of the allocated memory 14.24 GiB is allocated by PyTorch, and 55.75 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

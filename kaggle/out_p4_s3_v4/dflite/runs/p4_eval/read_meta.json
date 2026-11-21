@@ -1,0 +1,9 @@
+{
+  "read": true,
+  "step": 45000,
+  "newline_predictions": 0,
+  "predictions": 3200,
+  "newline_rate": 0.0,
+  "v4_pass": true,
+  "v1_pass": true
+}

@@ -1,0 +1,13 @@
+{
+ "id": "karthikeyanv2k/p4-craft-s3-read",
+ "title": "P4 craft s3 read",
+ "code_file": "p4_craft.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "kernel_sources": [],
+ "dataset_sources": [],
+ "notes": "CANCEL placeholder: cancels the version that started without its kernel source. Not a read session."
+}

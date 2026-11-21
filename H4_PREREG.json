@@ -1,0 +1,135 @@
+{
+  "experiment": "H4 - offline prior expansion + deployment-time selection",
+  "written": "2026-11-14",
+  "status": "pre-registered before data generation and before any CPT run",
+  "hypothesis": "Offline CPT on 3-operand addition with at most 1 chained carry adds the 3-operand transformation to the prior. At deployment, 6 demos select that transformation for the held-out 3-carry composition with zero weight updates.",
+  "target": {
+    "task": "3-digit, 3-operand addition in base B: AAA+BBB+CCC=DDDD",
+    "train_composition": "at most 1 chained carry, bases 3-16 (base 2 excluded: three 3-digit base-2 operands overflow a 4-digit answer)",
+    "test_composition": "all 3 columns carry, base 10",
+    "why_outside_prior": "The base checkpoint was meta-trained on 2-operand addition only. The 3-operand operation is new; the 3-carry composition is absent from the CPT distribution. Three operands also introduce carry values of 2, which the 2-operand prior never produced.",
+    "context_limit": "A 3-digit 3-operand demo is 17 chars. 6 demos + query = 115 chars, inside the 128-token block. 7 demos = 132 chars, outside. k is therefore capped at 6."
+  },
+  "arms": [
+    {
+      "id": "base_k6",
+      "model": "frozen pre-CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "correct",
+      "queries": "3-carry",
+      "expected": "<= 0.20 (task outside prior)"
+    },
+    {
+      "id": "cpt_k0",
+      "model": "CPT checkpoint",
+      "demos": 0,
+      "demo_answers": "none",
+      "queries": "3-carry",
+      "expected": "<= 0.20 (bare 3-operand prompt is OOD)"
+    },
+    {
+      "id": "cpt_k6",
+      "model": "CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "correct",
+      "queries": "3-carry",
+      "expected": ">= 0.80"
+    },
+    {
+      "id": "cpt_k6_wrong",
+      "model": "CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "wrong",
+      "queries": "3-carry",
+      "expected": "within 10 points of cpt_k6 (selection ignores answers)"
+    },
+    {
+      "id": "cpt_k6_capped",
+      "model": "CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "correct",
+      "queries": "3-carry",
+      "demo_carries": "<= 1",
+      "expected": "reported, no gate (does the composition need to be shown?)"
+    },
+    {
+      "id": "cpt_indist",
+      "model": "CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "correct",
+      "queries": "<= 1 carry",
+      "expected": ">= 0.80 (CPT learned the task)"
+    },
+    {
+      "id": "cpt_2op_retention",
+      "model": "CPT checkpoint",
+      "demos": 8,
+      "demo_answers": "correct",
+      "queries": "2-operand, 3-carry base 10",
+      "expected": ">= 0.80 (replay preserved the old skill)"
+    }
+  ],
+  "controls": {
+    "base_model": "The same 3-carry 3-operand test on the frozen pre-CPT checkpoint. This is the control that decides whether CPT added the skill.",
+    "wrong_answers": "Demo answers replaced by (a+b+c+1) mod base^4. If selection, wrong answers do not hurt. If they collapse, the demos are teaching.",
+    "capped_demos": "Demos contain at most 1 carry. If the result survives, the composition transfers from the 2-operand prior; if it collapses, the demos must demonstrate the composition.",
+    "zeros": "All-zero demos. Bounds the residual default, as in OBSERVE-1.",
+    "in_distribution": "3-operand queries with <= 1 carry. Confirms the CPT learned the task at all.",
+    "retention": "Original OBSERVE-1 2-operand 3-carry test. Confirms replay preserved the old skill."
+  },
+  "matching": {
+    "params": "identical checkpoint; CPT does not add parameters",
+    "tokens": "fixed 3000 steps x batch 128 x block 128 for every seed",
+    "data_order": "same CPT seed and same replay order for every arm",
+    "lr_schedule": "AdamW, lr 5e-4, cosine to 0, 100 warmup, clip 1.0, identical for every seed",
+    "replay": "75% original OBSERVE-1 train.jsonl, 25% 3-operand CPT rows"
+  },
+  "amendment": {
+    "date": "2026-11-14",
+    "reason": "The original budget (2000 steps, lr 1e-4, 50% replay, batch 32) did not learn the task: h4_val 0.04 after 1000 steps, and a 2k-row overfit at lr 1e-4 reached only 0.034 on the 5k val. A one-row control at lr 1e-3 reached loss 0.0000 / exact 1.000, proving the CPT loop and loss mask are correct. A 2k-row 3-digit overfit at lr 1e-3 reached train 1.000 and 5k-val 0.756, so the operation is representable and learnable. A full-data pilot at lr 5e-4, 75% replay, batch 128, 3000 steps reached h4_val 0.845 and hard retention 1.000. The budget is frozen at the pilot values. No held-out test condition was evaluated during the pilot.",
+    "frozen_config": {
+      "steps": 3000,
+      "batch_size": 128,
+      "lr": 0.0005,
+      "replay_frac": 0.75,
+      "warmup": 100,
+      "grad_clip": 1.0,
+      "optimizer": "AdamW",
+      "schedule": "cosine to 0"
+    },
+    "pilot_checkpoint": "runs/h4_cpt_pilot5e4/ckpt.pt",
+    "seed_1337_note": "The seed-1337 arm is the pilot checkpoint, copied to runs/h4_cpt_s1337; save_every differs but does not affect training."
+  },
+  "primary_metric": "exact string match on the full 4-digit answer",
+  "secondary_metrics": [
+    "per-carry accuracy (0,1,2,3)",
+    "per-base accuracy",
+    "demo-content sensitivity (correct vs wrong vs capped vs zeros)",
+    "2-operand retention",
+    "train/val loss of the CPT task"
+  ],
+  "seeds": [1337, 2024, 7],
+  "stopping_rule": "Fixed 3000 CPT steps (amended after the pilot; see amendment). No early stopping on the held-out composition. The test composition was not evaluated until the CPT budget was frozen and all seeds were trained.",
+  "gates": {
+    "growth": "cpt_k6 >= 0.80",
+    "no_bare_shortcut": "cpt_k0 <= 0.20",
+    "outside_prior": "base_k6 <= 0.20 and cpt_k6 - base_k6 >= 0.60",
+    "selection_not_teaching": "abs(cpt_k6_wrong - cpt_k6) <= 0.10",
+    "learned_task": "cpt_indist >= 0.80",
+    "retention": "cpt_2op_retention >= 0.80",
+    "replication": "all gates hold on >= 2 of 3 seeds; report every seed"
+  },
+  "falsification": {
+    "target_was_in_prior": "base_k6 >= 0.50 - H4 target is invalid, choose a harder composition",
+    "cpt_did_not_take": "cpt_indist < 0.80 - increase CPT budget or fix the data, do not read the test",
+    "teaching_not_selection": "cpt_k6_wrong <= cpt_k6 - 0.20 - the demos are teaching, contradicting the selection claim",
+    "forgetting": "cpt_2op_retention < 0.80 - the CPT destroyed the old skill; replay mix is wrong",
+    "no_growth": "cpt_k6 < 0.50 with cpt_indist >= 0.80 - the composition did not transfer; the prior expansion was too narrow"
+  },
+  "artifacts": {
+    "data": "data/h4_xfer",
+    "cpt_checkpoints": "runs/h4_cpt_s{seed}/ckpt.pt",
+    "results": "runs/h4_results.json",
+    "data_audit": "runs/h4_data_audit.json"
+  }
+}

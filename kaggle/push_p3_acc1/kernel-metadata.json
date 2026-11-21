@@ -1,0 +1,17 @@
+{
+ "id": "family-acc1/p3-arms-acc1",
+ "title": "P3 arms acc1",
+ "code_file": "p3_arms.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "kernel_sources": [
+  "karthikeyanv2k/lm44m-relay"
+ ],
+ "dataset_sources": [
+  "karthikeyanv2k/p3-common"
+ ],
+ "notes": "Phase 3 arms (acc1): d1@777002, d0@777002. P3_PREREG.json A3; inputs layout=relay; read in-session after training."
+}

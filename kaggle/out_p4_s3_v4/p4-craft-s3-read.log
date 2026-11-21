@@ -1,0 +1,202 @@
+[{"stream_name":"stderr","time":7.095405303,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":7.095448685,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":8.010429844,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.010463287,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.010469531,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.010474267,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.642684705,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.642715811,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.642720478,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.64272417,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":16.248611145,"data":"P4 KERNEL START session=s3 kernel=karthikeyanv2k/p4-craft-s3-read at 2026-11-20T08:02:30Z\n"}
+,{"stream_name":"stdout","time":16.248648535,"data":"torch 2.11.0+cu130 cuda True devices 2\n"}
+,{"stream_name":"stdout","time":16.248652335,"data":"  gpu 0: Tesla T4  15.6 GB\n"}
+,{"stream_name":"stdout","time":16.248655287,"data":"  gpu 1: Tesla T4  15.6 GB\n"}
+,{"stream_name":"stdout","time":16.248657799,"data":"CUDA_VISIBLE_DEVICES= None\n"}
+,{"stream_name":"stdout","time":16.275030841,"data":"Writing /kaggle/working/dflite/model/gpt.py\n"}
+,{"stream_name":"stdout","time":16.306663852,"data":"Writing /kaggle/working/dflite/train/pretrain.py\n"}
+,{"stream_name":"stdout","time":16.336478701,"data":"Writing /kaggle/working/dflite/train/cpt_bpe.py\n"}
+,{"stream_name":"stdout","time":16.35888885,"data":"Writing /kaggle/working/dflite/train/ckpt_utils.py\n"}
+,{"stream_name":"stdout","time":16.380378709,"data":"Writing /kaggle/working/dflite/eval/batchgen.py\n"}
+,{"stream_name":"stdout","time":16.406870241,"data":"Writing /kaggle/working/dflite/eval/p3_eval.py\n"}
+,{"stream_name":"stdout","time":16.429549492,"data":"Writing /kaggle/working/dflite/eval/sample_text.py\n"}
+,{"stream_name":"stdout","time":16.474674859,"data":"mounts:\n"}
+,{"stream_name":"stdout","time":16.474694188,"data":"  /kaggle/input/datasets\n"}
+,{"stream_name":"stdout","time":16.474698535,"data":"  /kaggle/input/notebooks\n"}
+,{"stream_name":"stdout","time":16.474702425,"data":"  /kaggle/input/p4-craft-ckpts\n"}
+,{"stream_name":"stdout","time":18.707191541,"data":"corpus tokenizer: [PosixPath('/kaggle/input/notebooks/karthikeyanv2k/lm44m-pretrain-data/pretrain_data/tokenizer.json')]\n"}
+,{"stream_name":"stdout","time":18.707219533,"data":"44M base ckpt  : [PosixPath('/kaggle/input/notebooks/karthikeyanv2k/lm44m-s2/dflite/runs/lm44m_s1/ckpt.pt')]\n"}
+,{"stream_name":"stdout","time":18.707225491,"data":"resume ckpt    : [PosixPath('/kaggle/input/p4-craft-ckpts/craft_ckpt.pt')]\n"}
+,{"stream_name":"stdout","time":18.707229584,"data":"tokenizer repaired -\u003e /kaggle/working/dflite/pretrain_data/tokenizer.json 465222 bytes\n"}
+,{"stream_name":"stdout","time":18.707245707,"data":"  pretrain_data/tokenizer.json       465,222  26b1f9c67e083780...  OK\n"}
+,{"stream_name":"stdout","time":39.939997711,"data":"  pretrain_data/train.bin      4,000,000,000  a57430fcd7dea76b...  OK\n"}
+,{"stream_name":"stdout","time":40.172319606,"data":"  pretrain_data/val.bin           10,000,000  85f414dda723777c...  OK\n"}
+,{"stream_name":"stdout","time":40.241838889,"data":"  pretrain_data/meta.json                299  3c904cf9d1811fbe...  OK\n"}
+,{"stream_name":"stdout","time":43.428182916,"data":"  base/lm44m_s1_ckpt.pt          524,777,857  55b1755614509ee2...  OK\n"}
+,{"stream_name":"stdout","time":43.628253102,"data":"INPUT OK (5 files, 25s)\n"}
+,{"stream_name":"stdout","time":43.628288047,"data":"RESUME INPUT: /kaggle/input/p4-craft-ckpts\n"}
+,{"stream_name":"stdout","time":45.011671982,"data":"READ SET OK (17/17 sha256 identical)\n"}
+,{"stream_name":"stdout","time":45.157228389,"data":"PROBE NOT ON MOUNT; gate already passed on the fresh start: {\"reused\": false, \"reason\": \"no probe.json in the mounted session output; the gate ran on the fresh-start session only\", \"gate_session\": \"karthikeyanv2k/p4-craft-s1 (fresh start)\"}\n"}
+,{"stream_name":"stdout","time":45.157258978,"data":"PROBE GATE PASS (gate reused)\n"}
+,{"stream_name":"stdout","time":54.562934787,"data":"RESUMING from step 45000 via /kaggle/input/p4-craft-ckpts\n"}
+,{"stream_name":"stdout","time":54.562979981,"data":"NO TRAINING: checkpoint already at step 45000 \u003e= 45000; going straight to the read\n"}
+,{"stream_name":"stdout","time":54.808320785,"data":"SESSION END step=45000/45000 val_loss=3.294689345359802 wall_min=0.0\n"}
+,{"stream_name":"stdout","time":62.520707105,"data":"HARMONIZED VAL LOSS {\n"}
+,{"stream_name":"stdout","time":62.520740445,"data":"  \"estimator\": \"train.cpt_bpe.english_val_loss: 20 single 1024-token val.bin windows, seed 12345, CE only, no z-loss\",\n"}
+,{"stream_name":"stdout","time":62.520746983,"data":"  \"craft\": {\n"}
+,{"stream_name":"stdout","time":62.520752384,"data":"    \"ckpt\": \"/kaggle/working/dflite/runs/lm126m_craft/ckpt.pt\",\n"}
+,{"stream_name":"stdout","time":62.520782955,"data":"    \"step\": 45000,\n"}
+,{"stream_name":"stdout","time":62.520803021,"data":"    \"val_loss\": 3.2786880135536194\n"}
+,{"stream_name":"stdout","time":62.520809881,"data":"  },\n"}
+,{"stream_name":"stdout","time":62.520815647,"data":"  \"base\": {\n"}
+,{"stream_name":"stdout","time":62.520821663,"data":"    \"ckpt\": \"/kaggle/input/notebooks/karthikeyanv2k/lm44m-s2/dflite/runs/lm44m_s1/ckpt.pt\",\n"}
+,{"stream_name":"stdout","time":62.520827136,"data":"    \"step\": 45000,\n"}
+,{"stream_name":"stdout","time":62.520832541,"data":"    \"val_loss\": 3.533969962596893\n"}
+,{"stream_name":"stdout","time":62.520837469,"data":"  },\n"}
+,{"stream_name":"stdout","time":62.520855921,"data":"  \"delta_craft_minus_base\": -0.25528194904327384,\n"}
+,{"stream_name":"stdout","time":62.520861194,"data":"  \"v1_threshold\": {\n"}
+,{"stream_name":"stdout","time":62.520866008,"data":"    \"craft_max\": 3.35,\n"}
+,{"stream_name":"stdout","time":62.52087103,"data":"    \"delta_max\": -0.15\n"}
+,{"stream_name":"stdout","time":62.520883944,"data":"  },\n"}
+,{"stream_name":"stdout","time":62.520888831,"data":"  \"v1_pass\": true\n"}
+,{"stream_name":"stdout","time":62.520893691,"data":"}\n"}
+,{"stream_name":"stdout","time":62.520898817,"data":"+ /usr/bin/python3 eval/sample_text.py --ckpt /kaggle/working/dflite/runs/lm126m_craft/ckpt.pt --tokenizer /kaggle/working/dflite/pretrain_data/tokenizer.json --out /kaggle/working/dflite/runs/p4_eval/samples.json --max_new 200 --seed 777123 --device cuda\n"}
+,{"stream_name":"stdout","time":198.096967812,"data":"wrote /kaggle/working/dflite/runs/p4_eval/samples.json: 20 greedy + 20 temp-1.0 completions, 200 tokens each\n"}
+,{"stream_name":"stdout","time":198.097004814,"data":"  ['The history of the Roman Empire begins'] -\u003e ' twenty years after the death of the emperor.\\n- The Roman legends\\n|B. Ecclesiastical History :\\nThe Romans occupied the point where the Roman'\n"}
+,{"stream_name":"stdout","time":198.097011786,"data":"  ['In a small village by the sea,'] -\u003e 'Adelil was the daughter of a small Christian family of M.H., who had her first wife from a site Musinga Peak by a Hacienda Trang.\\nAdelil was'\n"}
+,{"stream_name":"stdout","time":198.097016744,"data":"  ['The scientist looked at the data and sai'] -\u003e '\"This one was multi-dimensional, it turned out to be a real big hoot. We just started. We got over $40 million of equipment from orbiters, f'\n"}
+,{"stream_name":"stdout","time":198.303657508,"data":"wrote /kaggle/working/dflite/runs/p4_eval/samples.json: 20 greedy + 20 temp-1.0 completions, 200 tokens each\n"}
+,{"stream_name":"stdout","time":198.303687412,"data":"  ['The history of the Roman Empire begins'] -\u003e ' twenty years after the death of the emperor.\\n- The Roman legends\\n|B. Ecclesiastical History :\\nThe Romans occupied the point where the Roman'\n"}
+,{"stream_name":"stdout","time":198.303694549,"data":"  ['In a small village by the sea,'] -\u003e 'Adelil was the daughter of a small Christian family of M.H., who had her first wife from a site Musinga Peak by a Hacienda Trang.\\nAdelil was'\n"}
+,{"stream_name":"stdout","time":198.303700226,"data":"  ['The scientist looked at the data and sai'] -\u003e '\"This one was multi-dimensional, it turned out to be a real big hoot. We just started. We got over $40 million of equipment from orbiters, f'\n"}
+,{"stream_name":"stdout","time":200.767636022,"data":"+ /usr/bin/python3 eval/p3_eval.py --ckpts craft=/kaggle/working/dflite/runs/lm126m_craft/ckpt.pt base=/kaggle/input/notebooks/karthikeyanv2k/lm44m-s2/dflite/runs/lm44m_s1/ckpt.pt --data data/p3_common --tokenizer /kaggle/working/dflite/pretrain_data/tokenizer.json --limit 100 --batch_size 16 --max_new 40 --stop_all_newlines --device cuda --out /kaggle/working/dflite/runs/p4_eval/reversal_read.json\n"}
+,{"stream_name":"stdout","time":202.50689434,"data":"device=cuda tokenizer=/kaggle/working/dflite/pretrain_data/tokenizer.json vocab=16384 stop_id=1 stop_tokens=218\n"}
+,{"stream_name":"stdout","time":202.508142277,"data":"== craft ==\n"}
+,{"stream_name":"stdout","time":202.709180744,"data":"device=cuda tokenizer=/kaggle/working/dflite/pretrain_data/tokenizer.json vocab=16384 stop_id=1 stop_tokens=218\n"}
+,{"stream_name":"stdout","time":202.709218229,"data":"== craft ==\n"}
+,{"stream_name":"stdout","time":437.868211818,"data":"  test_D_len2          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.868270259,"data":"  test_D_len3          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.868276635,"data":"  test_D_len4          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.868281262,"data":"  test_D_len5          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.868285284,"data":"  test_D_len6          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.868289113,"data":"  test_D_len7          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.868293031,"data":"  test_D_len8          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.8682971,"data":"  test_ID_len2         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.868301267,"data":"  test_ID_len3         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.868319126,"data":"  test_ID_len4         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.868322795,"data":"  test_ID_len5         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.868326305,"data":"  test_ID_len6         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.868329677,"data":"  test_ID_len7         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.86833282,"data":"  test_ID_len8         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":437.868335964,"data":"  test_ctrl_copy       exact 0.0000 (0/100)  reversed 0.000\n"}
+,{"stream_name":"stdout","time":437.868339231,"data":"  test_ctrl_sort       exact 0.0100 (1/100)  reversed 0.000\n"}
+,{"stream_name":"stdout","time":437.868342553,"data":"== base ==\n"}
+,{"stream_name":"stdout","time":438.081927336,"data":"  test_D_len2          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081950975,"data":"  test_D_len3          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081955738,"data":"  test_D_len4          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081959449,"data":"  test_D_len5          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081963161,"data":"  test_D_len6          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081966842,"data":"  test_D_len7          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081970602,"data":"  test_D_len8          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081974252,"data":"  test_ID_len2         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081977954,"data":"  test_ID_len3         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081982235,"data":"  test_ID_len4         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081986812,"data":"  test_ID_len5         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081991048,"data":"  test_ID_len6         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081994785,"data":"  test_ID_len7         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.081998563,"data":"  test_ID_len8         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":438.082002303,"data":"  test_ctrl_copy       exact 0.0000 (0/100)  reversed 0.000\n"}
+,{"stream_name":"stdout","time":438.082006026,"data":"  test_ctrl_sort       exact 0.0100 (1/100)  reversed 0.000\n"}
+,{"stream_name":"stdout","time":438.082009996,"data":"== base ==\n"}
+,{"stream_name":"stdout","time":534.22155945,"data":"  test_D_len2          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.221603264,"data":"  test_D_len3          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.221609115,"data":"  test_D_len4          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.221613708,"data":"  test_D_len5          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.221618332,"data":"  test_D_len6          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.221623251,"data":"  test_D_len7          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.221627548,"data":"  test_D_len8          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.22163193,"data":"  test_ID_len2         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.221636522,"data":"  test_ID_len3         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.221640926,"data":"  test_ID_len4         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.22164543,"data":"  test_ID_len5         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.221663174,"data":"  test_ID_len6         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.221666865,"data":"  test_ID_len7         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.221670365,"data":"  test_ID_len8         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.221673778,"data":"  test_ctrl_copy       exact 0.0100 (1/100)  reversed 0.000\n"}
+,{"stream_name":"stdout","time":534.221677316,"data":"  test_ctrl_sort       exact 0.0000 (0/100)  reversed 0.000\n"}
+,{"stream_name":"stdout","time":534.226906567,"data":"wrote /kaggle/working/dflite/runs/p4_eval/reversal_read.json\n"}
+,{"stream_name":"stdout","time":534.432241409,"data":"  test_D_len2          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432293252,"data":"  test_D_len3          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432299587,"data":"  test_D_len4          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432304277,"data":"  test_D_len5          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432308237,"data":"  test_D_len6          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432311964,"data":"  test_D_len7          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432315681,"data":"  test_D_len8          exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432319411,"data":"  test_ID_len2         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432323092,"data":"  test_ID_len3         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432326965,"data":"  test_ID_len4         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432330661,"data":"  test_ID_len5         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432334374,"data":"  test_ID_len6         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432337984,"data":"  test_ID_len7         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432341692,"data":"  test_ID_len8         exact 0.0000 (0/100)\n"}
+,{"stream_name":"stdout","time":534.432345348,"data":"  test_ctrl_copy       exact 0.0100 (1/100)  reversed 0.000\n"}
+,{"stream_name":"stdout","time":534.432349339,"data":"  test_ctrl_sort       exact 0.0000 (0/100)  reversed 0.000\n"}
+,{"stream_name":"stdout","time":534.432355214,"data":"wrote /kaggle/working/dflite/runs/p4_eval/reversal_read.json\n"}
+,{"stream_name":"stdout","time":534.76803147,"data":"READ META {\n"}
+,{"stream_name":"stdout","time":534.76805973,"data":"  \"read\": true,\n"}
+,{"stream_name":"stdout","time":534.768064856,"data":"  \"step\": 45000,\n"}
+,{"stream_name":"stdout","time":534.768068581,"data":"  \"newline_predictions\": 0,\n"}
+,{"stream_name":"stdout","time":534.768072397,"data":"  \"predictions\": 3200,\n"}
+,{"stream_name":"stdout","time":534.768075986,"data":"  \"newline_rate\": 0.0,\n"}
+,{"stream_name":"stdout","time":534.768079783,"data":"  \"v4_pass\": true,\n"}
+,{"stream_name":"stdout","time":534.768083535,"data":"  \"v1_pass\": true\n"}
+,{"stream_name":"stdout","time":534.768087064,"data":"}\n"}
+,{"stream_name":"stdout","time":539.077073728,"data":"  runs/lm126m_craft/ckpt.pt                         1,510,374,085  e6d9fd6077297de5...\n"}
+,{"stream_name":"stdout","time":539.077103366,"data":"  runs/lm126m_craft/rng_rank0.pt                            6,839  4a0f21905772e2fd...\n"}
+,{"stream_name":"stdout","time":539.077108942,"data":"  runs/lm126m_craft/rng_rank1.pt                            6,839  75346be799e37406...\n"}
+,{"stream_name":"stdout","time":539.077113208,"data":"  runs/p4_eval/read_meta.json                                 147  4e5fd5618401f50d...\n"}
+,{"stream_name":"stdout","time":539.077129025,"data":"  runs/p4_eval/reversal_read.json                         333,770  7e27134b89584891...\n"}
+,{"stream_name":"stdout","time":539.077133399,"data":"  runs/p4_eval/samples.json                                39,760  517cc6601c18f2d7...\n"}
+,{"stream_name":"stdout","time":539.077137507,"data":"  runs/p4_eval/val_loss.json                                  559  a61b059345b820a8...\n"}
+,{"stream_name":"stdout","time":539.077143291,"data":"{\n"}
+,{"stream_name":"stdout","time":539.077146726,"data":"  \"session\": \"s3\",\n"}
+,{"stream_name":"stdout","time":539.077150844,"data":"  \"kernel\": \"karthikeyanv2k/p4-craft-s3-read\",\n"}
+,{"stream_name":"stdout","time":539.07715686,"data":"  \"started_at\": \"2026-11-20T08:02:30Z\",\n"}
+,{"stream_name":"stdout","time":539.07716085,"data":"  \"finished_at\": \"2026-11-20T08:11:13Z\",\n"}
+,{"stream_name":"stdout","time":539.077164823,"data":"  \"target_steps\": 45000,\n"}
+,{"stream_name":"stdout","time":539.077169002,"data":"  \"final_step\": 45000,\n"}
+,{"stream_name":"stdout","time":539.077173044,"data":"  \"complete\": true,\n"}
+,{"stream_name":"stdout","time":539.07717732,"data":"  \"resumed_from\": {\n"}
+,{"stream_name":"stdout","time":539.077181793,"data":"    \"from\": \"/kaggle/input/p4-craft-ckpts\",\n"}
+,{"stream_name":"stdout","time":539.077185823,"data":"    \"step\": 45000,\n"}
+,{"stream_name":"stdout","time":539.077189863,"data":"    \"final_val_loss\": 3.294689345359802,\n"}
+,{"stream_name":"stdout","time":539.077194283,"data":"    \"bytes\": 1510374085,\n"}
+,{"stream_name":"stdout","time":539.077198061,"data":"    \"sha256\": \"e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729\",\n"}
+,{"stream_name":"stdout","time":539.077202652,"data":"    \"tokenizer_sha256\": \"26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727\"\n"}
+,{"stream_name":"stdout","time":539.077206944,"data":"  },\n"}
+,{"stream_name":"stdout","time":539.077210588,"data":"  \"probe\": {\n"}
+,{"stream_name":"stdout","time":539.077214434,"data":"    \"reused\": false,\n"}
+,{"stream_name":"stdout","time":539.077218724,"data":"    \"reason\": \"no probe.json in the mounted session output; the gate ran on the fresh-start session only\",\n"}
+,{"stream_name":"stdout","time":539.077224289,"data":"    \"gate_session\": \"karthikeyanv2k/p4-craft-s1 (fresh start)\"\n"}
+,{"stream_name":"stdout","time":539.077228853,"data":"  },\n"}
+,{"stream_name":"stdout","time":539.077232988,"data":"  \"read\": {\n"}
+,{"stream_name":"stdout","time":539.077236821,"data":"    \"read\": true,\n"}
+,{"stream_name":"stdout","time":539.077241214,"data":"    \"step\": 45000,\n"}
+,{"stream_name":"stdout","time":539.077245693,"data":"    \"newline_predictions\": 0,\n"}
+,{"stream_name":"stdout","time":539.0772497,"data":"    \"predictions\": 3200,\n"}
+,{"stream_name":"stdout","time":539.077253691,"data":"    \"newline_rate\": 0.0,\n"}
+,{"stream_name":"stdout","time":539.077258079,"data":"    \"v4_pass\": true,\n"}
+,{"stream_name":"stdout","time":539.077262384,"data":"    \"v1_pass\": true\n"}
+,{"stream_name":"stdout","time":539.0772661,"data":"  },\n"}
+,{"stream_name":"stdout","time":539.077269658,"data":"  \"next\": \"none: schedule complete, run the analysis locally\"\n"}
+,{"stream_name":"stdout","time":539.077273726,"data":"}\n"}
+,{"stream_name":"stdout","time":539.077277366,"data":"P4 SESSION COMPLETE\n"}
+,{"stream_name":"stderr","time":542.602175571,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":542.602226583,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":542.777633636,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":542.777660312,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":543.629584198,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":543.725143193,"data":"[NbConvertApp] Writing 142006 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":546.381609384,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":547.221451096,"data":"[NbConvertApp] Writing 745950 bytes to __results__.html\n"}
+]

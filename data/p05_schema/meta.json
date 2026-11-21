@@ -1,0 +1,61 @@
+{
+  "purpose": "P0.5 battery rows (eval only, no training)",
+  "test_base": 10,
+  "width": 3,
+  "k_demos": 6,
+  "n_test": 600,
+  "seed": 20261118,
+  "audit": {
+    "seed": 20261118,
+    "n_per_set": 600,
+    "k": 6,
+    "policy_cap": {
+      "test_h5": 2,
+      "test_h6": 3
+    },
+    "n_known_triples_checked": 609454,
+    "overlap": {
+      "test_h5": 0,
+      "test_h6": 0
+    },
+    "carry_histogram": {
+      "test_h5": {
+        "0": 16,
+        "1": 123,
+        "2": 461,
+        "3": 0
+      },
+      "test_h6": {
+        "0": 7,
+        "1": 70,
+        "2": 212,
+        "3": 311
+      }
+    },
+    "demo_carry_histogram": {
+      "test_h5": {
+        "0": 79,
+        "1": 703,
+        "2": 2818,
+        "3": 0
+      },
+      "test_h6": {
+        "0": 37,
+        "1": 322,
+        "2": 1226,
+        "3": 2015
+      }
+    },
+    "max_prompt_len": 114,
+    "checks": {
+      "base10": true,
+      "k6_demos": true,
+      "policy_cap": true,
+      "demo_cap": true,
+      "answer_roundtrip": true,
+      "context_fits": true,
+      "no_known_overlap": true
+    },
+    "PASS": true
+  }
+}

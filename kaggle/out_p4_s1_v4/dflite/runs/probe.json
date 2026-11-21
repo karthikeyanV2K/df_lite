@@ -1,0 +1,28 @@
+{
+  "single_gpu_tok_s": 10797,
+  "ddp2_tok_s": 19698,
+  "ddp_speedup": 1.8243956654626285,
+  "single_gpu_wall_s": 207.84054732322693,
+  "ddp2_wall_s": 222.56429982185364,
+  "single_gpu_tok_s_all": [
+    9426,
+    11345,
+    11151,
+    10983,
+    10797,
+    10676
+  ],
+  "ddp2_tok_s_all": [
+    17520,
+    20010,
+    19733,
+    19186,
+    19720,
+    19698
+  ],
+  "projected_total_gpu_h": 28.2035807357769,
+  "target_steps": 61035,
+  "ceiling_gpu_h": 22.0,
+  "need_speedup": 1.6,
+  "verdict": "FAIL"
+}

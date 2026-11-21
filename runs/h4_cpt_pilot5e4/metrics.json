@@ -1,0 +1,51 @@
+[
+  {
+    "step": 0,
+    "train_loss": 1.4269767999649048,
+    "lr": 5e-06,
+    "h4_val_exact": 0.015,
+    "replay_val_exact": 0.965
+  },
+  {
+    "step": 500,
+    "train_loss": 0.1665922999382019,
+    "lr": 0.0004768938549177393,
+    "h4_val_exact": 0.255,
+    "replay_val_exact": 0.945
+  },
+  {
+    "step": 1000,
+    "train_loss": 0.125300794839859,
+    "lr": 0.0003902967663405956,
+    "h4_val_exact": 0.485,
+    "replay_val_exact": 0.945
+  },
+  {
+    "step": 1500,
+    "train_loss": 0.061058927327394485,
+    "lr": 0.0002635347271463544,
+    "h4_val_exact": 0.595,
+    "replay_val_exact": 0.95
+  },
+  {
+    "step": 2000,
+    "train_loss": 0.04818832874298096,
+    "lr": 0.0001328978898250525,
+    "h4_val_exact": 0.745,
+    "replay_val_exact": 0.97
+  },
+  {
+    "step": 2500,
+    "train_loss": 0.055659424513578415,
+    "lr": 3.578570595810274e-05,
+    "h4_val_exact": 0.825,
+    "replay_val_exact": 0.975
+  },
+  {
+    "step": 2999,
+    "train_loss": 0.03958434611558914,
+    "lr": 1.4669446249393481e-10,
+    "h4_val_exact": 0.845,
+    "replay_val_exact": 0.98
+  }
+]

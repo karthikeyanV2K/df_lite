@@ -1,0 +1,21 @@
+
+=== h5_s1337 (h5) === X:\Ai\df_lite\runs\h5_cpt_s1337\ckpt.pt step=5000
+  demo_correct     exact 0.9483
+  ans_p1           exact 0.9483
+  ans_m1           exact 0.9483
+  ans_p7           exact 0.9467
+  ans_m7           exact 0.9450
+  ans_p50          exact 0.9517
+  ans_random       exact 0.9250
+  ans_shuffled     exact 0.9450
+  ans_zeros        exact 0.0550
+  sch_ans_w3       exact 0.7750
+  sch_ans_w5       exact 0.0483
+  sch_no_equals    exact 0.0067
+  sch_arity2       exact 0.0117
+  sch_arity2_w5    exact 0.9067
+  sch_scramble_lhs exact 0.9533
+  sch_lead_zero    exact 0.0000
+  base9_demos      exact 0.3150
+
+wrote X:\Ai\df_lite\runs\p05_eval\h5_s1337.json

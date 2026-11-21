@@ -1,0 +1,199 @@
+# P6 runbook - running the training-side counterfactual on Kaggle
+
+Everything needed is in the repo. The one thing that cannot be done from this
+machine is the push itself: there is no Kaggle CLI and no `kaggle.json` here,
+so the session has to be launched from an account that has one. That is also
+the project's requirement - *any* Kaggle account with a GPU should be able to
+run this, without the author's account.
+
+**Read `P6_PREREG.json` first** (with amendments A1 and A2). The thresholds,
+the arms, the metric and the interpretation table are all fixed there, and
+they are fixed BEFORE any arm is trained. Do not change them after the first
+arm's `result.json` exists.
+
+## 0. What the session does
+
+Four fine-tune arms from the same craft checkpoint, then one registered read:
+
+| arm | lambda | k | role |
+|---|---|---|---|
+| A0 | 0 | 8 | control - identical code path, penalty off |
+| A1 | 16 | 8 | primary treatment (registered) |
+| A2 | 64 | 8 | high dose - the dose at which the local flip simulation says the argmax can change at a majority of the loop's copy positions |
+| A3 | 64 | 16 | surgical at that pressure (fires on 0.37% of natural positions instead of 1.59%) |
+
+Each arm: 2,000 optimizer steps x 32,768 tokens = 65,536,000 tokens, LR 6e-5
+(50-step warmup, cosine to a 0.1x floor), batch 8 x accum 2 per GPU, 2x T4
+DDP. Same data windows in the same order for every arm (seed 424243 + rank,
+fresh stream, and the validation loop no longer touches that stream). The only
+difference between arms is the penalty term.
+
+Cost: ~51 min of training per arm at the craft run's measured 21,270 tok/s;
+~4 h wall-clock for all four plus the read. The session trains A0 and A1
+first, so the confirmatory pair is complete after ~2 h even if the rest is cut.
+
+## 0b. What the loop-pressure measurement says (read this before pushing)
+
+`scripts/loop_pressure.py` (CPU, 0 GPU-h, on the existing craft checkpoint)
+measured the copy pressure **in the model's own output** - the place the
+failure actually lives - rather than in natural text, where the ladder was
+originally calibrated:
+
+- the copy is the argmax at **100.0%** of the loop's copy positions (natural
+  text: 94.2%), with p(target) median **0.953** (natural text: 0.836);
+- the exact local flip simulation (shift the copy's logit to p*=1/(1+lambda),
+  leave every other logit alone) says the argmax can change at **0.9%** of
+  those positions at lambda=4, **20.2%** at lambda=16, **52.4%** at
+  lambda=64, **77.3%** at lambda=256.
+
+Two consequences, both registered in `P6_PREREG.json` (amendment A4):
+
+1. **The pre-registered expectation is that A1 (lambda=16) FAILS G1.** It can
+   flip the argmax at only ~20% of the loop's copy positions. The informative
+   cell is A2 or A3 (lambda=64). A failure at A1 is therefore a measurement,
+   not a puzzle.
+2. **The ladder now straddles the window that matters** - "too weak to move
+   the argmax" on one side, "strong enough to erase the copy capability" on
+   the other (at lambda=64 the penalty owns ~72.5% of the gradient norm at
+   copy positions, and the equilibrium p* falls to 0.015). That window is
+   what the experiment exists to measure.
+
+## 1. Push
+
+```powershell
+cd X:\Ai\df_lite
+python scripts\build_p6_kernel.py          # regenerates kaggle/push_p6/
+python scripts\p6_push_check.py            # PROVES the notebook == the registration
+pip install kaggle                          # if needed
+# ~/.kaggle/kaggle.json with your username + key
+kaggle kernels push -p kaggle\push_p6
+```
+
+`scripts/p6_push_check.py` must pass before the push. It verifies that every
+source embedded in the notebook is byte-identical to the repo file, that every
+hash pinned in `P6_PREREG.json` (amendment A3, the live block) matches the
+repo, that the arms, the lambda ladder, k, the schedule, the seeds and the
+read flags in the notebook equal the registration, and that the kernel
+metadata declares the GPU and the two dataset sources. It exits non-zero on
+any mismatch. Do not push if it fails.
+
+`kaggle/push_p6/kernel-metadata.json` already declares the two dataset
+sources it needs:
+
+- `karthikeyanv2k/lm44m-pretrain-data` - the corpus (train.bin, val.bin, tokenizer)
+- `karthikeyanv2k/p4-craft-ckpts` - the craft checkpoint (sha-verified in-kernel)
+
+If your account cannot mount the author's datasets, edit `kernel-metadata.json`
+to point at your own copies of those two datasets, or upload the craft
+checkpoint to your own dataset - the notebook asserts the checkpoint's sha256
+is `e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729`
+before it trains anything, and refuses to run otherwise.
+
+**Before you push, read the notebook.** It is 28 cells and every one of them
+is readable. Cells 1-3 verify the inputs and run the trainer's selftest; if
+the selftest fails the session stops before any GPU time is spent on training.
+
+## 2. Watch it
+
+```powershell
+kaggle kernels status karthikeyanv2k/p6-ul
+kaggle kernels output karthikeyanv2k/p6-ul -p kaggle\out_p6
+```
+
+The output contains:
+
+- `runs/p6/A*/result.json`, `metrics.jsonl`, `ckpt.pt` - one directory per arm
+- `runs/p6/A*_rank{0,1}.log` - both ranks' training logs
+- `runs/p6/generation.json` - the generation read with the paired bootstrap and
+  the exact McNemar test against the control A0
+- `runs/p6/p5_<arm>.json` - the circuit read per arm (byte-identical to P5's)
+- `runs/p6/copy_pressure_<arm>.json` - the mechanism probe (gate G5)
+- `runs/p6/repeat_prevalence.json` - the corpus repeat rate inside the session
+- `runs/p6/artefact_manifest.json`, `runs/p6/SESSION_STATE.json`
+
+## 3. Read the result locally (0 GPU-h)
+
+```powershell
+cd X:\Ai\df_lite
+python scripts\p6_report.py --runs kaggle\out_p6\dflite\runs\p6 --out P6_RESULT.md
+```
+
+That script renders the gate table from the JSONs and applies the
+interpretation table registered in `P6_PREREG.json`. It does not decide
+anything: a gate that fails is printed as FAIL.
+
+Before trusting it, run its selftest (it is the reason the report path is
+known to work):
+
+```powershell
+python scripts\p6_report_selftest.py
+```
+
+It builds synthetic session artefacts and checks that all four registered
+G1 x G3 outcomes produce the four registered conclusions, that the G5 note
+appears exactly when it should, that a drifting control fails G4 without
+voiding A1-vs-A0, that an arm truncated below the registered 2,000 steps fails
+G0, and that the copy-position rate is measured against the per-rank position
+count. Eight scenarios, a second, no checkpoint touched.
+
+To re-read a checkpoint on the laptop instead (CPU, 0 GPU-h, but slow - the
+P5 read is ~15 min per checkpoint at 8 threads and ~45 min at 2):
+
+```powershell
+python eval\p5_induction.py --ckpt kaggle\out_p6\dflite\runs\p6\A1\ckpt.pt `
+    --label A1 --out runs\p6\p5_A1.json `
+    --val_bin kaggle\out_data\pretrain_data\val.bin `
+    --n_seq 128 --L 64 --batch 16 --seed 50505 --eval_seed 12345 `
+    --val_batches 20 --topk 3
+```
+
+## 4. The local dry run that already passed
+
+The whole training path was smoke-tested on the laptop CPU against the real
+corpus and the real checkpoint (3 steps, batch 1) before any GPU spend. It
+found and fixed three real bugs: the copy mask was one position short (built
+from `x` instead of the full window), the loss accumulators were Python floats
+(which silently detached the graph), and the z-loss accumulator had the same
+problem. The trainer's `--selftest` is the registered implementation gate and
+must pass in the Kaggle session too.
+
+A fourth and fifth defect were found by reading rather than by a failing
+test, and are recorded in amendment A3: the validation loop drew its windows
+from the TRAINING rng (so an early-truncated arm would have trained on
+different windows than its peers), and the control arm skipped the mask
+construction entirely (so the registration's claim that A0 and A1 share a
+code path was not literally true, and the control's log carried no
+copy-position rate). Both are fixed; the arms' code paths are now identical
+and the training stream is provably independent of the evaluation schedule.
+
+## 4b. Devices and wall-clock
+
+- The generation read and the mechanism probe run on the **GPU** (fp32, no
+  autocast). The circuit read (`eval/p5_induction.py`) is CPU-only by
+  construction - it has no device switch and must stay byte-identical - and
+  the five circuit reads run in **parallel**, because five sequential CPU
+  reads would burn ~75 minutes of the session's wall-clock quota (Kaggle
+  bills the session, not the GPU) where parallel takes ~20.
+- Every checkpoint inside a comparison is read on the same device in the same
+  session, and the craft baseline is re-measured there, so each comparison is
+  internally consistent by construction.
+- A laptop re-read of the same checkpoint is a re-measurement, not the primary
+  record: CPU and GPU kernels differ, so a near-tie in the logits can in
+  principle resolve differently. Any such difference is reported as such.
+
+## 5. What is NOT in this experiment, on purpose
+
+- **No self-generated training data.** This is now the most important omission.
+  The loop lives in the model's own generation distribution, and the penalty
+  only ever sees natural text, where long repeats are 1.59% of positions. A
+  route that trains on the model's own looping outputs would target the
+  failure directly; it needs generation at scale on the GPU and is a
+  separate, separately registered experiment. The loop-pressure measurement
+  says this is the route to take if the penalty fails.
+- **No decoder-side changes to the model.** `model/gpt.py` is untouched. The
+  trainer re-implements the forward from the same submodules and proves
+  equality (`--selftest`: CE agreement 0.0, logits agreement 0.0).
+- **No new seeds, no new thresholds, no re-selection.** The arms, the metric,
+  the prompts and the seeds are in the prereg; the interpretations are
+  pre-registered for all four outcomes of G1 x G3, and the lambda ladder was
+  fixed (with its amendment) before any arm existed.

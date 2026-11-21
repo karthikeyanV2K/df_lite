@@ -1,0 +1,71 @@
+[{"stream_name":"stderr","time":7.4364309760000005,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":7.436481752,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":8.442607116,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.442636735,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.4426428,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.442647772,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.098582037,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.098612679,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.098618427,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.098622732,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":17.339378426,"data":"P4 KERNEL START session=s3 kernel=karthikeyanv2k/p4-craft-s3-read at 2026-11-20T07:12:33Z\n"}
+,{"stream_name":"stdout","time":17.339406538,"data":"torch 2.11.0+cu130 cuda True devices 2\n"}
+,{"stream_name":"stdout","time":17.339411611,"data":"  gpu 0: Tesla T4  15.6 GB\n"}
+,{"stream_name":"stdout","time":17.339415473,"data":"  gpu 1: Tesla T4  15.6 GB\n"}
+,{"stream_name":"stdout","time":17.339419532,"data":"CUDA_VISIBLE_DEVICES= None\n"}
+,{"stream_name":"stdout","time":17.364113699,"data":"Writing /kaggle/working/dflite/model/gpt.py\n"}
+,{"stream_name":"stdout","time":17.394577551,"data":"Writing /kaggle/working/dflite/train/pretrain.py\n"}
+,{"stream_name":"stdout","time":17.423870077,"data":"Writing /kaggle/working/dflite/train/cpt_bpe.py\n"}
+,{"stream_name":"stdout","time":17.445372657,"data":"Writing /kaggle/working/dflite/train/ckpt_utils.py\n"}
+,{"stream_name":"stdout","time":17.465876674,"data":"Writing /kaggle/working/dflite/eval/batchgen.py\n"}
+,{"stream_name":"stdout","time":17.48851045,"data":"Writing /kaggle/working/dflite/eval/p3_eval.py\n"}
+,{"stream_name":"stdout","time":17.510895134,"data":"Writing /kaggle/working/dflite/eval/sample_text.py\n"}
+,{"stream_name":"stdout","time":17.56395367,"data":"mounts:\n"}
+,{"stream_name":"stdout","time":17.563973119,"data":"  /kaggle/input/datasets\n"}
+,{"stream_name":"stdout","time":17.563994677,"data":"  /kaggle/input/notebooks\n"}
+,{"stream_name":"stdout","time":17.563999465,"data":"  /kaggle/input/p4-craft-ckpts\n"}
+,{"stream_name":"stdout","time":19.790084163,"data":"corpus tokenizer: [PosixPath('/kaggle/input/notebooks/karthikeyanv2k/lm44m-pretrain-data/pretrain_data/tokenizer.json')]\n"}
+,{"stream_name":"stdout","time":19.790116376,"data":"44M base ckpt  : [PosixPath('/kaggle/input/notebooks/karthikeyanv2k/lm44m-s2/dflite/runs/lm44m_s1/ckpt.pt')]\n"}
+,{"stream_name":"stdout","time":19.790121253,"data":"resume ckpt    : [PosixPath('/kaggle/input/p4-craft-ckpts/craft_ckpt.pt')]\n"}
+,{"stream_name":"stdout","time":19.790130946,"data":"tokenizer repaired -\u003e /kaggle/working/dflite/pretrain_data/tokenizer.json 465222 bytes\n"}
+,{"stream_name":"stdout","time":19.790160949,"data":"  pretrain_data/tokenizer.json       465,222  26b1f9c67e083780...  OK\n"}
+,{"stream_name":"stdout","time":39.464585584,"data":"  pretrain_data/train.bin      4,000,000,000  a57430fcd7dea76b...  OK\n"}
+,{"stream_name":"stdout","time":39.689669424,"data":"  pretrain_data/val.bin           10,000,000  85f414dda723777c...  OK\n"}
+,{"stream_name":"stdout","time":39.769978678,"data":"  pretrain_data/meta.json                299  3c904cf9d1811fbe...  OK\n"}
+,{"stream_name":"stdout","time":43.033381309,"data":"  base/lm44m_s1_ckpt.pt          524,777,857  55b1755614509ee2...  OK\n"}
+,{"stream_name":"stdout","time":43.233286094,"data":"INPUT OK (5 files, 23s)\n"}
+,{"stream_name":"stdout","time":43.233317898,"data":"RESUME INPUT: /kaggle/input/p4-craft-ckpts\n"}
+,{"stream_name":"stdout","time":44.609193624,"data":"READ SET OK (17/17 sha256 identical)\n"}
+,{"stream_name":"stdout","time":44.741569249,"data":"PROBE NOT ON MOUNT; gate already passed on the fresh start: {\"reused\": false, \"reason\": \"no probe.json in the mounted session output; the gate ran on the fresh-start session only\", \"gate_session\": \"karthikeyanv2k/p4-craft-s1 (fresh start)\"}\n"}
+,{"stream_name":"stderr","time":47.71218771,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":47.712771319,"data":"  File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":47.712786045,"data":"    import sys;import papermill as pm;pm.execute_notebook(\"__notebook__.ipynb\",\"__notebook__.ipynb\",progress_bar=False,log_output=True,stdout_file=sys.stdout,stderr_file=sys.stderr,allow_errors=False,timeout=43200)\n"}
+,{"stream_name":"stderr","time":47.712796557,"data":"                                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":47.712801617,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 131, in execute_notebook\n"}
+,{"stream_name":"stderr","time":47.712807129,"data":"    raise_for_execution_errors(nb, output_path)\n"}
+,{"stream_name":"stderr","time":47.712812049,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":47.71281627,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 251, in raise_for_execution_errors\n"}
+,{"stream_name":"stderr","time":47.712820747,"data":"    raise error\n"}
+,{"stream_name":"stderr","time":47.712843072,"data":"papermill.exceptions.PapermillExecutionError: \n"}
+,{"stream_name":"stderr","time":47.712849077,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":47.712853845,"data":"Exception encountered at \"In [10]\":\n"}
+,{"stream_name":"stderr","time":47.712858982,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":47.71286333,"data":"KeyError                                  Traceback (most recent call last)\n"}
+,{"stream_name":"stderr","time":47.712867606,"data":"/tmp/ipykernel_23/2821706483.py in \u003ccell line: 0\u003e()\n"}
+,{"stream_name":"stderr","time":47.712872095,"data":"    145 for d in ('runs/probe_1gpu', 'runs/probe_2gpu'):\n"}
+,{"stream_name":"stderr","time":47.712876370000004,"data":"    146     shutil.rmtree(ROOT / d, ignore_errors=True)\n"}
+,{"stream_name":"stderr","time":47.712880621,"data":"--\u003e 147 if probe['verdict'] != 'PASS':\n"}
+,{"stream_name":"stderr","time":47.712890459,"data":"    148     raise SystemExit(\n"}
+,{"stream_name":"stderr","time":47.712901349,"data":"    149         'PROBE_GATE_FAILED: ddp_speedup=%.2fx (need \u003e=1.60x), projected=%.1f h '\n"}
+,{"stream_name":"stderr","time":47.712904038,"data":"\n"}
+,{"stream_name":"stderr","time":47.712906209,"data":"KeyError: 'verdict'\n"}
+,{"stream_name":"stderr","time":47.712908428,"data":"\n"}
+,{"stream_name":"stderr","time":49.878325166,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":49.878352479,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":50.031062655,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":50.031086614,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":50.775540371,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":50.860441521,"data":"[NbConvertApp] Writing 135104 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":53.325646017,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":54.104203453,"data":"[NbConvertApp] Writing 740795 bytes to __results__.html\n"}
+]

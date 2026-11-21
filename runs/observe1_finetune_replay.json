@@ -1,0 +1,30 @@
+[
+  {
+    "k": 0,
+    "steps": 0,
+    "test_exact": 0.0,
+    "val_exact": 1.0,
+    "seconds": 25.1
+  },
+  {
+    "k": 10,
+    "steps": 300,
+    "test_exact": 0.0033333333333333335,
+    "val_exact": 1.0,
+    "seconds": 97.9
+  },
+  {
+    "k": 100,
+    "steps": 300,
+    "test_exact": 0.023333333333333334,
+    "val_exact": 1.0,
+    "seconds": 39.1
+  },
+  {
+    "k": 1000,
+    "steps": 300,
+    "test_exact": 0.0033333333333333335,
+    "val_exact": 1.0,
+    "seconds": 31.6
+  }
+]

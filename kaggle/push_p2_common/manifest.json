@@ -1,0 +1,28 @@
+{
+  "files": {
+    "meta.json": "a0399602a77d82904950612413809dca048ec7da416971baca4e02b8d520a66c",
+    "test_indist.jsonl": "0e173fd28a2e3b8c2c76744483af477b401f4f5c54aeea4c913a3e24220a3234",
+    "test_k0.jsonl": "e5f17bd6050ad84049defca7e2984eaecee437b82583f8e1feb3a6297f6a20fa",
+    "test_k1.jsonl": "a21244d6bea082a3f383bea7fc5492ff3f5772967e1faba6dc4752d6bdcaee2c",
+    "test_k2.jsonl": "0609c4c857416066c0a14e518be334cee2051529a5d833ac5d769bbc4671e34f",
+    "test_k3.jsonl": "a67681c4e13ece794dd2d807e7b4b262c8e7ce090c730741552b2be936098e3e",
+    "test_k4.jsonl": "68c337ad10942dc9957ee988c22e5d48a97621d38f4a74f5456a608c64961c55",
+    "test_k5.jsonl": "fd3d0d0c73862305d13702a6e290fcada891712276dbecab2c7f1135049b8543",
+    "test_k6.jsonl": "820f3fd5ce8e60b7e4cc52588265f3dd3f01ee14af4f86caefb41394cde0e016"
+  },
+  "sources": {
+    "meta.json": "meta.json",
+    "test_indist.jsonl": "test_indist/test.jsonl",
+    "test_k0.jsonl": "test_k0/test.jsonl",
+    "test_k1.jsonl": "test_k1/test.jsonl",
+    "test_k2.jsonl": "test_k2/test.jsonl",
+    "test_k3.jsonl": "test_k3/test.jsonl",
+    "test_k4.jsonl": "test_k4/test.jsonl",
+    "test_k5.jsonl": "test_k5/test.jsonl",
+    "test_k6.jsonl": "test_k6/test.jsonl"
+  },
+  "test_seed": 20261202,
+  "n_test": 2000,
+  "audit_PASS": true,
+  "note": "sha256 of every file of the frozen Phase-2 read set; the read kernel verifies these before scoring. `files` maps the flat dataset names to their hashes; `sources` maps them back to the original <cell>/test.jsonl layout."
+}

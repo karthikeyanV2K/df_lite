@@ -1,0 +1,15 @@
+{
+ "id": "family-acc1/attach-test",
+ "title": "Attach test",
+ "code_file": "attach_test.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "kernel_sources": [
+  "karthikeyanv2k/lm44m-pretrain-data",
+  "karthikeyanv2k/lm44m-s2"
+ ],
+ "notes": "Read-only test: can this account attach the main account's two Phase-3 input kernels? No GPU, --no-run."
+}

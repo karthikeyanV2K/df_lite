@@ -1,0 +1,129 @@
+{
+  "experiment": "P0.5c - headroom-controlled geometry re-run",
+  "written": "2026-11-16",
+  "status": "pre-registered before any P0.5c row was generated and before any checkpoint was scored on any P0.5c condition",
+  "kind": "eval-only; no training, no new checkpoints",
+  "parent": "P0.5b (P05B_RESULT.md) showed answer-field width is real, dose-like and seed-split at k <= 3, but its decisive cell (ans_w6 at k = 6) was void: a 126-token prompt against a 128-token block, leaving exactly 2 generation slots, with all six checkpoints emitting exactly 2 characters. It also found that P0.5's sch_lead_zero was a 132-token prompt against the same block, invalidating P0.5's most dramatic geometry number. P0.5c re-runs the two affected questions with >= 16 tokens of generation headroom in every cell.",
+  "questions": [
+    "Q1 (P0.5 restoration): does sch_lead_zero's one-character collapse reproduce at k = 5 with 16 slots of headroom, or was it the context cap?",
+    "Q2 (P0.5b completion): does ans_w6 degrade before the context ceiling, and at what k?",
+    "Q3 (boundary): is h5.1337's +60.0 pp ans_w5 k = 6 jump present one demo earlier (k = 5), where the answer starts at token 102 rather than 120?"
+  ],
+  "design": {
+    "checkpoints": ["h5_cpt_s1337", "h5_cpt_s2024", "h5_cpt_s7", "h6_cpt_s1337", "h6_cpt_s2024", "h6_cpt_s7"],
+    "families": {
+      "h5": "query and all demos drawn with <= 2 carried columns (H5 policy)",
+      "h6": "query and all demos drawn naturally (uniform triples, <= 3 carries)"
+    },
+    "rows": {
+      "generator": "data/gen_p05c.py",
+      "seed": 20261120,
+      "n_per_cell": 600,
+      "ks": [4, 5],
+      "width": 3,
+      "base": 10,
+      "freshness": "zero exact (a,b,c,base) overlap against all six CPT train+val sets, every p02_common split, both P0.5 row sets, and all eight P0.5b row sets (which are themselves disjoint)"
+    },
+    "cells": {
+      "k4:base": {"prompt_tokens": 80, "headroom": 48},
+      "k4:ans_w6": {"prompt_tokens": 88, "headroom": 40},
+      "k5:base": {"prompt_tokens": 97, "headroom": 31},
+      "k5:ans_w5": {"prompt_tokens": 102, "headroom": 26},
+      "k5:ans_w6": {"prompt_tokens": 107, "headroom": 21},
+      "k5:lead_zero": {"prompt_tokens": 112, "headroom": 16}
+    },
+    "conditions": {
+      "base": "the row's own prompt: demo lines 16 chars, '=' at index 11, answer 4 chars, no leading zeros",
+      "ans_w5": "demo answer rendered as one leading '0' + 4 digits (line 17, '=' at 11); values unchanged",
+      "ans_w6": "demo answer rendered as two leading '0' + 4 digits (line 18, '=' at 11); values unchanged",
+      "lead_zero": "demo operand fields rendered at width 4 with a leading '0' (values unchanged); demo answer unchanged at 4 digits; line 19, '=' at index 14. This is P0.5's exact sch_lead_zero construction. The query line is untouched in every condition."
+    },
+    "generation": "greedy, up to 6 new characters, stop at newline or at the block boundary; 6 checkpoints x 6 cells x 600 rows = 21,600 generations",
+    "cost_estimate": "~17 min GPU, $0"
+  },
+  "manipulation_checks": {
+    "M1_ceiling": "same-k base exact match >= 0.50 in every cell (6 checkpoints x 2 ks). Reported with every base value.",
+    "M2_query_preserved": "the query line of every prompt must be byte-identical to its base prompt; 600/600 in every cell.",
+    "M3_geometry": "programmatic assert on every rendered demo line: base (len 16, '=' 11), ans_w5 (17, 11), ans_w6 (18, 11), lead_zero (19, 14). 600/600 in every cell.",
+    "M4_headroom": "prompt_tokens + 4 <= 128 in every cell, i.e. headroom >= 16. This is the check P0.5b added post hoc; here it is registered before the read and must PASS for the battery to be scorable."
+  },
+  "registered_predictions": [
+    {
+      "id": "P1",
+      "question": "Q1",
+      "claim": "The one-character collapse of sch_lead_zero does not reproduce with headroom.",
+      "statistic": "k5:lead_zero, fraction of outputs of length 1, per checkpoint",
+      "criterion": "1-char fraction < 0.10 on >= 5 of 6 checkpoints",
+      "rationale": "P0.5b's ans_w6 k = 6 collapse was exactly the remaining headroom; P0.5's lead_zero had -4 tokens of headroom. If the collapse is a cap artifact, it should vanish at 16 slots. If it persists, the 19-character demo line itself carries a length decision and P0.5's claim is restored."
+    },
+    {
+      "id": "P2",
+      "question": "Q2",
+      "claim": "ans_w6 at k = 5 emits full-length outputs: the k = 6 two-character collapse was the cap.",
+      "statistic": "k5:ans_w6, fraction of outputs that are 4 characters",
+      "criterion": "4-char fraction >= 0.90 on >= 5 of 6 checkpoints",
+      "rationale": "At k <= 3 the same condition emitted 4-char outputs 0.958-0.998 of the time. A k = 5 collapse at 21 slots would be a different phenomenon and would falsify the boundary reading."
+    },
+    {
+      "id": "P3",
+      "question": "Q2",
+      "claim": "The width dose-order survives at k = 5: two leading zeros are at least as damaging as one.",
+      "statistic": "|delta ans_w6| - |delta ans_w5| at k = 5, delta vs the same-k base",
+      "criterion": "|delta_w6| >= |delta_w5| on >= 3 of the 4 template-locked checkpoints",
+      "rationale": "This is P0.5b's P1 re-run at a valid k. P0.5b measured the ordering on 3/3 checkpoints with headroom (the fourth was at floor under ans_w5) and the gap was 19.2-67.2 pp."
+    },
+    {
+      "id": "P4",
+      "question": "Q3",
+      "claim": "h5.1337's k = 6 ans_w5 jump is the context boundary, not accumulation.",
+      "statistic": "h5_s1337 conditional penalty at k5:ans_w5 (1 - retention on rows correct under k5:base); and its growth k5 - k1, with the k1 value taken from P0.5b (same checkpoint, same condition, same policy)",
+      "criterion": "k5 conditional penalty <= 0.757 (at least 20.0 pp below the k6 value of 0.957) AND growth k5 - k1 <= 0.40 (vs +0.60 at k6)",
+      "rationale": "At k = 5 the answer starts at token 102, inside the training maximum (answer start 114). If the jump is a boundary effect it should not appear; if it does, the boundary explanation is wrong and the damage is cumulative in k."
+    },
+    {
+      "id": "P5",
+      "question": "Q1/Q2",
+      "claim": "The two solution types persist at k = 5.",
+      "statistic": "delta ans_w5 at k = 5, absolute value",
+      "criterion": "seed 7 <= 10.0 pp on both checkpoints AND >= 20.0 pp on >= 3 of the 4 template-locked checkpoints",
+      "rationale": "P0.5b found seed 7 at <= 3.8 pp where 1337/2024 lost 38-87 at k <= 3. If k = 5 changes the split, the 'two solution types' reading is k-dependent."
+    }
+  ],
+  "statistics": {
+    "accuracy": "exact match, 4-character string equality; binomial 95% CI per cell",
+    "paired_tests": "McNemar exact (two-sided) against the same-k base on the same rows, for every non-base cell",
+    "conditional_penalty": "1 - (exact-match rate on rows the checkpoint gets right under the same-k base); reported for ans_w5 and ans_w6, with binomial CI on the retention denominator",
+    "reporting": "every cell x checkpoint value is reported; no cell is dropped after the read",
+    "count_rules": "P1, P2, P3 and P5 use the stated n/6 or n/4 counts; P4 is a single-checkpoint prediction and is reported as pass/fail with both numbers"
+  },
+  "falsification": {
+    "P1_fails": "lead_zero at k = 5 still emits 1 character at a rate >= 0.10 on >= 2 checkpoints -> the collapse is a property of the 19-char line, not the cap; P0.5's geometry reading is restored and P0.5b's cap reading is wrong for this condition.",
+    "P2_fails": "ans_w6 at k = 5 emits 4-char outputs < 0.90 on >= 2 checkpoints -> there is a pre-cap length cliff; the k = 6 collapse cannot be attributed solely to headroom and the boundary explanation is weakened.",
+    "P3_fails": "|delta_w6| < |delta_w5| on >= 2 of the 4 template-locked checkpoints -> width is not dose-ordered at k = 5; P0.5b's ordering is k-dependent or noise.",
+    "P4_fails": "h5_s1337 k5 penalty > 0.757 or growth > 0.40 -> the k = 6 jump is not a boundary effect; cumulative-k becomes the leading explanation.",
+    "P5_fails": "seed 7 loses > 10 pp on either checkpoint, or fewer than 3 template-locked checkpoints lose >= 20 pp -> the seed split is not stable across k."
+  },
+  "stopping_rule": "single pass, no early stop, no optional cells; all 36 cells (6 checkpoints x 6 cells) are scored and reported",
+  "out_of_scope": [
+    "no training; no checkpoint is modified",
+    "no claim about bases other than 10 or widths other than the ones measured",
+    "no claim about absolute position beyond what k = 4/5 can show; k = 6 remains the boundary point",
+    "the lead_zero condition moves line length, '=' offset and operand width together by construction (it is P0.5's condition, not a single-variable manipulation); P0.5b's ans_w5/ans_w6 are the single-variable width tests"
+  ],
+  "artifacts": {
+    "prereg": "P05C_PREREG.json",
+    "rows": "data/p05c_geom",
+    "generator": "data/gen_p05c.py",
+    "evaluator": "eval/p05c_eval.py",
+    "runner": "scripts/run_p05c_eval.py",
+    "analysis": "scripts/p05c_analyze.py",
+    "result": "P05C_RESULT.md"
+  },
+  "amendments": [],
+  "seed_ledger": {
+    "burned_before": [1337, 7331, 4242, 987654, 121212, 31337, 31338, 20261117, 20261118, 20261119],
+    "reserved_phase1": [911, 5150, 2718],
+    "used_here": [20261120],
+    "note": "20261120 is fresh: it is not in any prior row set or checkpoint seed."
+  }
+}

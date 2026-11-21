@@ -1,0 +1,40 @@
+{
+  "files": {
+    "runs/base_english.json": {
+      "bytes": 290,
+      "sha256": "d1a45dbfb73d2601fe48a075d280ae6acf2b422e5ecbd484830b2c60300c898b"
+    },
+    "runs/p3_d0_cpt_s777001/ckpt.pt": {
+      "bytes": 174922935,
+      "sha256": "a8458a7b91c201cbdb93d2ff81cb62f6bf048160020b06e4c8cb2d833b7997cf"
+    },
+    "runs/p3_d0_cpt_s777001/metrics.json": {
+      "bytes": 2289,
+      "sha256": "4669be720fc69e7cff4bec03d979be0c118eeb1db6d491c5b7362f93d9a9359c"
+    },
+    "runs/p3_d0_s777001.log": {
+      "bytes": 16595,
+      "sha256": "88b4d54e1531149efb5daf36fca2e40268b6517f507a583e4b1ba51af9db2a42"
+    },
+    "runs/p3_d1_cpt_s777001/ckpt.pt": {
+      "bytes": 174922935,
+      "sha256": "ccab9c29337b788136fff9dc18dd631099396aa67b1cc7ba861b4f967dee1c95"
+    },
+    "runs/p3_d1_cpt_s777001/metrics.json": {
+      "bytes": 2289,
+      "sha256": "fde296a1fdc4d10d1f755e71d60cfb6675d45ae813e9a79056cb5d44ce0e4103"
+    },
+    "runs/p3_d1_s777001.log": {
+      "bytes": 16595,
+      "sha256": "171e0ebc99aafcc5650cd79588ee8e0f410a9484b0513e267c0be1ed536cca4c"
+    },
+    "runs/p3_eval/main.json": {
+      "bytes": 2039052,
+      "sha256": "508f8a1504e2d0d1d7a0bebda3fcf5cc50f673c986139889f57d4361a8e348a7"
+    },
+    "runs/run_meta.json": {
+      "bytes": 929,
+      "sha256": "78011e3229a4618a90f2b0cb1cbfb2a35dfa2f077857eef281f4ef009849fc6f"
+    }
+  }
+}

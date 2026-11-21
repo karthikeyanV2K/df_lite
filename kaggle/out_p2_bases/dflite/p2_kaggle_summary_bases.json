@@ -1,0 +1,29 @@
+{
+  "stage": "bases",
+  "seeds": [
+    27182,
+    16180
+  ],
+  "started": "2026-11-17 15:23:25",
+  "gate": "PASS",
+  "screens": {
+    "27182": 0.922,
+    "16180": 1.0
+  },
+  "artifacts": {
+    "base_s27182": "runs/observe1_s27182_12m/ckpt.pt",
+    "base_s16180": "runs/observe1_s16180_12m/ckpt.pt"
+  },
+  "errors": [],
+  "gpus": [
+    "0",
+    "1"
+  ],
+  "all_screens": {
+    "31415": 1.0,
+    "27182": 0.922,
+    "16180": 1.0
+  },
+  "n_valid": 3,
+  "finished": "2026-11-17 16:13:45"
+}

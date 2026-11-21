@@ -1,0 +1,17 @@
+{
+  "id": "karthikeyanv2k/p6-ul",
+  "title": "P6 anti-repetition penalty",
+  "code_file": "p6_ul.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "machine_shape": "NvidiaTeslaT4",
+  "kernel_sources": [],
+  "dataset_sources": [
+    "karthikeyanv2k/lm44m-pretrain-data",
+    "karthikeyanv2k/p4-craft-ckpts"
+  ],
+  "notes": "P6 (P6_PREREG.json + amendment A1): four fine-tune arms from the craft checkpoint, lambda ladder 0/16/4/16 at k=8/16, 2x T4 DDP, 2000 steps x 32768 tokens each, then the registered generation + circuit read."
+}

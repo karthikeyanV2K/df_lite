@@ -1,0 +1,23 @@
+{
+  "ckpt": "kaggle/out_s2/dflite/runs/lm44m_s1/ckpt.pt",
+  "step": 45000,
+  "params": 43724288,
+  "prompt_len": 64,
+  "gen_len": 32,
+  "train": {
+    "n": 100,
+    "token_acc": 0.015625,
+    "exact": 0.0,
+    "ce": 3.7386155676841737,
+    "ppl": 42.039748671986054
+  },
+  "val": {
+    "n": 100,
+    "token_acc": 0.021875,
+    "exact": 0.0,
+    "ce": 3.8035038232803347,
+    "ppl": 44.85808425819285
+  },
+  "gap_token_acc": -0.0062,
+  "verdict": "none"
+}

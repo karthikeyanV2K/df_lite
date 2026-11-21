@@ -1,0 +1,18 @@
+{
+  "vocab_size": 13,
+  "block_size": 15,
+  "splits": {
+    "train": {
+      "n": 20000,
+      "seq_len": 15
+    },
+    "val": {
+      "n": 2000,
+      "seq_len": 15
+    },
+    "test": {
+      "n": 2000,
+      "seq_len": 15
+    }
+  }
+}

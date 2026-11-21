@@ -1,0 +1,116 @@
+{
+  "experiment": "P0.5 - demo schema and answer-perturbation battery",
+  "written": "2026-11-16",
+  "status": "pre-registered before the battery rows were generated and before any condition was scored on any checkpoint",
+  "kind": "eval-only; no training, no new checkpoints, no data used for training",
+  "registration_of_predictions": "This experiment has NO pass/fail gate. It is registered as a descriptive battery with three quantitative predictions inherited from RESEARCH_PLAN.md P0.5 and one dissociation test that P0.5 introduces. Recording the predictions before the read is what makes the curve interpretable.",
+  "motivation": "The record currently says the demo block is a task specification, not content: P0.4 showed demo arithmetic content is worth <=0.002 (the +1 wrong-answer control) while the demo *presence* is worth +0.65. That reading is too broad in one direction and too narrow in the other. (a) The 2026-11-15 review flagged that schema variables (arity, answer width, the '=' character) are load-bearing and that random answers cost ~17 points in an earlier probe - so 'demos never care about content' is false as stated. (b) The +1 control is a single point on a curve that was never traced. P0.5 replaces one control with a response curve over two axes - answer perturbation (arithmetic content) and schema perturbation (format) - and adds a base-switch condition that separates 'base is inferred from demo digit vocabulary' from 'base is bound by the query/prior'. The result either sharpens C1/C4 into a schema-vs-content dissociation or forces their restatement.",
+  "design": {
+    "rows": {
+      "h5_family": "data/p05_schema/test_h5: 600 base-10 rows, query and all 6 demos drawn with <=2 carried columns (H5's in-distribution policy; the natural <=2 marginal, not a stratified fill)",
+      "h6_family": "data/p05_schema/test_h6: 600 base-10 rows, query and all 6 demos drawn naturally (uniform triples, <=3 carries)",
+      "freshness": "fresh seed 20261118; zero exact (a,b,c,base) overlap against the query triples of ALL SIX CPT training sets (train+val) AND against data/p02_common (all k splits). The battery never re-reads a row that any prior test read scored.",
+      "why_family_specific_rows": "H5 at k=6 on all-3-carry rows sits at 0.498-0.778 (P0.2), so its perturbation deltas would be compressed by a low ceiling. Each family is scored on rows from its own in-distribution policy, where its own-policy read is 0.855-0.945, so delta room is comparable across families. All contrasts below are within-family and within-row; no cross-family significance test is registered."
+    },
+    "checkpoints": [
+      "runs/h5_cpt_s{1337,2024,7}/ckpt.pt",
+      "runs/h6_cpt_s{1337,2024,7}/ckpt.pt"
+    ],
+    "protocol": "greedy decode, max 6 new tokens, stop at newline, exact 4-digit string match against the unchanged query answer. The query line is IDENTICAL in every condition; only the demo block is rewritten. Per-row correctness vectors are retained so every condition is paired with demo_correct on the same rows.",
+    "fixed_demos": "All conditions rewrite the row's OWN demo triples in place. The same six demo operands appear in every condition (except the two conditions that must change them by construction: ans_random, base9_demos, and arity2, which drops the third operand). No demo operand is resampled between conditions.",
+    "limit": 600
+  },
+  "conditions": {
+    "baseline": {
+      "demo_correct": "the row's own prompt, untouched"
+    },
+    "answer_ladder": {
+      "ans_p1": "every demo answer replaced by (answer + 1) mod 10^4",
+      "ans_m1": "every demo answer replaced by (answer - 1) mod 10^4",
+      "ans_p7": "every demo answer replaced by (answer + 7) mod 10^4",
+      "ans_m7": "every demo answer replaced by (answer - 7) mod 10^4",
+      "ans_p50": "every demo answer replaced by (answer + 50) mod 10^4",
+      "ans_random": "every demo answer replaced by a uniform random 4-digit base-10 string (same length, same digit vocabulary, unrelated value)",
+      "ans_shuffled": "each demo's answer field replaced by the answer field of the SAME demo position in the NEXT row (cyclic; last row takes row 0). Same format, same marginal answer distribution, wrong instance.",
+      "ans_zeros": "every demo replaced by 000+000+000=0000 (length and separator preserved, arithmetic value destroyed)"
+    },
+    "schema_ladder": {
+      "sch_ans_w3": "demo answers rendered as 3 digits (the leading digit dropped) - answer field one character short",
+      "sch_ans_w5": "demo answers rendered as 5 digits (left-padded with a single 0) - answer field one character long",
+      "sch_no_equals": "the '=' deleted from each demo line (AAA+BBB+CCCDDDD, one character shorter, separator missing)",
+      "sch_arity2": "demo lines rewritten as 2-operand lines AAA+BBB=DDDD for the same first two operands (correct sums) - arity conflict with the 3-operand query; line is 4 characters shorter",
+      "sch_arity2_w5": "the same 2-operand demos with both operands at width 5 (leading zeros), making the demo line exactly baseline length (16 chars) - length-matched arity control",
+      "sch_scramble_lhs": "the three operands of each demo line permuted by a fixed per-line RNG; the answer field is left correct (operand order control, zero content change)",
+      "sch_lead_zero": "each demo operand left-padded by one '0' (width 4); values unchanged, digit vocabulary unchanged - inert length + token-count control in the +3 chars/demo direction"
+    },
+    "base_switch": {
+      "base9_demos": "the demo block rewritten entirely in base 9: fresh operands uniform in [0, 9^3), rendered as 3 base-9 digits with a correct 4-digit base-9 answer; the query stays base 10. Operands must be resampled because base-10 operands do not fit 3 base-9 digits - registered as a whole-block change, not an operands-fixed change. Secondary split: queries whose operand digits contain a '9' (base-9 reading impossible) vs queries that do not."
+    },
+    "n_conditions": 17,
+    "n_generations": "17 conditions x 600 rows x 6 checkpoints = 61,200"
+  },
+  "registered_predictions": {
+    "P1_schema_moves_large": "Each of sch_ans_w3, sch_ans_w5, sch_no_equals, sch_arity2 and base9_demos moves accuracy by MORE than 20 points (absolute, raw) relative to demo_correct, plus sch_arity2_w5 (the length-matched arity control) by more than 20 points, on >= 5 of 6 checkpoints. Source: RESEARCH_PLAN.md P0.5 ('schema variables move accuracy > 20 points').",
+    "P2_small_arithmetic_moves_little": "Each of ans_p1, ans_m1, ans_p7, ans_m7 moves accuracy by LESS than 5 points (absolute) on >= 5 of 6 checkpoints. Source: RESEARCH_PLAN.md P0.5 ('arithmetic perturbation +/-1/+/-7 moves < 5 points').",
+    "P3_random_intermediate": "ans_random moves accuracy by 10-25 points (absolute, downward) on >= 5 of 6 checkpoints. Source: RESEARCH_PLAN.md P0.5 ('random answers move 10-25 points') and the review's earlier ~17-point probe.",
+    "P4_zeros_collapse": "ans_zeros leaves <= 0.25 accuracy on every checkpoint (P0.4 measured 0.06-0.20 on a different family at k6).",
+    "P5_dissociation": "The battery's headline: the MEAN absolute movement over the small-arithmetic conditions (ans_p1/m1/p7/m7) is at least 4x smaller than the mean absolute movement over the registered schema conditions (sch_ans_w3/w5, sch_no_equals, sch_arity2, sch_arity2_w5, base9_demos). This is the sharp form of 'the demo block specifies the task, not the content'.",
+    "P6_length_is_not_the_carrier": "sch_lead_zero reproduces demo_correct within 3 points on >= 5 of 6 checkpoints (an inert +3-chars-per-demo token-count increase moves nothing), AND sch_arity2_w5 recovers at most 10 points relative to sch_arity2 on >= 5 of 6 checkpoints (the arity effect is not a length effect: it survives at exactly baseline line length).",
+    "P7_operand_order_free": "sch_scramble_lhs moves accuracy by less than 10 points on >= 5 of 6 checkpoints (the answer is unchanged and the sum is unchanged).",
+    "P8_base9_vocabulary": "DESCRIPTIVE, no threshold: if base is inferred from demo digit vocabulary, base9_demos should cost far more on queries containing no '9' than on queries containing a '9'. Reported as a stratified split; either direction is recorded, not predicted pass/fail."
+  },
+  "manipulation_checks": {
+    "M1_ceiling": "demo_correct >= 0.80 on every checkpoint. If a checkpoint is below 0.80 the battery is void for that checkpoint (its deltas have no interpretable room), and the family verdict is reported on the remaining checkpoints.",
+    "M2_null_control": "sch_lead_zero vs demo_correct: |delta| <= 0.03 and exact McNemar p > 0.05 on >= 4/6 checkpoints. A failure means token count / line length alone moves the score, and every schema delta in the battery must be read against that floor.",
+    "M3_answer_identity": "in every condition except ans_random, ans_shuffled, ans_zeros, sch_ans_w3 and base9_demos, the query line and the target answer string are byte-identical to the row (checked programmatically and reported as a count)."
+  },
+  "falsification": {
+    "content_is_free_is_false": "if any small-arithmetic condition (ans_p1, ans_m1, ans_p7, ans_m7) moves accuracy by > 10 points on >= 3 checkpoints, the phrase 'demo arithmetic content is ignored' must be retired from SYNTHESIS/AUDIT and replaced by the measured curve.",
+    "schema_is_load_bearing_is_false": "if every registered schema condition moves accuracy by < 10 points on >= 5 checkpoints, the 'schema variables are load-bearing' reading fails and C1/C4 must be restated as content-independent AND format-independent.",
+    "battery_invalid": "if M2 (null control) fails, or if any condition changes the query line or the target answer, the battery is void and no prediction is scored."
+  },
+  "statistics": {
+    "unit": "row (n=600 per family per condition); checkpoint-level means reported as the mean of the six checkpoint values with the per-checkpoint values shown individually",
+    "primary": "raw exact-match accuracy per condition per checkpoint, delta vs demo_correct in percentage points",
+    "secondary": "conditional retention P(correct | baseline correct) per checkpoint; exact two-sided McNemar of each condition vs demo_correct on the same rows",
+    "multiplicity": "descriptive battery, no alpha; McNemar p-values are reported per condition per checkpoint and are not used to declare any condition 'significant' or 'null'. Predictions P1-P7 are scored by the registered count rules, which are stated above in advance.",
+    "reporting": "every condition x checkpoint cell is reported. No condition is dropped. The stratified base9 split is reported in full."
+  },
+  "stopping_rule": "All 17 conditions on all 6 checkpoints in one pass, one read, no re-runs. Any amendment is written into this file before the read.",
+  "amendment": {
+    "written": "2026-11-16, at implementation time, BEFORE any checkpoint was scored on any condition",
+    "reason": "The original sch_pad definition (baseline lines padded to baseline length) is degenerate: it is byte-identical to demo_correct and would test nothing, and sch_arity2_pad would have padded to the very length that sch_pad nominally uses, making the two controls inconsistent.",
+    "change": "sch_pad = baseline demo lines with 4 trailing spaces; sch_arity2_pad = arity2 lines padded with trailing spaces to baseline line length + 4. Both padded conditions now share one target length, so sch_pad isolates length alone and sch_arity2_pad isolates arity at the padded length. P6's thresholds are unchanged."
+  },
+  "amendment_2": {
+    "written": "2026-11-16, after a 20-row smoke run that caught the crash and BEFORE the registered 600-row read",
+    "discovery": "The character vocabulary is exactly 19 symbols: '0123456789ABCDEF' + '+' + '=' + newline. There is NO space and no other inert symbol, so (a) 'missing =' cannot be realized as a space substitution and (b) no padding condition can be built from an inert character. The smoke run scored 20 rows of h5_s1337 on the conditions up to sch_ans_w5; it is not part of and does not inform the registered read (its numbers are not carried into any table).",
+    "change": [
+      "sch_no_equals: realized as DELETION of '=' (demo line becomes AAA+BBB+CCCDDDD, 15 chars). This is the literal 'missing =' condition and is legal in the vocabulary.",
+      "sch_pad -> sch_lead_zero: each demo operand left-padded by one '0' (operands rendered at width 4, answer still width 4). Values are unchanged and the digit vocabulary is unchanged, so this is an inert LENGTH + TOKEN-COUNT control in the +3 chars/demo direction (19-char demo lines).",
+      "sch_arity2_pad -> sch_arity2_w5: 2-operand demos with both operands rendered at width 5 (leading zeros), which makes the demo line EXACTLY baseline length (16 chars): 5+1+5+1+4. This is a length-matched arity control and lets arity be compared at equal line length."
+    ],
+    "effect_on_predictions": "P6 is strengthened, not weakened: it now asks whether an inert token-count increase moves nothing (sch_lead_zero within 3 points) AND whether the arity effect survives at exactly baseline length (sch_arity2_w5 recovers <= 10 points relative to sch_arity2). Condition count stays 17; P1's schema set still includes sch_no_equals and sch_arity2, now joined by sch_arity2_w5 instead of sch_arity2_pad.",
+    "unregistered_smoke_read": "20 rows, h5_s1337, conditions demo_correct..sch_ans_w5 only. Disclosed here; excluded from every table."
+  },
+  "out_of_scope": [
+    "no training, no new checkpoints, no fine-tuning",
+    "no cross-family significance test (different row distributions)",
+    "no claim about why a schema variable matters mechanistically",
+    "no carry-stratified retention battery (that is P0.6)",
+    "no k ladder (P0.4 already measured the binding curve)"
+  ],
+  "artifacts": {
+    "generator": "data/gen_p05_schema.py",
+    "data": "data/p05_schema",
+    "evaluator": "eval/p05_schema_eval.py",
+    "raw_results": "runs/p05_eval/",
+    "analysis": "runs/p05_analysis.json",
+    "result_doc": "P05_RESULT.md"
+  },
+  "seed_ledger": {
+    "used_here": 20261118,
+    "burned_before": [1337, 7331, 4242, 987654, 121212, 31337, 31338, 20261117],
+    "reserved_phase1": [911, 5150, 2718]
+  }
+}

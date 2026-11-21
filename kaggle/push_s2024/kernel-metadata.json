@@ -1,0 +1,16 @@
+{
+  "id": "karthikeyanv2k/observe1-armc-transfer-s2024",
+  "title": "OBSERVE-1 Arm C Transfer s2024",
+  "code_file": "observe1_xfer.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "machine_shape": "",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

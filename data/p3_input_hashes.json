@@ -1,0 +1,32 @@
+{
+  "files": {
+    "pretrain_data/tokenizer.json": {
+      "sha256": "26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727",
+      "bytes": 465222,
+      "note": "the Phase-2 kernel file has decoder=None and sha256 f65cfb08be7dfa89761238c557e071da04e54ef677482a467ef52e4f306fc9eb (952,636 bytes); the registered tokenizer is that same vocab/merges with an empty Sequence decoder, produced deterministically by scripts/fix_tokenizer_decode.py and reproduced in-kernel before training"
+    },
+    "pretrain_data/train.bin": {
+      "sha256": "a57430fcd7dea76b58c0c1b464d319ed39fac3eefc810ad58f6defde92e4e2d3",
+      "bytes": 4000000000
+    },
+    "pretrain_data/val.bin": {
+      "sha256": "85f414dda723777c1c7782ea442ae195c3880ed61770637897fde2b607f25170",
+      "bytes": 10000000
+    },
+    "pretrain_data/meta.json": {
+      "sha256": "3c904cf9d1811fbe501c9cadffd41acdd1f2c45f30f844862c785d294e816707",
+      "bytes": 299
+    },
+    "base/lm44m_s1_ckpt.pt": {
+      "sha256": "55b1755614509ee2fe26a7981d3a6818e9dab5b03ef8e3f970f655c1fb201516",
+      "bytes": 524777857
+    }
+  },
+  "note": "sha256 of every Phase-3 Kaggle input. train.bin/val.bin/meta.json/base ckpt are the Phase-2 kernel outputs as downloaded; tokenizer.json is the decoder-repaired version of the kernel file (scripts/fix_tokenizer_decode.py). Both kernels verify these hashes before training and the relay verifies them before publishing.",
+  "raw_kernel_tokenizer": {
+    "sha256": "f65cfb08be7dfa89761238c557e071da04e54ef677482a467ef52e4f306fc9eb",
+    "bytes": 952636,
+    "path": "kaggle/probe_tok/pretrain_data/tokenizer.json",
+    "note": "decoder=None; decode() joins tokens with spaces, so it must NOT be used on the read path"
+  }
+}

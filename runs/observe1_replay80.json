@@ -1,0 +1,9 @@
+[
+  {
+    "k": 1000,
+    "steps": 900,
+    "test_exact": 0.14,
+    "val_exact": 1.0,
+    "seconds": 52.5
+  }
+]

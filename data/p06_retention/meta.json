@@ -1,0 +1,194 @@
+{
+  "purpose": "P0.6 retention battery rows (eval only)",
+  "test_bases": "cell-specific",
+  "width": 3,
+  "answer_width": 4,
+  "n_per_cell": 300,
+  "seed": 20261121,
+  "audit": {
+    "seed": 20261121,
+    "n_per_cell": 300,
+    "width": 3,
+    "answer_width": 4,
+    "n_known_triples_checked": 791081,
+    "cells": {
+      "k0": {
+        "n": 300,
+        "carry_hist": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 300
+        },
+        "max_prompt": 8
+      },
+      "k1": {
+        "n": 300,
+        "carry_hist": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 300
+        },
+        "max_prompt": 21
+      },
+      "k2": {
+        "n": 300,
+        "carry_hist": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 300
+        },
+        "max_prompt": 34
+      },
+      "k3": {
+        "n": 300,
+        "carry_hist": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 300
+        },
+        "max_prompt": 47
+      },
+      "k5": {
+        "n": 300,
+        "carry_hist": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 300
+        },
+        "max_prompt": 73
+      },
+      "k8": {
+        "n": 300,
+        "carry_hist": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 300
+        },
+        "max_prompt": 112
+      },
+      "strat_c0": {
+        "n": 300,
+        "carry_hist": {
+          "0": 300,
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "max_prompt": 47
+      },
+      "strat_c1": {
+        "n": 300,
+        "carry_hist": {
+          "0": 0,
+          "1": 300,
+          "2": 0,
+          "3": 0
+        },
+        "max_prompt": 47
+      },
+      "strat_c2": {
+        "n": 300,
+        "carry_hist": {
+          "0": 0,
+          "1": 0,
+          "2": 300,
+          "3": 0
+        },
+        "max_prompt": 47
+      },
+      "strat_c3": {
+        "n": 300,
+        "carry_hist": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 300
+        },
+        "max_prompt": 47
+      },
+      "base6": {
+        "n": 300,
+        "carry_hist": {
+          "0": 50,
+          "1": 109,
+          "2": 88,
+          "3": 53
+        },
+        "max_prompt": 47
+      },
+      "base7": {
+        "n": 300,
+        "carry_hist": {
+          "0": 62,
+          "1": 98,
+          "2": 97,
+          "3": 43
+        },
+        "max_prompt": 47
+      },
+      "base12": {
+        "n": 300,
+        "carry_hist": {
+          "0": 43,
+          "1": 130,
+          "2": 95,
+          "3": 32
+        },
+        "max_prompt": 47
+      },
+      "base16": {
+        "n": 300,
+        "carry_hist": {
+          "0": 46,
+          "1": 110,
+          "2": 109,
+          "3": 35
+        },
+        "max_prompt": 47
+      },
+      "ctl_wrong": {
+        "n": 300,
+        "carry_hist": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 300
+        },
+        "max_prompt": 112
+      },
+      "ctl_capped": {
+        "n": 300,
+        "carry_hist": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 300
+        },
+        "max_prompt": 112
+      }
+    },
+    "overlap": 0,
+    "max_prompt_len": 112,
+    "n_unique_query_triples": 4200,
+    "n_rows_total": 4800,
+    "checks": {
+      "answer_roundtrip": true,
+      "no_known_overlap": true,
+      "unique_queries_across_battery": true,
+      "max_prompt_fits": true,
+      "ctl_paired_with_k8": true,
+      "ctl_capped_demo_cap_50": true,
+      "ctl_wrong_demo_values_50": true,
+      "k0_has_no_demos": true,
+      "query_carries_exact": true,
+      "sweep_natural_mix": true
+    },
+    "PASS": true
+  }
+}

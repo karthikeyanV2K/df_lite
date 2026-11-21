@@ -1,0 +1,64 @@
+== 1. collect the 9 checkpoints ==
+  checkpoint manifest: /kaggle/input/p2-seed31415-ckpts/manifest.json
+  base_s31415: base_s31415.pt sha256 eb80b8fe3149139d... OK (step 15000)
+  base_s27182: ckpt.pt sha256 253eb2a32cd7ec24... OK (step 15000)
+  base_s16180: ckpt.pt sha256 2493fb0c5b96aa00... OK (step 15000)
+  p2_h4_cpt_s31415: p2_h4_cpt_s31415.pt sha256 b955de66e243cb24... OK (step 5000)
+  p2_h6_cpt_s31415: p2_h6_cpt_s31415.pt sha256 d03d69d903631825... OK (step 5000)
+  p2_h4_cpt_s27182: ckpt.pt sha256 7d897c15df8627b3... OK (step 5000)
+  p2_h6_cpt_s27182: ckpt.pt sha256 96529a54a91eaeee... OK (step 5000)
+  p2_h4_cpt_s16180: ckpt.pt sha256 9435c172b2df7eb7... OK (step 5000)
+  p2_h6_cpt_s16180: ckpt.pt sha256 1e74a1b27f8e8197... OK (step 5000)
+all 9 checkpoints collected and hash-verified
+
+== 2. verify the frozen read set ==
+  verified meta.json                    sha256 a0399602a77d8290... OK
+  verified test_indist/test.jsonl       sha256 0e173fd28a2e3b8c... OK
+  verified test_k0/test.jsonl           sha256 e5f17bd6050ad840... OK
+  verified test_k1/test.jsonl           sha256 a21244d6bea082a3... OK
+  verified test_k2/test.jsonl           sha256 0609c4c857416066... OK
+  verified test_k3/test.jsonl           sha256 a67681c4e13ece79... OK
+  verified test_k4/test.jsonl           sha256 68c337ad10942dc9... OK
+  verified test_k5/test.jsonl           sha256 fd3d0d0c73862305... OK
+  verified test_k6/test.jsonl           sha256 820f3fd5ce8e60b7... OK
+read set restored and hash-verified (9 files, audit PASS, seed 20261202)
+
+== 3. the shared OBSERVE-1 data ==
++ gen observe1_xfer
+  -> rc=0
+
+== 4. re-screen the bases on this device ==
++ screen base_s31415
+  -> rc=0
+  base_s31415: k8 1.0000 (valid)
++ screen base_s27182
+  -> rc=0
+  base_s27182: k8 0.9220 (valid)
++ screen base_s16180
+  -> rc=0
+  base_s16180: k8 1.0000 (valid)
+gate inputs: {'31415': 1.0, '27182': 0.922, '16180': 1.0} -> 3/3 valid (the registered gate was already decided PASS on the training kernels; this screen is the homogeneous covariate, not a new decision)
+
+== 5. the one-shot read ==
++ read base_s31415
+  -> rc=0
++ read base_s27182
+  -> rc=0
++ read base_s16180
+  -> rc=0
++ read p2_h4_cpt_s31415
+  -> rc=0
++ read p2_h6_cpt_s31415
+  -> rc=0
++ read p2_h4_cpt_s27182
+  -> rc=0
++ read p2_h6_cpt_s27182
+  -> rc=0
++ read p2_h4_cpt_s16180
+  -> rc=0
++ read p2_h6_cpt_s16180
+  -> rc=0
+
+read complete: 18 result files
+
+TOTAL 325s

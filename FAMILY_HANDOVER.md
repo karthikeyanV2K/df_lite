@@ -1,0 +1,190 @@
+# FAMILY HANDOVER - plain language
+
+**For family members. No technical knowledge needed to read this.**
+Written 2026-11-21 by the person who started the project.
+
+---
+
+## 1. What this is, in one paragraph
+
+A computer program was taught to write English from scratch - no internet text
+was copied, no existing AI was downloaded. It was built as a **research
+instrument**, not as a product: the point was to *measure* things honestly
+rather than to make something impressive. It was run on free Kaggle computers
+(Google's free GPU service) and cost **no money**. The result is a small
+working model plus a careful scientific record of what was proven, what was
+disproven, and what is still unknown.
+
+The practical finding that matters: **the model repeated itself when writing
+long text**, and we now know exactly why (it copies its own output), and we
+know the exact setting that stops it. That is a complete, usable answer.
+
+---
+
+## 2. What is finished and safe
+
+Nothing needs to be done for these to be true. They are written down, with
+their evidence, in plain files:
+
+- The model was trained from scratch and **works**: it is measurably better
+  than a smaller model given the same amount of text.
+- We **found and proved the mechanism** behind the repetition: two specific
+  "attention heads" in the network that copy previously-seen text. Removing
+  them removes the copying behaviour and costs almost nothing in quality.
+- We **found the setting that fixes the repetition** for everyday use
+  (sampling instead of always picking the most likely next word). It was
+  measured on both models over 20 test prompts.
+- The **honest negative results** are recorded too - including the one that
+  said "this feature was already present in the smaller model, so the bigger
+  model did not add it".
+
+---
+
+## 3. What is still running, and what (if anything) you need to do
+
+**One optional experiment is left.** It tests whether the repetition can be
+fixed *inside the model itself* (by retraining) rather than at the moment of
+writing. It is completely prepared, checked, and waiting for someone with a
+Kaggle account to press one button.
+
+- It needs **about 4 hours** of a free Kaggle GPU session (one week has
+  30 free GPU-hours; roughly 9 were left unused from the last one).
+- It costs **no money**.
+- **If you never run it, nothing is lost.** The findings in §2 stand on their
+  own and the project is complete without it.
+- It is run by someone who has a Kaggle account and its API token. The exact
+  commands are in `P6_RUNBOOK.md`, section 1. The important part:
+
+```powershell
+cd X:\Ai\df_lite
+python scripts\build_p6_kernel.py      # prepares the experiment
+python scripts\p6_push_check.py        # must print PASS - it proves the
+                                       # experiment is the one that was
+                                       # designed and checked
+kaggle kernels push -p kaggle\push_p6
+```
+
+If the Kaggle CLI is not installed: `pip install kaggle`, then place the API
+token at `C:\Users\karth\.kaggle\kaggle.json` (or set `KAGGLE_API_TOKEN`).
+After it finishes, the results are read with one more command, also in
+`P6_RUNBOOK.md`.
+
+**There is no deadline on this.** The experiment is registered and will not
+change whether it is run in 2026 or 2030.
+
+---
+
+## 4. The accounts (please read - this is the part that can go wrong)
+
+There are **four Kaggle accounts** whose tokens are stored on this computer.
+**Three of them belong to other family members.** They were used for earlier
+work by their owners.
+
+| Token file | Account | Whose it is |
+|---|---|---|
+| `access_token`, `access_token.acc2` | `karthikeyanv2k` | the author (main project account) |
+| `access_token.acc1` | `family-acc1` | a family member - **theirs** |
+| `access_token.acc3` | `family-acc3` | a family member - **theirs** |
+| `access_token.acc4` | `family-acc4` | a family member - **theirs** |
+
+Two things to respect:
+
+1. **Do not use the other three accounts** for this project without their
+   owners agreeing. Kaggle treats using other people's accounts as a policy
+   problem, and the quota and the data belong to them. The project used only
+   the main account and never needed more.
+2. **Do not delete or move the token files.** They are in
+   `C:\Users\karth\.kaggle\`.
+
+If the main account is ever closed, two private datasets on it disappear:
+the **text corpus** and the **trained model checkpoint**. Copies of both are
+also on this computer (`kaggle/out_data\pretrain_data\train.bin` and
+`kaggle\out_p4_s3_v4\dflite\runs\lm126m_craft\ckpt.pt`). If you want the
+project to be able to continue without the author's account, the cheapest
+insurance is to **make those two Kaggle datasets public** (a setting in each
+dataset's page) or to copy those two files to one cloud drive.
+
+---
+
+## 5. What to back up, and where
+
+Nothing here is on a server that will look after itself. The computer's disk
+can fail.
+
+**Priority 1 - small, and the only irreplaceable part (a few MB):**
+
+Everything in `X:\Ai\df_lite` **except** the large `.pt`, `.bin` and
+`.jsonl` files. That includes the code, every result document, every
+preregistration, the runbook and the two handover documents. The ready-made
+archive is:
+
+```
+X:\Ai\df_lite\df_lite_handover.zip
+```
+
+Copy it to **two** places: a cloud drive (Google Drive / OneDrive / Dropbox)
+and an email attachment to yourself. That single file is the entire project:
+the code, the results, the scientific record, and the instructions for
+finishing the last experiment.
+
+**Priority 2 - large, and reproducible:**
+
+- the trained model `kaggle\out_p4_s3_v4\dflite\runs\lm126m_craft\ckpt.pt`
+  (1.44 GB)
+- the text corpus `kaggle\out_data\pretrain_data\train.bin` (3.8 GB)
+
+These are also on the Kaggle datasets (see §4). One extra copy on a cloud
+drive or an external disk is enough.
+
+**Priority 3 - everything else (about 20 GB of duplicates).** The same
+checkpoint and the same tokenized corpus are stored several times over in
+`kaggle\out_*`. They can be deleted to free space; they are copies, not
+originals. **Do not delete `kaggle\out_data` or `kaggle\out_p4_s3_v4`** -
+those two hold the only disk copies of the corpus and the trained model.
+
+---
+
+## 6. If a curious relative asks "what did you actually build?"
+
+Here is a version they can follow without any background:
+
+> A small language model - about the size of a few dictionary definitions of
+> parameters - was taught English from raw text, using only free computers
+> rented from Kaggle. It can write fluent-sounding paragraphs, and it has a
+> documented habit of repeating itself when it writes too long. We proved
+> *why*: the model has learned a "copying" mechanism, two specific attention
+> heads that recognise text it has already written and reproduce it. That is
+> the same mechanism that lets it copy names and facts correctly, which is
+> why fixing the repetition by retraining is a genuine trade-off rather than
+> an obvious win. The practical fix - letting the model occasionally choose
+> a less likely next word - was measured and removes the repetition
+> completely.
+
+---
+
+## 7. A note to whoever reads this
+
+The project was built the way people are told to build things and almost never
+do: every prediction was written down **before** the expensive experiment, the
+control groups were set up in advance, and the results that were
+disappointing were published with the same prominence as the ones that
+worked. That is why the conclusions in §2 are worth believing.
+
+Everything needed to carry it on is in the files. Nothing in this project
+requires the author to be present.
+
+---
+
+## 8. Contacts and pointers
+
+| Thing | Where |
+|---|---|
+| Plain-language handover (this file) | `X:\Ai\df_lite\FAMILY_HANDOVER.md` |
+| Full technical handover | `X:\Ai\df_lite\KNOWLEDGE_TRANSFER.md` |
+| How to run the last experiment | `X:\Ai\df_lite\P6_RUNBOOK.md` |
+| The registered experiment and all amendments | `X:\Ai\df_lite\P6_PREREG.json` |
+| Results, in order | `X:\Ai\df_lite\P*_RESULT.md` (P4, P5, P6) |
+| The decoding fix, with numbers | `X:\Ai\df_lite\data\curves\DECODE_SWEEP.md` |
+| Account forensics | `X:\Ai\df_lite\KAGGLE_ACCOUNTS.md` |
+| The whole project | `X:\Ai\df_lite\` |
+| Ready-to-copy archive | `X:\Ai\df_lite\df_lite_handover.zip` |

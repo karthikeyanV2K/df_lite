@@ -1,0 +1,21 @@
+
+=== h6_s2024 (h6) === X:\Ai\df_lite\runs\h6_cpt_s2024\ckpt.pt step=5000
+  demo_correct     exact 0.9617
+  ans_p1           exact 0.9600
+  ans_m1           exact 0.9617
+  ans_p7           exact 0.9633
+  ans_m7           exact 0.9617
+  ans_p50          exact 0.9617
+  ans_random       exact 0.9567
+  ans_shuffled     exact 0.9650
+  ans_zeros        exact 0.1517
+  sch_ans_w3       exact 0.4867
+  sch_ans_w5       exact 0.7700
+  sch_no_equals    exact 0.1133
+  sch_arity2       exact 0.1867
+  sch_arity2_w5    exact 0.7583
+  sch_scramble_lhs exact 0.9633
+  sch_lead_zero    exact 0.0000
+  base9_demos      exact 0.3333
+
+wrote X:\Ai\df_lite\runs\p05_eval\h6_s2024.json

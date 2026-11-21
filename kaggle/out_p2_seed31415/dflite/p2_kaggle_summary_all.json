@@ -1,0 +1,28 @@
+{
+  "stage": "all",
+  "seeds": [
+    31415
+  ],
+  "started": "2026-11-17 22:10:15",
+  "gate": "PASS",
+  "screens": {
+    "31415": 1.0
+  },
+  "artifacts": {
+    "base_s31415": "runs/observe1_s31415_12m/ckpt.pt",
+    "p2_h4_cpt_s31415": "runs/p2_h4_cpt_s31415/ckpt.pt",
+    "p2_h6_cpt_s31415": "runs/p2_h6_cpt_s31415/ckpt.pt"
+  },
+  "errors": [],
+  "gpus": [
+    "0",
+    "1"
+  ],
+  "all_screens": {
+    "27182": 0.922,
+    "16180": 1.0,
+    "31415": 1.0
+  },
+  "n_valid": 3,
+  "finished": "2026-11-17 23:18:15"
+}

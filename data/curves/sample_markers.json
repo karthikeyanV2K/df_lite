@@ -1,0 +1,54 @@
+{
+  "craft_greedy": {
+    "words": 166.45,
+    "distinct_1": 0.1498,
+    "distinct_2": 0.1886,
+    "distinct_3": 0.2085,
+    "sentences": 9.25,
+    "words_per_sentence": 47.0422,
+    "max_trigram_repeat_share": 0.1175,
+    "max_sentence_repeat_share": 0.6054,
+    "n_samples": 20,
+    "n_looped": 10,
+    "n_degenerate": 2
+  },
+  "base_greedy": {
+    "words": 176.25,
+    "distinct_1": 0.1268,
+    "distinct_2": 0.1628,
+    "distinct_3": 0.1794,
+    "sentences": 6.6,
+    "words_per_sentence": 80.4868,
+    "max_trigram_repeat_share": 0.1217,
+    "max_sentence_repeat_share": 0.6753,
+    "n_samples": 20,
+    "n_looped": 12,
+    "n_degenerate": 3
+  },
+  "craft_temp1": {
+    "words": 142.65,
+    "distinct_1": 0.742,
+    "distinct_2": 0.9823,
+    "distinct_3": 0.9985,
+    "sentences": 7.1,
+    "words_per_sentence": 21.2417,
+    "max_trigram_repeat_share": 0.0088,
+    "max_sentence_repeat_share": 0.1482,
+    "n_samples": 20,
+    "n_looped": 0,
+    "n_degenerate": 0
+  },
+  "base_temp1": {
+    "words": 151.2,
+    "distinct_1": 0.7324,
+    "distinct_2": 0.9761,
+    "distinct_3": 0.9958,
+    "sentences": 8.2,
+    "words_per_sentence": 20.1788,
+    "max_trigram_repeat_share": 0.0089,
+    "max_sentence_repeat_share": 0.1345,
+    "n_samples": 20,
+    "n_looped": 0,
+    "n_degenerate": 0
+  }
+}

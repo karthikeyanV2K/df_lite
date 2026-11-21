@@ -1,0 +1,22 @@
+# Large binaries and duplicated corpora are NOT in version control.
+# The unique, irreplaceable content of this project is the code, the
+# preregistrations, the result documents and the analysis outputs - all of
+# which ARE tracked. The files excluded here are:
+#
+#   *.pt   model checkpoints (1.44 GB each; the same one is stored 4x)
+#   *.bin  the tokenized corpus (3.8 GB train.bin, 5 MB val.bin)
+#   *.jsonl  the tokenized corpus in text form (~52 MB per copy, ~60 copies)
+#   *.npy   the same corpus in packed numpy form (~45 MB per copy, many copies)
+#
+# Their canonical locations and sha256 hashes are in MANIFEST.md. Copies live
+# on the Kaggle datasets karthikeyanv2k/lm44m-pretrain-data and
+# karthikeyanv2k/p4-craft-ckpts.
+*.pt
+*.bin
+*.jsonl
+*.npy
+*.zip
+kaggle/upload_p4_ckpts/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

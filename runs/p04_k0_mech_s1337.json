@@ -1,0 +1,106 @@
+{
+  "ckpt": "runs/p04_cpt_s1337/ckpt.pt",
+  "split": "val.jsonl",
+  "k": 0,
+  "n": 400,
+  "kinds": {
+    "undercount_other": 160,
+    "off_by_one_high": 8,
+    "overcount_other": 146,
+    "exact3": 71,
+    "two_operand_a_plus_b": 1,
+    "off_by_one_low": 7,
+    "unparseable_or_width_mismatch": 7
+  },
+  "widths": {
+    "4": 400
+  },
+  "pos_errors": {
+    "pos1": 229,
+    "pos3": 188,
+    "pos2": 238,
+    "pos0": 58
+  },
+  "examples": [
+    {
+      "a": 1679,
+      "b": 74,
+      "c": 1121,
+      "base": 12,
+      "gold": "17B6",
+      "pred": "16B3",
+      "sum3": 2874,
+      "sum2": 1753
+    },
+    {
+      "a": 123,
+      "b": 145,
+      "c": 111,
+      "base": 6,
+      "gold": "1431",
+      "pred": "1432",
+      "sum3": 379,
+      "sum2": 268
+    },
+    {
+      "a": 367,
+      "b": 1649,
+      "c": 719,
+      "base": 14,
+      "gold": "0DD5",
+      "pred": "0CC6",
+      "sum3": 2735,
+      "sum2": 2016
+    },
+    {
+      "a": 274,
+      "b": 92,
+      "c": 568,
+      "base": 11,
+      "gold": "077A",
+      "pred": "0769",
+      "sum3": 934,
+      "sum2": 366
+    },
+    {
+      "a": 199,
+      "b": 1255,
+      "c": 893,
+      "base": 14,
+      "gold": "0BD9",
+      "pred": "113B",
+      "sum3": 2347,
+      "sum2": 1454
+    },
+    {
+      "a": 319,
+      "b": 1461,
+      "c": 203,
+      "base": 16,
+      "gold": "07BF",
+      "pred": "08C8",
+      "sum3": 1983,
+      "sum2": 1780
+    },
+    {
+      "a": 877,
+      "b": 1162,
+      "c": 881,
+      "base": 12,
+      "gold": "1834",
+      "pred": "1835",
+      "sum3": 2920,
+      "sum2": 2039
+    },
+    {
+      "a": 10,
+      "b": 10,
+      "c": 23,
+      "base": 3,
+      "gold": "1121",
+      "pred": "1221",
+      "sum3": 43,
+      "sum2": 20
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "experiment": "P0.4 - k=0-inclusive CPT: is the k=0 floor a real binding effect, or a prompt-format artifact of never training on bare prompts?",
+  "written": "2026-11-15",
+  "status": "pre-registered before P0.4 data generation and before any P0.4 CPT run",
+  "motivation": "Every CPT arm so far trained on rows that contained at least one demo (ks_train 1-6). At deployment, k=0 (a bare query) is therefore out of distribution. The project's 'demos select, not teach' claim leans on the k=0 floor as evidence that the composition needs a demo block. The 2026-11-15 review found that demo schema variables (arity, answer width, a parseable '=') are load-bearing, which makes a format-priming explanation at least as plausible as binding. P0.4 puts k=0 into CPT and asks whether a bare prompt can invoke the composition.",
+  "design": {
+    "task": "3-digit, 3-operand addition in base B: AAA+BBB+CCC=DDDD, bases 3-16, natural <=3-carry rows (the H6 curriculum)",
+    "intervention": "ks_train 0,1,2,3,4,5,6 (uniform) instead of H6's 1,2,3,4,5,6",
+    "consequence": "1/7 of CPT rows are bare queries with no demo block; every k in 0..6 is in-distribution by construction",
+    "test": "fresh base-10 all-3-carry rows, k=0..6, plus the standard controls and retention",
+    "comparison": "H6 (same curriculum, ks_train 1-6) on the same fresh test rows; the k=0 difference is the intervention"
+  },
+  "arms": [
+    {"id": "base_k6", "model": "frozen pre-CPT checkpoint", "demos": 6, "expected": "<= 0.20 (the 3-operand operation is outside the starting prior)"},
+    {"id": "cpt_k0", "model": "P0.4 CPT checkpoint", "demos": 0, "expected": "the decisive condition: >= 0.80 retires the necessity claim, <= 0.20 preserves it"},
+    {"id": "cpt_k1", "model": "P0.4 CPT checkpoint", "demos": 1, "expected": "reported; >= 0.60 is the binding-survives condition"},
+    {"id": "cpt_k2..k6", "model": "P0.4 CPT checkpoint", "demos": "2..6", "expected": "reported as a curve; k6 >= 0.90 checks dilution from the k=0 rows"},
+    {"id": "cpt_k6_wrong", "model": "P0.4 CPT checkpoint", "demos": 6, "demo_answers": "wrong", "expected": "reported; if k0 is high, the demos may be ignored rather than used"},
+    {"id": "cpt_k6_zeros", "model": "P0.4 CPT checkpoint", "demos": 6, "demo_answers": "all zeros", "expected": "reported; a collapse here after k=0 training would be a surprising format sensitivity"},
+    {"id": "cpt_indist", "model": "P0.4 CPT checkpoint", "demos": 6, "queries": "<=3 carry, base 10, natural", "expected": ">= 0.80 (learned task)"},
+    {"id": "cpt_2op_retention", "model": "P0.4 CPT checkpoint", "demos": 8, "queries": "2-operand, 3-carry base 10", "expected": ">= 0.80 (replay preserved the old skill)"}
+  ],
+  "controls": {
+    "base_model": "same 3-carry test on the frozen pre-CPT checkpoints; must be <= 0.20",
+    "wrong_answers": "demo answers replaced by (a+b+c+1) mod 10^4",
+    "zeros": "all-zero demos",
+    "in_distribution": "natural <=3-carry base-10 queries with 6 demos",
+    "retention": "original OBSERVE-1 2-operand 3-carry test with 8 demos",
+    "h6_reference": "the existing H6 checkpoints re-scored on the same fresh rows; isolates the k=0 training intervention from row difficulty"
+  },
+  "data": {
+    "generator": "data/gen_h4.py (optional --test_seed added; default preserves prior behavior)",
+    "out_dir": "data/p04_xfer",
+    "train_seed": 20251116,
+    "test_seed": 31338,
+    "ks_train": [0, 1, 2, 3, 4, 5, 6],
+    "ks_test": [0, 1, 2, 3, 4, 5, 6],
+    "max_carries_train": 3,
+    "max_carries_indist": 3,
+    "n_train": 100000,
+    "n_val": 5000,
+    "n_test": 2000,
+    "test_base": 10,
+    "train_bases": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+    "width": 3,
+    "audit": "standard gen_h4 audit must PASS on the first generation; zero exact train/test overlap on all seven test sets"
+  },
+  "matching": {
+    "params": "identical 3.2M checkpoint; CPT adds no parameters",
+    "tokens": "fixed 5000 steps x batch 128 x block 128 for every seed",
+    "lr_schedule": "AdamW, lr 5e-4, cosine to 0, 100 warmup, grad clip 1.0",
+    "replay": "75% original OBSERVE-1 train.jsonl, 25% P0.4 rows",
+    "seeds": "the same three OBSERVE-1 base checkpoints as H4/H5/H6 (1337, 2024, 7); CPT seed = base seed",
+    "eval": "first 500 rows of each test split, greedy decode, exact 4-digit string match"
+  },
+  "primary_endpoint": "exact match at k=0 on the fresh base-10 all-3-carry test",
+  "gates": {
+    "S1_base_floor": "base_k6 <= 0.20",
+    "S2_learned": "cpt_indist >= 0.80",
+    "S3_retention": "cpt_2op_retention >= 0.80",
+    "G_binding_retired": "cpt_k0 >= 0.80 - a bare prompt invokes the composition; demos are not necessary for task completion; retire the binding-as-necessity claim",
+    "G_binding_survives": "cpt_k0 <= 0.20 AND cpt_k1 >= 0.60 - demos remain necessary; binding-as-necessity survives",
+    "G_partial": "0.20 < cpt_k0 < 0.80 - partial; report the full k-curve, neither claim is retired",
+    "G_no_dilution": "cpt_k6 >= 0.90 - adding k=0 rows did not cost the demo-conditioned ceiling (H6 was 0.946/0.990/0.994)",
+    "replication": "each gate holds on >= 2/3 seeds; report every seed"
+  },
+  "secondary_analyses": {
+    "demo_gain": "cpt_k6 - cpt_k0, per seed; if k0 is high, this is the residual value of the demo block",
+    "curve_shape": "k=0..6; a step at k=1 is a format cue, a smooth rise is graded evidence, a flat curve is redundancy",
+    "content_sensitivity": "k6_wrong and k6_zeros relative to k6; after k=0 training the model may learn to ignore demos, which would show as wrong/zeros costing little",
+    "h6_comparison": "H6 vs P0.4 at each k on the same rows; the k0 change and the k>=1 dilution are separate columns"
+  },
+  "falsification": {
+    "starting_prior_contaminated": "base_k6 >= 0.50 - P0.4 invalid",
+    "cpt_did_not_take": "cpt_indist < 0.80 at the 8000-step cap - do not read the test",
+    "forgetting": "cpt_2op_retention < 0.80 - the CPT destroyed the old skill",
+    "dilution": "cpt_k6 < 0.90 with cpt_indist >= 0.80 - the k=0 rows cost the demo-conditioned ceiling; report as a trade-off, not a failure of the k0 question"
+  },
+  "statistics": {
+    "unit": "seed (n=3) for gates; row (n=500) for CIs",
+    "cis": "row-level 95% binomial CIs, and seed-level 95% CIs using t(2)=4.303",
+    "multiplicity": "the k0 verdict is a single pre-registered three-way classification; all other conditions are descriptive"
+  },
+  "stopping_rule": "Fixed 5000 steps. The seed-1337 pilot may extend to a hard cap of 8000 steps using only in-distribution and retention reads. The k=0..6 test is not evaluated until the budget is frozen and all three seeds are trained. Any amendment is recorded before the test read.",
+  "artifacts": {
+    "data": "data/p04_xfer",
+    "cpt_checkpoints": "runs/p04_cpt_s{seed}/ckpt.pt",
+    "eval": "runs/p04_eval.json",
+    "result_doc": "P0_RESULT.md"
+  },
+  "amendment": {
+    "date": "2026-11-15",
+    "reason": "Pilot in-distribution read on the seed-1337 arm (VAL split only; the test split was not touched).",
+    "pilot_reads": {
+      "p04_cpt_s1337_by_k_on_val": {"k0": 0.18, "k1": 0.63, "k2": 0.803, "k3": 0.833, "k4": 0.867, "k5": 0.867, "k6": 0.853, "mixed_aggregate": 0.719},
+      "base_checkpoint_s1337_by_k_on_val": {"k0": 0.003, "k1": 0.007, "k6": 0.0, "mixed_aggregate": 0.003},
+      "h6_cpt_s1337_by_k_on_val": {"k0": 0.0, "k1": 0.66, "k2": 0.837, "k6": 0.903, "mixed_aggregate": 0.727},
+      "note": "The P0.4 val aggregate (0.719) mixes k=0..6 rows; it is NOT the registered in-distribution gate. The registered gate is the k=6 demo task, which is learned (0.853 on val)."
+    },
+    "decision": "The registered in-distribution read is met (k=6 demo task = 0.853 on val, well above the 0.80 gate) and retention is 0.985. The budget stays at the frozen 5000 steps for all three seeds; the 8000-step extension was NOT used. No other gate was consulted.",
+    "disclosure": "The k=0 outcome (0.180 on val) was therefore visible BEFORE the test read. The test read remains one-shot on fresh rows (seed 31338), and no design, budget, or gate was changed in response to this read. The P0.3 arms and the whole P0.4 design were frozen before it. The post-hoc val-split analyses (per-base breakdown, error taxonomy, replay/base profiles) are exploratory and are labelled as such in P0_RESULT.md.",
+    "equal_exposure_note": "k=0 and k=1 rows have identical training exposure (1/7 of CPT rows each = 3.58% and 3.57% of every batch), and the 75% replay stream contains no k=0 rows at all, so the bare-prompt failure is not an exposure-count or format-conflict effect. This was established on val, before the test read."
+  }
+}

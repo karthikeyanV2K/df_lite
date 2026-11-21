@@ -1,0 +1,48 @@
+[{"stream_name":"stderr","time":7.515991772,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":7.516041772,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":8.521726863,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.521795618,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.521801608,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.52180575,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.216404281,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.216458548,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.216464514,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.216469294,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":17.426158538,"data":"torch 2.11.0+cu130 gpu Tesla T4\n"}
+,{"stream_name":"stdout","time":17.450420411,"data":"Writing /kaggle/working/dflite/model/gpt.py\n"}
+,{"stream_name":"stdout","time":17.474502283,"data":"Writing /kaggle/working/dflite/eval/h4_eval.py\n"}
+,{"stream_name":"stdout","time":17.495723218,"data":"Writing /kaggle/working/dflite/eval/batchgen.py\n"}
+,{"stream_name":"stdout","time":17.519326066,"data":"Writing /kaggle/working/dflite/data/gen_observe1.py\n"}
+,{"stream_name":"stdout","time":17.540348373,"data":"Writing /kaggle/working/dflite/scripts/screen_base_k8.py\n"}
+,{"stream_name":"stdout","time":17.565594118,"data":"Writing /kaggle/working/dflite/scripts/p2_read_kaggle.py\n"}
+,{"stream_name":"stdout","time":17.626279613,"data":"checkpoint inputs:\n"}
+,{"stream_name":"stdout","time":18.859883903,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/observe1_s16180_12m/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.859923854,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/observe1_s27182_12m/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.859927854,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h4_cpt_s16180/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.859930604,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h4_cpt_s27182/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.85993319,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h6_cpt_s16180/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.85993574,"data":"  /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h6_cpt_s27182/ckpt.pt\n"}
+,{"stream_name":"stdout","time":18.859938256,"data":"\n"}
+,{"stream_name":"stdout","time":18.85994067,"data":"read-set inputs:\n"}
+,{"stream_name":"stdout","time":19.371849485,"data":"== 1. collect the 9 checkpoints ==\r\n"}
+,{"stream_name":"stdout","time":27.507988989,"data":"  MISSING: base_s31415\r\n"}
+,{"stream_name":"stdout","time":27.508032265,"data":"  MISSING: base_s27182\r\n"}
+,{"stream_name":"stdout","time":27.50804155,"data":"  MISSING: base_s16180\r\n"}
+,{"stream_name":"stdout","time":27.508059525,"data":"  MISSING: p2_h4_cpt_s31415\r\n"}
+,{"stream_name":"stdout","time":27.508062376,"data":"  MISSING: p2_h6_cpt_s31415\r\n"}
+,{"stream_name":"stdout","time":27.508065097,"data":"  p2_h4_cpt_s27182: copied /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h4_cpt_s27182/ckpt.pt\r\n"}
+,{"stream_name":"stdout","time":27.508067995,"data":"  p2_h6_cpt_s27182: copied /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h6_cpt_s27182/ckpt.pt\r\n"}
+,{"stream_name":"stdout","time":27.5080707,"data":"  p2_h4_cpt_s16180: copied /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h4_cpt_s16180/ckpt.pt\r\n"}
+,{"stream_name":"stdout","time":27.50807343,"data":"  p2_h6_cpt_s16180: copied /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h6_cpt_s16180/ckpt.pt\r\n"}
+,{"stream_name":"stdout","time":27.508076139,"data":"ABORT: 5 checkpoint(s) missing: ['base_s31415', 'base_s27182', 'base_s16180', 'p2_h4_cpt_s31415', 'p2_h6_cpt_s31415']\r\n"}
+,{"stream_name":"stdout","time":27.638248317,"data":"\n"}
+,{"stream_name":"stdout","time":27.685828291,"data":"190M\t/kaggle/working/dflite/runs\r\n"}
+,{"stream_name":"stderr","time":33.459980855,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":33.460013882,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":33.647081842,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":33.647108935,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":34.527208302,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":34.623112788,"data":"[NbConvertApp] Writing 73037 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":37.604923898,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":38.377059527,"data":"[NbConvertApp] Writing 529368 bytes to __results__.html\n"}
+]

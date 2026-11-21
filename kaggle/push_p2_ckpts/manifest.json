@@ -1,0 +1,75 @@
+{
+  "purpose": "the 9 Phase-2 checkpoints, hash-pinned for the one-shot read",
+  "checkpoints": {
+    "base_s31415": {
+      "sha256": "eb80b8fe3149139d8221dd89ef992a0f01792e134d3f99d01ecb600ceafd8e0b",
+      "producer": "kernel karthikeyanv2k/p2-seed-31415 v1 (base, 15000 steps)",
+      "step": 15000,
+      "bytes": 148846257,
+      "exported_in_this_dataset": true
+    },
+    "p2_h4_cpt_s31415": {
+      "sha256": "b955de66e243cb24c4750fc7c91d317c5952cc7ba02b1f30c09f4f16c41095fb",
+      "producer": "kernel karthikeyanv2k/p2-seed-31415 v1 (h4/d1 arm, 5000 steps)",
+      "step": 5000,
+      "bytes": 49614495,
+      "exported_in_this_dataset": true
+    },
+    "p2_h6_cpt_s31415": {
+      "sha256": "d03d69d903631825df5569b61532be283230687048fbdf797092994785471498",
+      "producer": "kernel karthikeyanv2k/p2-seed-31415 v1 (h6/d0 arm, 5000 steps)",
+      "step": 5000,
+      "bytes": 49614495,
+      "exported_in_this_dataset": true
+    },
+    "base_s27182": {
+      "sha256": "253eb2a32cd7ec24b05a52df8f2a99775b9f002fcdb519078d85df9cf70ef765",
+      "producer": "kernel karthikeyanv2k/p2-bases-seeds-27182-and-16180 (base, 15000 steps)",
+      "step": 15000,
+      "bytes": 148846257,
+      "exported_in_this_dataset": false,
+      "note": "carried by the karthikeyanv2k/p2-arms kernel output attached to the read kernel"
+    },
+    "base_s16180": {
+      "sha256": "2493fb0c5b96aa0063df3e2b8cf6366ef8dba2b282844d2a62445eec8d27e21f",
+      "producer": "kernel karthikeyanv2k/p2-bases-seeds-27182-and-16180 (base, 15000 steps)",
+      "step": 15000,
+      "bytes": 148846257,
+      "exported_in_this_dataset": false,
+      "note": "carried by the karthikeyanv2k/p2-arms kernel output attached to the read kernel"
+    },
+    "p2_h4_cpt_s27182": {
+      "sha256": "7d897c15df8627b312406c1861c71b5a02b8b0bfe4af22c6d2c243524fcb6074",
+      "producer": "kernel karthikeyanv2k/p2-arms v2 (h4/d1 arm, 5000 steps)",
+      "step": 5000,
+      "bytes": 49614495,
+      "exported_in_this_dataset": false,
+      "note": "carried by the karthikeyanv2k/p2-arms kernel output attached to the read kernel"
+    },
+    "p2_h6_cpt_s27182": {
+      "sha256": "96529a54a91eaeee24b3149668a24022e3fba0d9969080b0919405389d7d0639",
+      "producer": "kernel karthikeyanv2k/p2-arms v2 (h6/d0 arm, 5000 steps)",
+      "step": 5000,
+      "bytes": 49614495,
+      "exported_in_this_dataset": false,
+      "note": "carried by the karthikeyanv2k/p2-arms kernel output attached to the read kernel"
+    },
+    "p2_h4_cpt_s16180": {
+      "sha256": "9435c172b2df7eb78459161e6aee86524e29b5ea0e553bc8c703336a01a1b3ae",
+      "producer": "kernel karthikeyanv2k/p2-arms v2 (h4/d1 arm, 5000 steps)",
+      "step": 5000,
+      "bytes": 49614495,
+      "exported_in_this_dataset": false,
+      "note": "carried by the karthikeyanv2k/p2-arms kernel output attached to the read kernel"
+    },
+    "p2_h6_cpt_s16180": {
+      "sha256": "1e74a1b27f8e81975aa8dbdcf88b4d67f608b49d25c6b30231c45796b58a20e3",
+      "producer": "kernel karthikeyanv2k/p2-arms v2 (h6/d0 arm, 5000 steps)",
+      "step": 5000,
+      "bytes": 49614495,
+      "exported_in_this_dataset": false,
+      "note": "carried by the karthikeyanv2k/p2-arms kernel output attached to the read kernel"
+    }
+  },
+  "note": "the read kernel verifies every sha256 before scoring; a mismatch aborts the read before any row is scored"
+}

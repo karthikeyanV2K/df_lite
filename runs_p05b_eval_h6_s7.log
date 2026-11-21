@@ -1,0 +1,18 @@
+
+=== h6_s7 (h6) === X:\Ai\df_lite\runs\h6_cpt_s7\ckpt.pt step=5000
+  k1:base            exact 0.7917
+  k1:ans_w5          exact 0.7617
+  k1:ans_w6          exact 0.7667
+  k2:base            exact 0.9433
+  k2:ans_w5          exact 0.9117
+  k2:ans_w6          exact 0.9183
+  k3:base            exact 0.9833
+  k3:ans_w5          exact 0.9517
+  k3:ans_w6          exact 0.9450
+  k6:base            exact 0.9850
+  k6:ans_w5          exact 0.9317
+  k6:ans_w6          exact 0.0000
+  k6:ans_w3          exact 0.9383
+  k6:arity2_w5       exact 0.9850
+
+wrote X:\Ai\df_lite\runs\p05b_eval\h6_s7.json

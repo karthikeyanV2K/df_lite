@@ -1,0 +1,150 @@
+{
+  "experiment": "H6 - exact-depth positive control: CPT at <=3 carries, test at exactly 3 carries",
+  "written": "2026-11-14",
+  "status": "pre-registered before H6 data generation and before any H6 CPT run",
+  "motivation": "H4 (CPT <=1 carry, test 3 carries) gave k6 0.000-0.010. H5 (CPT <=2 carries, test 3 carries) gave k6 0.498/0.800/0.634 - a real dose-response that failed the registered 0.80 gate on 2/3 seeds. The depth-distance ladder is missing its top rung: what does CPT at the exact depth achieve on the exact depth? H6 measures that ceiling. It is a positive control, not a growth test: the test composition is inside the CPT distribution by design.",
+  "target": {
+    "task": "3-digit, 3-operand addition in base B: AAA+BBB+CCC=DDDD",
+    "train_composition": "natural 3-operand distribution, up to 3 carry positions (the maximum for width 3), bases 3-16",
+    "test_composition": "all 3 columns carry (queries AND demos), base 10 - the same distribution shape as H4/H5 tests, fresh rows",
+    "why_this_is_a_control": "H4 and H5 held the depth-3 composition out of CPT. H6 puts it in. The gap between H6-k6 and H5-k6 on matched seeds estimates the cost of one carry of depth distance.",
+    "test_rows": "fresh seed 4242, distinct from H4 (1337) and H5 (7331) test rows",
+    "context_limit": "k=6 for 3-digit 3-operand (114 chars); k=7 exceeds the 128-token block"
+  },
+  "arms": [
+    {
+      "id": "base_k6",
+      "model": "frozen pre-CPT checkpoint",
+      "demos": 6,
+      "queries": "3-carry",
+      "expected": "<= 0.20 (the 3-operand operation is outside the starting prior; sanity check)"
+    },
+    {
+      "id": "cpt_k0",
+      "model": "H6 CPT checkpoint",
+      "demos": 0,
+      "queries": "3-carry",
+      "expected": "<= 0.20 (bare 3-operand prompt has no demo scaffolding; CPT train always had k>=1)"
+    },
+    {
+      "id": "cpt_k6",
+      "model": "H6 CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "correct, all 3-carry",
+      "queries": "3-carry",
+      "expected": ">= 0.90 (the ceiling gate; expectation ~0.95 given H4/H5 in-distribution 0.940-0.998)"
+    },
+    {
+      "id": "cpt_k6_wrong",
+      "model": "H6 CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "wrong",
+      "queries": "3-carry",
+      "expected": "within 10 points of cpt_k6 (selection control)"
+    },
+    {
+      "id": "cpt_k6_capped",
+      "model": "H6 CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "correct",
+      "demo_carries": "<= 2 (in-support for H6, unlike H5 where it matched full demos)",
+      "queries": "3-carry",
+      "expected": "reported, no gate"
+    },
+    {
+      "id": "cpt_k6_zeros",
+      "model": "H6 CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "all zeros",
+      "queries": "3-carry",
+      "expected": "reported, no gate"
+    },
+    {
+      "id": "cpt_indist",
+      "model": "H6 CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "correct",
+      "queries": "<= 3 carry, base 10 (mixed depths, matching the CPT distribution)",
+      "expected": ">= 0.80 (CPT learned the task)"
+    },
+    {
+      "id": "cpt_2op_retention",
+      "model": "H6 CPT checkpoint",
+      "demos": 8,
+      "demo_answers": "correct",
+      "queries": "2-operand, 3-carry base 10",
+      "expected": ">= 0.80 (replay preserved the old skill)"
+    }
+  ],
+  "controls": {
+    "base_model": "The same 3-carry test on the frozen pre-CPT checkpoints. Sanity: the 3-operand operation must still be outside the starting prior.",
+    "wrong_answers": "Demo answers replaced by (a+b+c+1) mod base^4. If selection, wrong answers do not hurt.",
+    "capped_demos": "Demos with <= 2 carries. For H6 these are in-support; a collapse here would contradict H5's capped-demos result.",
+    "zeros": "All-zero demos. Bounds the residual default.",
+    "in_distribution": "3-operand queries with <= 3 carries, base 10, 6 demos. Confirms the CPT learned the task at all.",
+    "retention": "Original OBSERVE-1 2-operand 3-carry test. Confirms replay preserved the old skill."
+  },
+  "matching": {
+    "params": "identical checkpoint; CPT does not add parameters",
+    "tokens": "fixed 5000 steps x batch 128 x block 128 for every seed; the pilot may extend up to a hard cap of 8000 steps using in-distribution and retention only",
+    "data_order": "same CPT seed and same replay order for every arm",
+    "lr_schedule": "AdamW, lr 5e-4, cosine to 0, 100 warmup, clip 1.0, identical for every seed",
+    "replay": "75% original OBSERVE-1 train.jsonl, 25% 3-operand CPT rows",
+    "seeds": "the same three OBSERVE-1 base checkpoints as H4/H5 (1337, 2024, 7), so H5-vs-H6 is paired by seed"
+  },
+  "primary_metric": "exact string match on the full 4-digit answer",
+  "secondary_metrics": [
+    "k-curve (k=0..6) on the 3-carry test",
+    "per-position digit accuracy on test_k6 (middle-column carry chain)",
+    "per-carry and per-base accuracy",
+    "demo-content sensitivity (correct vs wrong vs capped vs zeros)",
+    "2-operand retention",
+    "train/val loss of the CPT task"
+  ],
+  "seeds": [1337, 2024, 7],
+  "stopping_rule": "Pilot on seed 1337 may extend the budget from 5000 up to a hard cap of 8000 steps, using in-distribution (<=3 carry) and retention only. The 3-carry test is not evaluated until the budget is frozen and all 3 seeds are trained. Any amendment is recorded before the test read.",
+  "gates": {
+    "ceiling": "cpt_k6 >= 0.90",
+    "no_bare_shortcut": "cpt_k0 <= 0.20",
+    "outside_starting_prior": "base_k6 <= 0.20 (sanity, not a growth claim)",
+    "selection_not_teaching": "abs(cpt_k6_wrong - cpt_k6) <= 0.10",
+    "learned_task": "cpt_indist >= 0.80",
+    "retention": "cpt_2op_retention >= 0.80",
+    "replication": "all gates hold on >= 2 of 3 seeds; report every seed"
+  },
+  "falsification": {
+    "starting_prior_contaminated": "base_k6 >= 0.50 - the sanity check failed; H6 invalid as a control",
+    "cpt_did_not_take": "cpt_indist < 0.80 at the 8000-step cap - exact-depth 3-operand is not learnable at this budget/scale; do not read the test",
+    "exact_depth_also_hard": "0.50 <= cpt_k6 < 0.90 with cpt_indist >= 0.80 - the depth-3 composition is intrinsically hard even in-distribution; H5's 0.64 mean must then be re-read as task difficulty plus extrapolation, not extrapolation alone",
+    "forgetting": "cpt_2op_retention < 0.80 - the CPT destroyed the old skill",
+    "teaching_not_selection": "cpt_k6_wrong <= cpt_k6 - 0.20 - the demos are teaching"
+  },
+  "interpretation_if_gates_pass": "The depth-distance ladder completes: exact depth ~0.95+, one-below 0.644 mean (H5), two-below 0.000-0.010 (H4). H5's gate failure is then attributable to extrapolation strength, not task difficulty, and the growth-loop claim becomes: offline CPT must place the prior within one carry of the deployment composition; demos do the rest, degrading gracefully with depth distance.",
+  "comparison_to_h5": "Same seeds, same eval protocol, same test distribution shape, fresh test rows. H5 k6 0.498/0.800/0.634 vs H6 k6 is a paired-by-seed estimate of the one-carry extrapolation cost.",
+  "artifacts": {
+    "data": "data/h6_xfer",
+    "cpt_checkpoints": "runs/h6_cpt_s{seed}/ckpt.pt",
+    "results": "runs/h6_results.json",
+    "base_control": "runs/h6_base.json",
+    "result_doc": "H6_RESULT.md"
+  },
+  "data_note": "With max_carries_train 3, base-10 all-carry triples can appear in train. The audit's no_test_overlap check (exact (a,b,c,base) triples) guards against literal test-row duplication; expected collisions ~0.1 across all test sets. If the audit fails on overlap, regenerate at seed+1 and record the final seed here.",
+  "amendment": {
+    "date": "2026-11-14",
+    "reason": "The seed-1337 pilot passed at the frozen budget: in-distribution 0.850 (gate 0.80) and hard retention 0.998 at 5,000 steps. No extension was needed; the 8000-step cap was not reached. The 3-carry test was not evaluated during the pilot.",
+    "frozen_config": {
+      "steps": 5000,
+      "batch_size": 128,
+      "lr": 0.0005,
+      "replay_frac": 0.75,
+      "warmup": 100,
+      "grad_clip": 1.0,
+      "optimizer": "AdamW",
+      "schedule": "cosine to 0"
+    },
+    "pilot_checkpoint": "runs/h6_cpt_pilot/ckpt.pt",
+    "seed_1337_note": "The seed-1337 arm is the pilot checkpoint, copied to runs/h6_cpt_s1337.",
+    "data_seed_used": 4242,
+    "data_audit": "PASS on first generation; test_query_overlap 0 on all seven test sets"
+  }
+}

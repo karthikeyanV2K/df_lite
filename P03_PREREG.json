@@ -1,0 +1,143 @@
+{
+  "experiment": "P0.3 - carry-state factorial: is the depth-distance effect a run-length (depth) effect or a carry-value coverage effect?",
+  "written": "2026-11-15",
+  "status": "pre-registered before P0.3 data generation and before any P0.3 CPT run",
+  "motivation": "The depth-distance ladder (H6/H5/H4) varied the maximum number of carried columns in CPT. That manipulation changes two things at once: (a) the longest run of carried columns, and (b) which carry values appear inside long runs — H5 never saw a carry-2 inside a 3-run because it never saw a 3-run. The 2026-11-15 review proposed carry-state coverage as the leading alternative to a depth story. P0.3 factorially separates the two by building one arm with depth-3 but no carry-2 (A) and one arm with carry-2 but depth <=2 (B), and re-scoring the existing H5/H6 checkpoints on the same fresh test rows.",
+  "prior_calibration": {
+    "source": "runs/_review_ladder_common.json, common 500-row probe set seed 987654 (BURNED for confirmation; used here only to calibrate the design, not to gate P0.3)",
+    "h5_common": {"n_carry2_eq_0": 0.762, "n_carry2_ge_1": 0.458, "per_seed_c2_0": [0.664, 0.842, 0.781], "per_seed_c2_ge_1": [0.319, 0.702, 0.353]},
+    "h6_common": {"n_carry2_eq_0": 0.987, "n_carry2_ge_1": 0.938, "per_seed_c2_0": [0.974, 0.996, 0.992], "per_seed_c2_ge_1": [0.889, 0.962, 0.962]},
+    "h6_minus_h5": {"n_carry2_eq_0": 0.225, "n_carry2_ge_1": 0.480},
+    "carry2_density_correction": "The review's '8.4% carry-2 in H5 train' counts ALL columns. As a fraction of CARRIED columns (the right denominator, matching the test's 19.7%), H5 train is 14.9% pooled and 16.2% on base-10 rows; H6 train is 17.7% pooled and 18.4% on base-10 rows. H5 was therefore not far below test density, which weakens the density version of the coverage story and motivates the high-dose Arm B below.",
+    "intrinsic_stratum_difficulty": "H6 (full coverage) is 0.049 lower on c2>=1 rows than on c2=0 rows (0.938 vs 0.987), so carry-2 rows are somewhat harder even with full coverage. H5's c2>=1 penalty is 0.304 (0.458 vs 0.762)."
+  },
+  "design": {
+    "factor_1_run_length": "maximum number of carried columns in CPT rows: 3 (arms A, H6) vs <=2 (arms B, H5)",
+    "factor_2_carry_value_coverage": "carry-2 in CPT rows: present at 40% of carried columns (B) or 18% (H6) vs absent (A) or 16% (H5)",
+    "corners": {
+      "A": "depth 3, carry-2 absent",
+      "B": "depth <=2, carry-2 at 40% of carried columns",
+      "H5": "depth <=2, carry-2 at 16.2% of carried columns (base-10), existing checkpoint",
+      "H6": "depth 3, carry-2 at 18.4% of carried columns (base-10), existing checkpoint"
+    },
+    "why_stratify": "Test rows are all-3-carry by design. Stratifying by the number of carry-2 columns gives two cells: c2=0 (all-1 states, 265/500 rows on the calibration set) and c2>=1 (235/500). Arm A is in-distribution on c2=0 and out-of-distribution on c2>=1; Arm B is out-of-distribution on both strata in run length but in-distribution in carry values. The cell table is the primary read.",
+    "why_H5_H6_are_reference_arms": "H6 vs A holds run length fixed at 3 and varies only carry-2 presence. H5 vs B holds run length fixed at <=2 and varies only carry-2 density. H6 vs B holds carry-value coverage roughly fixed and varies run length. Every comparison therefore changes one factor."
+  },
+  "arms": [
+    {
+      "id": "A_depth3_no_c2",
+      "data": "3-operand addition, width 3, bases 3-16, query and demos both sampled with carry_profile EXACTLY (1,1,1) - every column carries out exactly 1",
+      "properties": "run length 3; carry-2 never appears (0% of carried columns); answer leading digit always 1",
+      "in_dist_test": "base 10, carry_profile (1,1,1), 6 demos, fresh rows",
+      "expected": "in-dist >= 0.90; test c2=0 >= 0.85; test c2>=1 collapses if carry-2 states cannot be inferred"
+    },
+    {
+      "id": "B_depth2_c2_40",
+      "data": "3-operand addition, width 3, bases 3-16, query and demos both sampled with <=2 carried columns; within a row with c carried columns, the number of carry-2 columns is Binomial(c, 0.40), with the carried-count marginal held at the natural <=2 conditional distribution",
+      "properties": "run length <= 2; carry-2 is 40% of carried columns (2.5x H5's 16.2% base-10 density, 2x test density)",
+      "in_dist_test": "base 10, same <=2 / 40% policy, 6 demos, fresh rows",
+      "expected": "in-dist >= 0.90; test c2=0 near H5 (no collateral damage); test c2>=1 above H5 if carry-value density matters"
+    },
+    {
+      "id": "H5_reference",
+      "data": "existing runs/h5_cpt_s{seed}/ckpt.pt, re-scored on the same fresh P0.3 test rows",
+      "expected": "c2=0 ~0.76, c2>=1 ~0.46 (calibration values may shift with fresh rows)"
+    },
+    {
+      "id": "H6_reference",
+      "data": "existing runs/h6_cpt_s{seed}/ckpt.pt, re-scored on the same fresh P0.3 test rows",
+      "expected": "c2=0 ~0.99, c2>=1 ~0.94"
+    }
+  ],
+  "data": {
+    "generator": "data/gen_p03.py (imports fmt/carry_profile/make_row from data/gen_h4.py; original generator untouched except an optional --test_seed)",
+    "train_seed": 20251115,
+    "test_seed": 31337,
+    "n_train": 100000,
+    "n_val": 5000,
+    "n_test": 2000,
+    "test_ks": [0, 1, 2, 3, 4, 5, 6],
+    "test_base": 10,
+    "train_bases": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+    "width": 3,
+    "block_size": 128,
+    "test_rows_are_shared": "A and B use the same fresh base-10 all-carry test rows (seed 31337), so every arm comparison is paired by row",
+    "audit": "all A train/val/indist rows have profile (1,1,1); all B train/val/indist rows have <=2 carried columns and a realized carry-2 fraction of carried columns in [0.36, 0.44]; answer round-trip on every split; prompt length <= 128; zero exact (a,b,c,base) train/test overlap"
+  },
+  "controls": {
+    "base_model": "the frozen pre-CPT checkpoint of each seed, scored on the standard test k6; must be <= 0.20 (expected 0.00)",
+    "wrong_answers": "k6 demos with correct operands and answers (a+b+c+1) mod 10^4; |wrong - correct| <= 0.10 is the selection gate",
+    "zeros": "k6 all-zero demos; bounds the residual default, reported not gated",
+    "retention": "original OBSERVE-1 2-operand 3-carry test with 8 demos; >= 0.80",
+    "in_distribution": "each arm's own policy on base-10 rows with 6 demos; >= 0.80 proves the arm learned its own distribution before the test read"
+  },
+  "matching": {
+    "params": "identical 3.2M checkpoint; CPT adds no parameters",
+    "tokens": "fixed 5000 steps x batch 128 x block 128 for every new arm and every seed",
+    "lr_schedule": "AdamW, lr 5e-4, cosine to 0, 100 warmup, grad clip 1.0",
+    "replay": "75% original OBSERVE-1 train.jsonl, 25% P0.3 rows; identical replay order within a seed across arms",
+    "seeds": "the same three OBSERVE-1 base checkpoints as H4/H5/H6 (1337, 2024, 7); CPT seed = base seed, so A-vs-H6 and B-vs-H5 are paired by seed",
+    "eval": "first 500 rows of each test split, greedy decode, exact 4-digit string match"
+  },
+  "primary_endpoint": "exact match at k=6 on the fresh standard test, stratified by the number of carry-2 columns in the query's carry profile",
+  "primary_hypotheses": {
+    "H_state_necessity": "Removing carry-2 from a depth-3 prior destroys the carry-2 test rows while leaving the all-1 rows intact. Signature: mean_seed[H6(c2>=1) - A(c2>=1)] >= 0.15, and A(c2=0) >= 0.80.",
+    "H_depth_necessity": "Enriching carry-2 at depth <=2 does not recover the depth-3 all-1 rows. Signature: mean_seed[H6(c2=0) - B(c2=0)] >= 0.15, and B(c2=0) >= 0.80.",
+    "H_density_effect": "Carry-2 density helps at fixed depth <=2. Signature: mean_seed[B(c2>=1) - H5(c2>=1)] >= 0.10."
+  },
+  "gates": {
+    "S1_base_floor": "base_k6 <= 0.20 on the fresh test (sanity; expected 0.00)",
+    "S2_learned": "A indist >= 0.80 and B indist >= 0.80",
+    "G1_state": "mean_seed[H6(c2>=1) - A(c2>=1)] >= 0.15 AND the sign holds on >= 2/3 seeds AND A(c2=0) >= 0.80",
+    "G2_depth": "mean_seed[H6(c2=0) - B(c2=0)] >= 0.15 AND the sign holds on >= 2/3 seeds AND B(c2=0) >= 0.80",
+    "G3_density": "mean_seed[B(c2>=1) - H5(c2>=1)] >= 0.10 AND the sign holds on >= 2/3 seeds",
+    "G4_selection": "|k6_wrong - k6| <= 0.10 for A and B, on >= 2/3 seeds",
+    "G5_retention": "retention >= 0.80 for A and B, on >= 2/3 seeds",
+    "replication": "report every seed and every cell; a primary hypothesis is supported only if its signature holds in the mean and on >= 2/3 seeds"
+  },
+  "verdict_tree": {
+    "joint_necessity": "G1 and G2 both supported: both the 3-run and carry-2 coverage are necessary. The engineering rule becomes 'cover the (run-length x carry-value) cells the deployment will face', not one marginal. G3 then says whether density matters above H5's 16.2%.",
+    "state_primary": "G1 supported, G2 not: zero carry-2 is fatal but depth <=2 with enriched carry-2 can stand in for depth 3 on all-1 rows. State coverage is the binding factor.",
+    "depth_primary": "G2 supported, G1 not: depth 3 is necessary, and carry-2 states are generalized even from zero training exposure. Coverage is not necessary.",
+    "substitution": "G2 not supported: B recovers the depth-3 all-1 rows despite depth <=2. Depth is not necessary given carry-state coverage.",
+    "inconclusive": "neither G1 nor G2 supported: neither manipulation moved the test; the H5 shortfall is not explained by either factor and Phase 1 proceeds without a mechanism claim."
+  },
+  "falsification": {
+    "arm_did_not_learn": "A or B indist < 0.80 at the 8000-step cap - that arm did not learn its own distribution; its test read is reported as a manipulation failure, not as a mechanism test",
+    "starting_prior_contaminated": "base_k6 >= 0.50 - the starting prior already solves the task; P0.3 invalid",
+    "forgetting": "retention < 0.80 - CPT destroyed the 2-operand skill; report separately",
+    "teaching_not_selection": "|k6_wrong - k6| > 0.10 - demo content is load-bearing for that arm; the selection interpretation is weakened"
+  },
+  "statistics": {
+    "unit": "seed (n=3) for gate means; row (n=500, of which ~265 c2=0 and ~235 c2>=1) for paired tests",
+    "cis": "report exact counts, row-level 95% binomial CIs per cell per seed, and seed-level 95% CIs using t(2)=4.303 (wide, shown for honesty)",
+    "paired_tests": "McNemar on discordant pairs (same test rows, two models) per seed per cell; report p-values, no gate on p",
+    "multiplicity": "G1/G2/G3 are three pre-registered mechanism predictions; all other conditions are descriptive. No correction is applied to the descriptive table."
+  },
+  "stopping_rule": "Seed-1337 pilots for A and B run first at 5000 steps and may extend to a hard cap of 8000 steps, using only in-distribution and retention reads. The 3-carry test is not evaluated until both pilots are frozen and all six new arms are trained. Any amendment is recorded before the test read.",
+  "amendments_from_plan": [
+    {
+      "plan_text": "RESEARCH_PLAN.md P0.3 gate: |A-B| >= 0.15 with non-overlapping seed-level CIs (marginal).",
+      "registered_change": "The marginal |A-B| is demoted to descriptive; the primary read is the cell table with G1/G2/G3.",
+      "reason": "Under a real interaction the marginal can cancel to zero. The mechanism hypotheses make cell-level predictions; a marginal gate would discard the informative structure. Registered before any P0.3 data was generated."
+    },
+    {
+      "plan_text": "RESEARCH_PLAN.md P0.3 Arm B: carry-2 at test-like density (~20% of carried columns).",
+      "registered_change": "Arm B uses 40% of carried columns.",
+      "reason": "The 20% figure came from comparing 8.4% (of ALL columns) in H5 train to 19.7% (of CARRIED columns) at test - a denominator error. Like-for-like, H5 base-10 rows already had 16.2%, so a 20% arm is a 1.2x manipulation with almost no power. 40% is a 2.5x existence test. A density ladder (20/30/40) is deferred to a follow-up if G3 passes."
+    },
+    {
+      "plan_text": "RESEARCH_PLAN.md compares H5/H6 on native rows.",
+      "registered_change": "H5 and H6 are re-scored on the same fresh P0.3 test rows.",
+      "reason": "Native-row numbers come from different test samples; the re-score makes every cell paired by row."
+    }
+  ],
+  "artifacts": {
+    "data_A": "data/p03_a_xfer",
+    "data_B": "data/p03_b_xfer",
+    "cpt_checkpoints": "runs/p03_a_s{seed}/ckpt.pt, runs/p03_b_s{seed}/ckpt.pt",
+    "eval": "runs/p03_eval.json",
+    "analysis": "runs/p03_analysis.json",
+    "result_doc": "P0_RESULT.md"
+  }
+}

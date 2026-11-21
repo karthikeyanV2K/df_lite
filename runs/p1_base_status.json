@@ -1,0 +1,26 @@
+{
+  "911": {
+    "status": "valid",
+    "void": false,
+    "addition_k8_exact": 0.974,
+    "dash_in_prediction_rate": 0.0,
+    "dash_argmax_rate": 0.0,
+    "gate_pass": true
+  },
+  "5150": {
+    "status": "VOID",
+    "void": true,
+    "addition_k8_exact": 0.9,
+    "dash_in_prediction_rate": 0.0,
+    "dash_argmax_rate": 0.0,
+    "gate_pass": false
+  },
+  "2718": {
+    "status": "VOID",
+    "void": true,
+    "addition_k8_exact": 0.878,
+    "dash_in_prediction_rate": 0.0,
+    "dash_argmax_rate": 0.0,
+    "gate_pass": false
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "experiment": "H5 - graded-depth curriculum: CPT at <=2 carries, test at 3 carries",
+  "written": "2026-11-14",
+  "status": "pre-registered before H5 data generation and before any H5 CPT run",
+  "motivation": "H4 added 3-operand addition at <=1 carry (in-distribution 0.958-0.998, retention 0.998-1.000) but the held-out 3-carry composition stayed at 0.000-0.010. H5 asks whether the prior can be expanded one carry deeper: CPT at <=2 carries, test at 3. This separates 'the operation cannot be extended' from 'the prior needs the exact carry depth'.",
+  "target": {
+    "task": "3-digit, 3-operand addition in base B: AAA+BBB+CCC=DDDD",
+    "train_composition": "at most 2 carry positions, bases 3-16",
+    "test_composition": "all 3 columns carry, base 10",
+    "why_outside_prior": "The largest carry depth in the CPT distribution is 2. The test is depth 3, one step beyond. The pre-CPT base model scores 0.000 on all 3-operand conditions.",
+    "test_rows": "fresh seed 7331, not the H4 test rows",
+    "context_limit": "k=6 for 3-digit 3-operand (114 chars); k=7 exceeds the 128-token block"
+  },
+  "arms": [
+    {
+      "id": "base_k6",
+      "model": "frozen pre-CPT checkpoint",
+      "demos": 6,
+      "queries": "3-carry",
+      "expected": "<= 0.20 (task outside prior)"
+    },
+    {
+      "id": "cpt_k0",
+      "model": "H5 CPT checkpoint",
+      "demos": 0,
+      "queries": "3-carry",
+      "expected": "<= 0.20 (bare 3-operand prompt is OOD)"
+    },
+    {
+      "id": "cpt_k6",
+      "model": "H5 CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "correct",
+      "queries": "3-carry",
+      "expected": ">= 0.80 (the growth gate)"
+    },
+    {
+      "id": "cpt_k6_wrong",
+      "model": "H5 CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "wrong",
+      "queries": "3-carry",
+      "expected": "within 10 points of cpt_k6 (selection ignores answers)"
+    },
+    {
+      "id": "cpt_k6_capped",
+      "model": "H5 CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "correct",
+      "demo_carries": "<= 2",
+      "queries": "3-carry",
+      "expected": "reported, no gate (does the composition need to be shown?)"
+    },
+    {
+      "id": "cpt_indist",
+      "model": "H5 CPT checkpoint",
+      "demos": 6,
+      "demo_answers": "correct",
+      "queries": "<= 2 carry",
+      "expected": ">= 0.80 (CPT learned the task)"
+    },
+    {
+      "id": "cpt_2op_retention",
+      "model": "H5 CPT checkpoint",
+      "demos": 8,
+      "demo_answers": "correct",
+      "queries": "2-operand, 3-carry base 10",
+      "expected": ">= 0.80 (replay preserved the old skill)"
+    }
+  ],
+  "controls": {
+    "base_model": "The same 3-carry 3-operand test on the frozen pre-CPT checkpoint. This decides whether H5 added anything.",
+    "wrong_answers": "Demo answers replaced by (a+b+c+1) mod base^4. If selection, wrong answers do not hurt. If they collapse, the demos are teaching.",
+    "capped_demos": "Demos contain at most 2 carries, matching the CPT cap. If the result survives, the composition transfers; if it collapses, the demos must demonstrate depth 3.",
+    "zeros": "All-zero demos. Bounds the residual default.",
+    "in_distribution": "3-operand queries with <= 2 carries, base 10. Confirms the CPT learned the task at all.",
+    "retention": "Original OBSERVE-1 2-operand 3-carry test. Confirms replay preserved the old skill."
+  },
+  "matching": {
+    "params": "identical checkpoint; CPT does not add parameters",
+    "tokens": "fixed 5000 steps x batch 128 x block 128 for every seed",
+    "data_order": "same CPT seed and same replay order for every arm",
+    "lr_schedule": "AdamW, lr 5e-4, cosine to 0, 100 warmup, clip 1.0, identical for every seed",
+    "replay": "75% original OBSERVE-1 train.jsonl, 25% 3-operand CPT rows"
+  },
+  "primary_metric": "exact string match on the full 4-digit answer",
+  "secondary_metrics": [
+    "per-carry accuracy (0,1,2,3)",
+    "per-base accuracy",
+    "demo-content sensitivity (correct vs wrong vs capped vs zeros)",
+    "2-operand retention",
+    "train/val loss of the CPT task"
+  ],
+  "seeds": [1337, 2024, 7],
+  "stopping_rule": "Fixed 5000 CPT steps (extended after the pilot; see amendment). The 3-carry test was not evaluated until the budget was frozen and all 3 seeds were trained.",
+  "amendment": {
+    "date": "2026-11-14",
+    "reason": "The 3,000-step pilot reached in-distribution 0.740 (gate 0.80) with retention 0.996. The curve was still rising, so the budget was extended to 5,000 steps. The 5,000-step pilot reached in-distribution 0.855 and retention 0.992. The 3-carry test was not evaluated at either budget.",
+    "frozen_config": {
+      "steps": 5000,
+      "batch_size": 128,
+      "lr": 0.0005,
+      "replay_frac": 0.75,
+      "warmup": 100,
+      "grad_clip": 1.0,
+      "optimizer": "AdamW",
+      "schedule": "cosine to 0"
+    },
+    "pilot_checkpoint": "runs/h5_cpt_pilot5k/ckpt.pt",
+    "seed_1337_note": "The seed-1337 arm is the 5,000-step pilot checkpoint, copied to runs/h5_cpt_s1337."
+  },
+  "gates": {
+    "growth": "cpt_k6 >= 0.80",
+    "no_bare_shortcut": "cpt_k0 <= 0.20",
+    "outside_prior": "base_k6 <= 0.20 and cpt_k6 - base_k6 >= 0.60",
+    "selection_not_teaching": "abs(cpt_k6_wrong - cpt_k6) <= 0.10",
+    "learned_task": "cpt_indist >= 0.80",
+    "retention": "cpt_2op_retention >= 0.80",
+    "replication": "all gates hold on >= 2 of 3 seeds; report every seed"
+  },
+  "falsification": {
+    "target_in_prior": "base_k6 >= 0.50 - H5 target is invalid",
+    "cpt_did_not_take": "cpt_indist < 0.80 - increase the CPT budget or fix the data, do not read the test",
+    "depth_did_not_extrapolate": "cpt_k6 < 0.50 with cpt_indist >= 0.80 - the prior needs the exact carry depth; next try 3-carry demos during CPT or 3-carry queries",
+    "forgetting": "cpt_2op_retention < 0.80 - the CPT destroyed the old skill; replay mix is wrong",
+    "teaching_not_selection": "cpt_k6_wrong <= cpt_k6 - 0.20 - the demos are teaching, contradicting the selection claim"
+  },
+  "comparison_to_h4": "H4 is the depth-1 CPT arm (max 1 carry); H5 is depth-2. H4's k6 is 0.000-0.010. If H5's k6 is >= 0.80, one extra depth of CPT is sufficient for the model to extrapolate the next depth with demos. If H5's k6 is still at the floor, the prior needs the exact depth, and the growth loop requires training on the target composition rather than selecting it.",
+  "artifacts": {
+    "data": "data/h4b_xfer",
+    "cpt_checkpoints": "runs/h5_cpt_s{seed}/ckpt.pt",
+    "results": "runs/h5_results.json",
+    "base_control": "runs/h5_base.json",
+    "result_doc": "H5_RESULT.md"
+  }
+}

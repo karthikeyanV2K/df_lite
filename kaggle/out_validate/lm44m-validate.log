@@ -1,0 +1,73 @@
+[{"stream_name":"stderr","time":6.700597194,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":6.70064601,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":7.665690941,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.66573193,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.6657371439999995,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.665741433,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.273085699,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.273113971,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.273118828,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.273123159,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":9.508320257,"data":"ready\n"}
+,{"stream_name":"stdout","time":9.524344878,"data":"Writing /kaggle/working/dflite/model/gpt.py\n"}
+,{"stream_name":"stdout","time":9.541863576,"data":"Writing /kaggle/working/dflite/train/pretrain.py\n"}
+,{"stream_name":"stdout","time":9.909818052,"data":"data dir: /kaggle/input/notebooks/karthikeyanv2k/lm44m-pretrain-data/pretrain_data\n"}
+,{"stream_name":"stdout","time":9.909846374,"data":"  meta.json               0.0 MB\n"}
+,{"stream_name":"stdout","time":9.909850543,"data":"  tokenizer.json          1.0 MB\n"}
+,{"stream_name":"stdout","time":9.909854032,"data":"  train.bin            4000.0 MB\n"}
+,{"stream_name":"stdout","time":9.909857303,"data":"  val.bin                10.0 MB\n"}
+,{"stream_name":"stdout","time":10.109240072,"data":"/dev/shm free 15.0 GB, corpus 4.0 GB\n"}
+,{"stream_name":"stdout","time":10.10927723,"data":"copying train.bin\n"}
+,{"stream_name":"stdout","time":20.019284508,"data":"copying val.bin\n"}
+,{"stream_name":"stdout","time":20.019334473,"data":"copying meta.json\n"}
+,{"stream_name":"stdout","time":20.096257812,"data":"fast data dir: /dev/shm/pretrain_data\n"}
+,{"stream_name":"stdout","time":20.296505357,"data":"/usr/bin/python3 -m torch.distributed.run --standalone --nproc_per_node=2 train/pretrain.py --data /dev/shm/pretrain_data --out runs/lm44m_validate --n_layer 11 --n_head 8 --n_embd 512 --block_size 1024 --batch_size 16 --steps 120 --lr 0.0006 --warmup 300 --eval_every 100 --eval_batches 10 --log_every 25 --save_every 100 --device cuda\n"}
+,{"stream_name":"stderr","time":26.78897887,"data":"\n"}
+,{"stream_name":"stderr","time":26.789003107,"data":"*****************************************\n"}
+,{"stream_name":"stderr","time":26.78900727,"data":"Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. \n"}
+,{"stream_name":"stderr","time":26.789011345,"data":"*****************************************\n"}
+,{"stream_name":"stderr","time":26.99139987,"data":"\n"}
+,{"stream_name":"stderr","time":26.991428294,"data":"*****************************************\n"}
+,{"stream_name":"stderr","time":26.991432797,"data":"Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. \n"}
+,{"stream_name":"stderr","time":26.991437018,"data":"*****************************************\n"}
+,{"stream_name":"stderr","time":26.991451015,"data":"\n"}
+,{"stream_name":"stderr","time":26.991456268,"data":"\n"}
+,{"stream_name":"stderr","time":26.991461636,"data":"*****************************************\n"}
+,{"stream_name":"stderr","time":26.991467013,"data":"Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. \n"}
+,{"stream_name":"stderr","time":26.991472119,"data":"*****************************************\n"}
+,{"stream_name":"stdout","time":30.226552909,"data":"rank=0 world=2 device=cuda:0 params=43,724,288 vocab=16384\n"}
+,{"stream_name":"stdout","time":30.429035581,"data":"rank=0 world=2 device=cuda:0 params=43,724,288 vocab=16384\n"}
+,{"stream_name":"stdout","time":36.550984979,"data":"train=2,000,000,000 tokens  val=5,000,000 tokens\n"}
+,{"stream_name":"stdout","time":36.754364745,"data":"train=2,000,000,000 tokens  val=5,000,000 tokens\n"}
+,{"stream_name":"stdout","time":40.209699008,"data":"initial val_loss 9.8189\n"}
+,{"stream_name":"stdout","time":40.412161521,"data":"initial val_loss 9.8189\n"}
+,{"stream_name":"stdout","time":57.278059466,"data":"step     25/120 loss 9.5845 lr 5.00e-05 tok/s 39,548\n"}
+,{"stream_name":"stdout","time":57.485819245,"data":"step     25/120 loss 9.5845 lr 5.00e-05 tok/s 39,548\n"}
+,{"stream_name":"stdout","time":74.444408884,"data":"step     50/120 loss 9.0025 lr 1.00e-04 tok/s 47,722\n"}
+,{"stream_name":"stdout","time":74.647593412,"data":"step     50/120 loss 9.0025 lr 1.00e-04 tok/s 47,722\n"}
+,{"stream_name":"stdout","time":92.146912858,"data":"step     75/120 loss 8.6489 lr 1.50e-04 tok/s 46,276\n"}
+,{"stream_name":"stdout","time":92.354341192,"data":"step     75/120 loss 8.6489 lr 1.50e-04 tok/s 46,276\n"}
+,{"stream_name":"stdout","time":110.66248919,"data":"step    100/120 loss 8.5627 lr 2.00e-04 tok/s 44,244\n"}
+,{"stream_name":"stdout","time":110.865016948,"data":"step    100/120 loss 8.5627 lr 2.00e-04 tok/s 44,244\n"}
+,{"stream_name":"stdout","time":113.148738172,"data":"EVAL step    100 val_loss 8.6435\n"}
+,{"stream_name":"stdout","time":113.351471737,"data":"EVAL step    100 val_loss 8.6435\n"}
+,{"stream_name":"stdout","time":132.167052461,"data":"EVAL step    120 val_loss 8.6640\n"}
+,{"stream_name":"stdout","time":132.372877325,"data":"EVAL step    120 val_loss 8.6640\n"}
+,{"stream_name":"stdout","time":135.407524099,"data":"DONE val_loss 8.6609 steps 120\n"}
+,{"stream_name":"stdout","time":135.610425222,"data":"DONE val_loss 8.6609 steps 120\n"}
+,{"stream_name":"stdout","time":139.947992235,"data":"exit code: 0\n"}
+,{"stream_name":"stdout","time":139.965953373,"data":"{\n"}
+,{"stream_name":"stdout","time":139.965978868,"data":"  \"steps\": 120,\n"}
+,{"stream_name":"stdout","time":139.965984816,"data":"  \"val_loss\": 8.660943794250489,\n"}
+,{"stream_name":"stdout","time":139.965991397,"data":"  \"params\": 43724288,\n"}
+,{"stream_name":"stdout","time":139.966000412,"data":"  \"tokens_seen\": 3932160\n"}
+,{"stream_name":"stdout","time":139.966004837,"data":"}\n"}
+,{"stream_name":"stderr","time":142.374763078,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":142.37479096,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":142.538632478,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":142.53865906,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":143.298449178,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":143.379500973,"data":"[NbConvertApp] Writing 35213 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":145.831890008,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":146.398798896,"data":"[NbConvertApp] Writing 395921 bytes to __results__.html\n"}
+]

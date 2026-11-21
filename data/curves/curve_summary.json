@@ -1,0 +1,74 @@
+{
+  "tokens_per_step": 32768,
+  "total_steps": 45000,
+  "total_tokens": 1474560000,
+  "crossover_step": 1200,
+  "crossover_tokens": 39321600,
+  "train_crossover_confound": "base warmup 300 steps, craft warmup 1000 steps; the first ~2% of the budget is not like-for-like",
+  "val_craft_below_base": "44/45 common evals",
+  "val_exceptions": [
+    [
+      1000,
+      5.485,
+      5.4506
+    ]
+  ],
+  "val_gap_at_checkpoints": {
+    "2000": 0.1198,
+    "5000": 0.0858,
+    "10000": 0.2091,
+    "20000": 0.2419,
+    "25000": 0.2547,
+    "30000": 0.2924,
+    "40000": 0.2033,
+    "45000": 0.3048
+  },
+  "val_max_gap": {
+    "step": 41000,
+    "gap": 0.3231
+  },
+  "phase_stats": [
+    {
+      "phase": "0-2000",
+      "frac_craft_below": 0.41025641025641024,
+      "mean_gap": -0.06405350427350423
+    },
+    {
+      "phase": "2000-10000",
+      "frac_craft_below": 1.0,
+      "mean_gap": 0.17795674999999997
+    },
+    {
+      "phase": "10000-25000",
+      "frac_craft_below": 1.0,
+      "mean_gap": 0.24025359999999996
+    },
+    {
+      "phase": "25000-45000",
+      "frac_craft_below": 1.0,
+      "mean_gap": 0.26109575
+    }
+  ],
+  "median_tok_per_s": {
+    "base44m": 44128,
+    "craft126m": 20328
+  },
+  "final_train_loss": {
+    "base44m": 3.5312,
+    "craft126m": 3.5171
+  },
+  "final_in_training_val": {
+    "base44m": 3.5524,
+    "craft126m": 3.2476
+  },
+  "n_points": {
+    "base44m": {
+      "steps": 900,
+      "evals": 90
+    },
+    "craft126m": {
+      "steps": 900,
+      "evals": 45
+    }
+  }
+}

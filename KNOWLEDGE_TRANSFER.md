@@ -1,0 +1,279 @@
+# KNOWLEDGE TRANSFER - how this project works and how to continue it
+
+**Purpose:** everything needed to continue this project without the person who
+started it. Written 2026-11-21. The project is deliberately built so that the
+knowledge lives in the files, not in anyone's head: every decision is
+preregistered in JSON before compute is spent, every result is written to a
+document that states its own verdict, and every command that has to work on
+someone else's machine has a check that proves it works.
+
+**If you read nothing else:** read §2 (what is settled), §4 (how to continue),
+§5 (the traps - this is where the real knowledge is) and §7 (the accounts).
+
+---
+
+## 1. What this is
+
+A from-scratch English language model, built as a **research instrument**, not
+as a product. The point is to make claims that can be falsified on a $0
+budget: measure a mechanism white-box, preregister predictions before
+running, and publish negative results honestly.
+
+The working model is **126M parameters** (16 layers, 12 heads, 768 wide, 1024
+context, 16k BPE tokenizer), trained from random initialization on **1.47B
+tokens** of a 2B-token English corpus, on **free Kaggle T4 GPUs**. A 44M
+model with the *same token budget* (2.88x fewer parameters) is the control
+for "was the extra capacity worth it".
+
+Everything runs on Kaggle's free tier: 30 GPU-hours/week, 2x T4, no cash.
+
+---
+
+## 2. What is settled (do not re-litigate these)
+
+| # | Question | Answer | Evidence |
+|---|---|---|---|
+| P4 | Does 126M beat 44M at a fixed token budget? | **Yes.** val loss 3.2787 vs 3.5340 = **-0.2553 nats** for 2.17x the wall-clock. | `P4_RESULT.md` |
+| P5 | Does a from-scratch 126M have an induction circuit? | **Yes.** second-copy top-1 acc **0.6551**, gain **+9.503 nats**; zero-ablating the top-3 heads removes **71.1%** of the gain for **+2.6%** val loss. Random-init control: 0.0000. Placebo: 1.0%. | `P5_RESULT.md` |
+| P5b | Is the circuit specific to the bigger model? | **No.** the 44M base has the same circuit (base L9H0 excess 0.848 > craft L6H6 0.826); craft has 19 heads >=0.10 excess vs base 5. | `P5_RESULT.md` |
+| P6a | Why does generation repeat, and what stops it? | It is an **argmax attractor**, not a training-data problem. Under greedy the copy is the argmax at **100%** of the model's own copy positions. Sampling fixes it: **temp 1.0 + top-k 50** (or **top-p 0.9**) takes loops 30% -> 0%, copy8 0.660 -> 0.000, distinct-2 0.249 -> 0.985. | `data/curves/DECODE_SWEEP.md`, `data/curves/metric_audit.json` |
+| P6 pre | Can a *training-side* penalty break the loop without erasing induction? | **OPEN.** Preregistered with four arms; the ladder was recalibrated by measurement before any arm ran. | `P6_PREREG.json`, `P6_RUNBOOK.md` |
+
+### The one-paragraph version
+
+Training-side repetition work had already been done and did not fix this
+failure. The real cause is an argmax attractor: the model copies its own
+output because at a repeated context it puts **0.95** probability on the
+copied token (natural text: 0.836) and the runner-up is only 0.017. P5 found
+the mechanism - a two-head induction circuit, verified causal by ablation.
+So the generation loop and the model's copy capability are the same circuit at
+this scale, which is why the training-side counterfactual is genuinely
+uncertain and worth running.
+
+---
+
+## 3. The map
+
+```
+X:\Ai\df_lite\
+  model/gpt.py              the model (16L/12H/768d). NEVER MODIFIED by any experiment.
+  train/pretrain.py         the original trainer (DDP, cosine LR, z-loss)
+  train/pretrain_ul.py      P6 trainer: same forward, + repeated-context unlikelihood penalty
+  train/cpt_bpe.py          the tokenizer (16k BPE, trained from scratch)
+  eval/fast_sample.py       validated KV-cached sampler + the decoder zoo
+  eval/p5_induction.py      the circuit read - BYTE-IDENTICAL, do not edit
+  scripts/p6_eval.py        P6 generation read (greedy, 200 tokens, paired stats)
+  scripts/p6_report.py      renders the gate table from the session artefacts
+  scripts/p6_report_selftest.py  8 scenarios proving the report path works
+  scripts/build_p6_kernel.py     generates the Kaggle notebook from the sources
+  scripts/p6_push_check.py       proves the notebook == the registration
+  scripts/loop_pressure.py       the measurement behind the P6 lambda ladder
+  scripts/metric_audit.py        which repetition metric actually sees the failure
+  scripts/copy_pressure.py       p(copy) at repeated contexts
+  scripts/repeat_prevalence.py   how often repeats occur in natural text
+  data/curves/              all the analysis outputs (JSON + DECODE_SWEEP.md)
+  runs/p5/                  the P5 circuit reads (the format p6_report.py parses)
+  kaggle/push_p6/           the P6 notebook + kernel metadata - PUSH-READY
+  P6_PREREG.json            the registered experiment + amendments A1-A4
+  P6_RUNBOOK.md             push / watch / read / report, step by step
+```
+
+**Not in the archive:** the 2B-token corpus (`train.bin`, 3.8 GB) and the
+model checkpoints (`ckpt.pt`, 1.44 GB each). They live on Kaggle datasets
+`karthikeyanv2k/lm44m-pretrain-data` and `karthikeyanv2k/p4-craft-ckpts`, and
+copies sit in `kaggle/out_data/` and `kaggle/out_p4_s3_v4/`. The archive has
+their sha256 hashes so you can tell whether you have the right ones.
+
+---
+
+## 4. How to continue
+
+### 4a. The one live experiment (optional, ~4 h of Kaggle quota)
+
+```powershell
+cd X:\Ai\df_lite
+python scripts\build_p6_kernel.py      # regenerate the notebook from the sources
+python scripts\p6_push_check.py        # MUST print PASS
+kaggle kernels push -p kaggle\push_p6
+kaggle kernels status karthikeyanv2k/p6-ul
+kaggle kernels output karthikeyanv2k/p6-ul -p kaggle\out_p6
+python scripts\p6_report.py --runs kaggle\out_p6\dflite\runs\p6 --out P6_RESULT.md
+```
+
+Full detail in `P6_RUNBOOK.md`. The notebook verifies the corpus and
+checkpoint hashes before it spends anything, runs the trainer's selftest, and
+trains the four arms in the registered order (A0 control first, then A1, so
+the confirmatory pair finishes after ~2 h).
+
+**What it will tell you** (all four outcomes are pre-registered):
+
+| G1 (loop broken) | G3 (circuit survives) | Conclusion |
+|---|---|---|
+| PASS | PASS | the training-side route works; train this way AND keep the decoding fix |
+| PASS | FAIL | the loop and the copy are the same circuit at every dose that can break the loop; use decoding, do not try more lambda |
+| FAIL | PASS | the penalty is safe but does not move the greedy attractor; use decoding |
+| FAIL | FAIL | dead end at this budget; the next route is training on the model's own generations |
+
+**Pre-registered expectation:** A1 (lambda=16) will FAIL G1 - the exact local
+flip simulation says lambda=16 can flip the argmax at only 20.2% of the
+loop's copy positions. The informative cell is A2/A3 (lambda=64). So a
+failure at A1 is a measurement, not a puzzle.
+
+### 4b. If you have less time
+
+- **15 minutes**: read `P6_PREREG.json`'s `registered_predictions` and
+  `interpretation_rules_registered_in_advance`. You now know the experiment
+  and its verdicts without running anything.
+- **1 hour**: `python scripts\p6_report_selftest.py` and
+  `python scripts\p6_push_check.py` - the two gates that protect the results.
+- **2 hours**: run the P6 push (4 h) or skip it. **The science does not
+  depend on it** - P4, P5 and P6a are closed and stand on their own.
+
+### 4c. If you want to do something new instead
+
+The highest-value next experiment, in order:
+
+1. **Train on the model's own generations** (the route the loop-pressure
+   measurement points to). The loop lives in the model's own output
+   distribution; the penalty only ever saw natural text. Needs generation at
+   scale on the GPU -> a separate, separately registered experiment.
+2. **Make the two Kaggle datasets public.** Removes the single point of
+   failure (a lapsed account = lost corpus) for two clicks and zero quota.
+3. **The P6 re-read at a second seed** or at 44M, to see whether the
+   circuit/attractor relationship is scale-dependent. Expensive (another
+   pretrain), low information per GPU-hour.
+
+---
+
+## 5. The traps (the transferable part)
+
+Every one of these was found by a test or a careful read, **not by staring at
+the code**. Each is a rule, not a story.
+
+1. **Know which axis you are indexing.** A logits tensor is `(B, 1, V)`.
+   `out[0, t]` indexes the *time* axis; it raises `IndexError` for token ids
+   >= 1 and silently does nothing for token id 0. Always `out[..., t]`.
+   This killed three decoder-sweep strategies before it was caught.
+2. **Broadcasting is not broadcasting.** `(T-1,)` against `(T-1, 1)` makes a
+   `(T-1, T-1)` matrix, and then `.mean()` averages the wrong axis. One
+   metric reported "the model copies 0.5% of the time" when the truth was
+   94%. Compare shapes explicitly; assert the expected rank.
+3. **Keep the graph.** Accumulating a loss in a Python float detaches it. The
+   symptom is `'float' object has no attribute 'backward'` - a crash at the
+   worst possible moment (after the run has started). Accumulate tensors.
+4. **Check mask/target alignment by hand.** A repeat mask built from `x`
+   (block_size tokens) instead of the full window (block_size + 1) is one
+   position short; an end-position mask instead of an inclusive one is off by
+   two. Write the hand-worked example into the selftest - my first "correct"
+   hand-check was itself wrong and the test caught it.
+5. **Never let evaluation consume the training stream.** Drawing validation
+   windows from the training RNG makes the training data depend on the
+   evaluation schedule, so an early-truncated arm trains on different windows
+   than its peers - and nothing errors. Separate RNGs, always.
+6. **A control must run the same code path.** The control arm skipped the
+   mask construction entirely, so the registration's "identical code path"
+   claim was literally false and the control's log carried no diagnostic.
+   Build the shared machinery for every arm, even where it has no effect.
+7. **Measure the failure at the granularity it occurs.** The sentence-level
+   loop metric said 0.30 ("not looped") for a completion that plainly repeated
+   a three-sentence unit - because the splitter broke the unit at "A.D.". A
+   metric that cannot see the failure cannot certify a fix. Audit the metric
+   against real failing outputs before trusting it.
+8. **Verify that an intervention can fire.** A sentence-level loop breaker
+   produced output byte-identical to plain greedy on every prompt (all
+   deltas exactly 0.000). It was not a null result - it was an intervention
+   that could never trigger, because the failure was phrase-level. Before
+   believing a null, check that the mechanism was able to act.
+9. **Calibrate against the distribution where the failure lives.** The lambda
+   ladder was first calibrated on repeated contexts in *natural* text
+   (p=0.836, runner-up 0.069). The failure happens in the model's *own*
+   output, where p=0.953 and the copy is the argmax 100% of the time. The
+   dose needed there is ~4x higher. This one measurement changed the whole
+   design before any GPU hour was spent.
+10. **On the Kaggle image, `torchrun` is broken.** Its child command resolved
+    to the interpreter binary and died with an ELF/SyntaxError. Launch two
+    processes with explicit `RANK`/`WORLD_SIZE`/`MASTER_ADDR`/`MASTER_PORT`
+    and `CUDA_VISIBLE_DEVICES` instead (the P6 notebook does this).
+11. **Correct the record in writing.** A false factual claim ("all four
+    Kaggle tokens are the same account") survived into a preregistration and
+    was retracted publicly in `KAGGLE_ACCOUNTS.md` and by an amendment to
+    the affected prereg. Write the correction; do not quietly edit.
+12. **Check the read path before the run.** The trainer has a `--selftest`
+    (loss/logit equality against the model's own forward, mask hand-checks),
+    the report has an 8-scenario selftest, and the push has a checker. All
+    three exist because the read path is where hours are wasted.
+
+---
+
+## 6. The method (why the results are believable)
+
+1. **Preregister before compute.** Thresholds, seeds, prompts, metrics,
+   control cells, the cost estimate and - crucially - the *interpretation
+   table for every possible outcome* are written before any arm runs
+   (`P6_PREREG.json`).
+2. **Amend only before data.** Every amendment so far (A1-A4) happened before
+   any arm was trained, each with a stated reason and the evidence for it.
+   After an arm exists, thresholds do not move.
+3. **One-shot reads.** A read is a measurement, not a selection knob. No
+   re-reads with different protocols to fish for a nicer number.
+4. **A real control.** A0 runs the same code path with the penalty off and
+   sees the same data windows in the same order, so the difference is
+   attributable to the intervention and not to 65.5M extra training tokens.
+5. **Intervals, not vibes.** Paired bootstrap over prompts (10,000
+   resamples, fixed seed), exact McNemar for paired binary outcomes.
+6. **Mechanism gates next to behavioural gates.** G5 asks "did the
+   intervention actually change the model's distribution?" - without it, a
+   behavioural null is ambiguous between "the hypothesis is false" and "the
+   intervention was too weak".
+7. **Negative results are results.** The headline of P5 is that the circuit
+   was *already present* in the 44M base - a negative result about the 126M
+   - published rather than buried.
+8. **Cost discipline.** $0 cash, no GPU on the laptop, background CPU jobs
+   capped at 2 threads and below-normal priority so the machine stays usable.
+
+---
+
+## 7. Accounts, quota, and the things that can be lost
+
+**Kaggle accounts** (see `KAGGLE_ACCOUNTS.md` for the forensic detail):
+
+| token file | account | owner | quota in the current window |
+|---|---|---|---|
+| `access_token`, `access_token.acc2` | `karthikeyanv2k` | the author | ~9 h left after P4 (30 h/week, 20.94 h spent) |
+| `access_token.acc1` | `family-acc1` | someone else | 30 h unused |
+| `access_token.acc3` | `family-acc3` | someone else | 30 h unused |
+| `access_token.acc4` | `family-acc4` | someone else | 30 h unused |
+
+Tokens live in `C:\Users\karth\.kaggle\access_token*`. **Three of the four
+accounts belong to other people** - their quota and their data are theirs, and
+using them for this project is their owners' decision, not the author's.
+
+**The fragile part:** the corpus and the craft checkpoint are **private
+datasets on the author's account**. If that account is closed or lapses, the
+only other copies are on this disk (`kaggle/out_data/pretrain_data/train.bin`
+and `kaggle/out_p4_s3_v4/.../ckpt.pt`). Keep them, and make the datasets
+public if the project should outlive the account.
+
+**On disk:** `X:\Ai\df_lite` is 23.3 GB, of which ~20 GB is duplicated
+binaries (the same craft checkpoint is stored four times, the tokenized
+corpus ~60 times). The unique, irreplaceable content is the code and the
+result documents - a few MB. Back those up first; the rest is recoverable.
+
+---
+
+## 8. Do not do these
+
+- **Do not change a threshold after an arm has trained.** The whole value of
+  this project is that the numbers were pinned in advance.
+- **Do not "fix" the sentence-level loop metrics and re-report the old
+  results.** The metric audit exists to show the old metric was blind; the
+  old results stay as they were, with the audit attached.
+- **Do not edit `eval/p5_induction.py`.** It is byte-identical to P5's read
+  on purpose; its sha256 is pinned in the preregistration.
+- **Do not modify `model/gpt.py`.** Every experiment re-implements the
+  forward from the same submodules and proves equality in a selftest, so the
+  model file stays the control.
+- **Do not run GPU work on the laptop**, and keep background CPU jobs at 2
+  threads.
+- **Do not use the other three Kaggle accounts without their owners'
+  explicit agreement.**

@@ -1,0 +1,58 @@
+{
+  "rule": "post >= pre - 0.01 on the same rows, '-' emission <= 0.5%",
+  "delta_floor": -0.01,
+  "dash_ceiling": 0.005,
+  "min_valid": 2,
+  "n_reports": 3,
+  "valid": [
+    "2718",
+    "5150",
+    "911"
+  ],
+  "void": [],
+  "enough": true,
+  "bases": {
+    "2718": {
+      "status": "valid",
+      "valid": true,
+      "pre_addition_k8_exact": 0.878,
+      "post_addition_k8_exact": 0.878,
+      "delta": 0.0,
+      "dash_in_prediction_rate": 0.0,
+      "dash_argmax_rate": 0.0,
+      "quality": 0.878,
+      "legacy_absolute_gate_pass": false,
+      "reasons": [],
+      "report": "runs\\observe1_s2718_v20\\resize_report.json",
+      "source_ckpt": "runs/observe1_s2718/ckpt.pt"
+    },
+    "5150": {
+      "status": "valid",
+      "valid": true,
+      "pre_addition_k8_exact": 0.9,
+      "post_addition_k8_exact": 0.9,
+      "delta": 0.0,
+      "dash_in_prediction_rate": 0.0,
+      "dash_argmax_rate": 0.0,
+      "quality": 0.9,
+      "legacy_absolute_gate_pass": false,
+      "reasons": [],
+      "report": "runs\\observe1_s5150_v20\\resize_report.json",
+      "source_ckpt": "runs/observe1_s5150/ckpt.pt"
+    },
+    "911": {
+      "status": "valid",
+      "valid": true,
+      "pre_addition_k8_exact": 0.974,
+      "post_addition_k8_exact": 0.974,
+      "delta": 0.0,
+      "dash_in_prediction_rate": 0.0,
+      "dash_argmax_rate": 0.0,
+      "quality": 0.974,
+      "legacy_absolute_gate_pass": true,
+      "reasons": [],
+      "report": "runs\\observe1_s911_v20\\resize_report.json",
+      "source_ckpt": "runs/observe1_s911/ckpt.pt"
+    }
+  }
+}

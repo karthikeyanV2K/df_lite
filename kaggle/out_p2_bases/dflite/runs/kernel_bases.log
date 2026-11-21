@@ -1,0 +1,64 @@
+GPUs visible: 2 -> ['0', '1']
+
+== shared data (regenerate with the registered parameters) ==
++ gen observe1_xfer
+  -> rc=0 in 9s
++ gen h4_xfer (d1 curriculum, <=1 carry)
+  -> rc=0 in 17s
++ gen h6_xfer (d0 curriculum, natural)
+  -> rc=0 in 6s
++ gen observe1_s27182
+  -> rc=0 in 9s
++ pack observe1_s27182
+  -> rc=0 in 5s
++ gen observe1_s16180
+  -> rc=0 in 9s
++ pack observe1_s16180
+  -> rc=0 in 4s
+
+== 12.4M bases ==
++ [gpu 0] base s27182
++ [gpu 1] base s16180
+  -> [done] base s27182: rc=0 in 2916s
+  -> [done] base s16180: rc=0 in 2947s
+
+== base competence screen ==
++ screen base_s27182
+  -> rc=0 in 5s
+  s27182: k8 0.9220 -> valid
++ screen base_s16180
+  -> rc=0 in 5s
+  s16180: k8 1.0000 -> valid
+
+GATE PASS: 3 valid base(s) ({'31415': 1.0, '27182': 0.922, '16180': 1.0}) -> written to runs/p2_gate.json
+
+== summary ==
+{
+  "stage": "bases",
+  "seeds": [
+    27182,
+    16180
+  ],
+  "started": "2026-11-17 15:23:25",
+  "gate": "PASS",
+  "screens": {
+    "27182": 0.922,
+    "16180": 1.0
+  },
+  "artifacts": {
+    "base_s27182": "runs/observe1_s27182_12m/ckpt.pt",
+    "base_s16180": "runs/observe1_s16180_12m/ckpt.pt"
+  },
+  "errors": [],
+  "gpus": [
+    "0",
+    "1"
+  ],
+  "all_screens": {
+    "31415": 1.0,
+    "27182": 0.922,
+    "16180": 1.0
+  },
+  "n_valid": 3,
+  "finished": "2026-11-17 16:13:45"
+}

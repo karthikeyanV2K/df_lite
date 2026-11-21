@@ -1,0 +1,650 @@
+
++ /usr/bin/python3 data/gen_observe1.py --out_dir data/observe1_xfer --train_bases 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 --test_base 10 --cap_base 10 --cap_max_carries 1 --test_min_carries 3 --n_train 200000 --n_val 5000 --n_test 5000 --seed 1337
+NOTE: test base 10 is in training but CAPPED at 1 carries — the held-out region is compositions, not the base.
+training bases (base 10 EXCLUDED): [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+test base: 10, widths: operand=3 answer=4
+{
+  "train_bases": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "test_base": 10,
+  "width": 3,
+  "answer_width": 4,
+  "ks_train": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "ks_test": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    8
+  ],
+  "train": {
+    "n": 200000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.343,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "val": {
+    "n": 5000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.351,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "test_k3": {
+    "n": 5000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      3
+    ],
+    "carry_mean": 3.0,
+    "max_prompt_len": 47,
+    "max_text_len": 51
+  },
+  "repeat_control": {
+    "n": 200000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      0
+    ],
+    "carry_mean": 1.444,
+    "max_prompt_len": 8,
+    "max_text_len": 12
+  }
+}
+
++ /usr/bin/python3 data/gen_h4.py --out_dir data/h4_xfer
+bases 3-16  test base 10  width 3
+train cap 1 carry  test all 3 columns carry
+{
+  "train": {
+    "n": 100000,
+    "max_query_carries": 1,
+    "max_demo_carries": 1,
+    "max_prompt_len": 114
+  },
+  "test_indist": {
+    "n": 2000,
+    "max_query_carries": 1,
+    "max_demo_carries": 1,
+    "max_prompt_len": 114
+  },
+  "test_k0": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 0,
+    "max_prompt_len": 12,
+    "min_query_carries": 3,
+    "min_demo_carries": 0
+  },
+  "test_k1": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 29,
+    "min_query_carries": 3,
+    "min_demo_carries": 3
+  },
+  "test_k2": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 46,
+    "min_query_carries": 3,
+    "min_demo_carries": 3
+  },
+  "test_k3": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 63,
+    "min_query_carries": 3,
+    "min_demo_carries": 3
+  },
+  "test_k4": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 80,
+    "min_query_carries": 3,
+    "min_demo_carries": 3
+  },
+  "test_k5": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 97,
+    "min_query_carries": 3,
+    "min_demo_carries": 3
+  },
+  "test_k6": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 114,
+    "min_query_carries": 3,
+    "min_demo_carries": 3
+  },
+  "answer_roundtrip_failures": 0,
+  "test_query_overlap": {
+    "test_k0": 0,
+    "test_k1": 0,
+    "test_k2": 0,
+    "test_k3": 0,
+    "test_k4": 0,
+    "test_k5": 0,
+    "test_k6": 0
+  },
+  "checks": {
+    "train_cap": true,
+    "indist_cap": true,
+    "test_all_carry": true,
+    "test_demos_all_carry": true,
+    "context_fits": true,
+    "answer_roundtrip": true,
+    "no_test_overlap": true
+  },
+  "PASS": true
+}
+
++ /usr/bin/python3 data/gen_h4.py --out_dir data/h6_xfer --max_carries_train 3 --max_carries_indist 3
+bases 3-16  test base 10  width 3
+train cap 3 carry  test all 3 columns carry
+{
+  "train": {
+    "n": 100000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 114
+  },
+  "test_indist": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 114
+  },
+  "test_k0": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 0,
+    "max_prompt_len": 12,
+    "min_query_carries": 3,
+    "min_demo_carries": 0
+  },
+  "test_k1": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 29,
+    "min_query_carries": 3,
+    "min_demo_carries": 3
+  },
+  "test_k2": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 46,
+    "min_query_carries": 3,
+    "min_demo_carries": 3
+  },
+  "test_k3": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 63,
+    "min_query_carries": 3,
+    "min_demo_carries": 3
+  },
+  "test_k4": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 80,
+    "min_query_carries": 3,
+    "min_demo_carries": 3
+  },
+  "test_k5": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 97,
+    "min_query_carries": 3,
+    "min_demo_carries": 3
+  },
+  "test_k6": {
+    "n": 2000,
+    "max_query_carries": 3,
+    "max_demo_carries": 3,
+    "max_prompt_len": 114,
+    "min_query_carries": 3,
+    "min_demo_carries": 3
+  },
+  "answer_roundtrip_failures": 0,
+  "test_query_overlap": {
+    "test_k0": 0,
+    "test_k1": 0,
+    "test_k2": 0,
+    "test_k3": 0,
+    "test_k4": 0,
+    "test_k5": 0,
+    "test_k6": 0
+  },
+  "checks": {
+    "train_cap": true,
+    "indist_cap": true,
+    "test_all_carry": true,
+    "test_demos_all_carry": true,
+    "context_fits": true,
+    "answer_roundtrip": true,
+    "no_test_overlap": true
+  },
+  "PASS": true
+}
+
++ /usr/bin/python3 data/gen_observe1.py --out_dir data/observe1_s31415 --train_bases 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 --test_base 10 --cap_base 10 --cap_max_carries 1 --test_min_carries 3 --n_train 200000 --n_val 5000 --n_test 5000 --seed 31415
+NOTE: test base 10 is in training but CAPPED at 1 carries — the held-out region is compositions, not the base.
+training bases (base 10 EXCLUDED): [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+test base: 10, widths: operand=3 answer=4
+{
+  "train_bases": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "test_base": 10,
+  "width": 3,
+  "answer_width": 4,
+  "ks_train": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "ks_test": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    8
+  ],
+  "train": {
+    "n": 200000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.344,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "val": {
+    "n": 5000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.342,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "test_k3": {
+    "n": 5000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      3
+    ],
+    "carry_mean": 3.0,
+    "max_prompt_len": 47,
+    "max_text_len": 51
+  },
+  "repeat_control": {
+    "n": 200000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      0
+    ],
+    "carry_mean": 1.443,
+    "max_prompt_len": 8,
+    "max_text_len": 12
+  }
+}
+
++ /usr/bin/python3 data/prepare.py --data data/observe1_s31415 --block_size 128
+{
+  "vocab_size": 19,
+  "block_size": 116,
+  "splits": {
+    "train": {
+      "n": 200000,
+      "seq_len": 116
+    },
+    "val": {
+      "n": 5000,
+      "seq_len": 116
+    },
+    "test": {
+      "n": 5000,
+      "seq_len": 116
+    }
+  }
+}
+
++ [gpu 0] /usr/bin/python3 train/train.py --data data/observe1_s31415 --out runs/observe1_s31415_12m --n_layer 7 --n_head 6 --n_embd 384 --block_size 128 --batch_size 128 --steps 15000 --lr 1e-3 --warmup 300 --eval_every 2000 --eval_limit 200 --log_every 1000 --save_every 500 --seed 31415 --device cuda --resume
+device=cuda amp=True vocab=19 params=12,399,360 packed=True
+step  1000 loss 0.1870 lr 9.95e-04 steps/s 5.2 tok/s 77431
+step  2000 loss 0.0894 lr 9.71e-04 steps/s 5.2 tok/s 77900
+EVAL step  2000 val_loss 0.1725 val_exact 0.775
+step  3000 loss 0.0982 lr 9.27e-04 steps/s 5.0 tok/s 74781
+step  4000 loss 0.0865 lr 8.67e-04 steps/s 5.3 tok/s 78244
+EVAL step  4000 val_loss 0.0978 val_exact 0.845
+step  5000 loss 0.0463 lr 7.92e-04 steps/s 5.1 tok/s 75005
+step  6000 loss 0.0441 lr 7.06e-04 steps/s 5.3 tok/s 78215
+EVAL step  6000 val_loss 0.0719 val_exact 0.930
+step  7000 loss 0.0801 lr 6.12e-04 steps/s 5.0 tok/s 74877
+step  8000 loss 0.0156 lr 5.16e-04 steps/s 5.3 tok/s 78112
+EVAL step  8000 val_loss 0.0590 val_exact 0.940
+step  9000 loss 0.0314 lr 4.22e-04 steps/s 5.0 tok/s 74853
+step 10000 loss 0.0222 lr 3.33e-04 steps/s 5.3 tok/s 78120
+EVAL step 10000 val_loss 0.0386 val_exact 0.955
+step 11000 loss 0.0315 lr 2.55e-04 steps/s 5.0 tok/s 74807
+step 12000 loss 0.0347 lr 1.89e-04 steps/s 5.3 tok/s 78124
+EVAL step 12000 val_loss 0.0259 val_exact 0.960
+step 13000 loss 0.0107 lr 1.41e-04 steps/s 5.0 tok/s 74830
+step 14000 loss 0.0089 lr 1.10e-04 steps/s 5.3 tok/s 78103
+EVAL step 14000 val_loss 0.0199 val_exact 0.960
+step 15000 loss 0.0162 lr 1.00e-04 steps/s 5.0 tok/s 74783
+EVAL step 15000 val_loss 0.0175 val_exact 0.960
+TEST loss 0.0092 exact 0.988
+saved runs/observe1_s31415_12m/ckpt.pt
+
++ /usr/bin/python3 scripts/screen_base_k8.py --ckpt runs/observe1_s31415_12m/ckpt.pt --observe1 data/observe1_xfer --limit 500 --batch_size 64 --out runs/p2_screen/base_s31415.json
+{
+  "ckpt": "/kaggle/working/dflite/runs/observe1_s31415_12m/ckpt.pt",
+  "observe1": "/kaggle/working/dflite/data/observe1_xfer",
+  "n": 500,
+  "limit": 500,
+  "batch_size": 64,
+  "k8_exact": 1.0,
+  "step": 15000,
+  "params": 12399360
+}
+
++ [gpu 0] /usr/bin/python3 train/cpt_h4.py --ckpt runs/observe1_s31415_12m/ckpt.pt --h4 data/h4_xfer --replay data/observe1_xfer --steps 5000 --batch_size 128 --lr 5e-4 --warmup 100 --replay_frac 0.75 --eval_every 500 --eval_limit 100 --save_every 0 --seed 31415 --device cuda --out runs/p2_h4_cpt_s31415
+
++ [gpu 1] /usr/bin/python3 train/cpt_h4.py --ckpt runs/observe1_s31415_12m/ckpt.pt --h4 data/h6_xfer --replay data/observe1_xfer --steps 5000 --batch_size 128 --lr 5e-4 --warmup 100 --replay_frac 0.75 --eval_every 500 --eval_limit 100 --save_every 0 --seed 31415 --device cuda --out runs/p2_h6_cpt_s31415
+h4 train 100,000  h4 val 5,000  replay train 200,000  replay val 5,000
+step     0 loss 1.9420 lr 5.00e-06 tok/s 17876
+h4 train 100,000  h4 val 5,000  replay train 200,000  replay val 5,000
+step     0 loss 2.2277 lr 5.00e-06 tok/s 17807
+EVAL step     0 h4_val 0.000 replay_val 0.990
+EVAL step     0 h4_val 0.000 replay_val 0.990
+step   100 loss 0.4660 lr 5.00e-04 tok/s 659
+step   100 loss 0.3975 lr 5.00e-04 tok/s 622
+step   200 loss 0.3610 lr 4.99e-04 tok/s 801
+step   200 loss 0.3508 lr 4.99e-04 tok/s 761
+step   300 loss 0.3232 lr 4.98e-04 tok/s 792
+step   300 loss 0.2481 lr 4.98e-04 tok/s 774
+step   400 loss 0.2852 lr 4.95e-04 tok/s 780
+step   400 loss 0.2054 lr 4.95e-04 tok/s 777
+step   500 loss 0.2689 lr 4.92e-04 tok/s 762
+step   500 loss 0.1688 lr 4.92e-04 tok/s 771
+EVAL step   500 h4_val 0.070 replay_val 0.950
+EVAL step   500 h4_val 0.380 replay_val 0.940
+step   600 loss 0.2084 lr 4.87e-04 tok/s 570
+step   600 loss 0.1484 lr 4.87e-04 tok/s 579
+step   700 loss 0.1564 lr 4.82e-04 tok/s 743
+step   700 loss 0.1254 lr 4.82e-04 tok/s 768
+step   800 loss 0.1604 lr 4.75e-04 tok/s 755
+step   800 loss 0.0797 lr 4.75e-04 tok/s 772
+step   900 loss 0.1451 lr 4.68e-04 tok/s 755
+step   900 loss 0.0890 lr 4.68e-04 tok/s 770
+step  1000 loss 0.1232 lr 4.60e-04 tok/s 747
+step  1000 loss 0.0964 lr 4.60e-04 tok/s 770
+EVAL step  1000 h4_val 0.640 replay_val 0.930
+EVAL step  1000 h4_val 0.430 replay_val 0.970
+step  1100 loss 0.0760 lr 4.50e-04 tok/s 581
+step  1100 loss 0.1447 lr 4.50e-04 tok/s 568
+step  1200 loss 0.0727 lr 4.40e-04 tok/s 767
+step  1200 loss 0.1405 lr 4.40e-04 tok/s 749
+step  1300 loss 0.0950 lr 4.30e-04 tok/s 772
+step  1300 loss 0.1377 lr 4.30e-04 tok/s 750
+step  1400 loss 0.0740 lr 4.18e-04 tok/s 771
+step  1400 loss 0.1510 lr 4.18e-04 tok/s 750
+step  1500 loss 0.0659 lr 4.06e-04 tok/s 770
+step  1500 loss 0.0888 lr 4.06e-04 tok/s 750
+EVAL step  1500 h4_val 0.790 replay_val 0.950
+EVAL step  1500 h4_val 0.570 replay_val 0.970
+step  1600 loss 0.0610 lr 3.93e-04 tok/s 578
+step  1600 loss 0.1319 lr 3.93e-04 tok/s 571
+step  1700 loss 0.0591 lr 3.80e-04 tok/s 768
+step  1700 loss 0.1008 lr 3.80e-04 tok/s 747
+step  1800 loss 0.0582 lr 3.66e-04 tok/s 772
+step  1800 loss 0.1992 lr 3.66e-04 tok/s 751
+step  1900 loss 0.0651 lr 3.51e-04 tok/s 773
+step  1900 loss 0.1111 lr 3.51e-04 tok/s 752
+step  2000 loss 0.0573 lr 3.36e-04 tok/s 770
+step  2000 loss 0.0713 lr 3.36e-04 tok/s 753
+EVAL step  2000 h4_val 0.880 replay_val 0.970
+EVAL step  2000 h4_val 0.640 replay_val 0.960
+step  2100 loss 0.0564 lr 3.21e-04 tok/s 584
+step  2100 loss 0.0650 lr 3.21e-04 tok/s 568
+step  2200 loss 0.0333 lr 3.06e-04 tok/s 768
+step  2200 loss 0.0737 lr 3.06e-04 tok/s 746
+step  2300 loss 0.0354 lr 2.90e-04 tok/s 772
+step  2300 loss 0.0601 lr 2.90e-04 tok/s 751
+step  2400 loss 0.0420 lr 2.74e-04 tok/s 767
+step  2400 loss 0.0655 lr 2.74e-04 tok/s 752
+step  2500 loss 0.0569 lr 2.58e-04 tok/s 768
+EVAL step  2500 h4_val 0.870 replay_val 0.920
+step  2500 loss 0.0837 lr 2.58e-04 tok/s 751
+EVAL step  2500 h4_val 0.760 replay_val 0.970
+step  2600 loss 0.0471 lr 2.42e-04 tok/s 587
+step  2600 loss 0.0845 lr 2.42e-04 tok/s 572
+step  2700 loss 0.0321 lr 2.26e-04 tok/s 769
+step  2700 loss 0.0539 lr 2.26e-04 tok/s 749
+step  2800 loss 0.0307 lr 2.10e-04 tok/s 772
+step  2800 loss 0.0510 lr 2.10e-04 tok/s 751
+step  2900 loss 0.0264 lr 1.94e-04 tok/s 773
+step  2900 loss 0.0582 lr 1.94e-04 tok/s 753
+step  3000 loss 0.0442 lr 1.79e-04 tok/s 769
+EVAL step  3000 h4_val 0.880 replay_val 0.990
+step  3000 loss 0.0556 lr 1.79e-04 tok/s 750
+EVAL step  3000 h4_val 0.840 replay_val 0.980
+step  3100 loss 0.0295 lr 1.64e-04 tok/s 586
+step  3100 loss 0.0935 lr 1.64e-04 tok/s 573
+step  3200 loss 0.0418 lr 1.49e-04 tok/s 767
+step  3200 loss 0.0702 lr 1.49e-04 tok/s 746
+step  3300 loss 0.0170 lr 1.34e-04 tok/s 767
+step  3300 loss 0.0593 lr 1.34e-04 tok/s 751
+step  3400 loss 0.0294 lr 1.20e-04 tok/s 771
+step  3400 loss 0.0425 lr 1.20e-04 tok/s 752
+step  3500 loss 0.0263 lr 1.07e-04 tok/s 770
+EVAL step  3500 h4_val 0.930 replay_val 0.970
+step  3500 loss 0.0485 lr 1.07e-04 tok/s 753
+EVAL step  3500 h4_val 0.750 replay_val 0.980
+step  3600 loss 0.0226 lr 9.41e-05 tok/s 584
+step  3600 loss 0.0426 lr 9.41e-05 tok/s 574
+step  3700 loss 0.0651 lr 8.19e-05 tok/s 770
+step  3700 loss 0.0637 lr 8.19e-05 tok/s 750
+step  3800 loss 0.0294 lr 7.04e-05 tok/s 773
+step  3800 loss 0.0299 lr 7.04e-05 tok/s 752
+step  3900 loss 0.0160 lr 5.96e-05 tok/s 775
+step  3900 loss 0.0506 lr 5.96e-05 tok/s 753
+step  4000 loss 0.0180 lr 4.96e-05 tok/s 772
+EVAL step  4000 h4_val 0.920 replay_val 0.980
+step  4000 loss 0.0446 lr 4.96e-05 tok/s 752
+EVAL step  4000 h4_val 0.890 replay_val 0.980
+step  4100 loss 0.0083 lr 4.05e-05 tok/s 584
+step  4100 loss 0.0476 lr 4.05e-05 tok/s 573
+step  4200 loss 0.0340 lr 3.22e-05 tok/s 766
+step  4200 loss 0.0332 lr 3.22e-05 tok/s 746
+step  4300 loss 0.0541 lr 2.48e-05 tok/s 773
+step  4300 loss 0.0462 lr 2.48e-05 tok/s 750
+step  4400 loss 0.0324 lr 1.83e-05 tok/s 774
+step  4400 loss 0.0525 lr 1.83e-05 tok/s 751
+step  4500 loss 0.0122 lr 1.27e-05 tok/s 770
+EVAL step  4500 h4_val 0.940 replay_val 0.980
+step  4500 loss 0.0211 lr 1.27e-05 tok/s 751
+EVAL step  4500 h4_val 0.880 replay_val 0.980
+step  4600 loss 0.0405 lr 8.18e-06 tok/s 583
+step  4600 loss 0.0572 lr 8.18e-06 tok/s 572
+step  4700 loss 0.0197 lr 4.61e-06 tok/s 769
+step  4700 loss 0.0276 lr 4.61e-06 tok/s 748
+step  4800 loss 0.0269 lr 2.05e-06 tok/s 774
+step  4900 loss 0.0342 lr 5.14e-07 tok/s 775
+step  4800 loss 0.0839 lr 2.05e-06 tok/s 750
+step  4999 loss 0.0150 lr 5.14e-11 tok/s 773
+step  4900 loss 0.0292 lr 5.14e-07 tok/s 753
+EVAL step  4999 h4_val 0.940 replay_val 0.980
+saved runs/p2_h4_cpt_s31415/ckpt.pt
+step  4999 loss 0.0261 lr 5.14e-11 tok/s 761
+EVAL step  4999 h4_val 0.910 replay_val 0.980
+saved runs/p2_h6_cpt_s31415/ckpt.pt

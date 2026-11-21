@@ -1,0 +1,41 @@
+{
+  "split": "digit",
+  "generator": "structure1b",
+  "out_width": 6,
+  "train_widths": [
+    3,
+    3
+  ],
+  "test_widths": [
+    3,
+    3
+  ],
+  "seed": 1337,
+  "train": {
+    "n": 100000,
+    "widths": [
+      3
+    ],
+    "carry_mean": 1.4378,
+    "carry_max": 3,
+    "max_text_len": 14
+  },
+  "val": {
+    "n": 5000,
+    "widths": [
+      3
+    ],
+    "carry_mean": 1.442,
+    "carry_max": 3,
+    "max_text_len": 14
+  },
+  "test": {
+    "n": 5000,
+    "widths": [
+      3
+    ],
+    "carry_mean": 1.4214,
+    "carry_max": 3,
+    "max_text_len": 14
+  }
+}

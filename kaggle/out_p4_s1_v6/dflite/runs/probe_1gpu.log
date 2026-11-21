@@ -1,0 +1,27 @@
+rank=0 world=1 device=cuda params=125,854,464 vocab=16384
+train=2,000,000,000 tokens  val=5,000,000 tokens
+tokenizer sha256 26b1f9c67e08... recorded in checkpoints
+Traceback (most recent call last):
+  File "/kaggle/working/dflite/train/pretrain.py", line 405, in <module>
+    main()
+    ~~~~^^
+  File "/kaggle/working/dflite/train/pretrain.py", line 304, in main
+    vl0 = val_loss()
+  File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/kaggle/working/dflite/train/pretrain.py", line 287, in val_loss
+    _, loss = model(x, y)
+              ~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/kaggle/working/dflite/model/gpt.py", line 200, in forward
+    ce_sum = x.new_zeros((), dtype=torch.float32)
+torch.AcceleratorError: CUDA error: uncorrectable ECC error encountered
+Search for `cudaErrorECCUncorrectable' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+

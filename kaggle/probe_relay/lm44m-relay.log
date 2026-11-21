@@ -1,0 +1,46 @@
+[{"stream_name":"stderr","time":7.288267661,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":7.288318557,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":8.413263899,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.41330616,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.413330107,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.413335441,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.182067409,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.182107489,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.182114626,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.182119122,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":10.679151518,"data":"mounts:\n"}
+,{"stream_name":"stdout","time":10.679188923,"data":"  /kaggle/input/notebooks\n"}
+,{"stream_name":"stdout","time":11.948965581,"data":"tokenizer: [PosixPath('/kaggle/input/notebooks/karthikeyanv2k/lm44m-pretrain-data/pretrain_data/tokenizer.json')]\n"}
+,{"stream_name":"stdout","time":11.949012795,"data":"base ckpt: [PosixPath('/kaggle/input/notebooks/karthikeyanv2k/lm44m-s2/dflite/runs/lm44m_s1/ckpt.pt')]\n"}
+,{"stream_name":"stdout","time":11.949017124000001,"data":"corpus dir: /kaggle/input/notebooks/karthikeyanv2k/lm44m-pretrain-data/pretrain_data\n"}
+,{"stream_name":"stdout","time":11.949020154,"data":"  tokenizer.json   exists=True bytes=952,636\n"}
+,{"stream_name":"stdout","time":11.949022842,"data":"  train.bin        exists=True bytes=4,000,000,000\n"}
+,{"stream_name":"stdout","time":11.949025469,"data":"  val.bin          exists=True bytes=10,000,000\n"}
+,{"stream_name":"stdout","time":11.949028154,"data":"  meta.json        exists=True bytes=299\n"}
+,{"stream_name":"stdout","time":12.102989404,"data":"  pretrain_data/tokenizer.json bytes 465,222 (want 465,222)  sha256 26b1f9c67e083780... (want 26b1f9c67e083780...)  OK\n"}
+,{"stream_name":"stdout","time":12.104596509,"data":"copy /kaggle/input/notebooks/karthikeyanv2k/lm44m-pretrain-data/pretrain_data/train.bin -\u003e /kaggle/working/relay/pretrain_data/train.bin\n"}
+,{"stream_name":"stdout","time":41.775879735,"data":"  pretrain_data/train.bin      bytes 4,000,000,000 (want 4,000,000,000)  sha256 a57430fcd7dea76b... (want a57430fcd7dea76b...)  OK\n"}
+,{"stream_name":"stdout","time":41.777087087,"data":"copy /kaggle/input/notebooks/karthikeyanv2k/lm44m-pretrain-data/pretrain_data/val.bin -\u003e /kaggle/working/relay/pretrain_data/val.bin\n"}
+,{"stream_name":"stdout","time":42.040901084,"data":"  pretrain_data/val.bin        bytes 10,000,000 (want 10,000,000)  sha256 85f414dda723777c... (want 85f414dda723777c...)  OK\n"}
+,{"stream_name":"stdout","time":42.04272222,"data":"copy /kaggle/input/notebooks/karthikeyanv2k/lm44m-pretrain-data/pretrain_data/meta.json -\u003e /kaggle/working/relay/pretrain_data/meta.json\n"}
+,{"stream_name":"stdout","time":42.092821942,"data":"  pretrain_data/meta.json      bytes 299 (want 299)  sha256 3c904cf9d1811fbe... (want 3c904cf9d1811fbe...)  OK\n"}
+,{"stream_name":"stdout","time":42.094156924,"data":"copy /kaggle/input/notebooks/karthikeyanv2k/lm44m-s2/dflite/runs/lm44m_s1/ckpt.pt -\u003e /kaggle/working/relay/base/lm44m_s1_ckpt.pt\n"}
+,{"stream_name":"stdout","time":45.641839217,"data":"  base/lm44m_s1_ckpt.pt        bytes 524,777,857 (want 524,777,857)  sha256 55b1755614509ee2... (want 55b1755614509ee2...)  OK\n"}
+,{"stream_name":"stdout","time":45.642811961,"data":"copied+verified 5 files in 33.7s\n"}
+,{"stream_name":"stdout","time":45.658282202,"data":"relay output: 4.54 GB\n"}
+,{"stream_name":"stdout","time":45.658323122,"data":"  base/lm44m_s1_ckpt.pt  524,777,857\n"}
+,{"stream_name":"stdout","time":45.65832984,"data":"  manifest.json  1,114\n"}
+,{"stream_name":"stdout","time":45.658334017,"data":"  pretrain_data/meta.json  299\n"}
+,{"stream_name":"stdout","time":45.658338112,"data":"  pretrain_data/tokenizer.json  465,222\n"}
+,{"stream_name":"stdout","time":45.658342131,"data":"  pretrain_data/train.bin  4,000,000,000\n"}
+,{"stream_name":"stdout","time":45.658346463,"data":"  pretrain_data/val.bin  10,000,000\n"}
+,{"stream_name":"stdout","time":45.658350616999996,"data":"RELAY COMPLETE\n"}
+,{"stream_name":"stderr","time":48.948936168,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":48.948984895,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":49.148744771,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":49.148778032,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":50.077980007,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":50.168225891,"data":"[NbConvertApp] Writing 10979 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":53.468716252,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":54.104352054,"data":"[NbConvertApp] Writing 297992 bytes to __results__.html\n"}
+]

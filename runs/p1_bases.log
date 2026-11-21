@@ -1,0 +1,560 @@
+
++ C:\Program Files\Python314\python.exe data/gen_observe1.py --out_dir data/observe1_s911 --train_bases 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 --test_base 10 --cap_base 10 --cap_max_carries 1 --test_min_carries 3 --n_train 200000 --n_val 5000 --n_test 5000 --seed 911
+NOTE: test base 10 is in training but CAPPED at 1 carries — the held-out region is compositions, not the base.
+training bases (base 10 EXCLUDED): [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+test base: 10, widths: operand=3 answer=4
+{
+  "train_bases": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "test_base": 10,
+  "width": 3,
+  "answer_width": 4,
+  "ks_train": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "ks_test": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    8
+  ],
+  "train": {
+    "n": 200000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.344,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "val": {
+    "n": 5000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.337,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "test_k3": {
+    "n": 5000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      3
+    ],
+    "carry_mean": 3.0,
+    "max_prompt_len": 47,
+    "max_text_len": 51
+  },
+  "repeat_control": {
+    "n": 200000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      0
+    ],
+    "carry_mean": 1.443,
+    "max_prompt_len": 8,
+    "max_text_len": 12
+  }
+}
+
++ C:\Program Files\Python314\python.exe data/prepare.py --data data/observe1_s911 --block_size 128
+{
+  "vocab_size": 19,
+  "block_size": 116,
+  "splits": {
+    "train": {
+      "n": 200000,
+      "seq_len": 116
+    },
+    "val": {
+      "n": 5000,
+      "seq_len": 116
+    },
+    "test": {
+      "n": 5000,
+      "seq_len": 116
+    }
+  }
+}
+
++ C:\Program Files\Python314\python.exe train/train.py --data data/observe1_s911 --out runs/observe1_s911 --n_layer 4 --n_head 4 --n_embd 256 --block_size 128 --batch_size 128 --steps 8000 --lr 1e-3 --warmup 300 --eval_every 2000 --eval_limit 200 --log_every 1000 --save_every 500 --seed 911 --device cuda
+device=cuda amp=True vocab=19 params=3,218,432 packed=True
+step  1000 loss 0.1749 lr 9.82e-04 steps/s 9.6 tok/s 142017
+step  2000 loss 0.0802 lr 8.96e-04 steps/s 9.5 tok/s 141359
+EVAL step  2000 val_loss 0.1043 val_exact 0.940
+step  3000 loss 0.0478 lr 7.54e-04 steps/s 8.9 tok/s 131719
+step  4000 loss 0.0550 lr 5.78e-04 steps/s 9.5 tok/s 140853
+EVAL step  4000 val_loss 0.0649 val_exact 0.955
+step  5000 loss 0.0428 lr 3.97e-04 steps/s 8.9 tok/s 131595
+step  6000 loss 0.0217 lr 2.42e-04 steps/s 9.5 tok/s 140397
+EVAL step  6000 val_loss 0.0404 val_exact 0.970
+step  7000 loss 0.0109 lr 1.37e-04 steps/s 8.9 tok/s 131481
+step  8000 loss 0.0298 lr 1.00e-04 steps/s 9.5 tok/s 140851
+EVAL step  8000 val_loss 0.0283 val_exact 0.970
+TEST loss 0.0759 exact 0.880
+saved runs\observe1_s911\ckpt.pt
+
++ C:\Program Files\Python314\python.exe scripts/resize_vocab.py --ckpt runs/observe1_s911/ckpt.pt --out runs/observe1_s911_v20/ckpt.pt --seed 911 --gate_data data/observe1_xfer --gate_limit 500 --device cuda
+resized runs/observe1_s911/ckpt.pt -> runs\observe1_s911_v20\ckpt.pt
+  vocab 19 -> 20, new char '-' at id 19 (appended, not re-sorted)
+  sigma (per-element std of the trained embedding matrix) = 0.057176
+  forward pass OK, logits (1, 4, 20), params 3,218,688
+
+post-resize gate (addition k=8, carries>=3):
+  addition_k8_exact        0.9740   (gate >= 0.95)
+  dash_in_prediction_rate  0.0000%   (gate <= 0.5%)
+  dash_argmax_rate        0.0000%   (gate <= 0.5%)
+  dash_mean_prob          2.186e-05
+  GATE PASS
+wrote runs\observe1_s911_v20\resize_report.json
+
++ C:\Program Files\Python314\python.exe data/gen_observe1.py --out_dir data/observe1_s5150 --train_bases 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 --test_base 10 --cap_base 10 --cap_max_carries 1 --test_min_carries 3 --n_train 200000 --n_val 5000 --n_test 5000 --seed 5150
+NOTE: test base 10 is in training but CAPPED at 1 carries — the held-out region is compositions, not the base.
+training bases (base 10 EXCLUDED): [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+test base: 10, widths: operand=3 answer=4
+{
+  "train_bases": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "test_base": 10,
+  "width": 3,
+  "answer_width": 4,
+  "ks_train": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "ks_test": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    8
+  ],
+  "train": {
+    "n": 200000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.349,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "val": {
+    "n": 5000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.339,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "test_k3": {
+    "n": 5000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      3
+    ],
+    "carry_mean": 3.0,
+    "max_prompt_len": 47,
+    "max_text_len": 51
+  },
+  "repeat_control": {
+    "n": 200000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      0
+    ],
+    "carry_mean": 1.444,
+    "max_prompt_len": 8,
+    "max_text_len": 12
+  }
+}
+
++ C:\Program Files\Python314\python.exe data/prepare.py --data data/observe1_s5150 --block_size 128
+{
+  "vocab_size": 19,
+  "block_size": 116,
+  "splits": {
+    "train": {
+      "n": 200000,
+      "seq_len": 116
+    },
+    "val": {
+      "n": 5000,
+      "seq_len": 116
+    },
+    "test": {
+      "n": 5000,
+      "seq_len": 116
+    }
+  }
+}
+
++ C:\Program Files\Python314\python.exe train/train.py --data data/observe1_s5150 --out runs/observe1_s5150 --n_layer 4 --n_head 4 --n_embd 256 --block_size 128 --batch_size 128 --steps 8000 --lr 1e-3 --warmup 300 --eval_every 2000 --eval_limit 200 --log_every 1000 --save_every 500 --seed 5150 --device cuda
+device=cuda amp=True vocab=19 params=3,218,432 packed=True
+step  1000 loss 0.1429 lr 9.82e-04 steps/s 9.5 tok/s 141394
+step  2000 loss 0.0873 lr 8.96e-04 steps/s 9.5 tok/s 141207
+EVAL step  2000 val_loss 0.0869 val_exact 0.905
+step  3000 loss 0.0914 lr 7.54e-04 steps/s 8.9 tok/s 131813
+step  4000 loss 0.0624 lr 5.78e-04 steps/s 9.5 tok/s 140918
+EVAL step  4000 val_loss 0.0618 val_exact 0.920
+step  5000 loss 0.0537 lr 3.97e-04 steps/s 8.9 tok/s 131568
+step  6000 loss 0.0412 lr 2.42e-04 steps/s 9.5 tok/s 140588
+EVAL step  6000 val_loss 0.0434 val_exact 0.950
+step  7000 loss 0.0183 lr 1.37e-04 steps/s 8.9 tok/s 131484
+step  8000 loss 0.0289 lr 1.00e-04 steps/s 9.5 tok/s 140554
+EVAL step  8000 val_loss 0.0374 val_exact 0.950
+TEST loss 0.1710 exact 0.798
+saved runs\observe1_s5150\ckpt.pt
+
++ C:\Program Files\Python314\python.exe scripts/resize_vocab.py --ckpt runs/observe1_s5150/ckpt.pt --out runs/observe1_s5150_v20/ckpt.pt --seed 5150 --gate_data data/observe1_xfer --gate_limit 500 --device cuda
+resized runs/observe1_s5150/ckpt.pt -> runs\observe1_s5150_v20\ckpt.pt
+  vocab 19 -> 20, new char '-' at id 19 (appended, not re-sorted)
+  sigma (per-element std of the trained embedding matrix) = 0.062453
+  forward pass OK, logits (1, 4, 20), params 3,218,688
+
+post-resize gate (addition k=8, carries>=3):
+  addition_k8_exact        0.9000   (gate >= 0.95)
+  dash_in_prediction_rate  0.0000%   (gate <= 0.5%)
+  dash_argmax_rate        0.0000%   (gate <= 0.5%)
+  dash_mean_prob          2.453e-05
+  GATE FAIL
+wrote runs\observe1_s5150_v20\resize_report.json
+POST-RESIZE GATE FAILED - this base is void
+
++ C:\Program Files\Python314\python.exe data/gen_observe1.py --out_dir data/observe1_s2718 --train_bases 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 --test_base 10 --cap_base 10 --cap_max_carries 1 --test_min_carries 3 --n_train 200000 --n_val 5000 --n_test 5000 --seed 2718
+NOTE: test base 10 is in training but CAPPED at 1 carries — the held-out region is compositions, not the base.
+training bases (base 10 EXCLUDED): [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+test base: 10, widths: operand=3 answer=4
+{
+  "train_bases": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "test_base": 10,
+  "width": 3,
+  "answer_width": 4,
+  "ks_train": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "ks_test": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    8
+  ],
+  "train": {
+    "n": 200000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.341,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "val": {
+    "n": 5000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.344,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "test_k3": {
+    "n": 5000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      3
+    ],
+    "carry_mean": 3.0,
+    "max_prompt_len": 47,
+    "max_text_len": 51
+  },
+  "repeat_control": {
+    "n": 200000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      0
+    ],
+    "carry_mean": 1.449,
+    "max_prompt_len": 8,
+    "max_text_len": 12
+  }
+}
+
++ C:\Program Files\Python314\python.exe data/prepare.py --data data/observe1_s2718 --block_size 128
+{
+  "vocab_size": 19,
+  "block_size": 116,
+  "splits": {
+    "train": {
+      "n": 200000,
+      "seq_len": 116
+    },
+    "val": {
+      "n": 5000,
+      "seq_len": 116
+    },
+    "test": {
+      "n": 5000,
+      "seq_len": 116
+    }
+  }
+}
+
++ C:\Program Files\Python314\python.exe train/train.py --data data/observe1_s2718 --out runs/observe1_s2718 --n_layer 4 --n_head 4 --n_embd 256 --block_size 128 --batch_size 128 --steps 8000 --lr 1e-3 --warmup 300 --eval_every 2000 --eval_limit 200 --log_every 1000 --save_every 500 --seed 2718 --device cuda
+device=cuda amp=True vocab=19 params=3,218,432 packed=True
+step  1000 loss 0.2006 lr 9.82e-04 steps/s 9.6 tok/s 142059
+step  2000 loss 0.1025 lr 8.96e-04 steps/s 9.5 tok/s 141446
+EVAL step  2000 val_loss 0.1335 val_exact 0.895
+step  3000 loss 0.0812 lr 7.54e-04 steps/s 8.9 tok/s 131749
+step  4000 loss 0.0371 lr 5.78e-04 steps/s 9.5 tok/s 141152
+EVAL step  4000 val_loss 0.0782 val_exact 0.945
+step  5000 loss 0.0370 lr 3.97e-04 steps/s 8.9 tok/s 132041
+step  6000 loss 0.0608 lr 2.42e-04 steps/s 9.5 tok/s 141028
+EVAL step  6000 val_loss 0.0423 val_exact 0.960
+step  7000 loss 0.0428 lr 1.37e-04 steps/s 8.9 tok/s 131935
+step  8000 loss 0.0442 lr 1.00e-04 steps/s 9.5 tok/s 140768
+EVAL step  8000 val_loss 0.0358 val_exact 0.965
+TEST loss 0.4301 exact 0.536
+saved runs\observe1_s2718\ckpt.pt
+
++ C:\Program Files\Python314\python.exe scripts/resize_vocab.py --ckpt runs/observe1_s2718/ckpt.pt --out runs/observe1_s2718_v20/ckpt.pt --seed 2718 --gate_data data/observe1_xfer --gate_limit 500 --device cuda
+resized runs/observe1_s2718/ckpt.pt -> runs\observe1_s2718_v20\ckpt.pt
+  vocab 19 -> 20, new char '-' at id 19 (appended, not re-sorted)
+  sigma (per-element std of the trained embedding matrix) = 0.061746
+  forward pass OK, logits (1, 4, 20), params 3,218,688
+
+post-resize gate (addition k=8, carries>=3):
+  addition_k8_exact        0.8780   (gate >= 0.95)
+  dash_in_prediction_rate  0.0000%   (gate <= 0.5%)
+  dash_argmax_rate        0.0000%   (gate <= 0.5%)
+  dash_mean_prob          9.460e-06
+  GATE FAIL
+wrote runs\observe1_s2718_v20\resize_report.json
+POST-RESIZE GATE FAILED - this base is void

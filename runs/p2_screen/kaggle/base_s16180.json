@@ -1,0 +1,10 @@
+{
+  "ckpt": "/kaggle/working/dflite/runs/observe1_s16180_12m/ckpt.pt",
+  "observe1": "/kaggle/working/dflite/data/observe1_xfer",
+  "n": 500,
+  "limit": 500,
+  "batch_size": 64,
+  "k8_exact": 1.0,
+  "step": 15000,
+  "params": 12399360
+}

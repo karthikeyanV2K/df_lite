@@ -1,0 +1,11 @@
+== 1. collect the 9 checkpoints ==
+  MISSING: base_s31415
+  MISSING: base_s27182
+  MISSING: base_s16180
+  MISSING: p2_h4_cpt_s31415
+  MISSING: p2_h6_cpt_s31415
+  p2_h4_cpt_s27182: copied /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h4_cpt_s27182/ckpt.pt
+  p2_h6_cpt_s27182: copied /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h6_cpt_s27182/ckpt.pt
+  p2_h4_cpt_s16180: copied /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h4_cpt_s16180/ckpt.pt
+  p2_h6_cpt_s16180: copied /kaggle/input/notebooks/karthikeyanv2k/p2-arms/dflite/runs/p2_h6_cpt_s16180/ckpt.pt
+ABORT: 5 checkpoint(s) missing: ['base_s31415', 'base_s27182', 'base_s16180', 'p2_h4_cpt_s31415', 'p2_h6_cpt_s31415']

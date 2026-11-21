@@ -1,0 +1,16 @@
+{
+  "id": "karthikeyanv2k/lm44m-generate",
+  "title": "LM44M Generate",
+  "code_file": "lm44m_generate.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "machine_shape": "",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": ["karthikeyanv2k/lm44m-pretrain-data", "karthikeyanv2k/lm44m-s2"],
+  "model_sources": []
+}

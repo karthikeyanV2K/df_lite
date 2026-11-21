@@ -1,0 +1,59 @@
+{
+  "purpose": "P0.2 common ladder test set (no training rows)",
+  "test_base": 10,
+  "width": 3,
+  "answer_width": 4,
+  "ks_test": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "n_test": 2000,
+  "test_seed": 20261122,
+  "policy": "query and demos all 3 columns carry, base 10",
+  "audit": {
+    "n_per_k": 2000,
+    "ks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "test_seed": 20261122,
+    "train_sources_checked": [
+      "h4_xfer",
+      "h4b_xfer",
+      "h6_xfer",
+      "p03_a_xfer",
+      "p03_b_xfer",
+      "p04_xfer"
+    ],
+    "n_train_triples_checked": 595455,
+    "query_overlap_vs_train": {
+      "test_k0": 0,
+      "test_k1": 0,
+      "test_k2": 0,
+      "test_k3": 0,
+      "test_k4": 0,
+      "test_k5": 0,
+      "test_k6": 0
+    },
+    "max_prompt_len": 114,
+    "checks": {
+      "base10": true,
+      "query_all_carry": true,
+      "demos_all_carry": true,
+      "answer_roundtrip": true,
+      "context_fits": true,
+      "no_train_overlap": true
+    },
+    "PASS": true
+  }
+}

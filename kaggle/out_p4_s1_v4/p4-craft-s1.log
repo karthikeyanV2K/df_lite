@@ -1,0 +1,113 @@
+[{"stream_name":"stderr","time":7.442520947,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":7.442572134,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":8.467679922,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.467711805,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.467717036,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.46772144,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.097970304,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.098000854,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.098005766,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.09800997,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":17.634411042,"data":"P4 KERNEL START session=s1 kernel=karthikeyanv2k/p4-craft-s1 at 2026-11-19T06:49:22Z\n"}
+,{"stream_name":"stdout","time":17.634440347,"data":"torch 2.11.0+cu130 cuda True devices 2\n"}
+,{"stream_name":"stdout","time":17.634443771,"data":"  gpu 0: Tesla T4  15.6 GB\n"}
+,{"stream_name":"stdout","time":17.634447273,"data":"  gpu 1: Tesla T4  15.6 GB\n"}
+,{"stream_name":"stdout","time":17.634460779,"data":"CUDA_VISIBLE_DEVICES= None\n"}
+,{"stream_name":"stdout","time":17.660775474,"data":"Writing /kaggle/working/dflite/model/gpt.py\n"}
+,{"stream_name":"stdout","time":17.690369823,"data":"Writing /kaggle/working/dflite/train/pretrain.py\n"}
+,{"stream_name":"stdout","time":17.719724241,"data":"Writing /kaggle/working/dflite/train/cpt_bpe.py\n"}
+,{"stream_name":"stdout","time":17.742586994,"data":"Writing /kaggle/working/dflite/train/ckpt_utils.py\n"}
+,{"stream_name":"stdout","time":17.765539576,"data":"Writing /kaggle/working/dflite/eval/batchgen.py\n"}
+,{"stream_name":"stdout","time":17.789259599,"data":"Writing /kaggle/working/dflite/eval/p3_eval.py\n"}
+,{"stream_name":"stdout","time":17.814304232,"data":"Writing /kaggle/working/dflite/eval/sample_text.py\n"}
+,{"stream_name":"stdout","time":17.860576786,"data":"mounts:\n"}
+,{"stream_name":"stdout","time":17.860607854,"data":"  /kaggle/input/datasets\n"}
+,{"stream_name":"stdout","time":17.860633652,"data":"  /kaggle/input/notebooks\n"}
+,{"stream_name":"stdout","time":19.489349338,"data":"corpus tokenizer: [PosixPath('/kaggle/input/notebooks/karthikeyanv2k/lm44m-pretrain-data/pretrain_data/tokenizer.json')]\n"}
+,{"stream_name":"stdout","time":19.489381384,"data":"44M base ckpt  : [PosixPath('/kaggle/input/notebooks/karthikeyanv2k/lm44m-s2/dflite/runs/lm44m_s1/ckpt.pt')]\n"}
+,{"stream_name":"stdout","time":19.489387552,"data":"resume ckpt    : []\n"}
+,{"stream_name":"stdout","time":19.489392083,"data":"tokenizer repaired -\u003e /kaggle/working/dflite/pretrain_data/tokenizer.json 465222 bytes\n"}
+,{"stream_name":"stdout","time":19.489397303,"data":"  pretrain_data/tokenizer.json       465,222  26b1f9c67e083780...  OK\n"}
+,{"stream_name":"stdout","time":42.002173962,"data":"  pretrain_data/train.bin      4,000,000,000  a57430fcd7dea76b...  OK\n"}
+,{"stream_name":"stdout","time":42.298139298,"data":"  pretrain_data/val.bin           10,000,000  85f414dda723777c...  OK\n"}
+,{"stream_name":"stdout","time":42.355436389,"data":"  pretrain_data/meta.json                299  3c904cf9d1811fbe...  OK\n"}
+,{"stream_name":"stdout","time":45.571636202,"data":"  base/lm44m_s1_ckpt.pt          524,777,857  55b1755614509ee2...  OK\n"}
+,{"stream_name":"stdout","time":45.771624275,"data":"INPUT OK (5 files, 26s)\n"}
+,{"stream_name":"stdout","time":46.98864833,"data":"READ SET OK (17/17 sha256 identical)\n"}
+,{"stream_name":"stdout","time":62.896500938,"data":"initial val_loss 9.8655\n"}
+,{"stream_name":"stdout","time":91.551123699,"data":"step     20/120 loss 9.8591 lr 1.20e-05 tok/s 9,426\n"}
+,{"stream_name":"stdout","time":120.427183952,"data":"step     40/120 loss 9.6320 lr 2.40e-05 tok/s 11,345\n"}
+,{"stream_name":"stdout","time":149.819021494,"data":"step     60/120 loss 9.2632 lr 3.60e-05 tok/s 11,151\n"}
+,{"stream_name":"stdout","time":179.648106144,"data":"step     80/120 loss 8.9574 lr 4.80e-05 tok/s 10,983\n"}
+,{"stream_name":"stdout","time":210.000583771,"data":"step    100/120 loss 8.7088 lr 6.00e-05 tok/s 10,797\n"}
+,{"stream_name":"stdout","time":240.697401777,"data":"step    120/120 loss 8.5762 lr 7.20e-05 tok/s 10,676\n"}
+,{"stream_name":"stdout","time":245.529764753,"data":"EVAL step    120 val_loss 8.6489\n"}
+,{"stream_name":"stdout","time":251.585995625,"data":"DONE val_loss 8.6462 steps 120\n"}
+,{"stream_name":"stdout","time":265.886288435,"data":"[r0] initial val_loss 9.8655\n"}
+,{"stream_name":"stdout","time":298.010929654,"data":"[r0] step     20/120 loss 9.8518 lr 1.20e-05 tok/s 17,520\n"}
+,{"stream_name":"stdout","time":330.762654684,"data":"[r0] step     40/120 loss 9.5351 lr 2.40e-05 tok/s 20,010\n"}
+,{"stream_name":"stdout","time":363.974258386,"data":"[r0] step     60/120 loss 9.1860 lr 3.60e-05 tok/s 19,733\n"}
+,{"stream_name":"stdout","time":398.133021078,"data":"[r0] step     80/120 loss 8.8942 lr 4.80e-05 tok/s 19,186\n"}
+,{"stream_name":"stdout","time":431.365488493,"data":"[r0] step    100/120 loss 8.6675 lr 6.00e-05 tok/s 19,720\n"}
+,{"stream_name":"stdout","time":464.635542534,"data":"[r0] step    120/120 loss 8.5604 lr 7.20e-05 tok/s 19,698\n"}
+,{"stream_name":"stdout","time":469.815195318,"data":"[r0] EVAL step    120 val_loss 8.6405\n"}
+,{"stream_name":"stdout","time":476.155366086,"data":"[r0] DONE val_loss 8.6385 steps 120\n"}
+,{"stream_name":"stdout","time":477.668008649,"data":"{\n"}
+,{"stream_name":"stdout","time":477.668041321,"data":"  \"single_gpu_tok_s\": 10797,\n"}
+,{"stream_name":"stdout","time":477.668048258,"data":"  \"ddp2_tok_s\": 19698,\n"}
+,{"stream_name":"stdout","time":477.668053239,"data":"  \"ddp_speedup\": 1.8243956654626285,\n"}
+,{"stream_name":"stdout","time":477.668058879,"data":"  \"single_gpu_wall_s\": 207.84054732322693,\n"}
+,{"stream_name":"stdout","time":477.668063492,"data":"  \"ddp2_wall_s\": 222.56429982185364,\n"}
+,{"stream_name":"stdout","time":477.668068082,"data":"  \"single_gpu_tok_s_all\": [\n"}
+,{"stream_name":"stdout","time":477.668072716,"data":"    9426,\n"}
+,{"stream_name":"stdout","time":477.668077133,"data":"    11345,\n"}
+,{"stream_name":"stdout","time":477.668081612,"data":"    11151,\n"}
+,{"stream_name":"stdout","time":477.668086046,"data":"    10983,\n"}
+,{"stream_name":"stdout","time":477.668090444,"data":"    10797,\n"}
+,{"stream_name":"stdout","time":477.668095432,"data":"    10676\n"}
+,{"stream_name":"stdout","time":477.668112154,"data":"  ],\n"}
+,{"stream_name":"stdout","time":477.668116546,"data":"  \"ddp2_tok_s_all\": [\n"}
+,{"stream_name":"stdout","time":477.66812056,"data":"    17520,\n"}
+,{"stream_name":"stdout","time":477.668124372,"data":"    20010,\n"}
+,{"stream_name":"stdout","time":477.668128132,"data":"    19733,\n"}
+,{"stream_name":"stdout","time":477.668131497,"data":"    19186,\n"}
+,{"stream_name":"stdout","time":477.668134864,"data":"    19720,\n"}
+,{"stream_name":"stdout","time":477.66813832,"data":"    19698\n"}
+,{"stream_name":"stdout","time":477.668141808,"data":"  ],\n"}
+,{"stream_name":"stdout","time":477.66814506,"data":"  \"projected_total_gpu_h\": 28.2035807357769,\n"}
+,{"stream_name":"stdout","time":477.668150504,"data":"  \"target_steps\": 61035,\n"}
+,{"stream_name":"stdout","time":477.668154236,"data":"  \"ceiling_gpu_h\": 22.0,\n"}
+,{"stream_name":"stdout","time":477.668159548,"data":"  \"need_speedup\": 1.6,\n"}
+,{"stream_name":"stdout","time":477.668163252,"data":"  \"verdict\": \"FAIL\"\n"}
+,{"stream_name":"stdout","time":477.668167386,"data":"}\n"}
+,{"stream_name":"stderr","time":477.670351742,"data":"/usr/local/lib/python3.13/dist-packages/IPython/core/interactiveshell.py:3561: UserWarning: To exit: use 'exit', 'quit', or Ctrl-D.\n"}
+,{"stream_name":"stderr","time":477.670373619,"data":"  warn(\"To exit: use 'exit', 'quit', or Ctrl-D.\", stacklevel=1)\n"}
+,{"stream_name":"stderr","time":477.670378924,"data":"\n"}
+,{"stream_name":"stderr","time":477.670382712,"data":"/usr/local/lib/python3.13/dist-packages/IPython/core/interactiveshell.py:3561: UserWarning: To exit: use 'exit', 'quit', or Ctrl-D.\n"}
+,{"stream_name":"stderr","time":477.670386674,"data":"  warn(\"To exit: use 'exit', 'quit', or Ctrl-D.\", stacklevel=1)\n"}
+,{"stream_name":"stderr","time":478.406459709,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":478.407114446,"data":"  File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":478.407133128,"data":"    import sys;import papermill as pm;pm.execute_notebook(\"__notebook__.ipynb\",\"__notebook__.ipynb\",progress_bar=False,log_output=True,stdout_file=sys.stdout,stderr_file=sys.stderr,allow_errors=False,timeout=43200)\n"}
+,{"stream_name":"stderr","time":478.407139176,"data":"                                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":478.407143212,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 131, in execute_notebook\n"}
+,{"stream_name":"stderr","time":478.40714675,"data":"    raise_for_execution_errors(nb, output_path)\n"}
+,{"stream_name":"stderr","time":478.407150207,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":478.407153465,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 251, in raise_for_execution_errors\n"}
+,{"stream_name":"stderr","time":478.407157313,"data":"    raise error\n"}
+,{"stream_name":"stderr","time":478.407160645,"data":"papermill.exceptions.PapermillExecutionError: \n"}
+,{"stream_name":"stderr","time":478.407164497,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":478.407168058,"data":"Exception encountered at \"In [10]\":\n"}
+,{"stream_name":"stderr","time":478.407171402,"data":"An exception has occurred, use %tb to see the full traceback.\n"}
+,{"stream_name":"stderr","time":478.407182982,"data":"\n"}
+,{"stream_name":"stderr","time":478.407195353,"data":"SystemExit: PROBE_GATE_FAILED: ddp_speedup=1.82x (need \u003e=1.60x), projected=28.2 h (need \u003c=22 h). No long run was started; the numbers are in runs/probe.json.\n"}
+,{"stream_name":"stderr","time":478.407199445,"data":"\n"}
+,{"stream_name":"stderr","time":478.407203377,"data":"\n"}
+,{"stream_name":"stderr","time":480.704394343,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":480.704417463,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":480.889775483,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":480.889800724,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":481.737904771,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":481.836519096,"data":"[NbConvertApp] Writing 127111 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":484.354925749,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":485.136820649,"data":"[NbConvertApp] Writing 718161 bytes to __results__.html\n"}
+]

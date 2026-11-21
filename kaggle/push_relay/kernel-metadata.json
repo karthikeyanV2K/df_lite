@@ -1,0 +1,15 @@
+{
+ "id": "karthikeyanv2k/lm44m-relay",
+ "title": "LM44M Relay",
+ "code_file": "relay.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": false,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "kernel_sources": [
+  "karthikeyanv2k/lm44m-pretrain-data",
+  "karthikeyanv2k/lm44m-s2"
+ ],
+ "notes": "Phase-3 input relay (P3_PREREG.json A3): CPU-only, sha256-verified copies of the private replay corpus and the 44M base checkpoint, republished publicly so the second training account can attach them."
+}

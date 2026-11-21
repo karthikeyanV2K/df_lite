@@ -1,0 +1,24 @@
+{
+  "split": "carry",
+  "width_train": 3,
+  "width_test": 3,
+  "seed": 1337,
+  "train": {
+    "n": 20000,
+    "carry_mean": 0.6848,
+    "carry_max": 1,
+    "width": 3
+  },
+  "val": {
+    "n": 2000,
+    "carry_mean": 0.6785,
+    "carry_max": 1,
+    "width": 3
+  },
+  "test": {
+    "n": 2000,
+    "carry_mean": 3.0,
+    "carry_max": 3,
+    "width": 3
+  }
+}

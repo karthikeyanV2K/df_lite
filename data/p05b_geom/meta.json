@@ -1,0 +1,215 @@
+{
+  "purpose": "P0.5b geometry-dissociation rows (eval only, no training)",
+  "test_base": 10,
+  "width": 3,
+  "ks": [
+    1,
+    2,
+    3,
+    6
+  ],
+  "n_per_cell": 600,
+  "seed": 20261119,
+  "audit": {
+    "seed": 20261119,
+    "n_per_cell": 600,
+    "ks": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "width": 3,
+    "base": 10,
+    "families": {
+      "h5": 2,
+      "h6": 3
+    },
+    "n_known_triples_checked": 610654,
+    "cells": {
+      "h5_k1": {
+        "family": "h5",
+        "k": 1,
+        "policy_cap": 2,
+        "n": 600,
+        "attempts": 600,
+        "carry_histogram": {
+          "0": 14,
+          "1": 131,
+          "2": 455,
+          "3": 0
+        },
+        "demo_carry_total": {
+          "0": 13,
+          "1": 131,
+          "2": 456,
+          "3": 0
+        },
+        "max_prompt_len": 29
+      },
+      "h5_k2": {
+        "family": "h5",
+        "k": 2,
+        "policy_cap": 2,
+        "n": 600,
+        "attempts": 600,
+        "carry_histogram": {
+          "0": 12,
+          "1": 126,
+          "2": 462,
+          "3": 0
+        },
+        "demo_carry_total": {
+          "0": 25,
+          "1": 270,
+          "2": 905,
+          "3": 0
+        },
+        "max_prompt_len": 46
+      },
+      "h5_k3": {
+        "family": "h5",
+        "k": 3,
+        "policy_cap": 2,
+        "n": 600,
+        "attempts": 601,
+        "carry_histogram": {
+          "0": 10,
+          "1": 137,
+          "2": 453,
+          "3": 0
+        },
+        "demo_carry_total": {
+          "0": 51,
+          "1": 383,
+          "2": 1366,
+          "3": 0
+        },
+        "max_prompt_len": 63
+      },
+      "h5_k6": {
+        "family": "h5",
+        "k": 6,
+        "policy_cap": 2,
+        "n": 600,
+        "attempts": 600,
+        "carry_histogram": {
+          "0": 18,
+          "1": 135,
+          "2": 447,
+          "3": 0
+        },
+        "demo_carry_total": {
+          "0": 83,
+          "1": 746,
+          "2": 2771,
+          "3": 0
+        },
+        "max_prompt_len": 114
+      },
+      "h6_k1": {
+        "family": "h6",
+        "k": 1,
+        "policy_cap": 3,
+        "n": 600,
+        "attempts": 600,
+        "carry_histogram": {
+          "0": 4,
+          "1": 42,
+          "2": 218,
+          "3": 336
+        },
+        "demo_carry_total": {
+          "0": 8,
+          "1": 49,
+          "2": 179,
+          "3": 364
+        },
+        "max_prompt_len": 29
+      },
+      "h6_k2": {
+        "family": "h6",
+        "k": 2,
+        "policy_cap": 3,
+        "n": 600,
+        "attempts": 600,
+        "carry_histogram": {
+          "0": 6,
+          "1": 69,
+          "2": 204,
+          "3": 321
+        },
+        "demo_carry_total": {
+          "0": 9,
+          "1": 102,
+          "2": 417,
+          "3": 672
+        },
+        "max_prompt_len": 46
+      },
+      "h6_k3": {
+        "family": "h6",
+        "k": 3,
+        "policy_cap": 3,
+        "n": 600,
+        "attempts": 600,
+        "carry_histogram": {
+          "0": 6,
+          "1": 56,
+          "2": 205,
+          "3": 333
+        },
+        "demo_carry_total": {
+          "0": 18,
+          "1": 162,
+          "2": 655,
+          "3": 965
+        },
+        "max_prompt_len": 63
+      },
+      "h6_k6": {
+        "family": "h6",
+        "k": 6,
+        "policy_cap": 3,
+        "n": 600,
+        "attempts": 600,
+        "carry_histogram": {
+          "0": 7,
+          "1": 59,
+          "2": 203,
+          "3": 331
+        },
+        "demo_carry_total": {
+          "0": 34,
+          "1": 343,
+          "2": 1272,
+          "3": 1951
+        },
+        "max_prompt_len": 114
+      }
+    },
+    "overlap": {
+      "h5_k1": 0,
+      "h5_k2": 0,
+      "h5_k3": 0,
+      "h5_k6": 0,
+      "h6_k1": 0,
+      "h6_k2": 0,
+      "h6_k3": 0,
+      "h6_k6": 0
+    },
+    "max_prompt_len": 114,
+    "checks": {
+      "base10": true,
+      "k_matches_cell": true,
+      "policy_cap": true,
+      "demo_cap": true,
+      "answer_roundtrip": true,
+      "context_fits": true,
+      "no_known_overlap": true,
+      "unique_queries_across_battery": true,
+      "fresh_query_count": 4800
+    },
+    "PASS": true
+  }
+}

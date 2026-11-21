@@ -1,0 +1,12 @@
+{
+ "id": "karthikeyanv2k/p2-seed31415",
+ "title": "P2 seed 31415",
+ "code_file": "p2_seed31415.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "kernel_sources": [],
+ "notes": "Phase 2 capacity test (P2_PREREG.json). See the notebook markdown for the exact registered role of this kernel."
+}

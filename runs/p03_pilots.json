@@ -1,0 +1,24 @@
+{
+  "note": "P0.3 seed-1337 pilots. In-distribution and retention only; the 3-carry test was not evaluated. Both passed at the frozen 5000-step budget, so the 8000-step extension was not used.",
+  "date": "2026-11-15",
+  "arm_A": {
+    "ckpt": "runs/p03_a_pilot/ckpt.pt",
+    "copied_to": "runs/p03_a_s1337/ckpt.pt",
+    "steps": 5000,
+    "final_h4_val_exact": 0.94,
+    "final_replay_val_exact": 0.985,
+    "indist_gate": 0.80,
+    "retention_gate": 0.80,
+    "passed": true
+  },
+  "arm_B": {
+    "ckpt": "runs/p03_b_pilot/ckpt.pt",
+    "copied_to": "runs/p03_b_s1337/ckpt.pt",
+    "steps": 5000,
+    "final_h4_val_exact": 0.885,
+    "final_replay_val_exact": 0.98,
+    "indist_gate": 0.80,
+    "retention_gate": 0.80,
+    "passed": true
+  }
+}

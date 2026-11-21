@@ -1,0 +1,20 @@
+[
+  {
+    "step": 0,
+    "train_loss": 9.746756553649902,
+    "lr": 5e-07,
+    "task_val_exact": 0.0,
+    "english_val_loss": 9.7126,
+    "task_tokens": 127,
+    "replay_tokens": 384
+  },
+  {
+    "step": 2,
+    "train_loss": 9.752676963806152,
+    "lr": 1.5e-06,
+    "task_val_exact": 0.0,
+    "english_val_loss": 9.7126,
+    "task_tokens": 128,
+    "replay_tokens": 384
+  }
+]

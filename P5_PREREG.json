@@ -1,0 +1,178 @@
+{
+  "experiment": "P5 - the induction-circuit read: does the 126M craft model contain and deploy a two-head induction circuit, and is it stronger than the 44M base's at the same token budget?",
+  "written": "2026-11-20",
+  "status": "REGISTERED before the read. See `exposure_before_registration` - a 16-sequence timing smoke exposed HEAD-LEVEL excess on the craft model only. Every confirmatory prediction below is on a quantity that smoke did not compute. Nothing was changed after seeing it.",
+  "kind": "eval only (no training, no GPU)",
+  "parent": "P4_RESULT.md (the craft checkpoint at step 45,000); P4_STATUS.md; RESEARCH_PLAN.md section 8",
+  "question": "The project has a 126M from-scratch English model that writes coherent text at 1.47B tokens. Nobody has looked inside it. Does it contain the two-head induction circuit (a previous-token head feeding an induction head), does it deploy that circuit on a repeated sequence, is the circuit causal for the behaviour rather than merely correlated with it, and is it stronger than in the 44M base trained on exactly the same tokens?",
+
+  "hypothesis": "At 126M parameters and 1.47B tokens (11.7 tokens/param, sub-Chinchilla), the model has formed induction heads: at least one head attends to the position that follows the previous occurrence of the current token, the model copies a repeated 64-token window, zero-ablating the top heads destroys the copying, and the effect is larger than in the 52M base at the same token budget.",
+
+  "design": {
+    "models": {
+      "craft126m": {
+        "ckpt": "kaggle/out_p4_s3_v4/dflite/runs/lm126m_craft/ckpt.pt",
+        "sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729",
+        "params": 125854464,
+        "config": {"n_layer": 16, "n_head": 12, "n_embd": 768, "block_size": 1024, "vocab_size": 16384},
+        "step": 45000,
+        "tokens_seen": 1474560000
+      },
+      "base52m": {
+        "ckpt": "kaggle/out_lm44m_s2_probe/dflite/runs/lm44m_s1/ckpt.pt",
+        "sha256_prefix": "55b1755614509ee2",
+        "note": "the project calls it the 44M base; the checkpoint contains 52,112,896 parameters",
+        "params": 52112896,
+        "config": {"n_layer": 11, "n_head": 8, "n_embd": 512, "block_size": 1024, "vocab_size": 16384},
+        "step": 45000,
+        "tokens_seen": 1474560000
+      },
+      "ctrl126m": {
+        "construction": "GPT(craft126m config) with random init, torch.manual_seed(50505), the P4 checkpoint NOT loaded",
+        "purpose": "negative control: the read must return ~0 on it, or the read is measuring itself"
+      }
+    },
+    "sequences": {
+      "form": "a 64-token window W repeated twice: W W (128 tokens)",
+      "n_per_family": 128,
+      "seed": 50505,
+      "family_random": "W = 64 token ids drawn uniformly from [0, 16384)",
+      "family_natural": "W = 64 consecutive tokens from val.bin at 128 uniform random offsets (same windows for all models)",
+      "why_repeat": "in the second copy the correct next token is known by construction, so copying is measurable; in the first copy it is unpredictable, which is the floor"
+    },
+    "head_metrics": {
+      "prev": "mean over t in [1,T) of A[t, t-1]   (previous-token head)",
+      "ind": "mean over t in [L,2L) of A[t, t-L+1]   (the induction target: the position after the previous occurrence of token x_t)",
+      "dup": "mean over the same t of A[t, t-L]   (aligned same-token position, the duplicate-token-head signature)",
+      "ctrl": "mean over the same t of A[t, t-L+2] and A[t, t-L+3]   (near misses)",
+      "excess": "ind - ctrl   (attention to the exact induction target above its neighbourhood)",
+      "aggregation": "mean over sequence and position; one scalar per (layer, head)"
+    },
+    "behaviour": {
+      "cell_second": "t in [L, 2L-1): log p(correct next token) and top-1 accuracy, mean over sequences",
+      "cell_first": "t in [0, L-1): same, the unpredictable baseline",
+      "gain": "mean log p(second) - mean log p(first), nats; per-sequence values retained for the paired bootstrap"
+    },
+    "ablation": {
+      "top": "zero the attention output of the top-3 heads by excess (chosen on the random family only)",
+      "placebo": "zero 3 heads drawn uniformly at random (seed 50506), excluding the top-3",
+      "measured": "both families' gain and acc1, plus the P4 harmonized English val loss (20 windows of 1,024 tokens from val.bin, seed 12345, CE only), before and after"
+    },
+    "implementation": "eval/p5_induction.py. Attention is recomputed from the module weights; the recomputation is asserted equal to GPT.forward on every run (measured max abs logit difference 6.6e-07 on a 4x4x128 toy model in selftest) and the script aborts otherwise. The script never edits model/gpt.py or any checkpoint."
+  },
+
+  "controls": {
+    "random_init_model": "ctrl126m must show no induction on every metric - this rules out a metric artefact (e.g. an off-by-one in the target index or an attention-map leak across the repeat boundary)",
+    "first_copy_floor": "acc1 on the first copy is the chance floor, 1/16384 = 0.000061",
+    "placebo_ablation": "3 random heads, same measurement - separates 'these heads' from 'ablating any 3 heads'",
+    "natural_family": "same repeat structure on in-distribution text - separates 'circuit exists' from 'circuit works only on the synthetic probe'",
+    "index_unit_test": "the induction column is checked in selftest against a hand-worked example: [10,11,12,13,10,11] at t=4 must target column 1, whose key token (column 0) equals the query token and whose value (column 1) equals the correct next token"
+  },
+
+  "exposure_before_registration": {
+    "what_ran": "one forward pass of 16 random sequences (16x128) through craft126m, `torch.no_grad`, on CPU, executed only to time the read (5.4 s/batch) before committing to a full run",
+    "what_it_printed": "max excess 0.819 at layer 6 head 6; max prev 0.945 at layer 4 head 0",
+    "what_it_did_not_compute": "any behaviour metric (acc1, gain), the natural family, any ablation, the English val loss, the 44M base or the random control",
+    "consequence": "the existence and layer-ordering facts are EXPOSED and are therefore reported as descriptive measurements (D1, D2), not as confirmatory tests. Every confirmatory prediction below (C1-C6) is on a quantity this smoke did not produce. No threshold below was chosen after seeing it; the thresholds follow from the metric definitions (uniform attention over 128 positions is 1/128 = 0.0078) and, for C5, from what a random model can possibly score."
+  },
+
+  "registered_predictions": [
+    {
+      "id": "C1_behaviour_random_confirmatory",
+      "threshold": "craft126m, random family: second-copy top-1 accuracy >= 0.50 AND gain >= 4.0 nats",
+      "rationale": "a head-level induction signal that never reaches the output would be a correlation, not a capability. 0.50 is deliberately below what a deployed circuit should reach on a trivially copyable sequence; 4.0 nats is about half of log(16384) = 9.7, i.e. the model must be far better than the marginal token distribution"
+    },
+    {
+      "id": "C2_behaviour_natural_confirmatory",
+      "threshold": "craft126m, natural family: second-copy top-1 accuracy >= 0.50",
+      "rationale": "the probe must not be an artefact of synthetic tokens. Natural text is in-distribution, so this should be at least as easy as C1 if the circuit is deployed"
+    },
+    {
+      "id": "C3_causality_confirmatory",
+      "threshold": "zero-ablating the top-3 heads by excess reduces the random-family gain by >= 40% relative, while the harmonized English val loss rises by <= 20% relative",
+      "rationale": "this is the causal claim, and the specificity clause is what makes it a circuit claim rather than 'the model broke'. Both clauses must hold"
+    },
+    {
+      "id": "C4_scale_confirmatory",
+      "threshold": "paired bootstrap (10,000 resamples, same 128 sequences) of gain(craft126m) - gain(base52m), random family: 95% CI lower bound > 0",
+      "rationale": "both models saw exactly the same 1,474,560,000 tokens; a stronger induction signal at 2.4x the parameters is a scale effect at fixed data, not a data effect"
+    },
+    {
+      "id": "C5_negative_control_confirmatory",
+      "threshold": "ctrl126m: second-copy acc1 <= 0.05 on both families AND max head excess <= 0.05",
+      "rationale": "a randomly initialised model has no circuit; anything above this is a bug in the read and voids the experiment"
+    },
+    {
+      "id": "C6_placebo_confirmatory",
+      "threshold": "relative random-family gain drop from the placebo-3 ablation <= 0.5 x the relative drop from the top-3 ablation",
+      "rationale": "the effect must be specific to the selected heads, not to damaging any three heads"
+    },
+    {
+      "id": "D1_head_table_descriptive",
+      "descriptive_only": "the full per-(layer, head) table of prev, ind, dup, ctrl and excess for all three models, plus the top-10 heads. Exposed by the timing smoke; reported, not tested."
+    },
+    {
+      "id": "D2_layer_order_descriptive",
+      "descriptive_only": "whether argmax_layer(excess) > argmax_layer(prev), as in the canonical two-head circuit. Exposed by the timing smoke; reported, not tested."
+    },
+    {
+      "id": "D3_dup_vs_ind_descriptive",
+      "descriptive_only": "whether the top head's ind exceeds its dup, i.e. whether it targets the position AFTER the previous occurrence rather than the aligned same-token position. This is the mechanical distinction between an induction head and a duplicate-token head."
+    }
+  ],
+
+  "statistics": {
+    "rates": "Wilson 95% intervals for acc1",
+    "gains": "mean +- SEM over sequences; paired bootstrap (10,000, percentile) for any between-model or before/after difference, because all models see the same sequences",
+    "no_multiplicity_claim": "C1-C6 are six registered tests; each is reported individually with its interval and none is described as 'significant' without its CI",
+    "device": "all three models run on the same CPU, float32, same code path, same seed"
+  },
+
+  "falsification": {
+    "C1_or_C2_fail": "the circuit exists but is not deployed, or the probe is measuring a head that does not reach the output. Either way the '126M can copy' claim is false as stated and must be rewritten as 'has induction heads that are not behaviourally expressed on this probe'.",
+    "C3_fail": "head-level excess is correlational, not causal. The paper-level claim drops to descriptive.",
+    "C4_fail": "no scale effect at fixed tokens on this read, which is a real negative result about data budget vs parameters (the 44M base and the 126M saw identical tokens).",
+    "C5_fail": "the read is broken. Void, fix, and re-read only after a new registration.",
+    "C6_fail": "ablating any three heads does the same damage, so the head selection carries no causal information."
+  },
+
+  "stopping_rule": "One read. All three models in one batch of runs, one JSON per model, one analyzer pass. No threshold, family, sequence set or head-selection rule changes after the first real checkpoint is read. If a confirmatory prediction fails it is reported as FAIL and written into P5_RESULT.md unchanged.",
+
+  "cost_estimate": {
+    "gpu_hours": 0,
+    "cash": "$0",
+    "wall": "~10-15 min CPU for the 126M (measured 5.4 s per 16x128 forward, 8 threads), ~3 min for the 52M, ~3 min for the control",
+    "why_no_gpu": "the 126M checkpoint, the 52M base, val.bin and the tokenizer are all local; this read is forward passes only"
+  },
+
+  "seed_ledger": {
+    "sequence_seed": 50505,
+    "placebo_seed": 50506,
+    "random_init_seed": 50505,
+    "eval_seed": 12345,
+    "bootstrap_seed": 987654
+  },
+  "amendments": [
+    {
+      "id": "A1",
+      "written": "2026-11-20",
+      "before_any_analysis": true,
+      "what": "The base model's parameter count in `design.models.base52m.params` is wrong: 52,112,896 double-counts the tied embedding (`sum` over every tensor in the saved state dict counts `tok_emb.weight` and `lm_head.weight` separately, and they are the same storage). `GPT.num_params()` deduplicates shared parameters and reports 43,724,288, which is why the project has always called it the 44M base.",
+      "consequence_for_the_design": "none - the ratio to the craft model is 125,854,464 / 43,724,288 = 2.88x, exactly the number used in P4. The registered identifier `base52m` is kept as the file/label key so the JSONs, logs and prereg stay traceable; the report calls it the 44M base and states the true count.",
+      "does_not_change": "any threshold, prediction, family, sequence set, metric or head-selection rule.",
+      "evidence": "kaggle/out_lm44m_s2_probe/dflite/runs/lm44m_s1/ckpt.pt: 11L/8H/512d, step 45,000, 43,724,288 unique parameters; 52,112,896 - 43,724,288 = 8,388,608 = 16,384 x 512, i.e. exactly one embedding matrix.",
+      "also_affected": "the C4 rationale text calls the comparison '2.4x the parameters'; 125,854,464 / 52,112,896 = 2.41 was computed from the same wrong count. The correct ratio is 2.88x (125,854,464 / 43,724,288). The C4 threshold - a paired bootstrap of gain(craft126m) - gain(base52m) with a 95% CI lower bound above 0 - is unchanged and does not reference the ratio."
+    },
+    {
+      "id": "A2",
+      "written": "2026-11-20",
+      "exploratory": true,
+      "written_before_the_data_existed": true,
+      "why": "C1-C6 are answered, but the head table shows 19 heads with excess >= 0.10 in the craft model and 5 in the base, while the joint top-3 ablation removes ~71-79% of the copying. That leaves a question the registered design cannot answer: is the circuit SERIAL (the three heads sit at layers 6, 8 and 10, so the later ones may depend on what the earlier one writes) or REDUNDANT (many heads, any one sufficient)?",
+      "design": "for each of the three top heads by excess, zero ONLY that head's attention output and re-measure the random family (128 sequences, same seed 50505). No val-loss pass, no head re-selection.",
+      "interpretation_rule_stated_in_advance": "if no single head removes more than 10 percentage points of acc1 while the joint ablation removes ~64 pp, the circuit is redundant at the head level and the joint result reflects the chain, not any one head. If one head reproduces most of the joint drop, that head is the bottleneck.",
+      "status": "exploratory - no verdict is registered, and no claim from this addendum may be described as confirmatory",
+      "does_not_change": "C1-C6, their thresholds, the sequences, or the registered read code (eval/p5_induction.py stays byte-identical; the single-head pass is a separate script)"
+    }
+  ]
+}

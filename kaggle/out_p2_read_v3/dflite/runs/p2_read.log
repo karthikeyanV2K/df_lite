@@ -1,0 +1,387 @@
+
++ /usr/bin/python3 data/gen_observe1.py --out_dir data/observe1_xfer --train_bases 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 --test_base 10 --cap_base 10 --cap_max_carries 1 --test_min_carries 3 --n_train 200000 --n_val 5000 --n_test 5000 --seed 1337
+NOTE: test base 10 is in training but CAPPED at 1 carries — the held-out region is compositions, not the base.
+training bases (base 10 EXCLUDED): [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+test base: 10, widths: operand=3 answer=4
+{
+  "train_bases": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "test_base": 10,
+  "width": 3,
+  "answer_width": 4,
+  "ks_train": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "ks_test": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    8
+  ],
+  "train": {
+    "n": 200000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.343,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "val": {
+    "n": 5000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.351,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "test_k3": {
+    "n": 5000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      3
+    ],
+    "carry_mean": 3.0,
+    "max_prompt_len": 47,
+    "max_text_len": 51
+  },
+  "repeat_control": {
+    "n": 200000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      0
+    ],
+    "carry_mean": 1.444,
+    "max_prompt_len": 8,
+    "max_text_len": 12
+  }
+}
+
++ /usr/bin/python3 scripts/screen_base_k8.py --ckpt runs/base_s31415/ckpt.pt --observe1 data/observe1_xfer --limit 500 --batch_size 64 --out runs/p2_screen/base_s31415.json
+{
+  "ckpt": "/kaggle/working/dflite/runs/base_s31415/ckpt.pt",
+  "observe1": "/kaggle/working/dflite/data/observe1_xfer",
+  "n": 500,
+  "limit": 500,
+  "batch_size": 64,
+  "k8_exact": 1.0,
+  "step": 15000,
+  "params": 12399360
+}
+
++ /usr/bin/python3 scripts/screen_base_k8.py --ckpt runs/base_s27182/ckpt.pt --observe1 data/observe1_xfer --limit 500 --batch_size 64 --out runs/p2_screen/base_s27182.json
+{
+  "ckpt": "/kaggle/working/dflite/runs/base_s27182/ckpt.pt",
+  "observe1": "/kaggle/working/dflite/data/observe1_xfer",
+  "n": 500,
+  "limit": 500,
+  "batch_size": 64,
+  "k8_exact": 0.922,
+  "step": 15000,
+  "params": 12399360
+}
+
++ /usr/bin/python3 scripts/screen_base_k8.py --ckpt runs/base_s16180/ckpt.pt --observe1 data/observe1_xfer --limit 500 --batch_size 64 --out runs/p2_screen/base_s16180.json
+{
+  "ckpt": "/kaggle/working/dflite/runs/base_s16180/ckpt.pt",
+  "observe1": "/kaggle/working/dflite/data/observe1_xfer",
+  "n": 500,
+  "limit": 500,
+  "batch_size": 64,
+  "k8_exact": 1.0,
+  "step": 15000,
+  "params": 12399360
+}
+
++ /usr/bin/python3 eval/h4_eval.py --ckpts base_s31415=runs/base_s31415/ckpt.pt --data data/p2_common --observe1 data/observe1_xfer --limit 500 --seed 500 --batch_size 64 --out runs/p2_eval/base_s31415.json --dump_rows runs/p2_eval/base_s31415.rows.json
+retention queries: 5000
+
+=== base_s31415 === runs/base_s31415/ckpt.pt params=12,399,360 step=15000
+  k0           exact 0.0000
+  k1           exact 0.0000
+  k2           exact 0.0000
+  k3           exact 0.0000
+  k4           exact 0.0000
+  k5           exact 0.0000
+  k6           exact 0.0000
+  k6_wrong     exact 0.0000
+  k6_capped    exact 0.0000
+  k6_zeros     exact 0.0000
+  indist       exact 0.0000
+  retention    exact 1.0000
+
+Reference (pre-registered gates):
+  base_k6 <= 0.20 | cpt_k6 >= 0.80 | cpt_k0 <= 0.20
+  |wrong - correct| <= 0.10 | indist >= 0.80 | retention >= 0.80
+
+wrote runs/p2_eval/base_s31415.json
+wrote runs/p2_eval/base_s31415.rows.json
+
++ /usr/bin/python3 eval/h4_eval.py --ckpts base_s27182=runs/base_s27182/ckpt.pt --data data/p2_common --observe1 data/observe1_xfer --limit 500 --seed 500 --batch_size 64 --out runs/p2_eval/base_s27182.json --dump_rows runs/p2_eval/base_s27182.rows.json
+retention queries: 5000
+
+=== base_s27182 === runs/base_s27182/ckpt.pt params=12,399,360 step=15000
+  k0           exact 0.0000
+  k1           exact 0.0000
+  k2           exact 0.0000
+  k3           exact 0.0000
+  k4           exact 0.0000
+  k5           exact 0.0000
+  k6           exact 0.0000
+  k6_wrong     exact 0.0000
+  k6_capped    exact 0.0000
+  k6_zeros     exact 0.0000
+  indist       exact 0.0000
+  retention    exact 0.9220
+
+Reference (pre-registered gates):
+  base_k6 <= 0.20 | cpt_k6 >= 0.80 | cpt_k0 <= 0.20
+  |wrong - correct| <= 0.10 | indist >= 0.80 | retention >= 0.80
+
+wrote runs/p2_eval/base_s27182.json
+wrote runs/p2_eval/base_s27182.rows.json
+
++ /usr/bin/python3 eval/h4_eval.py --ckpts base_s16180=runs/base_s16180/ckpt.pt --data data/p2_common --observe1 data/observe1_xfer --limit 500 --seed 500 --batch_size 64 --out runs/p2_eval/base_s16180.json --dump_rows runs/p2_eval/base_s16180.rows.json
+retention queries: 5000
+
+=== base_s16180 === runs/base_s16180/ckpt.pt params=12,399,360 step=15000
+  k0           exact 0.0000
+  k1           exact 0.0000
+  k2           exact 0.0000
+  k3           exact 0.0000
+  k4           exact 0.0000
+  k5           exact 0.0000
+  k6           exact 0.0000
+  k6_wrong     exact 0.0000
+  k6_capped    exact 0.0000
+  k6_zeros     exact 0.0000
+  indist       exact 0.0000
+  retention    exact 1.0000
+
+Reference (pre-registered gates):
+  base_k6 <= 0.20 | cpt_k6 >= 0.80 | cpt_k0 <= 0.20
+  |wrong - correct| <= 0.10 | indist >= 0.80 | retention >= 0.80
+
+wrote runs/p2_eval/base_s16180.json
+wrote runs/p2_eval/base_s16180.rows.json
+
++ /usr/bin/python3 eval/h4_eval.py --ckpts p2_h4_cpt_s31415=runs/p2_h4_cpt_s31415/ckpt.pt --data data/p2_common --observe1 data/observe1_xfer --limit 500 --seed 500 --batch_size 64 --out runs/p2_eval/p2_h4_cpt_s31415.json --dump_rows runs/p2_eval/p2_h4_cpt_s31415.rows.json
+retention queries: 5000
+
+=== p2_h4_cpt_s31415 === runs/p2_h4_cpt_s31415/ckpt.pt params=12,399,360 step=5000
+  k0           exact 0.0000
+  k1           exact 0.0000
+  k2           exact 0.0000
+  k3           exact 0.0000
+  k4           exact 0.0000
+  k5           exact 0.0000
+  k6           exact 0.0000
+  k6_wrong     exact 0.0000
+  k6_capped    exact 0.0000
+  k6_zeros     exact 0.0220
+  indist       exact 0.0000
+  retention    exact 1.0000
+
+Reference (pre-registered gates):
+  base_k6 <= 0.20 | cpt_k6 >= 0.80 | cpt_k0 <= 0.20
+  |wrong - correct| <= 0.10 | indist >= 0.80 | retention >= 0.80
+
+wrote runs/p2_eval/p2_h4_cpt_s31415.json
+wrote runs/p2_eval/p2_h4_cpt_s31415.rows.json
+
++ /usr/bin/python3 eval/h4_eval.py --ckpts p2_h6_cpt_s31415=runs/p2_h6_cpt_s31415/ckpt.pt --data data/p2_common --observe1 data/observe1_xfer --limit 500 --seed 500 --batch_size 64 --out runs/p2_eval/p2_h6_cpt_s31415.json --dump_rows runs/p2_eval/p2_h6_cpt_s31415.rows.json
+retention queries: 5000
+
+=== p2_h6_cpt_s31415 === runs/p2_h6_cpt_s31415/ckpt.pt params=12,399,360 step=5000
+  k0           exact 0.0020
+  k1           exact 0.7260
+  k2           exact 0.9180
+  k3           exact 0.9320
+  k4           exact 0.9420
+  k5           exact 0.9660
+  k6           exact 0.9480
+  k6_wrong     exact 0.9480
+  k6_capped    exact 0.9560
+  k6_zeros     exact 0.1400
+  indist       exact 0.9720
+  retention    exact 1.0000
+
+Reference (pre-registered gates):
+  base_k6 <= 0.20 | cpt_k6 >= 0.80 | cpt_k0 <= 0.20
+  |wrong - correct| <= 0.10 | indist >= 0.80 | retention >= 0.80
+
+wrote runs/p2_eval/p2_h6_cpt_s31415.json
+wrote runs/p2_eval/p2_h6_cpt_s31415.rows.json
+
++ /usr/bin/python3 eval/h4_eval.py --ckpts p2_h4_cpt_s27182=runs/p2_h4_cpt_s27182/ckpt.pt --data data/p2_common --observe1 data/observe1_xfer --limit 500 --seed 500 --batch_size 64 --out runs/p2_eval/p2_h4_cpt_s27182.json --dump_rows runs/p2_eval/p2_h4_cpt_s27182.rows.json
+retention queries: 5000
+
+=== p2_h4_cpt_s27182 === runs/p2_h4_cpt_s27182/ckpt.pt params=12,399,360 step=5000
+  k0           exact 0.0000
+  k1           exact 0.0020
+  k2           exact 0.0000
+  k3           exact 0.0000
+  k4           exact 0.0000
+  k5           exact 0.0020
+  k6           exact 0.0020
+  k6_wrong     exact 0.0020
+  k6_capped    exact 0.0020
+  k6_zeros     exact 0.0080
+  indist       exact 0.0000
+  retention    exact 0.9100
+
+Reference (pre-registered gates):
+  base_k6 <= 0.20 | cpt_k6 >= 0.80 | cpt_k0 <= 0.20
+  |wrong - correct| <= 0.10 | indist >= 0.80 | retention >= 0.80
+
+wrote runs/p2_eval/p2_h4_cpt_s27182.json
+wrote runs/p2_eval/p2_h4_cpt_s27182.rows.json
+
++ /usr/bin/python3 eval/h4_eval.py --ckpts p2_h6_cpt_s27182=runs/p2_h6_cpt_s27182/ckpt.pt --data data/p2_common --observe1 data/observe1_xfer --limit 500 --seed 500 --batch_size 64 --out runs/p2_eval/p2_h6_cpt_s27182.json --dump_rows runs/p2_eval/p2_h6_cpt_s27182.rows.json
+retention queries: 5000
+
+=== p2_h6_cpt_s27182 === runs/p2_h6_cpt_s27182/ckpt.pt params=12,399,360 step=5000
+  k0           exact 0.0000
+  k1           exact 0.6660
+  k2           exact 0.8980
+  k3           exact 0.9360
+  k4           exact 0.9580
+  k5           exact 0.9680
+  k6           exact 0.9660
+  k6_wrong     exact 0.9640
+  k6_capped    exact 0.9660
+  k6_zeros     exact 0.0640
+  indist       exact 0.9640
+  retention    exact 0.9600
+
+Reference (pre-registered gates):
+  base_k6 <= 0.20 | cpt_k6 >= 0.80 | cpt_k0 <= 0.20
+  |wrong - correct| <= 0.10 | indist >= 0.80 | retention >= 0.80
+
+wrote runs/p2_eval/p2_h6_cpt_s27182.json
+wrote runs/p2_eval/p2_h6_cpt_s27182.rows.json
+
++ /usr/bin/python3 eval/h4_eval.py --ckpts p2_h4_cpt_s16180=runs/p2_h4_cpt_s16180/ckpt.pt --data data/p2_common --observe1 data/observe1_xfer --limit 500 --seed 500 --batch_size 64 --out runs/p2_eval/p2_h4_cpt_s16180.json --dump_rows runs/p2_eval/p2_h4_cpt_s16180.rows.json
+retention queries: 5000
+
+=== p2_h4_cpt_s16180 === runs/p2_h4_cpt_s16180/ckpt.pt params=12,399,360 step=5000
+  k0           exact 0.0000
+  k1           exact 0.0040
+  k2           exact 0.0000
+  k3           exact 0.0020
+  k4           exact 0.0000
+  k5           exact 0.0000
+  k6           exact 0.0000
+  k6_wrong     exact 0.0000
+  k6_capped    exact 0.0020
+  k6_zeros     exact 0.0180
+  indist       exact 0.0020
+  retention    exact 1.0000
+
+Reference (pre-registered gates):
+  base_k6 <= 0.20 | cpt_k6 >= 0.80 | cpt_k0 <= 0.20
+  |wrong - correct| <= 0.10 | indist >= 0.80 | retention >= 0.80
+
+wrote runs/p2_eval/p2_h4_cpt_s16180.json
+wrote runs/p2_eval/p2_h4_cpt_s16180.rows.json
+
++ /usr/bin/python3 eval/h4_eval.py --ckpts p2_h6_cpt_s16180=runs/p2_h6_cpt_s16180/ckpt.pt --data data/p2_common --observe1 data/observe1_xfer --limit 500 --seed 500 --batch_size 64 --out runs/p2_eval/p2_h6_cpt_s16180.json --dump_rows runs/p2_eval/p2_h6_cpt_s16180.rows.json
+retention queries: 5000
+
+=== p2_h6_cpt_s16180 === runs/p2_h6_cpt_s16180/ckpt.pt params=12,399,360 step=5000
+  k0           exact 0.0000
+  k1           exact 0.7820
+  k2           exact 0.9280
+  k3           exact 0.9600
+  k4           exact 0.9720
+  k5           exact 0.9880
+  k6           exact 0.9840
+  k6_wrong     exact 0.9860
+  k6_capped    exact 0.9760
+  k6_zeros     exact 0.1020
+  indist       exact 0.9820
+  retention    exact 1.0000
+
+Reference (pre-registered gates):
+  base_k6 <= 0.20 | cpt_k6 >= 0.80 | cpt_k0 <= 0.20
+  |wrong - correct| <= 0.10 | indist >= 0.80 | retention >= 0.80
+
+wrote runs/p2_eval/p2_h6_cpt_s16180.json
+wrote runs/p2_eval/p2_h6_cpt_s16180.rows.json

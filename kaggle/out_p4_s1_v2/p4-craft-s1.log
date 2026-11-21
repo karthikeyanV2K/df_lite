@@ -1,0 +1,91 @@
+[{"stream_name":"stderr","time":6.112726811,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":6.112787266,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":6.957624528,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.957651004,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.957656381,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.957660796,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.516062328,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.516087273,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.5160919790000005,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.5160956,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":14.447898126,"data":"P4 KERNEL START session=s1 kernel=karthikeyanv2k/p4-craft-s1 at 2026-11-19T06:30:10Z\n"}
+,{"stream_name":"stdout","time":14.447928441,"data":"torch 2.11.0+cu130 cuda True devices 2\n"}
+,{"stream_name":"stdout","time":14.447933159,"data":"  gpu 0: Tesla T4  15.6 GB\n"}
+,{"stream_name":"stdout","time":14.447936439,"data":"  gpu 1: Tesla T4  15.6 GB\n"}
+,{"stream_name":"stdout","time":14.447939639,"data":"CUDA_VISIBLE_DEVICES= None\n"}
+,{"stream_name":"stdout","time":14.471854364,"data":"Writing /kaggle/working/dflite/model/gpt.py\n"}
+,{"stream_name":"stdout","time":14.500267987,"data":"Writing /kaggle/working/dflite/train/pretrain.py\n"}
+,{"stream_name":"stdout","time":14.528328377,"data":"Writing /kaggle/working/dflite/train/cpt_bpe.py\n"}
+,{"stream_name":"stdout","time":14.548520474,"data":"Writing /kaggle/working/dflite/train/ckpt_utils.py\n"}
+,{"stream_name":"stdout","time":14.569433367,"data":"Writing /kaggle/working/dflite/eval/batchgen.py\n"}
+,{"stream_name":"stdout","time":14.591287231,"data":"Writing /kaggle/working/dflite/eval/p3_eval.py\n"}
+,{"stream_name":"stdout","time":14.612594786,"data":"Writing /kaggle/working/dflite/eval/sample_text.py\n"}
+,{"stream_name":"stdout","time":14.671839101,"data":"mounts:\n"}
+,{"stream_name":"stdout","time":14.671856367,"data":"  /kaggle/input/datasets\n"}
+,{"stream_name":"stdout","time":14.671864013,"data":"  /kaggle/input/notebooks\n"}
+,{"stream_name":"stdout","time":16.649654411,"data":"corpus tokenizer: [PosixPath('/kaggle/input/notebooks/karthikeyanv2k/lm44m-pretrain-data/pretrain_data/tokenizer.json')]\n"}
+,{"stream_name":"stdout","time":16.649681859,"data":"44M base ckpt  : [PosixPath('/kaggle/input/notebooks/karthikeyanv2k/lm44m-s2/dflite/runs/lm44m_s1/ckpt.pt')]\n"}
+,{"stream_name":"stdout","time":16.64968681,"data":"resume ckpt    : []\n"}
+,{"stream_name":"stdout","time":16.649690218,"data":"tokenizer repaired -\u003e /kaggle/working/dflite/pretrain_data/tokenizer.json 465222 bytes\n"}
+,{"stream_name":"stdout","time":16.649695272,"data":"  pretrain_data/tokenizer.json       465,222  26b1f9c67e083780...  OK\n"}
+,{"stream_name":"stdout","time":36.324907819,"data":"  pretrain_data/train.bin      4,000,000,000  a57430fcd7dea76b...  OK\n"}
+,{"stream_name":"stdout","time":36.579120037,"data":"  pretrain_data/val.bin           10,000,000  85f414dda723777c...  OK\n"}
+,{"stream_name":"stdout","time":36.669751558,"data":"  pretrain_data/meta.json                299  3c904cf9d1811fbe...  OK\n"}
+,{"stream_name":"stdout","time":39.413093341,"data":"  base/lm44m_s1_ckpt.pt          524,777,857  55b1755614509ee2...  OK\n"}
+,{"stream_name":"stdout","time":39.61385523,"data":"INPUT OK (5 files, 23s)\n"}
+,{"stream_name":"stdout","time":40.834402262,"data":"READ SET OK (17/17 sha256 identical)\n"}
+,{"stream_name":"stdout","time":44.832465527,"data":"rank=0 world=1 device=cuda params=125,854,464 vocab=16384\n"}
+,{"stream_name":"stdout","time":59.273157659,"data":"initial val_loss 9.8642\n"}
+,{"stream_name":"stdout","time":61.384463796,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":61.385253046,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 128.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 134.81 MiB is free. Including non-PyTorch memor\n"}
+,{"stream_name":"stdout","time":63.669176024,"data":"rank=0 world=1 device=cuda params=125,854,464 vocab=16384\n"}
+,{"stream_name":"stdout","time":63.669200225,"data":"train=2,000,000,000 tokens  val=5,000,000 tokens\n"}
+,{"stream_name":"stdout","time":63.669206095,"data":"tokenizer sha256 26b1f9c67e08... recorded in checkpoints\n"}
+,{"stream_name":"stdout","time":63.66921085,"data":"initial val_loss 9.8642\n"}
+,{"stream_name":"stdout","time":63.669215163,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":63.669219426,"data":"  File \"/kaggle/working/dflite/train/pretrain.py\", line 351, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":63.669224203,"data":"    main()\n"}
+,{"stream_name":"stdout","time":63.669228345,"data":"    ~~~~^^\n"}
+,{"stream_name":"stdout","time":63.669232405,"data":"  File \"/kaggle/working/dflite/train/pretrain.py\", line 305, in main\n"}
+,{"stream_name":"stdout","time":63.669236681,"data":"    _, loss = model(x, y)\n"}
+,{"stream_name":"stdout","time":63.669242285,"data":"              ~~~~~^^^^^^\n"}
+,{"stream_name":"stdout","time":63.66925035,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":63.669253737,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":63.669256634,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":63.669259523,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":63.669262431,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":63.669265242,"data":"  File \"/kaggle/working/dflite/model/gpt.py\", line 204, in forward\n"}
+,{"stream_name":"stdout","time":63.669268015,"data":"    lg = self.lm_head(flat_x[i:i + chunk]).float()\n"}
+,{"stream_name":"stdout","time":63.669271596,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 128.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 134.81 MiB is free. Including non-PyTorch memory, this process has 14.43 GiB memory in use. Of the allocated memory 14.24 GiB is allocated by PyTorch, and 55.75 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stderr","time":64.405282249,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":64.405866532,"data":"  File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":64.405881149,"data":"    import sys;import papermill as pm;pm.execute_notebook(\"__notebook__.ipynb\",\"__notebook__.ipynb\",progress_bar=False,log_output=True,stdout_file=sys.stdout,stderr_file=sys.stderr,allow_errors=False,timeout=43200)\n"}
+,{"stream_name":"stderr","time":64.405886952,"data":"                                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":64.405891003,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 131, in execute_notebook\n"}
+,{"stream_name":"stderr","time":64.405894676,"data":"    raise_for_execution_errors(nb, output_path)\n"}
+,{"stream_name":"stderr","time":64.405897929,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":64.405902939,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 251, in raise_for_execution_errors\n"}
+,{"stream_name":"stderr","time":64.405910355,"data":"    raise error\n"}
+,{"stream_name":"stderr","time":64.405913264,"data":"papermill.exceptions.PapermillExecutionError: \n"}
+,{"stream_name":"stderr","time":64.405927607,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":64.405932054,"data":"Exception encountered at \"In [10]\":\n"}
+,{"stream_name":"stderr","time":64.405936066,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":64.405940219,"data":"AssertionError                            Traceback (most recent call last)\n"}
+,{"stream_name":"stderr","time":64.405944248,"data":"/tmp/ipykernel_22/3174922302.py in \u003ccell line: 0\u003e()\n"}
+,{"stream_name":"stderr","time":64.405947844,"data":"     46 if rc1 != 0:\n"}
+,{"stream_name":"stderr","time":64.405951061,"data":"     47     fail_tail(ROOT / 'runs/probe_1gpu.log')\n"}
+,{"stream_name":"stderr","time":64.405954286,"data":"---\u003e 48 assert rc1 == 0, 'single-GPU probe failed; see runs/probe_1gpu.log'\n"}
+,{"stream_name":"stderr","time":64.405957669,"data":"     49 t1, all1 = parse_tok_s(ROOT / 'runs/probe_1gpu.log')\n"}
+,{"stream_name":"stderr","time":64.405960981,"data":"     50 \n"}
+,{"stream_name":"stderr","time":64.405964116,"data":"\n"}
+,{"stream_name":"stderr","time":64.405967189,"data":"AssertionError: single-GPU probe failed; see runs/probe_1gpu.log\n"}
+,{"stream_name":"stderr","time":64.405970543,"data":"\n"}
+,{"stream_name":"stderr","time":66.573843697,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":66.573876391,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":66.724520347,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":66.724544277,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":67.473589496,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":67.560864538,"data":"[NbConvertApp] Writing 125475 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":70.018232541,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":70.75854451,"data":"[NbConvertApp] Writing 709656 bytes to __results__.html\n"}
+]

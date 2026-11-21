@@ -1,0 +1,64 @@
+h4 train 100,000  h4 val 5,000  replay train 200,000  replay val 5,000
+step     0 loss 1.4814 lr 5.00e-06 tok/s 5599
+EVAL step     0 h4_val 0.010 replay_val 0.965
+step   100 loss 0.4236 lr 5.00e-04 tok/s 369
+step   200 loss 0.4057 lr 4.99e-04 tok/s 896
+step   300 loss 0.3545 lr 4.98e-04 tok/s 1084
+step   400 loss 0.3712 lr 4.95e-04 tok/s 768
+step   500 loss 0.2954 lr 4.92e-04 tok/s 1015
+EVAL step   500 h4_val 0.035 replay_val 0.935
+step   600 loss 0.2693 lr 4.87e-04 tok/s 354
+step   700 loss 0.2650 lr 4.82e-04 tok/s 1104
+step   800 loss 0.2627 lr 4.75e-04 tok/s 1068
+step   900 loss 0.2238 lr 4.68e-04 tok/s 1097
+step  1000 loss 0.1704 lr 4.60e-04 tok/s 1060
+EVAL step  1000 h4_val 0.250 replay_val 0.930
+step  1100 loss 0.1786 lr 4.50e-04 tok/s 370
+step  1200 loss 0.1524 lr 4.40e-04 tok/s 1130
+step  1300 loss 0.1385 lr 4.30e-04 tok/s 1019
+step  1400 loss 0.1455 lr 4.18e-04 tok/s 1052
+step  1500 loss 0.1177 lr 4.06e-04 tok/s 1011
+EVAL step  1500 h4_val 0.460 replay_val 0.935
+step  1600 loss 0.1183 lr 3.93e-04 tok/s 345
+step  1700 loss 0.1317 lr 3.80e-04 tok/s 1144
+step  1800 loss 0.1047 lr 3.66e-04 tok/s 1152
+step  1900 loss 0.1229 lr 3.51e-04 tok/s 1012
+step  2000 loss 0.0940 lr 3.36e-04 tok/s 1078
+EVAL step  2000 h4_val 0.565 replay_val 0.980
+step  2100 loss 0.0986 lr 3.21e-04 tok/s 381
+step  2200 loss 0.1033 lr 3.06e-04 tok/s 948
+step  2300 loss 0.1028 lr 2.90e-04 tok/s 1072
+step  2400 loss 0.0725 lr 2.74e-04 tok/s 1051
+step  2500 loss 0.0790 lr 2.58e-04 tok/s 1049
+EVAL step  2500 h4_val 0.575 replay_val 0.975
+step  2600 loss 0.0909 lr 2.42e-04 tok/s 341
+step  2700 loss 0.1107 lr 2.26e-04 tok/s 1029
+step  2800 loss 0.0667 lr 2.10e-04 tok/s 850
+step  2900 loss 0.1296 lr 1.94e-04 tok/s 973
+step  3000 loss 0.0926 lr 1.79e-04 tok/s 808
+EVAL step  3000 h4_val 0.665 replay_val 0.980
+step  3100 loss 0.0763 lr 1.64e-04 tok/s 335
+step  3200 loss 0.0503 lr 1.49e-04 tok/s 983
+step  3300 loss 0.0681 lr 1.34e-04 tok/s 760
+step  3400 loss 0.0893 lr 1.20e-04 tok/s 972
+step  3500 loss 0.0694 lr 1.07e-04 tok/s 1013
+EVAL step  3500 h4_val 0.805 replay_val 0.975
+step  3600 loss 0.0437 lr 9.41e-05 tok/s 330
+step  3700 loss 0.0652 lr 8.19e-05 tok/s 1035
+step  3800 loss 0.0657 lr 7.04e-05 tok/s 876
+step  3900 loss 0.0894 lr 5.96e-05 tok/s 1006
+step  4000 loss 0.0541 lr 4.96e-05 tok/s 1009
+EVAL step  4000 h4_val 0.805 replay_val 0.980
+step  4100 loss 0.0438 lr 4.05e-05 tok/s 368
+step  4200 loss 0.0681 lr 3.22e-05 tok/s 820
+step  4300 loss 0.0764 lr 2.48e-05 tok/s 828
+step  4400 loss 0.0565 lr 1.83e-05 tok/s 855
+step  4500 loss 0.0687 lr 1.27e-05 tok/s 808
+EVAL step  4500 h4_val 0.825 replay_val 0.975
+step  4600 loss 0.0422 lr 8.18e-06 tok/s 327
+step  4700 loss 0.0362 lr 4.61e-06 tok/s 744
+step  4800 loss 0.0696 lr 2.05e-06 tok/s 741
+step  4900 loss 0.0706 lr 5.14e-07 tok/s 727
+step  4999 loss 0.0799 lr 5.14e-11 tok/s 718
+EVAL step  4999 h4_val 0.815 replay_val 0.980
+saved X:\Ai\df_lite\runs\h5_cpt_s9001\ckpt.pt

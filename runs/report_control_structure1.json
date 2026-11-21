@@ -1,0 +1,96 @@
+{
+  "s1b_carry": {
+    "seeds": 3,
+    "mean": 0.0,
+    "std": 0.0,
+    "accs": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bar": 0.8,
+    "pass": 0,
+    "knn_1nn": null,
+    "digit_table": null,
+    "params": 3216896,
+    "steps": 6000
+  },
+  "s1b_digit": {
+    "seeds": 3,
+    "mean": 0.9993,
+    "std": 0.0009,
+    "accs": [
+      1.0,
+      0.998,
+      1.0
+    ],
+    "bar": 0.8,
+    "pass": 3,
+    "knn_1nn": null,
+    "digit_table": null,
+    "params": 3216896,
+    "steps": 6000
+  },
+  "s1b_iid": {
+    "seeds": 1,
+    "mean": 1.0,
+    "std": 0.0,
+    "accs": [
+      1.0
+    ],
+    "bar": 0.8,
+    "pass": 1,
+    "knn_1nn": null,
+    "digit_table": null,
+    "params": 3216896,
+    "steps": 6000
+  },
+  "s1b_length": {
+    "seeds": 3,
+    "mean": 0.0,
+    "std": 0.0,
+    "accs": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bar": 0.8,
+    "pass": 0,
+    "knn_1nn": null,
+    "digit_table": null,
+    "params": 3216896,
+    "steps": 6000
+  },
+  "structure1_carry": {
+    "seeds": 3,
+    "mean": 0.0,
+    "std": 0.0,
+    "accs": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bar": 0.8,
+    "pass": 0,
+    "knn_1nn": null,
+    "digit_table": null,
+    "params": 3216896,
+    "steps": 3000
+  },
+  "structure1_digit": {
+    "seeds": 3,
+    "mean": 1.0,
+    "std": 0.0,
+    "accs": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "bar": 0.8,
+    "pass": 3,
+    "knn_1nn": null,
+    "digit_table": null,
+    "params": 3216896,
+    "steps": 3000
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "train(edu)": {
+    "bpb": 1.115,
+    "nats_per_token": 3.576,
+    "bytes": 1136053
+  },
+  "val": {
+    "bpb": 1.0683,
+    "nats_per_token": 3.5515,
+    "bytes": 1177594
+  },
+  "ckpt": "kaggle/out_s2/dflite/runs/lm44m_s1/ckpt.pt",
+  "step": 45000,
+  "params": 43724288
+}

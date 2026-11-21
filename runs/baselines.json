@@ -1,0 +1,44 @@
+{
+  "s1b_iid": {
+    "knn_1nn": 0.716,
+    "digit_table": 0.532,
+    "train": 100000,
+    "test": 500
+  },
+  "s1b_length": {
+    "knn_1nn": 0.002,
+    "digit_table": 0.194,
+    "train": 100000,
+    "test": 500
+  },
+  "s1b_digit": {
+    "knn_1nn": 0.22,
+    "digit_table": 0.534,
+    "train": 100000,
+    "test": 500
+  },
+  "s1b_carry": {
+    "knn_1nn": 0.016,
+    "digit_table": 0.0,
+    "train": 100000,
+    "test": 500
+  },
+  "structure1_digit": {
+    "knn_1nn": 0.092,
+    "digit_table": 0.49,
+    "train": 20000,
+    "test": 500
+  },
+  "structure1_carry": {
+    "knn_1nn": 0.014,
+    "digit_table": 0.0,
+    "train": 20000,
+    "test": 500
+  },
+  "structure1_length": {
+    "knn_1nn": 0.0,
+    "digit_table": 0.28,
+    "train": 20000,
+    "test": 500
+  }
+}

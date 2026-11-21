@@ -1,0 +1,28 @@
+{
+  "stage": "arms",
+  "seeds": [
+    27182,
+    16180
+  ],
+  "started": "2026-11-17 17:43:02",
+  "gate": "PASS",
+  "screens": {},
+  "artifacts": {
+    "base_s27182": "runs/observe1_s27182_12m/ckpt.pt",
+    "p2_h4_cpt_s27182": "runs/p2_h4_cpt_s27182/ckpt.pt",
+    "p2_h6_cpt_s27182": "runs/p2_h6_cpt_s27182/ckpt.pt",
+    "base_s16180": "runs/observe1_s16180_12m/ckpt.pt",
+    "p2_h4_cpt_s16180": "runs/p2_h4_cpt_s16180/ckpt.pt",
+    "p2_h6_cpt_s16180": "runs/p2_h6_cpt_s16180/ckpt.pt"
+  },
+  "errors": [],
+  "gpus": [
+    "0",
+    "1"
+  ],
+  "copied_bases": [
+    "/kaggle/working/dflite/runs/observe1_s27182_12m/ckpt.pt",
+    "/kaggle/working/dflite/runs/observe1_s16180_12m/ckpt.pt"
+  ],
+  "finished": "2026-11-17 18:21:48"
+}

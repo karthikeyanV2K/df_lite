@@ -1,0 +1,23 @@
+[
+  {
+    "step": 0,
+    "train_loss": 3.0108094215393066,
+    "lr": 1e-06,
+    "h4_val_exact": 0.0,
+    "replay_val_exact": 0.98
+  },
+  {
+    "step": 50,
+    "train_loss": 1.355617880821228,
+    "lr": 5.1000000000000006e-05,
+    "h4_val_exact": 0.0,
+    "replay_val_exact": 0.86
+  },
+  {
+    "step": 99,
+    "train_loss": 0.9122034907341003,
+    "lr": 0.0001,
+    "h4_val_exact": 0.02,
+    "replay_val_exact": 0.78
+  }
+]

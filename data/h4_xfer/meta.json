@@ -1,0 +1,131 @@
+{
+  "train_bases": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "test_base": 10,
+  "width": 3,
+  "answer_width": 4,
+  "ks_train": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "ks_test": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "max_carries_train": 1,
+  "n_train": 100000,
+  "n_val": 5000,
+  "n_test": 2000,
+  "audit": {
+    "train": {
+      "n": 100000,
+      "max_query_carries": 1,
+      "max_demo_carries": 1,
+      "max_prompt_len": 114
+    },
+    "test_indist": {
+      "n": 2000,
+      "max_query_carries": 1,
+      "max_demo_carries": 1,
+      "max_prompt_len": 114
+    },
+    "test_k0": {
+      "n": 2000,
+      "max_query_carries": 3,
+      "max_demo_carries": 0,
+      "max_prompt_len": 12,
+      "min_query_carries": 3,
+      "min_demo_carries": 0
+    },
+    "test_k1": {
+      "n": 2000,
+      "max_query_carries": 3,
+      "max_demo_carries": 3,
+      "max_prompt_len": 29,
+      "min_query_carries": 3,
+      "min_demo_carries": 3
+    },
+    "test_k2": {
+      "n": 2000,
+      "max_query_carries": 3,
+      "max_demo_carries": 3,
+      "max_prompt_len": 46,
+      "min_query_carries": 3,
+      "min_demo_carries": 3
+    },
+    "test_k3": {
+      "n": 2000,
+      "max_query_carries": 3,
+      "max_demo_carries": 3,
+      "max_prompt_len": 63,
+      "min_query_carries": 3,
+      "min_demo_carries": 3
+    },
+    "test_k4": {
+      "n": 2000,
+      "max_query_carries": 3,
+      "max_demo_carries": 3,
+      "max_prompt_len": 80,
+      "min_query_carries": 3,
+      "min_demo_carries": 3
+    },
+    "test_k5": {
+      "n": 2000,
+      "max_query_carries": 3,
+      "max_demo_carries": 3,
+      "max_prompt_len": 97,
+      "min_query_carries": 3,
+      "min_demo_carries": 3
+    },
+    "test_k6": {
+      "n": 2000,
+      "max_query_carries": 3,
+      "max_demo_carries": 3,
+      "max_prompt_len": 114,
+      "min_query_carries": 3,
+      "min_demo_carries": 3
+    },
+    "answer_roundtrip_failures": 0,
+    "test_query_overlap": {
+      "test_k0": 0,
+      "test_k1": 0,
+      "test_k2": 0,
+      "test_k3": 0,
+      "test_k4": 0,
+      "test_k5": 0,
+      "test_k6": 0
+    },
+    "checks": {
+      "train_cap": true,
+      "test_all_carry": true,
+      "test_demos_all_carry": true,
+      "context_fits": true,
+      "answer_roundtrip": true,
+      "no_test_overlap": true
+    },
+    "PASS": true
+  }
+}

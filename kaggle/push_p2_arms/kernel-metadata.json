@@ -1,0 +1,14 @@
+{
+ "id": "karthikeyanv2k/p2-arms",
+ "title": "P2 arms",
+ "code_file": "p2_arms.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "kernel_sources": [
+  "karthikeyanv2k/p2-bases"
+ ],
+ "notes": "Phase 2 capacity test (P2_PREREG.json). See the notebook markdown for the exact registered role of this kernel."
+}

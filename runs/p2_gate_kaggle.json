@@ -1,0 +1,20 @@
+{
+  "decision": "PASS",
+  "n_valid": 3,
+  "min_valid": 2,
+  "threshold": 0.92,
+  "all_screens": {
+    "31415": 1.0,
+    "27182": 0.922,
+    "16180": 1.0
+  },
+  "screens_in_this_run": {
+    "27182": 0.922,
+    "16180": 1.0
+  },
+  "screens_from_other_machine": {
+    "31415": 1.0
+  },
+  "decided": "2026-11-17 16:13:45",
+  "stage": "bases"
+}

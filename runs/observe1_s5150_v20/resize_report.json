@@ -1,0 +1,30 @@
+{
+  "resize": {
+    "from_vocab": 19,
+    "to_vocab": 20,
+    "new_char": "-",
+    "new_char_id": 19,
+    "appended": true,
+    "re_sorted": false,
+    "seed": 5150,
+    "sigma": 0.0624532625079155,
+    "source_ckpt": "runs/observe1_s5150/ckpt.pt",
+    "source_step": 8000
+  },
+  "forward_ok": true,
+  "gate": {
+    "n": 500,
+    "addition_k8_exact": 0.9,
+    "dash_in_prediction_rate": 0.0,
+    "dash_argmax_rate": 0.0,
+    "dash_mean_prob_first_token": 2.453e-05,
+    "sample_preds": [
+      "1020",
+      "1144",
+      "0A72",
+      "1423",
+      "1593"
+    ],
+    "gate_pass": false
+  }
+}

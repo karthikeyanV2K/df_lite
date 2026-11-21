@@ -1,0 +1,18 @@
+{
+ "id": "karthikeyanv2k/p2-read",
+ "title": "P2 read",
+ "code_file": "p2_read.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "kernel_sources": [
+  "karthikeyanv2k/p2-arms"
+ ],
+ "notes": "Phase 2 capacity test (P2_PREREG.json). See the notebook markdown for the exact registered role of this kernel.",
+ "dataset_sources": [
+  "karthikeyanv2k/p2-common-readset",
+  "karthikeyanv2k/p2-seed31415-ckpts"
+ ]
+}

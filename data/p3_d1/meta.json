@@ -1,0 +1,27 @@
+{
+  "mode": "train",
+  "seed": 777011,
+  "lengths": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "n_train": 50000,
+  "n_val": 2000,
+  "formats": [
+    "D",
+    "ID"
+  ],
+  "format_mix": "50/50",
+  "vocab": {
+    "n_train_words": 700,
+    "n_test_words": 144,
+    "split_seed": 20261117,
+    "disjoint": true
+  },
+  "target_length": 8,
+  "target_length_shown": false
+}

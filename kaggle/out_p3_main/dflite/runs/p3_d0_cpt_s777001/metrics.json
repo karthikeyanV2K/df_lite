@@ -1,0 +1,101 @@
+[
+  {
+    "step": 0,
+    "train_loss": 3.9021923542022705,
+    "lr": 1e-06,
+    "task_val_exact": 0.0,
+    "english_val_loss": 3.5339,
+    "task_tokens": 8750,
+    "replay_tokens": 24576
+  },
+  {
+    "step": 500,
+    "train_loss": 2.667431018780917,
+    "lr": 9.836474315195147e-05,
+    "task_val_exact": 0.66,
+    "english_val_loss": 3.5577,
+    "task_tokens": 8739,
+    "replay_tokens": 24576
+  },
+  {
+    "step": 1000,
+    "train_loss": 2.6530503279645927,
+    "lr": 9.190440524459203e-05,
+    "task_val_exact": 0.68,
+    "english_val_loss": 3.5649,
+    "task_tokens": 8710,
+    "replay_tokens": 24576
+  },
+  {
+    "step": 1500,
+    "train_loss": 2.709252710803412,
+    "lr": 8.117449009293668e-05,
+    "task_val_exact": 0.67,
+    "english_val_loss": 3.5606,
+    "task_tokens": 8766,
+    "replay_tokens": 24576
+  },
+  {
+    "step": 2000,
+    "train_loss": 2.624298562965123,
+    "lr": 6.726825272106538e-05,
+    "task_val_exact": 0.675,
+    "english_val_loss": 3.5537,
+    "task_tokens": 8732,
+    "replay_tokens": 24576
+  },
+  {
+    "step": 2500,
+    "train_loss": 2.658005630131811,
+    "lr": 5.1602578878582776e-05,
+    "task_val_exact": 0.68,
+    "english_val_loss": 3.5454,
+    "task_tokens": 8857,
+    "replay_tokens": 24576
+  },
+  {
+    "step": 3000,
+    "train_loss": 2.633152456022799,
+    "lr": 3.5773620668448384e-05,
+    "task_val_exact": 0.68,
+    "english_val_loss": 3.5353,
+    "task_tokens": 8912,
+    "replay_tokens": 24576
+  },
+  {
+    "step": 3500,
+    "train_loss": 2.6309381165192463,
+    "lr": 2.139416699389153e-05,
+    "task_val_exact": 0.675,
+    "english_val_loss": 3.5301,
+    "task_tokens": 8814,
+    "replay_tokens": 24576
+  },
+  {
+    "step": 4000,
+    "train_loss": 2.689816224068636,
+    "lr": 9.929318906602175e-06,
+    "task_val_exact": 0.68,
+    "english_val_loss": 3.5238,
+    "task_tokens": 8778,
+    "replay_tokens": 24576
+  },
+  {
+    "step": 4500,
+    "train_loss": 2.6299884149921127,
+    "lr": 2.547212649466568e-06,
+    "task_val_exact": 0.68,
+    "english_val_loss": 3.5212,
+    "task_tokens": 8787,
+    "replay_tokens": 24576
+  },
+  {
+    "step": 4999,
+    "train_loss": 2.632230871298816,
+    "lr": 1.0276555667543264e-11,
+    "task_val_exact": 0.68,
+    "english_val_loss": 3.5205,
+    "task_tokens": 8881,
+    "replay_tokens": 24576
+  }
+]

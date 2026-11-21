@@ -1,0 +1,12 @@
+{
+ "id": "karthikeyanv2k/p2-bases",
+ "title": "P2 bases",
+ "code_file": "p2_bases.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "kernel_sources": [],
+ "notes": "Phase 2 capacity test (P2_PREREG.json). See the notebook markdown for the exact registered role of this kernel."
+}

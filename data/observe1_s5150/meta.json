@@ -1,0 +1,130 @@
+{
+  "train_bases": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "test_base": 10,
+  "width": 3,
+  "answer_width": 4,
+  "ks_train": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "ks_test": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    8
+  ],
+  "train": {
+    "n": 200000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.349,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "val": {
+    "n": 5000,
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "n_demos": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "carry_mean": 1.339,
+    "max_prompt_len": 112,
+    "max_text_len": 116
+  },
+  "test_k3": {
+    "n": 5000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      3
+    ],
+    "carry_mean": 3.0,
+    "max_prompt_len": 47,
+    "max_text_len": 51
+  },
+  "repeat_control": {
+    "n": 200000,
+    "bases": [
+      10
+    ],
+    "n_demos": [
+      0
+    ],
+    "carry_mean": 1.444,
+    "max_prompt_len": 8,
+    "max_text_len": 12
+  }
+}

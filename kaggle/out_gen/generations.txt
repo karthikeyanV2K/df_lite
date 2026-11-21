@@ -1,0 +1,114 @@
+/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+ready
+Writing /kaggle/working/dflite/model/gpt.py
+Writing /kaggle/working/dflite/eval/generate_lm.py
+ckpt : /kaggle/input/notebooks/karthikeyanv2k/lm44m-s2/dflite/runs/lm44m_s1/ckpt.pt 525 MB
+token: /kaggle/input/notebooks/karthikeyanv2k/lm44m-pretrain-data/pretrain_data/tokenizer.json
+params=43,724,288 step=45000 temperature=0.8 top_k=50 eot_id=0 device=cuda
+======================================================================
+
+>>> 'The history of the Roman Empire'
+The  history of the  Roman  Emp ire ,  it was  a  common  practice  in the  Christian  er a. The  belief  that the  Jewish  people  were  a  peopl e of  un ity and  a  un ity of  God  is  seen  as  a t ribut e to the  g osp el  of the  G ent il es . In the  H ell en istic  er a,  a  movement  called  Jud a ism  emerg ed,  which  led to the  establish ment of  Jewish  communities  and  Jewish  communities  in  America . It  was not  until the  1950 s that  sec ular  Jew s like  A big ail  Car neg ie  form ed the  first  Jewish  commun ity to  incorpor ate  Jewish  culture  into  American  Jew ish  trad ition  in an  effort to  preserv e  Jewish  culture  in  America . This  movement  was  seen  as  a  tool  of  European  Jew ry  through  new  ideas , and  as a  way to  create a 
+
+[120 tokens in 2.5s]
+----------------------------------------------------------------------
+
+>>> 'Machine learning is a field of'
+Mach ine  learning  is a  field  of  technology  advanc ement  that  involves  learning  from  real  experienc es . F ind ing the  right  learning  opportun ity is  critical  for  developing  effective  learning  method s for  all of  our  student s.  One of the  most  crucial  aspect s  in  teaching  is to  understand  how to  learn . It  will help  you to  gain  more  perspective  on the  learning  proces s and  make the  learning  more  effectiv e. In  order to  gain  an  understanding of  what is  learn ing,  it  helps  you to  understand the  best  method  for  learning  new  topic s. It  also  help s in  creat ing an  accurate  view of  what  you are  learn ing. This  will  help you  understand the  learning  process,  how it  helps  you  learn , and  how  you will  develop  an  effective  learning  environment .
+What  is  learn ing
+ Learn ing,  learn ing,  learning  is  learning  which  is an  inter discipl inary  field . It is  one of the  essential 
+
+[120 tokens in 1.1s]
+----------------------------------------------------------------------
+
+>>> 'Once upon a time, there was a small village'
+Once  upon  a tim e , there  was  a small  vill age ,  to be  sure . But the  people  of the  country  were  already  s itt ing  there  with  sh out s,  and they  were  coming  from the  t own ,  with their  friend s and  friend s. Th ere  was  a s ort of  r ush  to  giv e their  food .
+ And  when we  came  hom e,  we  went  on  our  way . We  went  on a  w edd ing  day  or  w edd ing  day , and  when we  came  hom e, we  were  just  as  happy  as we  were  al read y . So  our  w edd ing  was  lik e this :  our  w edd ing  day,  our  gu est s were  all  g org eous  as we  were  dress ed in a  cost um e,  and  there was  so much  j oy  that  I  could n’t  get  out  of . The  day  was 
+
+[120 tokens in 1.1s]
+----------------------------------------------------------------------
+
+>>> 'def quicksort(arr):'
+def   quick sort ( arr ) : = 00 2  -  0  -  0 
+ Not e:  If  this  does not  work , the  game  will  either  be  run  on  another  serv er or  it will  not be  run  on  any other  serv er .
+S e e the  section  below  for a  further  discuss ion of  what  makes  S cript s  look  lik e:
+ The  following  descri ption  shows  how  script s are  compar ed  under  our  discussion :
+ S cript s are  created  with  script s, but  also  have a  set of  command s that  allow  script s to be  created  from  script s  under  S cript s:
+ S cript s can be  created  in  different  languages  --  such as the  " d "  language  ( which  also  uses  d j s  --  that  is,  d b 's  or  d b 's  --  the  " ma " 
+
+[120 tokens in 1.2s]
+----------------------------------------------------------------------
+
+>>> 'Photosynthesis is the process by which'
+Phot os ynth esis  is the  process  by  which  the t ree  is  made  up of  carbon di oxid e and  oxygen  ( carbon di ox ide ) . M uch  less  is  known  about the  role of  carbon dioxide  in the  synthes is of  carbohydr ates,  fat s and  salt s,  particularly  in the  synthes is of  amino  acid s,  protein s,  carbohydr ates  and the  resulting  gas es . A  simple  exampl e:  ‘ the  use of  gluc os e ’  to  synthes is e a  healthy  food  without  increasing  its  sugar s or  sugar  content  is  ‘ its  way of  lif e ’  ( see  Figure  5 ).
+ It  is  this  ‘ natural  synthes is ’  or  ‘ synth esis  of ’  a  process  known as  ‘ synthes is ation ’  that  leads to  a  whole  new  parad ig m  in  how  foods  origin ate  from  natural  sourc
+
+[120 tokens in 1.1s]
+----------------------------------------------------------------------
+
+>>> 'In 1969, humans landed on the Moon'
+In  196 9,  humans  land ed on the  Mo on , but  by  mid- 197 0  it was  in  poor  condition . The  C ret ace ous  is  hom e to  two  species of  marine  urch in s, which  evolv ed  more than  100 ,000  years ago .
+A  scientific  study  by the  N ether land s in  198 6  found  no  sign  that the  A z t ec   civiliz ation  had  become  extinc t  before  humans  started  using  technology  in  195 8  with the  most  aggressive  European  attempts to  get  rid  of the  dinos aur s. The  first  known  dinos a ur  on the  Mo on  was  estimat ed to be  5 ,000  years  old , which  suggest s the  species  was  habit ually  adapt ed to  liv ing  thing s.
+The  last  dinos a ur  was  probably  born  in  Mexico  on  15 9  years  before the  dinos aur s  reached  Europe
+
+[120 tokens in 1.1s]
+----------------------------------------------------------------------
+
+>>> 'Recipe for chocolate cake:'
+Rec ip e for  ch ocol ate  c ake : The  S imple  Way :  E ating  ch ocol ate  will  not only  stimul ate the  natural  production of  antioxid ants and  boost  your  immun ity,  it also  stimul ates the  production of  some  essential  nutrients  for your  bod y.
+ Ch ocol ate  is  rich in  healthy  fat s,  vitamin s and the  simple  un it of  nutrition . E ating  ch ocol ate  can  make  you  feel  full  and  health y !
+ Ch ocol ate  is  rich in  nutrients  including  vitamin s and  mineral s. Your  body  should  have a  complete  understanding of  what is  good  for your  health and  well- being . Ch ocol at e’s  nutrient s,  vitamin s and  mineral  are  essential  for  good  health and  well- being . Ch ocol ate  can  help to  improve the  immun ity, and  is  made  for the  immune system .
+ Ch ocol ate  is  rich in  protein s,  vitamin
+
+[120 tokens in 1.1s]
+----------------------------------------------------------------------
+
+>>> ''
+Th is  top ic  was  created  from  materials  used  by the  National  Science  Found ation, the  National  Academy of  Scienc es, the  National  Institut es of  Health , and the  American  Colleg e of  Ob st et ric ian s and  G y nec ologist s.  In this  article,  you will  see  a list of  material s that are  useful  to  you and  your  family  members  who  need  help  navig at ing their  care  and  keep ing  themselves  comfort able .
+A s the  word  suggest s , there  is an  alternative  method  to  give  your  kids  basic  care  to  keep  their  feet  saf e. Th ere are  many  ways to  do  it  yourself . This  article  will help  you to  see  what  you can  do  to  those who  need  better  care  to  keep  themselves  comfort able . Th en,  you can  buy  one  of these  products  or  suppl ements  or  ask 
+
+[120 tokens in 1.1s]
+----------------------------------------------------------------------
+params=43,724,288 step=45000 temperature=0.0 top_k=50 eot_id=0 device=cuda
+======================================================================
+
+>>> 'The capital of France is'
+The  capital  of  France  is  today  known as  Franc e.  Its  name  is  deriv ed from the  French  word  for  “ a  city  in  Franc e.”  The  French  word  for  “ a  city  in  Franc e”  is  “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “
+
+[120 tokens in 1.4s]
+----------------------------------------------------------------------
+
+>>> 'Water boils at a temperature of'
+Water  boil s at  a t emperature  of  thre e to  four  tim es the  normal  boil ing  point ,  according to  a  study  published in  The  L anc et  in  199 2 . The  boil ing  point  was  measured  by  measuring  boil ing  water  by  using  an  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro
+
+[120 tokens in 1.1s]
+----------------------------------------------------------------------
+
+>>> 'The three primary colors are'
+Th e three  primary  colors  are :  red ,  yellow , and  orang e.  Each  color  is  uniqu e and  uniqu e to  each  individual .
+ All  of the  colors  listed  are  from  different  sourc es . Each  color  is  uniqu e and  uniqu e to  each  individual .
+ All  of the  colors  listed  are  from  different  sourc es . Each  color  is  uniqu e and  uniqu e to  each  individual .
+ All  of the  colors  listed  are  from  different  sourc es . Each  color  is  uniqu e and  uniqu e to  each  individual .
+ All  of the  colors  listed  are  from  different  sourc es . Each  color  is  uniqu e and  uniqu e to  each  individual .
+ All  of the  colors  listed  are  from  different  sourc es . Each  color  is  uniqu e and  uniqu e to  each  individual .
+ All  of the  colors  listed  are  from  different  sourc
+
+[120 tokens in 1.1s]
+----------------------------------------------------------------------
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+[NbConvertApp] Writing 34930 bytes to __notebook__.ipynb
+[NbConvertApp] Converting notebook __notebook__.ipynb to html
+[NbConvertApp] Writing 360376 bytes to __results__.html

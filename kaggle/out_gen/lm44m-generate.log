@@ -1,0 +1,115 @@
+[{"stream_name":"stderr","time":5.652712021,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":5.652751937,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":6.4056516,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.405677226,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.405681769,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.405685407,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":6.946197252,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.946238827,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.94624466,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.9462484490000005,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":8.073037971,"data":"ready\n"}
+,{"stream_name":"stdout","time":8.089077632,"data":"Writing /kaggle/working/dflite/model/gpt.py\n"}
+,{"stream_name":"stdout","time":8.102361743,"data":"Writing /kaggle/working/dflite/eval/generate_lm.py\n"}
+,{"stream_name":"stdout","time":10.762396473,"data":"ckpt : /kaggle/input/notebooks/karthikeyanv2k/lm44m-s2/dflite/runs/lm44m_s1/ckpt.pt 525 MB\n"}
+,{"stream_name":"stdout","time":10.76243736,"data":"token: /kaggle/input/notebooks/karthikeyanv2k/lm44m-pretrain-data/pretrain_data/tokenizer.json\n"}
+,{"stream_name":"stdout","time":17.61853707,"data":"params=43,724,288 step=45000 temperature=0.8 top_k=50 eot_id=0 device=cuda\r\n"}
+,{"stream_name":"stdout","time":17.618574997,"data":"======================================================================\r\n"}
+,{"stream_name":"stdout","time":20.099610126,"data":"\r\n"}
+,{"stream_name":"stdout","time":20.099640952,"data":"\u003e\u003e\u003e 'The history of the Roman Empire'\r\n"}
+,{"stream_name":"stdout","time":20.099649294,"data":"The  history of the  Roman  Emp ire ,  it was  a  common  practice  in the  Christian  er a. The  belief  that the  Jewish  people  were  a  peopl e of  un ity and  a  un ity of  God  is  seen  as  a t ribut e to the  g osp el  of the  G ent il es . In the  H ell en istic  er a,  a  movement  called  Jud a ism  emerg ed,  which  led to the  establish ment of  Jewish  communities  and  Jewish  communities  in  America . It  was not  until the  1950 s that  sec ular  Jew s like  A big ail  Car neg ie  form ed the  first  Jewish  commun ity to  incorpor ate  Jewish  culture  into  American  Jew ish  trad ition  in an  effort to  preserv e  Jewish  culture  in  America . This  movement  was  seen  as  a  tool  of  European  Jew ry  through  new  ideas , and  as a  way to  create a \r\n"}
+,{"stream_name":"stdout","time":20.099657539,"data":"\r\n"}
+,{"stream_name":"stdout","time":20.099661454,"data":"[120 tokens in 2.5s]\r\n"}
+,{"stream_name":"stdout","time":20.099664849,"data":"----------------------------------------------------------------------\r\n"}
+,{"stream_name":"stdout","time":21.262643214,"data":"\r\n"}
+,{"stream_name":"stdout","time":21.262699745,"data":"\u003e\u003e\u003e 'Machine learning is a field of'\r\n"}
+,{"stream_name":"stdout","time":21.26270821,"data":"Mach ine  learning  is a  field  of  technology  advanc ement  that  involves  learning  from  real  experienc es . F ind ing the  right  learning  opportun ity is  critical  for  developing  effective  learning  method s for  all of  our  student s.  One of the  most  crucial  aspect s  in  teaching  is to  understand  how to  learn . It  will help  you to  gain  more  perspective  on the  learning  proces s and  make the  learning  more  effectiv e. In  order to  gain  an  understanding of  what is  learn ing,  it  helps  you to  understand the  best  method  for  learning  new  topic s. It  also  help s in  creat ing an  accurate  view of  what  you are  learn ing. This  will  help you  understand the  learning  process,  how it  helps  you  learn , and  how  you will  develop  an  effective  learning  environment .\r\n"}
+,{"stream_name":"stdout","time":21.262722834,"data":"What  is  learn ing\r\n"}
+,{"stream_name":"stdout","time":21.262726558,"data":" Learn ing,  learn ing,  learning  is  learning  which  is an  inter discipl inary  field . It is  one of the  essential \r\n"}
+,{"stream_name":"stdout","time":21.26273031,"data":"\r\n"}
+,{"stream_name":"stdout","time":21.262733456,"data":"[120 tokens in 1.1s]\r\n"}
+,{"stream_name":"stdout","time":21.262736966,"data":"----------------------------------------------------------------------\r\n"}
+,{"stream_name":"stdout","time":22.376536084,"data":"\r\n"}
+,{"stream_name":"stdout","time":22.37657747,"data":"\u003e\u003e\u003e 'Once upon a time, there was a small village'\r\n"}
+,{"stream_name":"stdout","time":22.376583258,"data":"Once  upon  a tim e , there  was  a small  vill age ,  to be  sure . But the  people  of the  country  were  already  s itt ing  there  with  sh out s,  and they  were  coming  from the  t own ,  with their  friend s and  friend s. Th ere  was  a s ort of  r ush  to  giv e their  food .\r\n"}
+,{"stream_name":"stdout","time":22.376588621,"data":" And  when we  came  hom e,  we  went  on  our  way . We  went  on a  w edd ing  day  or  w edd ing  day , and  when we  came  hom e, we  were  just  as  happy  as we  were  al read y . So  our  w edd ing  was  lik e this :  our  w edd ing  day,  our  gu est s were  all  g org eous  as we  were  dress ed in a  cost um e,  and  there was  so much  j oy  that  I  could n’t  get  out  of . The  day  was \r\n"}
+,{"stream_name":"stdout","time":22.376594125,"data":"\r\n"}
+,{"stream_name":"stdout","time":22.376597295,"data":"[120 tokens in 1.1s]\r\n"}
+,{"stream_name":"stdout","time":22.37660075,"data":"----------------------------------------------------------------------\r\n"}
+,{"stream_name":"stdout","time":23.543589634,"data":"\r\n"}
+,{"stream_name":"stdout","time":23.543616898,"data":"\u003e\u003e\u003e 'def quicksort(arr):'\r\n"}
+,{"stream_name":"stdout","time":23.543623492000002,"data":"def   quick sort ( arr ) : = 00 2  -  0  -  0 \r\n"}
+,{"stream_name":"stdout","time":23.543631428,"data":" Not e:  If  this  does not  work , the  game  will  either  be  run  on  another  serv er or  it will  not be  run  on  any other  serv er .\r\n"}
+,{"stream_name":"stdout","time":23.543645752,"data":"S e e the  section  below  for a  further  discuss ion of  what  makes  S cript s  look  lik e:\r\n"}
+,{"stream_name":"stdout","time":23.543667232,"data":" The  following  descri ption  shows  how  script s are  compar ed  under  our  discussion :\r\n"}
+,{"stream_name":"stdout","time":23.543672094,"data":" S cript s are  created  with  script s, but  also  have a  set of  command s that  allow  script s to be  created  from  script s  under  S cript s:\r\n"}
+,{"stream_name":"stdout","time":23.54367589,"data":" S cript s can be  created  in  different  languages  --  such as the  \" d \"  language  ( which  also  uses  d j s  --  that  is,  d b 's  or  d b 's  --  the  \" ma \" \r\n"}
+,{"stream_name":"stdout","time":23.543694576,"data":"\r\n"}
+,{"stream_name":"stdout","time":23.543698858,"data":"[120 tokens in 1.2s]\r\n"}
+,{"stream_name":"stdout","time":23.543702231,"data":"----------------------------------------------------------------------\r\n"}
+,{"stream_name":"stdout","time":24.658292403,"data":"\r\n"}
+,{"stream_name":"stdout","time":24.658321075,"data":"\u003e\u003e\u003e 'Photosynthesis is the process by which'\r\n"}
+,{"stream_name":"stdout","time":24.658326728,"data":"Phot os ynth esis  is the  process  by  which  the t ree  is  made  up of  carbon di oxid e and  oxygen  ( carbon di ox ide ) . M uch  less  is  known  about the  role of  carbon dioxide  in the  synthes is of  carbohydr ates,  fat s and  salt s,  particularly  in the  synthes is of  amino  acid s,  protein s,  carbohydr ates  and the  resulting  gas es . A  simple  exampl e:  ‘ the  use of  gluc os e ’  to  synthes is e a  healthy  food  without  increasing  its  sugar s or  sugar  content  is  ‘ its  way of  lif e ’  ( see  Figure  5 ).\r\n"}
+,{"stream_name":"stdout","time":24.658332478,"data":" It  is  this  ‘ natural  synthes is ’  or  ‘ synth esis  of ’  a  process  known as  ‘ synthes is ation ’  that  leads to  a  whole  new  parad ig m  in  how  foods  origin ate  from  natural  sourc\r\n"}
+,{"stream_name":"stdout","time":24.658336338,"data":"\r\n"}
+,{"stream_name":"stdout","time":24.658339369,"data":"[120 tokens in 1.1s]\r\n"}
+,{"stream_name":"stdout","time":24.658342675,"data":"----------------------------------------------------------------------\r\n"}
+,{"stream_name":"stdout","time":25.774805413,"data":"\r\n"}
+,{"stream_name":"stdout","time":25.774833685,"data":"\u003e\u003e\u003e 'In 1969, humans landed on the Moon'\r\n"}
+,{"stream_name":"stdout","time":25.774839808,"data":"In  196 9,  humans  land ed on the  Mo on , but  by  mid- 197 0  it was  in  poor  condition . The  C ret ace ous  is  hom e to  two  species of  marine  urch in s, which  evolv ed  more than  100 ,000  years ago .\r\n"}
+,{"stream_name":"stdout","time":25.774844778,"data":"A  scientific  study  by the  N ether land s in  198 6  found  no  sign  that the  A z t ec   civiliz ation  had  become  extinc t  before  humans  started  using  technology  in  195 8  with the  most  aggressive  European  attempts to  get  rid  of the  dinos aur s. The  first  known  dinos a ur  on the  Mo on  was  estimat ed to be  5 ,000  years  old , which  suggest s the  species  was  habit ually  adapt ed to  liv ing  thing s.\r\n"}
+,{"stream_name":"stdout","time":25.774849863,"data":"The  last  dinos a ur  was  probably  born  in  Mexico  on  15 9  years  before the  dinos aur s  reached  Europe\r\n"}
+,{"stream_name":"stdout","time":25.774853422,"data":"\r\n"}
+,{"stream_name":"stdout","time":25.774857113,"data":"[120 tokens in 1.1s]\r\n"}
+,{"stream_name":"stdout","time":25.774860506,"data":"----------------------------------------------------------------------\r\n"}
+,{"stream_name":"stdout","time":26.889574694,"data":"\r\n"}
+,{"stream_name":"stdout","time":26.889619629,"data":"\u003e\u003e\u003e 'Recipe for chocolate cake:'\r\n"}
+,{"stream_name":"stdout","time":26.889623796,"data":"Rec ip e for  ch ocol ate  c ake : The  S imple  Way :  E ating  ch ocol ate  will  not only  stimul ate the  natural  production of  antioxid ants and  boost  your  immun ity,  it also  stimul ates the  production of  some  essential  nutrients  for your  bod y.\r\n"}
+,{"stream_name":"stdout","time":26.889642997,"data":" Ch ocol ate  is  rich in  healthy  fat s,  vitamin s and the  simple  un it of  nutrition . E ating  ch ocol ate  can  make  you  feel  full  and  health y !\r\n"}
+,{"stream_name":"stdout","time":26.889659822,"data":" Ch ocol ate  is  rich in  nutrients  including  vitamin s and  mineral s. Your  body  should  have a  complete  understanding of  what is  good  for your  health and  well- being . Ch ocol at e’s  nutrient s,  vitamin s and  mineral  are  essential  for  good  health and  well- being . Ch ocol ate  can  help to  improve the  immun ity, and  is  made  for the  immune system .\r\n"}
+,{"stream_name":"stdout","time":26.889665804,"data":" Ch ocol ate  is  rich in  protein s,  vitamin\r\n"}
+,{"stream_name":"stdout","time":26.889669173,"data":"\r\n"}
+,{"stream_name":"stdout","time":26.889676194,"data":"[120 tokens in 1.1s]\r\n"}
+,{"stream_name":"stdout","time":26.889679528,"data":"----------------------------------------------------------------------\r\n"}
+,{"stream_name":"stdout","time":28.004647385,"data":"\r\n"}
+,{"stream_name":"stdout","time":28.004684316,"data":"\u003e\u003e\u003e ''\r\n"}
+,{"stream_name":"stdout","time":28.004690276,"data":"Th is  top ic  was  created  from  materials  used  by the  National  Science  Found ation, the  National  Academy of  Scienc es, the  National  Institut es of  Health , and the  American  Colleg e of  Ob st et ric ian s and  G y nec ologist s.  In this  article,  you will  see  a list of  material s that are  useful  to  you and  your  family  members  who  need  help  navig at ing their  care  and  keep ing  themselves  comfort able .\r\n"}
+,{"stream_name":"stdout","time":28.004695828,"data":"A s the  word  suggest s , there  is an  alternative  method  to  give  your  kids  basic  care  to  keep  their  feet  saf e. Th ere are  many  ways to  do  it  yourself . This  article  will help  you to  see  what  you can  do  to  those who  need  better  care  to  keep  themselves  comfort able . Th en,  you can  buy  one  of these  products  or  suppl ements  or  ask \r\n"}
+,{"stream_name":"stdout","time":28.004700277,"data":"\r\n"}
+,{"stream_name":"stdout","time":28.004703562,"data":"[120 tokens in 1.1s]\r\n"}
+,{"stream_name":"stdout","time":28.004706909,"data":"----------------------------------------------------------------------\r\n"}
+,{"stream_name":"stdout","time":33.378634174,"data":"params=43,724,288 step=45000 temperature=0.0 top_k=50 eot_id=0 device=cuda\r\n"}
+,{"stream_name":"stdout","time":33.378703739,"data":"======================================================================\r\n"}
+,{"stream_name":"stdout","time":34.747161231,"data":"\r\n"}
+,{"stream_name":"stdout","time":34.747191946,"data":"\u003e\u003e\u003e 'The capital of France is'\r\n"}
+,{"stream_name":"stdout","time":34.747207285,"data":"The  capital  of  France  is  today  known as  Franc e.  Its  name  is  deriv ed from the  French  word  for  “ a  city  in  Franc e.”  The  French  word  for  “ a  city  in  Franc e”  is  “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “ Franc e”  or “\r\n"}
+,{"stream_name":"stdout","time":34.747226175,"data":"\r\n"}
+,{"stream_name":"stdout","time":34.747230203,"data":"[120 tokens in 1.4s]\r\n"}
+,{"stream_name":"stdout","time":34.747234022,"data":"----------------------------------------------------------------------\r\n"}
+,{"stream_name":"stdout","time":35.91018091,"data":"\r\n"}
+,{"stream_name":"stdout","time":35.91023671,"data":"\u003e\u003e\u003e 'Water boils at a temperature of'\r\n"}
+,{"stream_name":"stdout","time":35.910243031,"data":"Water  boil s at  a t emperature  of  thre e to  four  tim es the  normal  boil ing  point ,  according to  a  study  published in  The  L anc et  in  199 2 . The  boil ing  point  was  measured  by  measuring  boil ing  water  by  using  an  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro ly t ic  electro\r\n"}
+,{"stream_name":"stdout","time":35.910249772,"data":"\r\n"}
+,{"stream_name":"stdout","time":35.910252163,"data":"[120 tokens in 1.1s]\r\n"}
+,{"stream_name":"stdout","time":35.910254571,"data":"----------------------------------------------------------------------\r\n"}
+,{"stream_name":"stdout","time":37.025600673,"data":"\r\n"}
+,{"stream_name":"stdout","time":37.025630765,"data":"\u003e\u003e\u003e 'The three primary colors are'\r\n"}
+,{"stream_name":"stdout","time":37.025635792,"data":"Th e three  primary  colors  are :  red ,  yellow , and  orang e.  Each  color  is  uniqu e and  uniqu e to  each  individual .\r\n"}
+,{"stream_name":"stdout","time":37.025639836,"data":" All  of the  colors  listed  are  from  different  sourc es . Each  color  is  uniqu e and  uniqu e to  each  individual .\r\n"}
+,{"stream_name":"stdout","time":37.025643449,"data":" All  of the  colors  listed  are  from  different  sourc es . Each  color  is  uniqu e and  uniqu e to  each  individual .\r\n"}
+,{"stream_name":"stdout","time":37.025648963,"data":" All  of the  colors  listed  are  from  different  sourc es . Each  color  is  uniqu e and  uniqu e to  each  individual .\r\n"}
+,{"stream_name":"stdout","time":37.025669741,"data":" All  of the  colors  listed  are  from  different  sourc es . Each  color  is  uniqu e and  uniqu e to  each  individual .\r\n"}
+,{"stream_name":"stdout","time":37.025674077,"data":" All  of the  colors  listed  are  from  different  sourc es . Each  color  is  uniqu e and  uniqu e to  each  individual .\r\n"}
+,{"stream_name":"stdout","time":37.025678522,"data":" All  of the  colors  listed  are  from  different  sourc\r\n"}
+,{"stream_name":"stdout","time":37.025682318,"data":"\r\n"}
+,{"stream_name":"stdout","time":37.025686057,"data":"[120 tokens in 1.1s]\r\n"}
+,{"stream_name":"stdout","time":37.025690002,"data":"----------------------------------------------------------------------\r\n"}
+,{"stream_name":"stderr","time":40.026026163,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":40.02605577,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":40.177035868,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":40.177062524,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":40.91262946,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":40.994759617,"data":"[NbConvertApp] Writing 34930 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":43.474557642,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":44.022557089,"data":"[NbConvertApp] Writing 360376 bytes to __results__.html\n"}
+]

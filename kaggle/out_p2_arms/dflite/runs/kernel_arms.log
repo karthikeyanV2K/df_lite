@@ -1,0 +1,63 @@
+GPUs visible: 2 -> ['0', '1']
+
+== shared data (regenerate with the registered parameters) ==
++ gen observe1_xfer
+  -> rc=0 in 9s
++ gen h4_xfer (d1 curriculum, <=1 carry)
+  -> rc=0 in 17s
++ gen h6_xfer (d0 curriculum, natural)
+  -> rc=0 in 6s
+  upstream tree found via /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs/p2_gate.json
+gate file copied from upstream kernel: /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs/p2_gate.json
+
+== base checkpoints from /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs ==
+  base s27182: copied /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs/observe1_s27182_12m/ckpt.pt -> /kaggle/working/dflite/runs/observe1_s27182_12m/ckpt.pt
+  base s16180: copied /kaggle/input/notebooks/karthikeyanv2k/p2-bases-seeds-27182-and-16180/dflite/runs/observe1_s16180_12m/ckpt.pt -> /kaggle/working/dflite/runs/observe1_s16180_12m/ckpt.pt
++ gen observe1_s27182
+  -> rc=0 in 9s
++ pack observe1_s27182
+  -> rc=0 in 4s
++ gen observe1_s16180
+  -> rc=0 in 9s
++ pack observe1_s16180
+  -> rc=0 in 4s
+
+== CPT arms ==
++ [gpu 0] h4 arm s27182
++ [gpu 1] h6 arm s27182
+  -> [done] h4 arm s27182: rc=0 in 1096s
+  -> [done] h6 arm s27182: rc=0 in 1132s
++ [gpu 0] h4 arm s16180
++ [gpu 1] h6 arm s16180
+  -> [done] h4 arm s16180: rc=0 in 1080s
+  -> [done] h6 arm s16180: rc=0 in 1131s
+
+== summary ==
+{
+  "stage": "arms",
+  "seeds": [
+    27182,
+    16180
+  ],
+  "started": "2026-11-17 17:43:02",
+  "gate": "PASS",
+  "screens": {},
+  "artifacts": {
+    "base_s27182": "runs/observe1_s27182_12m/ckpt.pt",
+    "p2_h4_cpt_s27182": "runs/p2_h4_cpt_s27182/ckpt.pt",
+    "p2_h6_cpt_s27182": "runs/p2_h6_cpt_s27182/ckpt.pt",
+    "base_s16180": "runs/observe1_s16180_12m/ckpt.pt",
+    "p2_h4_cpt_s16180": "runs/p2_h4_cpt_s16180/ckpt.pt",
+    "p2_h6_cpt_s16180": "runs/p2_h6_cpt_s16180/ckpt.pt"
+  },
+  "errors": [],
+  "gpus": [
+    "0",
+    "1"
+  ],
+  "copied_bases": [
+    "/kaggle/working/dflite/runs/observe1_s27182_12m/ckpt.pt",
+    "/kaggle/working/dflite/runs/observe1_s16180_12m/ckpt.pt"
+  ],
+  "finished": "2026-11-17 18:21:48"
+}

@@ -1,0 +1,63 @@
+{
+  "mode": "read",
+  "seed": 20261203,
+  "control_seed": 777099,
+  "cells": [
+    "test_D_len2",
+    "test_D_len3",
+    "test_D_len4",
+    "test_D_len5",
+    "test_D_len6",
+    "test_D_len7",
+    "test_D_len8",
+    "test_ID_len2",
+    "test_ID_len3",
+    "test_ID_len4",
+    "test_ID_len5",
+    "test_ID_len6",
+    "test_ID_len7",
+    "test_ID_len8",
+    "test_ctrl_copy",
+    "test_ctrl_sort"
+  ],
+  "n_per_cell": 1000,
+  "n_control": 500,
+  "formats": [
+    "D",
+    "ID"
+  ],
+  "lengths": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "target_length": 8,
+  "vocab": {
+    "n_train_words": 700,
+    "n_test_words": 144,
+    "split_seed": 20261117,
+    "disjoint": true
+  },
+  "audit": {
+    "n_per_cell": 1000,
+    "test_seed": 20261203,
+    "control_seed": 777099,
+    "train_test_word_overlap": 0,
+    "intra_set_duplicate_triples": 0,
+    "redraws_to_avoid_duplicates": 52,
+    "train_sources_checked": [
+      "p3_d1",
+      "p3_d0"
+    ],
+    "n_train_rows_checked": 100000,
+    "read_triples_overlapping_train": 0,
+    "longest_prompt_chars": 89,
+    "longest_answer_chars": 61,
+    "headroom_tokens_upper_bound": 942,
+    "PASS": true
+  }
+}

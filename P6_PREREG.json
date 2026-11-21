@@ -1,0 +1,328 @@
+{
+  "experiment": "P6 - can a TRAINING-SIDE anti-repetition penalty break the generation-time loop without destroying the induction capability?",
+  "written": "2026-11-20",
+  "status": "REGISTERED BEFORE ANY GPU SPEND. Every threshold below was fixed before any P6 arm was trained. The measurements in `exposure_before_registration` are baseline/calibration measurements on the EXISTING craft checkpoint; no P6 arm existed when they were taken.",
+
+  "parent": "P5_RESULT.md (the induction circuit, C1-C6 PASS); CURVES.md; data/curves/SAMPLES.md; P4_RESULT.md (the craft checkpoint); eval/fast_sample.py (the validated cached sampler)",
+
+  "question": "The 126M craft model and the 44M base both collapse into one repeated sentence under GREEDY decoding (30% of craft completions loop at the 0.5 sentence-share threshold), and 78-81% of their generated 4-grams are copies of their own earlier text. The project already fought repetition on the TRAINING side (memorised corpus text) and that did not fix this. This is a different failure: an argmax attractor. P5 found the mechanism - a two-head induction circuit that copies a repeated context, verified causal by ablation. So can a training-side penalty break the loop, and what does it cost the copy capability?",
+
+  "the_tension": "The mechanism that makes a loop self-sustaining is the SAME mechanism that lets the model copy. A training-side penalty that says 'do not put high probability on a token that completes a repeated n-gram' directly suppresses the P5 circuit. The experiment is therefore not 'does the penalty work' but 'can both survive'. This is stated in advance so that a FAIL on G3 is an informative result about the circuit, not a broken experiment.",
+
+  "design": {
+    "arms": {
+      "A0_control": {
+        "ul_lambda": 0.0, "ul_k": 8,
+        "role": "the control: the identical code path, identical data stream, identical schedule, with the penalty term switched off. Any difference between A1 and A0 is therefore attributable to the penalty and not to 65.5M extra training tokens."
+      },
+      "A1_primary": {
+        "ul_lambda": 16.0, "ul_k": 8,
+        "role": "the confirmatory treatment. lambda=16 puts the unlikelihood equilibrium at p*=1/(1+16)=0.059, which is at the measured runner-up probability (0.069) at a k=8 copy position, and gives the penalty ~40% of the gradient norm at those positions (see amendment A1)."
+      },
+      "A2_dose_low": {
+        "ul_lambda": 64.0, "ul_k": 8,
+        "role": "EXPLORATORY high-dose arm (p*=0.015, penalty ~72% of the gradient norm at copy positions). It is the dose at which the local flip simulation says the argmax can actually change at a majority of the loop's copy positions (lambda=64 flips 52.4% of them, against 20.2% at lambda=16). Its lambda was 4.0 before amendment A4; at lambda=4 the copy survives at 99.1% of the loop's copy positions, so that rung could not have produced a G1 PASS."
+      },
+      "A3_surgical": {
+        "ul_lambda": 64.0, "ul_k": 16,
+        "role": "EXPLORATORY surgical arm: the same lambda as A2 but a k-gram order that fires on only 0.37% of natural positions instead of 1.59%, so it is aimed more sharply at the failure and touches the language model less. It is the candidate for the cell this experiment is really about - enough pressure to flip the loop's argmax, little enough collateral damage to keep induction."
+      }
+    },
+    "priority_order": "A0, A1 first (the confirmatory pair, ~2.2 h wall). A2 and A3 only if the weekly quota allows. The confirmatory pair alone can produce a verdict.",
+    "initialization": {
+      "checkpoint": "kaggle/out_p4_s3_v4/dflite/runs/lm126m_craft/ckpt.pt",
+      "sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729",
+      "step": 45000, "tokens_seen": 1474560000,
+      "config": {"n_layer": 16, "n_head": 12, "n_embd": 768, "block_size": 1024, "vocab_size": 16384},
+      "params": 125854464,
+      "optimizer_state": "carried over from the pretrained run (AdamW betas 0.9/0.95, wd 0.1 on matrices, 0 on embeddings and 1-D params), scaler state carried over. The LR schedule is the only thing that changes."
+    },
+    "data": {
+      "corpus": "the same train.bin as P4 (3.73 GB, uint16, memmapped), the same val.bin, the same tokenizer (sha256 26b1f9c67e08378096c166ea...)",
+      "stream": "numpy default_rng(424243 + rank), FRESH (the pretraining RNG state is NOT restored). Every arm therefore starts at the same point in the corpus stream and sees the SAME windows in the SAME order. This is what makes A0 a true control.",
+      "tokens_per_step": 32768,
+      "token_geometry": "micro-batch 8 per GPU x accum 2 x 2 GPUs x 1024 block = 32,768 tokens per optimizer step (identical to P4)"
+    },
+    "schedule": {
+      "ft_steps": 2000,
+      "ft_lr": 6e-5,
+      "ft_lr_choice": "6e-5 is exactly the LR the craft run ENDED at (cosine to a 0.1x floor over 45,000 steps from a 6e-4 peak). The fine-tune continues at the rate the model was already converged at, so the control A0 has the best chance of showing no drift and any treatment effect is not a schedule artefact.",
+      "ft_warmup": 50,
+      "ft_decay": "cosine to a 0.1x floor over the fine-tune's own 2,000 steps (train/pretrain_ul.py ft_lr)",
+      "grad_clip": 1.0, "z_loss": 0.0001, "dropout": 0.0,
+      "tokens_per_arm": 65536000,
+      "fraction_of_pretrain_budget": 0.044
+    },
+    "the_penalty": {
+      "definition": "For a target position j in a 1,024-token window (the model predicts row[j+1] from row[0..j]), position j is a COPY POSITION iff the k-gram ending at the target, (row[j+2-k], ..., row[j+1]), already occurred earlier in the same window. At those positions the loss is CE + lambda * mean_copy_positions[ -log(1 - p(target | prefix)) ].",
+      "why_this_term": "-log(1-p) is the convex repulsion from a certain copy. Against CE it has equilibrium p* = 1/(1+lambda) and dominates the CE pull once p > 1/(1+lambda). It is the Welleck-style unlikelihood term restricted to duplicate CONTEXTS (a repeated k-gram) rather than duplicate tokens (which would punish every second 'the').",
+      "clamp": "p is clamped to [1e-6, 1-1e-3] before the log, so the term is bounded by 6.9 and the gradient cannot explode at p=1.",
+      "normalization": "the unlikelihood term is averaged over the copy positions in the micro-batch (not over all positions), so lambda means the same thing regardless of how rare copy positions are. The CE term is averaged over all valid targets, exactly as GPT.forward does.",
+      "canonical_implementation": "train/pretrain_ul.py copy_mask / copy_mask_batch, sha256 bf5f2c41b3a003fdec4035e409720a17e379f19dc5734246ace23de8e4e42c98 at registration. The same function is imported by scripts/repeat_prevalence.py and scripts/copy_pressure.py, so the design measurements and the training masks cannot drift apart.",
+      "model_gpt_untouched": "model/gpt.py is NOT modified. train/pretrain_ul.py re-implements the forward from the same submodules and proves equality in --selftest: the CE term matches GPT.forward's own chunked loss to 1.2e-07 and the logits are bit-identical (max abs diff 0.0)."
+    },
+    "measurement_protocol": {
+      "generation": {
+        "script": "scripts/p6_eval.py, sha256 dc91030c5640dfc2b443647a8726638427dfed9dd3a350443c116d04ff985b86 at registration",
+        "sampler": "eval/fast_sample.py CachedSampler, sha256 0080d8a0c6f26bf08b9518da5dadb0ec79013ba899221b016481cc844357aad0. Validated against GPT.forward: prefill logits within 7.6e-06 (126M), identical greedy token ids, and it reproduces P4's published craft completion exactly.",
+        "prompts": "the 20 fixed prompts registered in eval/fast_sample.py (the same set P4 published)",
+        "decoding": "greedy, max_new = 200, seed 777123 (unused under greedy)",
+        "note": "the craft baseline is RE-MEASURED with this exact script in the same session as the arms. It is not copied from P4's log, so the estimator is identical by construction.",
+        "caveat_on_loop_rate": "the loop rate depends on max_new and on the threshold. P4 published 10/20 at 200 tokens under its own criterion; the 0.5 sentence-share criterion used here gives 7/20 for the craft model at 200 tokens and 6/20 at 150. Any comparison states its protocol."
+      },
+      "circuit_and_val_loss": {
+        "script": "eval/p5_induction.py, sha256 f226d72380094e969b294ee71a55ee8be09319bc3a1831a4c25637c2d80036cb at registration. It MUST stay byte-identical for this read.",
+        "parameters": "--n_seq 128 --L 64 --seed 50505 --eval_seed 12345 --val_batches 20 --topk 3 --val_bin kaggle/out_data/pretrain_data/val.bin (the same parameters P5 used)",
+        "gives": "the C1/C2 behaviour metrics, the head table, the top-3 and placebo ablations, and the harmonized English val loss in one pass",
+        "val_loss_estimator": "the P4/P5 harmonized estimator: 20 single 1,024-token windows of val.bin, batch size 1, seed 12345, CE only, no z-loss. The craft model measures 3.2787 with it (P4_RESULT.md) and 3.2786850452423097 in runs/p5/craft126m.json."
+      }
+    }
+  },
+
+  "exposure_before_registration": {
+    "what_was_measured": "Three baseline measurements on the EXISTING craft checkpoint (step 45,000), plus a decoder sweep on both existing checkpoints. No P6 arm was trained; no P6 outcome existed.",
+    "m1_repeat_prevalence": {
+      "script": "scripts/repeat_prevalence.py, sha256 744131c280e555e15efc4abae7ee0c9fd54dd7d5fd8f1c2d8ff099927340a356",
+      "method": "48 random 1,024-token windows of train.bin (seed 424243) and 8 of val.bin; the canonical copy_mask; a synthetic 40-token span tiled to fill a window as the degenerate-loop control",
+      "result": "share of positions that are copy positions: k=4: 5.13% train / 2.91% val / 95.8% loop; k=6: 2.66% / 1.00% / 95.6%; k=8: 1.59% / 0.32% / 95.4%; k=12: 0.72% / 0.05% / 95.0%; k=16: 0.37% / 0.00% / 94.6%",
+      "how_it_was_used": "it set k. k=8 is the primary order because the penalty fires on 1.59% of natural positions but 95.4% of the positions inside a degenerate loop - a 60x contrast - while k=4 (5.13%) would touch one position in twenty of ordinary text."
+    },
+    "m2_copy_pressure": {
+      "script": "scripts/copy_pressure.py, sha256 ba3b5342fb8175f433d90218bee49b9330489be62d600c943b9f05da460440b6",
+      "method": "6 windows of 1,024 tokens from val.bin (seed 20261120) through the craft checkpoint; at every copy position, the model's probability of the true next token, whether the argmax IS that token, and the runner-up probability",
+      "result": "k=4: p(target) 0.738 mean / 0.876 median, argmax is the copied token 86.4% of the time, runner-up 0.136; k=8: p 0.836 / 0.922, 94.2%, runner-up 0.069; k=16: p 0.846 / 0.837, 98.7%, runner-up 0.059",
+      "how_it_was_used": "it set the lambda ladder. The model's own copy probability is 0.836 at k=8, so a lambda whose equilibrium p*=1/(1+lambda) sits near that value (lambda ~0.19) would do nothing. lambda=1 (p*=0.50) and lambda=4 (p*=0.20) were chosen to actually invert the pull; the measured runner-up probability (0.069) says a lambda in the 4-16 range is needed to push the copied token below its competitors.",
+      "bug_found_and_fixed": "the first version of this measurement reported greedy_is_copy_rate = 0.005 because `top_i[:-1] == tgt.unsqueeze(1)` broadcast a (T-1,) against a (T-1,1) into a MATRIX and averaged the wrong axis. The corrected value is 0.864-0.987. The correction was made before any threshold was written here."
+    },
+    "m3_decoder_sweep": {
+      "script": "scripts/decode_sweep.py",
+      "result": "under greedy the craft model loops on 30% of completions (max_new 150) with copy4 = 0.707; top-k 50 at temperature 0.8 loops 0.0% with copy4 = 0.032 and distinct-2 0.892; temperature 1.0 loops 0.0% with copy4 = 0.001; top-p 0.9 loops 0.0% with copy4 = 0.014",
+      "how_it_was_used": "it answers the DECODING half of the question and defines P6a's recommendation. It does NOT touch the training-side gates below: those are evaluated on new arms under a greedy decoder, where the decode-time fix is deliberately NOT applied so the training-side effect is visible."
+    },
+    "m4_loop_pressure": {
+      "script": "scripts/loop_pressure.py (new file; CPU only, 0 GPU-h)",
+      "method": "the 20 registered prompts, greedy, 200 new tokens, on the EXISTING craft checkpoint; the canonical token-level copy mask (k=8) over prompt+completion; at every copy position inside the GENERATED text, the model's p(target) and the runner-up, from one teacher-forced forward pass (causal, so the context is exactly the generation-time context)",
+      "result": "2,893 copy positions over 20/20 prompts. p(target) mean 0.883, median 0.953, p90 0.997 (natural text: 0.836 mean). runner-up mean 0.037, median 0.017, p90 0.103 (natural text: 0.069 mean). The copy is the argmax at 100.0% of the copy positions (natural text: 94.2%).",
+      "the_exact_local_flip_simulation": "the penalty drives the copy's probability to p*=1/(1+lambda); in log space that is a shift of the copy's logit, and every other token's logit is unchanged, so the copy survives EXACTLY when logit_copy + shift > logit_runner. Simulating that at every copy position: lambda=4 -> the copy is still the argmax at 99.1% of them; lambda=16 -> 79.8%; lambda=64 -> 47.6%; lambda=100 -> 36.5%; lambda=256 -> 22.7%.",
+      "how_it_was_used": "it changed the lambda ladder (amendment A4). The lambda=4 rung, which A1 had kept as the 'gentle' dose, is incapable of breaking the loop by construction: 99.1% of the loop's copy positions keep the copy as the argmax at that dose. It also means the registered primary arm (lambda=16) has a measured, pre-registered reason to fail G1 - it can flip the argmax at only ~20% of the loop's copy positions - which makes the failure informative rather than puzzling.",
+      "caveat": "the simulation is static: it assumes the penalty reaches its equilibrium at that position and leaves the rest of the distribution alone, and it scores positions independently while a loop is self-sustaining (a single surviving copy position can keep a repeat going, and a deviation can also mutate the repeated unit and end it). It is therefore a directional estimate of the dose needed, not a prediction of G1's outcome.",
+      "what_was_NOT_seen": "no P6 arm's training loss, val loss, generation, or circuit numbers. This is a measurement on the EXISTING craft checkpoint, of the same kind as m1-m3."
+    },
+
+    "what_was_NOT_seen": "no P6 arm's training loss, val loss, generation, or circuit numbers. The gate thresholds below were written after m1/m2/m3 and before any arm existed."
+  },
+
+  "controls": {
+    "A0_paired_control": "the same script, the same data stream, the same schedule, the same seeds, with lambda=0. A0 is the primary control; every confirmatory comparison is A1 vs A0, not A1 vs the craft checkpoint.",
+    "craft_baseline": "the craft checkpoint re-measured with the identical read in the identical session (estimator identity, not a copied number).",
+    "lambda_0_is_not_a_different_code_path": "A0 runs the same chunked CE, the same mask construction and the same logit path as A1; only the added term is zero. This means a difference cannot be a code artefact.",
+    "no_val_loss_leakage": "the arms never take a gradient step on val.bin and no checkpoint is selected on it. The trainer computes a progress-log val loss (CE + z-loss, batch of 8 windows) every 500 steps; that is a DIFFERENT estimator from the registered harmonized one and is never used for a decision. (Amendment A3 corrects the wording of the original sentence, which said 'the arms never see val.bin during training' - they do not train on it, but they do log it.)",
+    "selftest": "train/pretrain_ul.py --selftest must PASS before the first arm starts (loss equality <= 1e-4, logits equality <= 1e-4, copy-mask hand-checks, ULT algebra)."
+  },
+
+  "registered_predictions": [
+    {
+      "id": "G0_implementation_validity",
+      "threshold": "the trainer selftest passes (CE equality <= 1e-4, logits equality <= 1e-4, mask hand-checks exact); the measured training-time copy-position rate for k=8 is within a factor of 2 of the offline prevalence (1.59%); A0's training loss shows no NaN or divergence; every arm writes a checkpoint and a result.json",
+      "rationale": "a penalty that fires on the wrong positions, or a control that diverged, would make every other gate meaningless"
+    },
+    {
+      "id": "G1_loop_broken_PRIMARY",
+      "threshold": "A1 vs A0, greedy, 20 registered prompts, max_new 200: the paired bootstrap (10,000 resamples over prompts, seed 987654) 95% CI UPPER BOUND of (copy8_A1 - copy8_A0) is BELOW 0 AND the point estimate is <= -0.20",
+      "metric": "copy8 = the share of generated WORD 8-grams that repeat an earlier 8-gram of the same completion. It is the primary metric (amendment A2).",
+      "secondary": "max_rep_phrase (the longest repeated word n-gram, in words), sent_share, copy4, copy12, distinct_2/3, the sentence-level loop rate and the exact McNemar test on the paired loop flags are all reported. They are NOT gates: they are reported so that a binary reader can see the same direction.",
+      "partial_result_rule": "if the point estimate is <= -0.20 but the CI includes 0, the result is reported as 'direction correct, not resolved at n=20 prompts' and is NOT called a PASS"
+    },
+    {
+      "id": "G2_quality_retained",
+      "threshold": "harmonized val loss (P4/P5 estimator) of A1 <= that of A0 + 0.05 nats",
+      "rationale": "0.05 nats is the project's established materiality threshold (it is P4's V3 resume-continuity threshold). The comparison is against A0, not against the craft checkpoint, so the penalty's cost is measured net of the cost of the extra 65.5M tokens."
+    },
+    {
+      "id": "G3_circuit_survives",
+      "threshold": "the registered P5 read on A1's checkpoint: random-family second-copy top-1 accuracy >= 0.50 AND gain >= 4.0 nats AND the top-3-head ablation still reduces the gain by >= 40% relative",
+      "rationale": "these are P5's own C1 and C3 thresholds, unchanged. The circuit must still be present, still be deployed, and still be causal. A model that cannot copy is not a better language model; it is a different model."
+    },
+    {
+      "id": "G4_control_stable",
+      "threshold": "A0 vs the craft baseline: |val_loss difference| <= 0.02 nats AND |copy8 difference| <= 0.05 AND |loop_rate difference| <= 5 percentage points",
+      "rationale": "if the control drifts, the extra training itself changed the model and the A1-vs-A0 difference has to be read with that in mind. G4 failing does NOT void A1-vs-A0 (A0 is the control for that comparison), but it does void any claim of the form 'A1 is better than the craft checkpoint'.",
+      "directional_caveat": "if A0 drifts toward LESS looping, A1's measured advantage is understated; if A0 drifts toward MORE looping, it is overstated. Either way the drift is reported.",
+      "metric_note": "the repetition criterion is copy8, not sent_share, for the same reason as amendment A2: the sentence-level metric does not see this project's failure, so it cannot certify that the control stayed put."
+    },
+    {
+      "id": "G5_copy_probability_moved",
+      "threshold": "the model's mean probability of the true token at k=8 copy positions (scripts/copy_pressure.py, the SAME 6 val windows and seed 20261120) is <= 0.50 in A1, versus 0.836 in the craft baseline",
+      "rationale": "this is the MECHANISM check, not a behavioural one: it asks whether the penalty did what it was designed to do to the model's conditional distribution. Without it, a null on G1 could be 'the penalty did not fire' rather than 'the penalty fired and did not change the behaviour'. It is a diagnostic, and a failure of G5 with a failure of G1 is reported as 'the penalty did not take effect', which is a different conclusion from 'the penalty took effect and did not help'."
+    }
+  ],
+
+  "interpretation_rules_registered_in_advance": {
+    "G1_PASS_G3_PASS": "the training-side penalty is a viable fix: it breaks the loop while keeping the copy capability. Recommended: train this way AND keep the decoding fix as the default for interactive use.",
+    "G1_PASS_G3_FAIL": "the loop and the copy are the same circuit at this scale: you can have one without the other. The decoding fix is the answer. The training-side route would need a different mechanism - exposure to the model's own generations, or a decode-time intervention on the circuit itself - and this experiment says not to try more lambda/k values.",
+    "G1_FAIL_G3_PASS": "the penalty can be applied without damaging the copy, but it does not move the greedy attractor. The loop is an attractor of the distribution, not only of the copy circuit. Use decoding.",
+    "G1_FAIL_G3_FAIL": "the training-side route is a dead end at this budget and this scale. Use decoding; do not spend more quota on this direction.",
+    "G5_FAIL_with_G1_FAIL": "the penalty did not take effect on the model's distribution - the intervention was too weak at this budget, which is a different and more actionable conclusion than 'it does not work'.",
+    "dose_response_rule": "if A2 (lambda=1) or A3 (k=16) passes both G1 and G3 while A1 does not, that localizes the working point and is reported as the recommendation. This rule is registered in advance so that it cannot be applied only to the arm that happened to work.",
+    "no_post_hoc_thresholds": "if a gate fails it is reported as FAIL. Thresholds, metrics, prompts, seeds, the penalty definition and the arm list are not changed after the first arm's result.json exists."
+  },
+
+  "statistics": {
+    "primary_test": "paired bootstrap over the 20 prompts, 10,000 resamples, percentile interval, seed 987654. The prompts are the sampling unit because greedy decoding is deterministic per prompt.",
+    "binary_test": "exact two-sided McNemar on the paired loop flags (discordant pairs only).",
+    "val_loss": "deterministic given seed and device; the P4/P5 harmonized estimator. No CI is claimed, as in P4.",
+    "circuit_metrics": "the P5 protocol exactly: Wilson intervals for acc1, paired bootstrap for gain differences. The arm's own P5 JSON is the record.",
+    "multiplicity": "G1-G5 are five registered gates; each is reported individually with its interval. No gate is called 'significant' without its interval, and no multiplicity correction is claimed.",
+    "device": "all generation reads and all P5 reads run on the same CPU, float32, same code path, same seeds."
+  },
+
+  "stopping_rule": "One training run per arm, 2,000 steps, no early stopping, no mid-run re-reads except the logged train/val losses. The confirmatory pair (A0, A1) is trained first and read once. The exploratory arms run only if the quota allows. No arm is re-trained with different hyperparameters after a result exists; a second run would be a new registered experiment with its own amendment.",
+
+  "cost_estimate": {
+    "training": "4 arms x 2,000 steps x 32,768 tokens = 262,144,000 tokens. At the craft run's measured median throughput of 21,270 tok/s on 2x T4, that is 3.44 h of training. The confirmatory pair alone (A0 + A1) is 1.72 h of training, about 2.2 h wall-clock including session start-up and the read.",
+    "reads": "0 GPU-h. The generation read is CPU (about 3 min per checkpoint at 2 threads with the cached sampler) and the P5 read is CPU (about 12-15 min per checkpoint). The reads can run locally while the GPU trains the next arm.",
+    "cash": "$0",
+    "quota": "Kaggle bills wall-clock per session, not per GPU. P4 used 20.94 h of the 30 h weekly pool, leaving about 9 h. P6's full 4-arm plan needs about 4 h wall-clock including overheads, which fits with reserve; if the weekly pool is tighter than expected, the priority order A0, A1, A2, A3 protects the confirmatory pair.",
+    "why_gpu_is_needed": "the arms are real training runs on a 126M model over 65.5M tokens each. The laptop CPU would take days per arm and is not allowed to train."
+  },
+
+  "seed_ledger": {
+    "pretrain_and_finetune_seed": 424243,
+    "per_rank_data_stream": "numpy default_rng(424243 + rank), fresh at the start of every arm so all arms see the same windows in the same order",
+    "torch_seed": "torch.manual_seed(424243 + rank) at the start of every arm",
+    "harmonized_eval_seed": 12345,
+    "p5_sequence_seed": 50505,
+    "generation_seed": 777123,
+    "bootstrap_seed": 987654,
+    "prevalence_seed": 424243,
+    "copy_pressure_seed": 20261120
+  },
+
+  "artifact_hashes_at_registration": {
+    "train/pretrain_ul.py": "bf5f2c41b3a003fdec4035e409720a17e379f19dc5734246ace23de8e4e42c98",
+    "eval/p5_induction.py": "f226d72380094e969b294ee71a55ee8be09319bc3a1831a4c25637c2d80036cb",
+    "eval/fast_sample.py": "0080d8a0c6f26bf08b9518da5dadb0ec79013ba899221b016481cc844357aad0",
+    "scripts/p6_eval.py": "dc91030c5640dfc2b443647a8726638427dfed9dd3a350443c116d04ff985b86",
+    "scripts/repeat_prevalence.py": "744131c280e555e15efc4abae7ee0c9fd54dd7d5fd8f1c2d8ff099927340a356",
+    "scripts/copy_pressure.py": "ba3b5342fb8175f433d90218bee49b9330489be62d600c943b9f05da460440b6",
+    "model/gpt.py": "UNMODIFIED - the trainer re-implements the forward instead of touching the model"
+  },
+
+  "deliverables": [
+    "runs/p6/<arm>/result.json, metrics.jsonl, ckpt.pt (one per arm)",
+    "runs/p6/generation.json (the generation read with the paired statistics)",
+    "runs/p6/p5_<arm>.json (the registered circuit read per arm)",
+    "P6_RESULT.md (the verdict table, written from the JSONs, unchanged if a gate fails)",
+    "data/curves/decode_sweep_{craft,base}.json and data/curves/DECODE_SWEEP.md (P6a, the decoding fix)"
+  ],
+
+  "amendments": [
+    {
+      "id": "A1",
+      "written": "2026-11-20",
+      "before_any_arm_was_trained": true,
+      "what": "The lambda ladder was changed: A1 (primary) 4.0 -> 16.0, A2 (dose-low) 1.0 -> 4.0, A3 (surgical) lambda 4.0 -> 16.0. k, the schedule, the control, every gate, every threshold, every metric, the prompt set, the seeds and the penalty definition are unchanged.",
+      "why": "A new measurement of the DESIGN (not of any arm) showed that the copy positions are far rarer per window than the flat prevalence suggested. Measured on 200 random 1,024-token train.bin windows (seed 424243): the number of k=8 copy positions per window has mean 8.26, MEDIAN 1, and 97 of 200 windows have ZERO; the maximum is 191. So an optimizer step (16 windows x 1,024 positions = 16,384 positions) contains only ~132 copy positions. With the measured copy probability p=0.836, the unlikelihood term's share of the gradient norm is: lambda=1 -> 3.9%, lambda=4 -> 14.1%, lambda=16 -> 39.7%, lambda=64 -> 72.5%. The registered top rung (lambda=4) would have given the penalty only ~14% of the gradient at the positions it targets, so a null result would have been uninterpretable: 'the hypothesis is false' and 'the intervention was too weak' would have been indistinguishable. lambda=16 also puts the equilibrium p*=1/(1+16)=0.059 at the measured runner-up probability (0.069), which is where the argmax can actually change.",
+      "the_ladder_is_kept": "lambda=4 is retained as A2, because it is the candidate for the cell this experiment is really about - a penalty gentle enough to break the loop without erasing induction - and the preregistered dose-response rule (if A2 passes G1 and G3 while A1 does not, that localizes the working point) stays meaningful.",
+      "what_it_does_NOT_change": "any gate, threshold, metric, prompt, seed, the penalty formula, the clamp, the schedule, the control arm A0, the interpretation table, or the stopping rule.",
+      "evidence": "scripts/copy_pressure.py (p=0.836, runner-up 0.069) plus the per-window copy-position distribution measured with train/pretrain_ul.py copy_mask on 200 train.bin windows; the gradient-share arithmetic is shown in the session log. No P6 arm existed.",
+      "implementation_fixes_since_registration": [
+        "train/pretrain_ul.py: the copy mask was built from x (block_size tokens) instead of the full window (block_size+1), so it was one position short and crashed the ULT gather; the loss accumulators were Python floats, which DETACHED the graph (the backward pass failed with \"'float' object has no attribute 'backward'\"); the z-loss accumulator had the same problem. All three were caught by a CPU smoke test of the real path (3 steps, real corpus, real checkpoint) before any GPU spend. The file's hash changed accordingly.",
+        "eval/fast_sample.py: apply_repetition_penalty and ban_repeated_ngrams indexed out[0, t] on a (B,1,V) tensor, which indexes the TIME axis instead of the vocabulary and raised IndexError for every token id >= 1. This silently killed three strategies of the decoder sweep (rep_penalty, no_repeat_4gram, greedy_loop_break) until it was fixed and re-run. The GREEDY path used by the P6 generation read is unaffected by this bug (both helpers are no-ops at the default settings), but the file's hash changed and is re-registered below.",
+        "scripts/copy_pressure.py: `top_i[:-1] == tgt.unsqueeze(1)` broadcast a (T-1,) against a (T-1,1) into a MATRIX and averaged the wrong axis, reporting greedy_is_copy_rate = 0.005 when the true value is 0.864-0.987. Fixed before the thresholds in this file were written."
+      ],
+      "artifact_hashes_at_amendment_A1": {
+        "note": "these are the hashes as they stood at amendment A1. The files marked 'changed' were changed again in amendment A3 (see artifact_hashes_at_amendment_A3 for the LIVE hashes). The historical values are kept so the record shows exactly what each amendment pinned.",
+        "train/pretrain_ul.py": "0aeb0e52dea561fb2e43fc448a33ec99811ce48d08d1fd0ed14f5bc78f7a59d0 (changed: the three implementation fixes listed above; --selftest re-run and passing)",
+        "eval/p5_induction.py": "f226d72380094e969b294ee71a55ee8be09319bc3a1831a4c25637c2d80036cb (UNCHANGED - the registered circuit read must stay byte-identical)",
+        "eval/fast_sample.py": "130cc344caa1a5e1da7731611087448a78a1611e4e3c9758963f9c9be3cc0a69 (changed: the token-axis fix in the penalty helpers; the greedy path used by the P6 generation read is bit-identical in behaviour)",
+        "scripts/p6_eval.py": "5b187bb612224d7aa6b70a2b1dd2374e39c828bb399c5ed904b23b247955e9c8 (changed in amendment A2: the word-level repetition metrics and the --control flag were added; the generation procedure itself is unchanged)",
+        "scripts/repeat_prevalence.py": "744131c280e555e15efc4abae7ee0c9fd54dd7d5fd8f1c2d8ff099927340a356 (UNCHANGED)",
+        "scripts/copy_pressure.py": "ba3b5342fb8175f433d90218bee49b9330489be62d600c943b9f05da460440b6 (UNCHANGED)",
+        "model/gpt.py": "UNMODIFIED"
+      }
+    },
+    {
+      "id": "A2",
+      "written": "2026-11-21",
+      "before_any_arm_was_trained": true,
+      "what": "The PRIMARY metric of gate G1 changed from sent_share (the most common sentence's share) to copy8 (the share of generated WORD 8-grams that repeat an earlier 8-gram of the same completion). The point-estimate threshold changed with it: <= -0.10 on sent_share becomes <= -0.20 on copy8. G4's repetition criterion moved from sent_share to copy8 as well (|difference| <= 0.05), because a control-drift check cannot certify stability with a metric that does not see the failure. The secondary metrics, the statistical method (paired bootstrap, 10,000 resamples, seed 987654), the prompts, the decoder (greedy), max_new (200), the arms, the schedule, every other gate and the interpretation table are unchanged.",
+      "why": "A metric audit on data that already existed (scripts/metric_audit.py over the decoder sweep's completions) showed that the sentence-level metric UNDER-detects this project's failure. The craft model's Roman Empire completion repeats a three-sentence UNIT - 'The Roman Empire was founded by Constantine I in A.D. 330, after which Constantine I was deposed emperor by Constantine I in A.D. 330.' - and the sentence splitter breaks that unit at 'A.D.', so the most common sentence is only 30% of the text and the completion is called NOT looped although it plainly is. Measured on the craft checkpoint at max_new 150: sent_share 0.428 while copy8 is 0.660, every one of the 20 completions contains a repeated word 8-gram (phrase_loop8 = 1.000), the longest repeated phrase averages 37 WORDS, and 83% of the words lie inside a repeated 8-gram (loop_block8 = 0.832). The same audit shows copy8 separates greedy from sampling with a 0.66 gap (0.660 vs 0.000-0.035) while sent_share's gap is 0.22-0.29, and copy8 does not depend on where a sentence boundary is. The threshold -0.20 on copy8 is a bit over a third of the greedy-to-sampling gap.",
+      "the_audit": {
+        "script": "scripts/metric_audit.py (new file; it reads only existing sweep completions and writes data/curves/metric_audit.json)",
+        "craft greedy": {"sent_share": 0.428, "copy4": 0.707, "copy8": 0.660, "copy12": 0.627, "phrase_loop8": 1.000, "max_rep_phrase_words": 37.1, "loop_block8": 0.832, "distinct_2": 0.249},
+        "craft temp1.0": {"sent_share": 0.172, "copy8": 0.000, "phrase_loop8": 0.000, "max_rep_phrase_words": 1.85, "loop_block8": 0.000, "distinct_2": 0.985},
+        "craft no_repeat_4gram": {"copy8": 0.000, "phrase_loop8": 0.000, "max_rep_phrase_words": 3.45},
+        "base greedy": {"sent_share": 0.398, "copy8": 0.707, "max_rep_phrase_words": 38.1}
+      },
+      "a_second_null_result_this_audit_produced": "the 'greedy_loop_break' strategy - a sentence-level breaker written for this sweep - produced output IDENTICAL to plain greedy on every metric and every prompt for both models (all deltas exactly 0.000). The reason is the same one that forced this amendment: the failure is phrase-level, so a sentence-level breaker never fires. It is reported in the sweep table as a null, not as a fix. The phrase-level equivalent (no_repeat_4gram / no_repeat_8gram) does work and is in the table.",
+      "what_it_does_NOT_change": "any gate other than G1, any threshold other than G1's point estimate, the arms, the schedule, the control, the statistical method, the prompts, the seeds, the penalty definition, the interpretation table, or the stopping rule.",
+      "evidence": "scripts/metric_audit.py over data/curves/decode_sweep_{craft,base}.json; per-strategy metrics in data/curves/metric_audit.json. No P6 arm existed.",
+      "artifact_hash_note": "the scripts/p6_eval.py hash pinned here was superseded by amendment A3 (a print line changed); see artifact_hashes_at_amendment_A3 for the live hash."
+    },
+    {
+      "id": "A3",
+      "written": "2026-11-21",
+      "before_any_arm_was_trained": true,
+      "what": "Four implementation corrections and one device correction, all made BEFORE any arm was trained. NOT changed by this amendment: the arms, the lambda ladder, k, the penalty formula, the clamp, the schedule (2,000 steps, LR 6e-5, warmup 50, batch 8 x accum 2, 32,768 tokens/step), the seeds, the prompts, the decoder, max_new, ANY gate threshold, the primary metric, the statistical method, the interpretation table, or the stopping rule.",      "corrections": [
+        {
+          "id": "C1",
+          "what": "The copy-position mask is now built for EVERY arm, including the control A0, and the copy-position count is logged for every arm. Previously the mask was constructed only when the penalty term was active (lambda > 0).",
+          "why": "The registration claimed that 'A0 runs the same chunked CE, the same mask construction and the same logit path as A1; only the added term is zero'. That was not literally true: A0 skipped the mask construction entirely. It made no difference to the numbers (the mask only feeds the term that is zero), but the claim as written could not be verified, and the control's log carried no copy-position rate, so gate G0's rate check could only be applied to the treatment arms. Now the arms' code paths are literally identical and the rate is observable in every arm's log.",
+          "cost": "the mask is built on the CPU (a numpy loop over the window) and copied to the GPU; it is negligible next to the 126M model's forward/backward. The expensive unlikelihood branch is still skipped when the penalty is off, so A0's arithmetic is unchanged.",
+          "verified": "the 3-step CPU smoke test after the change reports the SAME ce/ult/copypos values as before (3.3790 / 1.5252 / 15 on step 1), i.e. the mask and the loss are unchanged."
+        },
+        {
+          "id": "C2",
+          "what": "The progress-log validation loss now draws its windows from a SEPARATE, re-seeded RNG (numpy default_rng(seed + 1000 + rank)) instead of the training stream.",
+          "why": "PackedCorpus.batch(bs, rng) draws its window starts from the rng it is given. The trainer was passing the TRAINING rng to the validation loop, so every evaluation consumed random numbers from the training stream. All arms share one eval schedule, so the arms still saw the same windows in the same order - but only as long as every arm ran the same number of evaluations. An arm truncated early by the wall-clock guard would have consumed a different number of draws and therefore trained on DIFFERENT windows, which would have silently broken the registered 'every arm sees the SAME windows in the SAME order' guarantee for exactly the arm that most needed a clean comparison. This was found by reading the code, not by a failed test - it would not have shown up as an error.",
+          "verified": "the smoke test after the change reports the same loss values; the training stream is now provably independent of the evaluation schedule."
+        },
+        {
+          "id": "C3",
+          "what": "The wording of controls.no_val_loss_leakage was corrected. The original sentence said 'the arms never see val.bin during training'; the accurate statement is that they never take a gradient step on it and never select a checkpoint on it, while the trainer does compute a progress-log val loss (CE + z-loss, batch of 8 windows) every 500 steps. That log uses a different estimator from the registered harmonized one (CE only, batch size 1, 20 fixed windows, seed 12345), it is never used for a decision, and no arm or checkpoint was ever selected on it.",
+          "why": "the original wording was false as written, and this project's rule is that the record must be corrected rather than left standing."
+        },
+        {
+          "id": "C4",
+          "what": "The read phase's device statement was corrected, and the circuit reads now run in PARALLEL inside the Kaggle session.",
+          "why": "The registration said 'all generation reads and all P5 reads run on the same CPU, float32, same code path, same seeds'. The P5 read has NO device switch at all - eval/p5_induction.py is CPU-only by construction and must stay byte-identical - but the generation read (scripts/p6_eval.py) and the mechanism probe (scripts/copy_pressure.py) do have one, and in a GPU session they can and should run on the GPU: the session is billed by WALL-CLOCK, so burning GPU-session quota on CPU work is pure waste. The generation read is ~15 min per checkpoint on the laptop CPU at 2 threads and ~1 min on the GPU. The five circuit reads are CPU-bound; run one after another they would take ~75 min of the session's quota, and in parallel ~20 min.",
+          "what_this_does_NOT_change": "every checkpoint inside a comparison is still read on the same device, in the same session, with the same code path and the same seeds, so each comparison is internally consistent and the baseline is re-measured with an identical estimator. The scripts themselves are unchanged in behaviour: the GPU path uses fp32 with no autocast, and the greedy token ids are a deterministic function of the logits.",
+          "caveat_recorded": "a re-read of the same checkpoint on a DIFFERENT device class (e.g. the laptop CPU instead of the session's GPU) is a re-measurement, not the primary record: floating-point kernels differ between CPU and GPU, so a near-tie in the logits can in principle resolve differently. The primary record is the session's own read; the local re-read is a check, and any difference between them is reported as such."
+        }
+      ],
+      "gate_G0_strengthened": "G0 now also requires that every arm ran the REGISTERED 2,000 steps. An arm that the wall-clock guard truncated early is not the registered arm, and the report says so (G0 FAIL, with the actual step count printed) instead of quietly scoring it.",
+      "artifact_hashes_at_amendment_A3": {
+        "train/pretrain_ul.py": "9e462a7f6ddfdc28aa99e5999c3c56e8b6e0429ce8df301acf893a2a73f56e8e (changed in A3: C1 + C2; --selftest re-run and passing, 3-step CPU smoke test re-run)",
+        "eval/p5_induction.py": "f226d72380094e969b294ee71a55ee8be09319bc3a1831a4c25637c2d80036cb (UNCHANGED - the registered circuit read must stay byte-identical)",
+        "eval/fast_sample.py": "130cc344caa1a5e1da7731611087448a78a1611e4e3c9758963f9c9be3cc0a69 (UNCHANGED since A1)",
+        "scripts/p6_eval.py": "4c86df16f46e4c2a7a2bbf0852f7bbc4376be3e7e1bd9f4d7fc831710c9da73a (changed since A2 only by the summary print line; the generation procedure is unchanged)",
+        "scripts/p6_report.py": "79744ac7d2353392d573f31a4116999f8e560145a09cd7d21018309e89275bc1 (new file: renders the gate table from the session artefacts; it decides nothing)",
+        "scripts/p6_report_selftest.py": "58f751ef7a298e08869bf878898bb052a098e281983c4d6039e2b9bbe6d98bea (new file: 8 synthetic scenarios covering all four registered G1 x G3 conclusions, the G5 note, the control-drift case, the truncated-arm case and the per-rank copy-position rate; it runs in a second and touches no checkpoint)",
+        "scripts/repeat_prevalence.py": "744131c280e555e15efc4abae7ee0c9fd54dd7d5fd8f1c2d8ff099927340a356 (UNCHANGED)",
+        "scripts/copy_pressure.py": "ba3b5342fb8175f433d90218bee49b9330489be62d600c943b9f05da460440b6 (UNCHANGED)",
+        "scripts/build_p6_kernel.py": "1fbdffe807247b788f86c37dfa1fb9f82dc3217b0cdd9566b1e48c0e10fbb17a (builds kaggle/push_p6/p6_ul.ipynb from the repo sources; the notebook embeds the sources above byte-for-byte, so the notebook's own hashes are the live ones)",
+        "scripts/p6_push_check.py": "ed83a2613a0464ca7fc4c4939bc0127adb020273eaf299d644fc92c1835fbc77 (new file: proves that the notebook that will run on Kaggle IS the registered one - every embedded source byte-identical to the repo, every pinned hash matching, and the arms, schedule, seeds and read flags equal to this registration)",
+        "model/gpt.py": "36ae7f4f3b54e3cc87342d248270c70e309b9ebcaf65a54407cfe767806fc2bb (UNMODIFIED since registration)"
+      }
+    },
+    {
+      "id": "A4",
+      "written": "2026-11-21",
+      "before_any_arm_was_trained": true,
+      "what": "The lambda ladder's two exploratory rungs moved, on the basis of a new measurement of the DESIGN (exposure m4_loop_pressure): A2 4.0 -> 64.0 (k stays 8) and A3 16.0 -> 64.0 (k stays 16). The confirmatory pair A0 (lambda=0) and A1 (lambda=16) is UNCHANGED, and so is every gate, threshold, metric, prompt, seed, the penalty formula, the clamp, the schedule, the control, the statistical method, the interpretation table and the stopping rule.",
+      "why": "The ladder was calibrated on the copy positions of NATURAL text (m2: p(target)=0.836, runner-up 0.069), but the failure this experiment exists to fix happens in the model's OWN output, where the copy is a much stronger attractor: p(target) median 0.953 (not 0.836) and the copy is the argmax at 100.0% of the copy positions (not 94.2%). The exact local flip simulation (shift the copy's logit to p*=1/(1+lambda), leave every other logit alone) says the argmax can change at only 0.9% of the loop's copy positions at lambda=4, 20.2% at lambda=16, 52.4% at lambda=64 and 77.3% at lambda=256. The lambda=4 rung therefore COULD NOT have produced a G1 PASS - it was not a dose, it was a rounding error - and keeping it would have spent an hour of the weekly quota on an arm whose outcome was already determined. Moving it to 64 puts the ladder across the measured transition (16 -> 64 is where the majority of the loop's positions become flippable).",
+      "the_prediction_registered_in_advance": "with this ladder, the pre-registered expectation is: A1 (lambda=16) FAILS G1, because it can flip the argmax at only ~20% of the loop's copy positions; the informative cell is A2 or A3 (lambda=64). If A2 passes G1 and G3, the training-side route works and the working dose is 64. If A2 passes G1 and fails G3, the loop and the copy are the same circuit at every dose that can break the loop, and the decoding fix is the answer. If A2 fails G1 as well, the training-side route is a dead end at this budget and the next route (training on the model's own generations, which is where the loop actually lives) has to be registered separately.",
+      "the_tension_the_ladder_now_spans": "the dose at which the flip becomes possible is the dose at which the penalty starts to own the gradient: at lambda=16 the unlikelihood term is ~40% of the gradient norm at copy positions, at lambda=64 it is ~72.5%, and the natural-text equilibrium p* falls from 0.059 to 0.015. So the experiment now straddles the window between 'too weak to move the argmax' and 'strong enough to erase the copy capability' - which is the window this experiment was designed to measure.",
+      "what_it_does_NOT_change": "A0, A1, every gate and threshold, the primary metric (copy8), the control, the schedule, the seeds, the prompts, the decoder, max_new, the penalty definition, the clamp, the interpretation table, the stopping rule, and the cost estimate (still four arms).",
+      "evidence": "scripts/loop_pressure.py on the EXISTING craft checkpoint: data/curves/loop_pressure_craft.json. The script's own output is in the repo. No P6 arm existed.",
+      "cost": "unchanged - four arms, ~4 h of Kaggle wall-clock.",
+      "artifact_hashes_at_amendment_A4": {
+        "note": "only the files that changed in A4 are listed with new hashes; every other hash from A3 stands unchanged. The live set is the merge of all the amendment blocks, later superseding earlier.",
+        "scripts/build_p6_kernel.py": "363abd22d2824530620994557767e3ebd350efd5050cede8231a02aec5035088 (changed in A4: the arm ladder is now 0/16/64/64-at-k16)",
+        "scripts/loop_pressure.py": "4bd4e2c80af6cba998a44a1929b4fa8b89a0de01160a93921486a20776765e3f (new file: the measurement behind this amendment - the loop's copy pressure and the exact local flip simulation)",
+        "scripts/p6_push_check.py": "7876aec7cae7e4bb6f2a179c8a0bbc8c3ca46ca079e5e0bf84a2b7f2c38ed51b (changed: the hash blocks of all the amendments are merged, so a later amendment supersedes an earlier one)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "experiment": "P1 - Phase 1 subtraction ladder: does the depth-distance ladder shape replicate in a different operation family?",
+  "written": "2026-11-16",
+  "status": "pre-registered before any Phase 1 data was generated, before any Phase 1 row was generated, and before any Phase 1 checkpoint was trained or scored. P0.6 and P0.7 completed earlier the same day; their outcomes are inputs to this design and are not re-read here.",
+  "kind": "train + eval. Three NEW OBSERVE-1 base checkpoints, one vocab-resize step, four subtraction curricula, 12 CPT arms, one fresh test read.",
+  "parent": "RESEARCH_PLAN.md Phase 1. The addition ladder (d2/d1/d0 = 0.005/0.620/0.967 on common rows, P0.2) is the only confirmatory test of a regularity that exists. Borrowing is the right out-of-family replication: same digit-column structure, opposite direction, one new token.",
+  "question": "Is the ladder's shape a property of the addition curriculum, or a property of how a transformer learns column-wise compositions at all? If the subtraction family reproduces d2 <= 0.20 < d1 < d0 with d0 >= 0.90, the regularity generalizes across an operation family. If the shape fails, the addition claim shrinks to an addition-specific curriculum effect.",
+  "hypothesis": "The ladder shape replicates in the subtraction family: a curriculum covering borrow chains of length <= 1 (d2) collapses on 3-borrow chains, <= 2 (d1) is partial, natural (d0) is near ceiling. The constants are NOT predicted - they are allowed to differ from addition's, and a difference is a result, not a failure.",
+  "design": {
+    "task": "x-y-z in base B (B in 3..16), operand width 3, one minuend and two subtrahends. Two subtrahends are required so that the borrow out of a column can be 2, mirroring the carry-2 discovery of P0.3.",
+    "answer_format": {
+      "field_width": 5,
+      "layout": "[sign][d3][d2][d1][d0]",
+      "sign": "'0' for a non-negative result, '-' for a negative result",
+      "magnitude": "the true magnitude |r| of r = x-y-z, zero-padded to 4 base-B digits",
+      "why_5": "r ranges over [-2B^3+2, B^3-1], so |r| needs up to 4 digits (2B^3-2 < B^4 for B >= 3). A 4-character field would force |r| < B^3, which excludes the final-borrow-2 cases.",
+      "measured_cost_of_the_4_char_alternative": "MEASURED before this registration: under uniform (x,y,z) the final borrow is 0/1/2 with probability 0.166/0.667/0.167 in base 10 (the same in bases 3 and 16), so |r| >= B^3 in 16.65% of rows. Restricting to |r| < B^3 would delete one row in six and distort the operand distribution. That distortion was judged worse than a 1-character layout difference, and it would also have removed the borrow-2 value cell that the joint-coverage test needs.",
+      "measured_layout_cost": "demo line 18 chars (addition's is 17), query line 12 chars (addition's is 13), k=6 prompt 120 chars with 8 generation slots free (the answer plus newline needs 6). k=7 does not fit the 128 block, exactly as in the addition family where k=7 also did not fit."
+    },
+    "vocabulary": {
+      "before": "19 characters: 0123456789ABCDEF + = newline",
+      "after": "20 characters: the same 19, with '-' APPENDED at id 19",
+      "never_resort": "appending only. Re-sorting would remap every existing token id and invalidate every checkpoint.",
+      "resize": "a dedicated utility appends one row to tok_emb.weight (256 floats) and updates config.vocab_size to 20. The tied lm_head follows automatically because lm_head.weight IS tok_emb.weight.",
+      "new_row_init": "sampled from N(0, sigma) where sigma is the per-element standard deviation of the EXISTING trained embedding matrix, seeded and recorded. Rationale: a near-zero row would give the '-' logit a floor at 0 and could make it a spuriously frequent argmax; a row drawn at the trained scale starts neutral. The post-resize base is gated on the addition k=8 score and on its '-' emission rate.",
+      "why_a_new_token": "the base checkpoints never see '-'. The CPT must install the operator, exactly as the addition CPT had to install the 3-operand operation."
+    },
+    "borrow_depth": {
+      "definition": "the borrow OUT of each column, LSB first: m_0, m_1, m_2, each in {0,1,2}. The BORROW COUNT is the number of columns whose borrow is non-zero (0..3). It is a COUNT, not a contiguity requirement: a row with borrows at columns {0,2} has borrow count 2.",
+      "analogue": "in addition the carry profile is (c_0,c_1,c_2) with c_i in {0,1,2}; the depth-distance ladder is over the number of columns that carry. The subtraction profile is the exact mirror.",
+      "rungs": {
+        "d0": "borrow count 3 (all three columns borrow)",
+        "d1": "borrow count 2 (two columns borrow)",
+        "d2": "borrow count 1 (one column borrows)"
+      }
+    },
+    "base_checkpoints": {
+      "count": 3,
+      "seeds": [911, 5150, 2718],
+      "why_new": "the three Phase-1 seeds reserved in RESEARCH_PLAN.md are used here. Replication must be over INDEPENDENT base checkpoints (P0.7's lesson): the existing bases 1337/2024/7 are entangled with the known seed-7 instability, and a fresh set gives an out-of-sample replication of the ladder shape rather than a re-analysis of known bases.",
+      "recipe": "OBSERVE-1, byte-identical to the existing bases: data/gen_observe1.py --out_dir data/observe1_s<seed> --train_bases 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 --test_base 10 --cap_base 10 --cap_max_carries 1 --test_min_carries 3 --n_train 200000 --n_val 5000 --n_test 5000 --seed <seed>; then data/prepare.py --block_size 128; then train/train.py --n_layer 4 --n_head 4 --n_embd 256 --block_size 128 --batch_size 128 --steps 8000 --lr 1e-3 --warmup 300 --eval_every 2000 --eval_limit 200 --log_every 1000 --save_every 500 --seed <seed>. The data seed and the training seed are the same number, as in the original.",
+      "then": "each base is resized 19 -> 20 characters before any CPT arm starts. The resized base is the Phase 1 base checkpoint."
+    },
+    "curricula": {
+      "format": "data/sub<tag>_xfer, fork of data/gen_h4.py with subtraction semantics; train.jsonl 100,000 rows, val.jsonl 5,000 rows; bases 3..16; ks_train 1..6; width 3; answer width 5.",
+      "arms": {
+        "sub1": "max 1 borrowing column (the d2 rung): at most one column borrows, and that borrow may be 1 or 2",
+        "sub2": "max 2 borrowing columns (the d1 rung)",
+        "sub3": "natural, at most 3 borrowing columns (the d0 rung)",
+        "sub3v1": "JOINT-COVERAGE arm: the borrow count is unrestricted (up to 3) but every borrow is exactly 1, i.e. the borrow-VALUE cell 2 is absent. This is the Phase-1 test of the P0.3 joint-coverage rule."
+      },
+      "one_data_set_per_arm": "each arm gets its own generated curriculum with its own seed; no curriculum is a filtered subset of another.",
+      "replay": "data/observe1_xfer (the original 2-operand addition base distribution) at replay_frac 0.75, identical to every existing CPT arm.",
+      "replay_why": "the addition arms replayed the base task at 75% and P0.6 confirmed that the old task is retained broadly (with one disclosed low-k loss on the seed-7 arms). Subtraction replays the same stream, so the old skill is the control."
+    },
+    "arms": {
+      "count": 12,
+      "naming": "sub{1,2,3,3v1}_cpt_s{911,5150,2718}",
+      "recipe": "train/cpt_h4.py, identical to every existing CPT arm: curriculum <data>, replay data/observe1_xfer, steps 5000, batch_size 128, lr 5e-4 cosine, warmup 100, grad clip 1.0, replay_frac 0.75, eval_every 500, eval_limit 200, save_every 1000, seed = base seed, out runs/<name>. All arms use 5,000 steps (budget-matched, as P0.2 established that the budget moves the floor by +0.001 at p = 1.0)."
+    },
+    "read": {
+      "rows": "data/sub_common, one shared row set for all 12 arms, base 10, every row's query and demos have borrow count 3 (all three columns borrow), k = 0..6, 2,000 rows per k, first 500 scored",
+      "row_seed": 20261123,
+      "why_common_rows": "P0.2's lesson: the addition ladder's original numbers came from three different draws. One shared row set makes every comparison paired by row.",
+      "freshness": "zero (x,y,z,base) overlap against all 12 curriculum train+val sets and against every prior 2-operand and 3-operand corpus; all queries unique across the battery",
+      "stratification": "the k=6 cell is additionally stratified by borrow profile: all-borrows-1 (m=(1,1,1)) vs at-least-one-borrow-2. The stratification is a REGISTERED READ, not a post-hoc cut, and the sizes are reported.",
+      "generation": "greedy, up to 6 new characters, stop at newline; block 128"
+    },
+    "controls": {
+      "base_control": "the pre-CPT resized base must score <= 0.20 on the 3-borrow test at k=6: the composition must be outside the prior. If a base already scores high, the target was not outside the prior and that arm is void.",
+      "k0": "bare prompt on the 3-borrow test: the floor must stay low (the subtraction curricula contain no k=0 rows)",
+      "k6_wrong": "demo answers off by +1 (mod the representable range): the selection circuit's content-insensitivity must survive",
+      "k6_zeros": "all-zero demo answers: the degenerate-content failure must survive",
+      "k6_capped": "demos with at most 1 borrowing column: the borrow count of the DEMOS must not be what binds",
+      "indist": "in-distribution query (borrow count <= 1) with correct demos: the installed operation must work inside the covered region",
+      "indist_nat": "SUPPLEMENTARY (pre-row amendment A3, not part of any registered criterion): a second in-distribution cell on the natural borrow mix (no cap), which is exactly in-distribution for the sub3 curriculum",
+      "retention": "the original OBSERVE-1 2-operand addition test at k=8 (3-carry queries): the old skill must survive the subtraction CPT",
+      "post_resize_base": "the resized base must still score >= 0.95 on the addition k=8 test and must not emit '-' above 0.5% of the time"
+    }
+  },
+  "registered_predictions": [
+    {
+      "id": "P1_shape",
+      "claim": "The ladder shape replicates in the subtraction family.",
+      "statistic": "per seed, the k=6 exact match on the 3-borrow test: d2 (sub1) <= 0.20, d1 (sub2) strictly between d2 and d0, d0 (sub3) >= 0.90",
+      "criterion": "d2 <= 0.20 AND d0 >= 0.90 AND d2 < d1 < d0, on >= 2 of 3 seeds; the constants are NOT compared to addition's",
+      "rationale": "the plan registers the shape, not the constants"
+    },
+    {
+      "id": "P2_base_outside_prior",
+      "claim": "The 3-borrow composition is genuinely outside the base prior.",
+      "statistic": "resized base exact match at k=6 on the 3-borrow test",
+      "criterion": "<= 0.20 on 3/3 bases",
+      "rationale": "a base that already solves the task makes the whole ladder meaningless"
+    },
+    {
+      "id": "P3_k0_floor",
+      "claim": "The bare-prompt floor survives curricula that contain no k=0 rows.",
+      "statistic": "post-CPT k=0 exact match on the 3-borrow test",
+      "criterion": "<= 0.20 on >= 10 of 12 arms",
+      "rationale": "P0.4 established the floor is a circuit property; P0.6 confirmed it survives the addition CPT"
+    },
+    {
+      "id": "P4_controls",
+      "claim": "The selection circuit survives in the new family: demo content and demo borrow count do not matter.",
+      "statistic": "|k6_wrong - k6| and |k6_capped - k6| per arm",
+      "criterion": "both <= 0.10 on >= 9 of 12 arms; k6_zeros <= 0.30 on >= 9 of 12 arms (the degenerate-content failure must still fire)",
+      "rationale": "P0.5/P0.5b/P0.5c established that layout and base bind, content does not; the new operator token must not change that"
+    },
+    {
+      "id": "P5_joint_coverage",
+      "claim": "Coverage is over the JOINT (borrow count x borrow value) cells, not over borrow count alone.",
+      "statistic": "the sub3v1 arm (borrow count unrestricted, borrow value 2 absent) on the k=6 test, stratified: rows whose QUERY borrow profile is all 1s vs rows whose QUERY borrow profile has at least one 2",
+      "criterion": "sub3v1 on the borrow-1-only stratum minus sub3v1 on the borrow-2 stratum >= +0.20 (paired, same rows, same arm), on >= 2 of 3 seeds; AND sub3 on both strata >= sub3v1 on the borrow-2 stratum by >= +0.20 on >= 2 of 3 seeds",
+      "rationale": "RESEARCH_PLAN.md section 7 requires the Phase-1 prereg to test the joint-coverage prediction rather than a depth-only shape gate. This is P0.3's state_primary mechanism transplanted into a new family: if only the marginal (borrow count) mattered, sub3v1 would do equally well on both strata.",
+      "secondary_readout": "pre-row amendment A3: the same comparison recomputed on a second, demo-controlled common row set (data/sub_common_d1) in which every DEMO borrow value is exactly 1 while every QUERY borrow value stays free. There the demo borrow profile is constant across the two strata, so the query's borrow value is the only difference. This is a confirmation of the primary criterion, not a replacement for it."
+    },
+    {
+      "id": "P6_retention",
+      "claim": "The old 2-operand addition skill survives the subtraction CPT.",
+      "statistic": "retention exact match (OBSERVE-1 k=8, 3-carry queries) post-CPT",
+      "criterion": ">= 0.80 on >= 10 of 12 arms; every arm's value reported",
+      "rationale": "P0.6 found the old task is retained broadly by the addition CPT but that the family-mean criteria hid a significant low-k loss on one seed-7 arm. This prediction is therefore ALSO reported per arm, and any per-arm loss is disclosed even if the criterion passes."
+    },
+    {
+      "id": "P7_d0_indist",
+      "claim": "The d0 arm installed the operation, not just the answer shape.",
+      "statistic": "indist exact match (borrow count <= 1 query, correct demos) for sub3",
+      "criterion": ">= 0.80 on >= 2 of 3 seeds",
+      "rationale": "the indist cell separates 'learned the operation' from 'learned the covered region only'"
+    }
+  ],
+  "statistics": {
+    "accuracy": "exact match on the full answer string, including the sign character; binomial 95% CI per cell (n = 500)",
+    "paired_tests": "McNemar exact between arms on the same rows; within-seed comparisons are paired by construction",
+    "multiplicity": "the seven registered predictions are reported separately with their own criteria; no prediction is re-interpreted after the read. Within a prediction, the criterion is a count over seeds and is not adjusted; the raw per-seed numbers and all CIs are reported alongside.",
+    "reporting": "all 12 arms x all conditions reported; no arm dropped after the read; a void arm (failing a manipulation check) is reported as void with its metrics, never silently dropped"
+  },
+  "falsification": {
+    "P1_fails": "the shape does not replicate (d0 < 0.90 on >= 2 seeds, or d1 is not strictly between d2 and d0). The addition claim then shrinks to an addition-specific curriculum effect; the subtraction results are still reported in full.",
+    "P2_fails": "a base already solves the 3-borrow task -> that base's arms are void and reported as void; the ladder is re-run on the remaining bases only if >= 2 remain, otherwise Phase 1 is reported as not runnable.",
+    "P3_fails": ">= 3 arms lift the k=0 floor above 0.20 -> the floor is not a stable circuit property across families.",
+    "P4_fails": ">= 4 arms break the content-insensitivity or the zeros failure -> the new operator token changed the trigger.",
+    "P5_fails": "sub3v1 does no worse on the borrow-2 stratum than on the borrow-1 stratum -> the joint-coverage rule does not generalize to the subtraction family, and the coverage story weakens to a marginal one for this family.",    "P6_fails": ">= 3 arms lose the old task -> subtraction CPT is not versioned; the offline-only loop needs re-argument.",
+    "P7_fails": "sub3's indist is < 0.80 on >= 2 seeds -> the d0 arm learned a narrower thing than the operation."
+  },
+  "stopping_rule": "single pass. All 12 arms are trained and scored, or an arm that fails a manipulation check is reported as void with its metrics. No arm is retrained with a different seed after a read.",
+  "out_of_scope": [
+    "no claim about the addition ladder's constants transferring; only the shape is registered",
+    "no claim about bases other than 3..16 or widths other than 3",
+    "no claim about a 44M model, English, or any natural-language task",
+    "no mechanism claim about WHY the borrow chain is hard; this measures whether the shape replicates",
+    "no second CPT seed per base: with 12 arms and 3 bases the design replicates over bases, which is the unit P0.7 identified as the larger source of spread. A within-base variance estimate for the subtraction family is NOT claimed.",
+    "no interaction with the 44M checkpoint: that is Phase 3 and is gated on infra work B1-B8"
+  ],
+  "artifacts": {
+    "prereg": "P1_PREREG.json",
+    "generator": "data/gen_sub.py",
+    "resize": "scripts/resize_vocab.py",
+    "base_runner": "scripts/run_p1_bases.py",
+    "cpt_runner": "scripts/run_p1.py",
+    "evaluator": "eval/sub_eval.py",
+    "analysis": "scripts/p1_analyze.py",
+    "rows": "data/sub_common",
+    "curricula": "data/sub1_xfer, data/sub2_xfer, data/sub3_xfer, data/sub3v1_xfer",
+    "result": "P1_RESULT.md"
+  },
+  "seed_ledger": {
+    "burned_before": [1337, 7331, 4242, 987654, 121212, 31337, 31338, 20261117, 20261118, 20261119, 20261120, 20261121, 20261122],
+    "used_here": {
+      "base_checkpoint_and_data_seeds": [911, 5150, 2718],
+      "row_seed": 20261123,
+      "row_seed_demo_controlled": 20261128,
+      "curriculum_seeds": {
+        "sub1_xfer": 20261124,
+        "sub2_xfer": 20261125,
+        "sub3_xfer": 20261126,
+        "sub3v1_xfer": 20261127
+      }
+    },
+    "note": "20261123-20261128 are fresh: not in any prior row set or checkpoint seed. No Phase-1 seed is reused for two different roles. The seeds 911/5150/2718 were reserved for Phase 1 in RESEARCH_PLAN.md and had not been used."
+  },
+  "amendments": [
+    {
+      "id": "A1",
+      "when": "2026-11-16, before any Phase-1 row was generated and before any Phase-1 training",
+      "what": "The borrow-depth definition was changed from 'chain length = the number of leading (from the LSB) non-zero borrows' to 'borrow count = the number of columns whose borrow is non-zero'.",
+      "why": "The generator caps the curriculum by the COUNT of borrowing columns (the exact mirror of gen_h4.n_carries), and the addition ladder it replicates is over that count, not over contiguity. A row with borrows at columns {0,2} has borrow count 2 and is in the d1 rung, even though it is not a contiguous chain.",
+      "impact": "None on the design: the rungs d0/d1/d2 are still 'all three columns borrow' / 'two columns borrow' / 'one column borrows', the held-out composition is unchanged (all three columns borrow), and no registered criterion changes. It only removes an ambiguity that could have made the d1 rung mean 'two contiguous borrows'."
+    },
+    {
+      "id": "A2",
+      "when": "2026-11-16, before any Phase-1 row was generated",
+      "what": "The four curriculum seeds are fixed here: sub1=20261124, sub2=20261125, sub3=20261126, sub3v1=20261127.",
+      "why": "The prereg required the curriculum seeds to be recorded before generation so that no seed can be chosen after seeing a result.",
+      "impact": "None on the design."
+    },
+    {
+      "id": "A3",
+      "when": "2026-11-16, before any Phase-1 row was generated",
+      "what": "Two SUPPLEMENTARY readouts are added. (a) Cell indist_nat: a second in-distribution cell on the natural borrow mix, which is exactly in-distribution for the sub3 curriculum. (b) A SECOND, demo-controlled common row set data/sub_common_d1 (seed 20261128): the same construction as data/sub_common but with every DEMO borrow value fixed at exactly 1, while every QUERY borrow value stays free. The P5 stratification is recomputed on that row set, giving cells strat_b1_d1 / strat_b2_d1.",
+      "why": "(a) The registered indist cell (borrow count <= 1) is a weak check that the sub3 arm installed the OPERATION rather than only the covered region: a <=1-borrow query is easy for any arm that learned the operation, and is in-distribution for all four curricula. The natural-mix cell is in-distribution for sub3 and is the honest check for the P7 claim. (b) In the primary strata the demo borrow values are sampled freely, and MEASURED: only ~2.3% of the primary k=6 rows have all-1 demo borrow profiles, so ~97.7% of the borrow-1 QUERY stratum carries at least one borrow-2 DEMO - which is out of distribution for the sub3v1 arm and would depress its borrow-1 stratum, i.e. manufacture a false negative for P5. The demo-controlled row set removes that nuisance: the demo borrow profile is constant (all 1s) across both strata, so the query's borrow value is the only thing that differs.",
+      "impact": "No registered criterion is changed. P7's criterion remains the registered indist cell; indist_nat is reported beside it. P5's primary criterion remains the query-based stratification on data/sub_common; the demo-controlled strata on data/sub_common_d1 are reported as a pre-registered confirmation. If the two disagree, the disagreement is reported and both are shown.",
+      "seed": "data/sub_common_d1 uses row seed 20261128 (fresh; one role per seed)"
+    },
+    {
+      "id": "A4",
+      "when": "2026-11-16, AFTER the rows were generated but BEFORE any Phase-1 checkpoint was scored on any Phase-1 cell (the only checkpoint reads so far were the post-resize manipulation gates on the PRE-EXISTING OBSERVE-1 test rows)",
+      "what": "A clarification of the P5 first conjunct's wording. The prereg called the b1-vs-b2 comparison 'paired, same rows, same arm'. The two strata are DISJOINT halves of the same k=6 cell, so the quantity in the criterion -- the difference of the two accuracies -- is an UNPAIRED difference of proportions, and it is reported with an independent-proportions 95% CI. The paired McNemar test belongs to the SECOND conjunct (sub3 vs sub3v1 on the SAME stratum rows), where it is reported.",
+      "why": "The criterion is numerically identical either way (a difference of two accuracies >= +0.20); only the label and the accompanying inferential statistic needed to be corrected, and the correction is made before the read rather than after it.",
+      "impact": "None on any threshold, count or pass/fail rule. No registered criterion is changed."
+    },
+    {
+      "id": "A5",
+      "when": "2026-11-16, AFTER the s5150 base checkpoint failed the post-resize manipulation gate, and BEFORE any Phase-1 checkpoint was scored on any Phase-1 row (no Phase-1 cell had been read; the only reads so far were the post-resize gates, which are measured on the PRE-EXISTING OBSERVE-1 addition rows)",
+      "what": "(a) The four s5150 arms are VOID. The resized s5150 base scored 0.9000 on the registered post-resize gate (addition k=8, 3-carry queries, 500 rows), below the registered floor of 0.95. The '-' emission half of the gate passed (0.0000%). (b) The ladder is re-run on the two remaining bases, s911 and s2718 (8 arms), under the prereg's OWN P2_fails precedent: 'a base already solves the 3-borrow task -> that base's arms are void and reported as void; the ladder is re-run on the remaining bases only if >= 2 remain'. Two bases remain, so the ladder runs. (c) The arm-count criteria are rescaled from /12 to /8 by proportional rescaling: P3 '>= 10 of 12' -> '>= 7 of 8'; P4 '>= 9 of 12' -> '>= 6 of 8'; P6 '>= 10 of 12' -> '>= 7 of 8'. The seed-level criteria keep their literal thresholds: P1/P5/P7 '>= 2 of 3 seeds' -> '>= 2 of 2 seeds' (both remaining seeds must pass) and P2 '3/3 bases' -> '2/2 remaining bases' (both must pass). Every rescaling is TIGHTER than or equal in strictness to the registered one; none is looser. (d) The four void arms are STILL trained and scored, because the registered stopping rule's default is 'All 12 arms are trained and scored' and a void arm is 'reported as void with its metrics'. Their evaluations are written to SEPARATE directories (runs/p1_eval_void/, runs/p1_eval_void_d1/) and are excluded from every registered criterion; they are reported as an explicitly OUT-OF-CRITERION informational readout.",
+      "why": "The gate is doing its job, not misfiring. The resize was measured to be EXACTLY neutral on this base: the addition k=8 score is 0.9000 BEFORE the resize and 0.9000 AFTER it (delta 0.0000), so the weakness belongs to the base checkpoint and not to the vocabulary growth. The threshold itself is well calibrated against the project's own history: on the identical 500 gate rows the pre-existing OBSERVE-1 bases score s1337 0.9580, s2024 0.9540, s7 1.0000, and the new s911 0.9740 -- four of five pass -- so 0.95 is a genuine quality floor, not an arbitrary cut that excludes the project's normal bases. Voiding a base is the registered treatment for a manipulation-check failure; substituting a fresh base seed after the fact would be a post-hoc seed substitution, which the registered single-pass stopping rule exists to prevent, and training bases until one happens to pass would be selection on the outcome. The rescaling in (c) is the faithful translation of the registered intent ('this holds for at least ~83% of the arms' -> '>= 7 of 8'; 'at least ~75%' -> '>= 6 of 8'), and the seed-level criteria becoming stricter is disclosed rather than papered over.",
+      "impact": "The registered scope shrinks from 12 arms / 3 bases to 8 arms / 2 bases, with every threshold translated and disclosed. The registered CLAIMS are unchanged. The four void arms are reported with their metrics and excluded from every criterion. This amendment was made before the Phase-1 read, so it cannot be a result-driven reinterpretation."
+    },
+    {
+      "id": "A6",
+      "when": "2026-11-17, AFTER a SECOND base (s2718) also failed the registered post-resize manipulation gate, and BEFORE any Phase-1 checkpoint was scored on any Phase-1 row. No Phase-1 cell had been read at the time of this amendment; the only reads so far were the post-resize gates, which are measured on the PRE-EXISTING OBSERVE-1 addition rows.",
+      "what": "(a) RECORD the two failures: s5150 scored 0.9000 and s2718 scored 0.8780 on the registered post-resize gate (addition k=8, 3-carry queries, 500 rows), below the registered floor of 0.95. The '-' emission half of the gate PASSED for both (0.0000% in 500 rows). Their four arms each are VOID; s911 (0.9740) is the only valid base. (b) RECORD the audit that establishes the cause is NOT a defect: train/train.py is BYTE-FOR-BYTE IDENTICAL to the 2026-11-11 version that trained the original bases (verified by diff against kaggle/out/dflite/train/train.py); model/gpt.py differs from the 2026-11-11 version only by (i) the addition of `z_loss_weight: float = 0.0` to GPTConfig and its guarded use, which is inactive at the default, and (ii) `logits.view(-1, ...)` becoming `logits.reshape(-1, ...)`, which is functionally identical; the attention path is unchanged (attn_mask=None, is_causal=True). The generated data distributions are statistically identical to data/observe1_xfer: 200,000 train rows; base-10 train carries {0:~4200, 1:~9200} (i.e. capped at <= 1); other-base train carries {0:~37900, 1:~63600, 2:~59000, 3:~25900}; test_k8 all carries = 3; n_demos uniform over 1..8. The resize is EXACTLY neutral: measured pre-resize vs post-resize addition k=8 on the identical 500 gate rows, s911 0.9740 -> 0.9740 and s5150 0.9000 -> 0.9000 (delta 0.0000 in both). The gate row set is not unusually hard: on a second, independent row set (data/p06_retention/k8, 300 fresh base-10 3-carry rows -- the set P0.6 already used) the same six bases score 0.9600 / 0.9667 / 0.9967 (the pre-existing bases 1337 / 2024 / 7), 0.9733 (s911), 0.8967 (s5150) and 0.8700 (s2718), so the two row sets agree base-by-base to within 1.3 pp. CONCLUSION: the failures are genuine seed-to-seed variation in base-checkpoint quality, not a code, data or resize defect. (c) RECORD the population measurement: across six independent OBSERVE-1 base seeds the addition k=8 (3-carry) score spans 0.8700 - 0.9967 (mean 0.9439); the registered 0.95 floor was calibrated on a single observation (s1337: 0.9533 on 300 rows, 0.9580 on 500) with essentially no margin, and it admits only 4 of the 6 project bases. (d) STATE THE REGISTERED VERDICT: with one valid base the registered criterion set cannot be evaluated as designed, because the registered P2_fails precedent says 'the ladder is re-run on the remaining bases only if >= 2 remain, otherwise Phase 1 is reported as not runnable'. The registered P1-P7 verdicts are therefore reported as INCONCLUSIVE - NOT EVALUABLE AT THE REGISTERED SCOPE. No registered threshold is changed. (e) ADD one EXPLORATORY, OUT-OF-CRITERION readout, defined now and before the read: the seven registered predictions' own thresholds applied to all 12 arms over all three bases, reported next to (i) each base's pre-CPT addition k=8 score and (ii) the experiment's OWN registered base_control check (the pre-CPT base must score <= 0.20 on the 3-borrow subtraction test at k=6), evaluated for all three bases. This readout is explicitly NOT a registered verdict and may not be reported as one.",
+      "why": "The gate that voided the two bases measures BASE QUALITY, not the property this experiment is about. It was introduced to protect the subtraction ladder from a damaged starting checkpoint, and the audit in (b) shows it did exactly its job: it caught two bases that are genuinely 6-10 pp weaker than the project median on the old task. But that same fact means the gate cannot be the arbiter of the subtraction result, because a base at 0.87-0.90 on 2-operand addition may be entirely adequate for the 3-operand subtraction ladder -- and the experiment's OWN registered manipulation check (base_control: the pre-CPT base must score <= 0.20 on the 3-borrow subtraction test) is the one that bears directly on that question. Reporting the registered verdict as INCONCLUSIVE rather than FAIL is the honest reading: the registered predictions were not evaluated, so they were neither confirmed nor refuted. The exploratory readout exists so that the out-of-family replication this phase was created to deliver is not lost to a quality floor, and it is defined before the read so that it cannot be shaped by the result.",
+      "impact": "NO registered threshold, count or pass/fail rule is changed. The registered P1-P7 verdicts become INCONCLUSIVE (not evaluable at the registered scope: 1 valid base where the prereg requires >= 2). One explicitly out-of-criterion exploratory readout is added over all 12 arms. A correction to the record is required in AUDIT.md: the registered post-resize floor of 0.95 is mis-calibrated for this base population and should be replaced in future phases by a base-strength-independent check (the resize's own effect: post-resize score >= pre-resize score - 0.01), with absolute base quality reported as a covariate rather than used as an exclusion gate."
+    }
+  ],
+  "cost_estimate": "3 base trainings (~35-45 min each on the local RTX 3050) + 12 CPT arms (~20-25 min each) + 12 evaluations (~6 min each) + analysis = roughly 7-8 GPU-hours, $0, local only. No Kaggle session is required."
+}

@@ -1,0 +1,9 @@
+{
+  "screens": {
+    "31415": 1.0,
+    "27182": 0.922,
+    "16180": 1.0
+  },
+  "threshold": 0.92,
+  "device": "kaggle T4 (the read device)"
+}

@@ -1,0 +1,19 @@
+{
+  "estimator": "train.cpt_bpe.english_val_loss: 20 single 1024-token val.bin windows, seed 12345, CE only, no z-loss",
+  "craft": {
+    "ckpt": "/kaggle/working/dflite/runs/lm126m_craft/ckpt.pt",
+    "step": 45000,
+    "val_loss": 3.2786880135536194
+  },
+  "base": {
+    "ckpt": "/kaggle/input/notebooks/karthikeyanv2k/lm44m-s2/dflite/runs/lm44m_s1/ckpt.pt",
+    "step": 45000,
+    "val_loss": 3.533969962596893
+  },
+  "delta_craft_minus_base": -0.25528194904327384,
+  "v1_threshold": {
+    "craft_max": 3.35,
+    "delta_max": -0.15
+  },
+  "v1_pass": true
+}

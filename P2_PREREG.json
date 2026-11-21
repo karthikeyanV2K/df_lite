@@ -1,0 +1,179 @@
+{
+  "experiment": "P2 - Phase 2: does capacity raise the d1 rung?",
+  "written": "2026-11-17",
+  "status": "REGISTERED before any Phase-2 data, row, base checkpoint, CPT arm or read. No prediction below is altered after this file is committed.",
+  "kind": "train + eval",
+  "parent": "P0.2/P0.3 (the 3.2M ladder: 0.005 / 0.620 / 0.967), P1_RESULT.md (methodology corrections: gate on the manipulation, screen bases before CPT, state quality as a covariate)",
+  "question": "At 12.4M parameters, with the same OBSERVE-1 prior and the same CPT curricula, does the distance-1 rung rise from 0.620 toward the d0 rung? I.e. is the middle rung capacity-bound or coverage-bound?",
+  "hypothesis": "If the d1 gap is a capacity limit, a 12.4M base should reach >= 0.80 on the all-3-carry composition after the <=1-carry (h4) curriculum. If it stays near 0.62, the d1 rung is coverage-bound (the two-carry curriculum does not install the three-carry composition) and scale alone does not buy it.",
+  "design": {
+    "task": "3-operand addition AAA+BBB+CCC=DDDD in base B (B in 2..16), width 3, answer width 4. Identical to OBSERVE-1 / H4 / H6; no tokenizer or vocabulary change (19 characters, unchanged).",
+    "scale": {
+      "n_layer": 7,
+      "n_head": 6,
+      "n_embd": 384,
+      "block_size": 128,
+      "params_approx": 12400000,
+      "why": "the plan's 12M arm: same architecture family, ~3.9x the 3.2M parameters"
+    },
+    "base_checkpoints": {
+      "seeds": [31415, 27182, 16180],
+      "why_these": "unused in every prior phase; the burned list is 1337, 7331, 4242, 987654, 121212, 31337, 31338, 20261117-20261128, 9001-9003, 911, 5150, 2718",
+      "recipe": "OBSERVE-1 exactly (gen_observe1 train_bases 2..16, test_base 10, cap_base 10, cap_max_carries 1, test_min_carries 3, n_train 200000, n_val 5000, n_test 5000; data seed = train seed), except 15,000 steps instead of 8,000 to give 12.4M parameters ~246M tokens (~20 tokens/param)",
+      "training": "batch 128, block 128, lr 1e-3 cosine, warmup 300, AdamW, same as OBSERVE-1"
+    },
+    "curricula": {
+      "d1": "data/h4_xfer (existing, unchanged): 3-operand rows with at most 1 carrying column",
+      "d0": "data/h6_xfer (existing, unchanged): the natural 3-operand distribution, up to 3 carrying columns",
+      "replay": "data/observe1_xfer (existing, unchanged), 75% of every CPT batch",
+      "why_reuse": "Phase 2 varies capacity, not the curriculum. Reusing the exact P0.2/P0.3 training rows keeps the comparison to the 3.2M ladder dose-matched."
+    },
+    "arms": {
+      "names": ["p2_h4_cpt_s31415", "p2_h4_cpt_s27182", "p2_h4_cpt_s16180", "p2_h6_cpt_s31415", "p2_h6_cpt_s27182", "p2_h6_cpt_s16180"],
+      "n": 6,
+      "cpt": "train/cpt_h4.py: 5,000 steps, batch 128, lr 5e-4 cosine, warmup 100, replay_frac 0.75, CPT seed = base seed. Identical to P0.2/P0.3."
+    },
+    "read": {
+      "row_set": "data/p2_common",
+      "seed": 20261202,
+      "generator": "data/gen_p02_common.py (the P0.2 common-row generator)",
+      "cells": "k = 0..6 on common rows (base 10, every query and demo column carrying), 2,000 rows per k, first 500 scored; k6_wrong / k6_capped / k6_zeros re-rendered once with a fixed seed and shared by all 9 checkpoints; indist (<=1-carry query); retention (OBSERVE-1 2-operand k=8, carries >= 3)",
+      "evaluator": "eval/h4_eval.py (same cells as P0.2/P0.3), batched with eval/batchgen.py",
+      "one_shot": "exactly one read; no re-read after seeing results",
+      "freshness": "generator asserts zero (a,b,base) overlap against every existing 2-operand row set in data/; the analysis re-checks cross-set overlap from cell_rows"
+    },
+    "checkpoints_scored": "3 bases + 6 arms = 9 checkpoints x 11 cells (k0..k6, 3 controls, indist, retention)"
+  },
+  "manipulation_checks": {
+    "M0_base_competence": "each base scores >= 0.92 exact on OBSERVE-1 test_k8 (queries with carries >= 3, 500 rows, data/observe1_xfer). This is a competence screen, NOT a manipulation gate; the base's score is carried into the report as a covariate. A base below 0.92 is VOID and its arms are reported void.",
+    "M0b_min_bases": "at least 2 of 3 bases must be valid. Fewer than 2 makes the registered predictions NOT EVALUABLE (verdict INCONCLUSIVE), exactly as in P1.",
+    "M1_outside_prior": "pre-CPT k=6 exact = 0.000 on every base (3-operand addition is outside the OBSERVE-1 prior).",
+    "M2_arms_trained": "every arm reaches step 4,999 and reports h4_val_exact and replay_val_exact.",
+    "M3_freshness": "cross-set overlap between data/p2_common k=6 queries and every other row set is 0/500.",
+    "M4_headroom": "the longest p2_common prompt fits block 128 with at least 5 generation slots free (answer field 4 + newline).",
+    "M5_read_complete": "all 9 checkpoints scored on all 11 cells; no missing cell enters a criterion."
+  },
+  "registered_predictions": [
+    {
+      "id": "P1_capacity_d1",
+      "statement": "the d1 rung rises with capacity: the <=1-carry curriculum reaches >= 0.80 on the common k=6 composition",
+      "criterion": "d1(k=6) >= 0.80 on >= 2 of 3 VALID bases",
+      "pass_means": "capacity, not coverage, is the binding constraint on the middle rung at 12M"
+    },
+    {
+      "id": "P2_d0_ceiling",
+      "statement": "the natural curriculum still reaches the ceiling at 12M",
+      "criterion": "d0(k=6) >= 0.90 on >= 2 of 3 VALID bases",
+      "pass_means": "the ceiling replicates at 12M"
+    },
+    {
+      "id": "P3_ordering",
+      "statement": "the ladder ordering survives the scale change",
+      "criterion": "d2 < d1 < d0 on >= 2 of 3 VALID bases, where d2 = the base's pre-CPT k=6 exact (expected 0.000)",
+      "pass_means": "the shape is not an artifact of 3.2M"
+    },
+    {
+      "id": "P4_controls",
+      "statement": "the demo controls remain inert at 12M",
+      "criterion": "on >= 2 of 3 VALID h4 arms AND >= 2 of 3 VALID h6 arms: |k6_wrong - k6| <= 0.10, |k6_capped - k6| <= 0.10, k6_zeros <= 0.30",
+      "pass_means": "the 12M circuit is still triggered by layout, not by demo content"
+    },
+    {
+      "id": "P5_retention",
+      "statement": "CPT does not damage the old 2-operand task at 12M",
+      "criterion": "retention (OBSERVE-1 k=8, carries >= 3) >= 0.95 on >= 2 of 3 VALID arms of each curriculum",
+      "pass_means": "the offline loop still preserves the prior at 3.9x capacity"
+    }
+  ],
+  "statistics": {
+    "accuracy": "exact-match rate on 500 scored rows per cell; Wilson 95% CI",
+    "paired_tests": "McNemar exact on the same rows: d1 vs d2, d0 vs d1, each arm vs its base",
+    "family": "report per-seed values first; family mean and SD across VALID bases only, never instead of the per-seed values",
+    "multiplicity": "5 registered predictions, each with a stated threshold; no post-hoc threshold changes",
+    "reporting": "PASS / FAIL / n/a per prediction. n/a means NOT EVALUATED at the registered scope, never 'failed'. Base k8 is a covariate in every row of the results table.",
+    "quality_covariate": "correlate d1 - d2 with base k8 across valid bases; with 3 seeds this is descriptive only"
+  },
+  "falsification": {
+    "P1_capacity_d1_fails": "d1 < 0.80 on >= 2 valid bases -> capacity alone does not raise the middle rung at 12M; the 44M arm is NOT earned by this result",
+    "P1_replicates_at_3.2M_level": "d1 in [0.50, 0.70] on >= 2 valid bases -> the rung is coverage-bound, not capacity-bound",
+    "P2_d0_ceiling_fails": "d0 < 0.90 on >= 2 valid bases -> the 12M prior is weaker than the 3.2M prior, which would void the scale comparison and must be reported as a negative result about the base recipe",
+    "P4_controls_fail": "a control moves k6 by > 0.10 or zeros <= 0.30 is violated -> the 12M solution is not the same kind of circuit; the ladder numbers are not interpretable as a scale effect",
+    "P5_retention_fails": "retention < 0.95 on >= 2 valid arms -> CPT at 12M forgets; the loop's fixed-budget claim does not scale",
+    "M0b_insufficient_bases": "fewer than 2 valid bases -> INCONCLUSIVE (not evaluable), all registered predictions n/a"
+  },
+  "stopping_rule": "Train all 3 bases first. If fewer than 2 pass M0, stop before any CPT arm is trained and report INCONCLUSIVE. If >= 2 pass, train all 6 arms (no early stopping on arm results) and read once.",
+  "cost_estimate": {
+    "bases": "3 x 15,000 steps at 12.4M, batch 128, block 128, local RTX 3050: ~2.2 h each, ~6.6 h",
+    "arms": "6 x 5,000 steps: ~0.55 h each, ~3.3 h",
+    "eval": "9 checkpoints x 11 cells x 500 rows = 49,500 greedy generations, batched: ~15 min",
+    "total": "~10 h local, $0, no Kaggle session"
+  },
+  "seed_ledger": {
+    "base_and_data_seeds": [31415, 27182, 16180],
+    "cpt_seed": "= base seed",
+    "read_rows_seed": 20261202,
+    "controls_rerender_seed": 500,
+    "burned_after_this_phase": "the three base seeds, the three data seeds, and 20261202"
+  },
+  "amendments": [
+    {
+      "id": "A1",
+      "written": "2026-11-17",
+      "when": "BEFORE any Phase-2 data, row, base checkpoint or CPT arm existed. The only Phase-2-related artefact that existed was a 300-row throwaway smoke set under runs/_smoke_p2/, generated to verify the generator and training interfaces and then deleted; it was never scored, never trained on, and uses no reserved P2 seed beyond the generator's own RNG (seed 31415 was drawn but no registered row or checkpoint derives from it).",
+      "kind": "interpretive clarification only. NO criterion, threshold, seed, arm, row set or stopping rule changes.",
+      "title": "the scale comparison raises capacity AND token budget together; how each outcome may be worded",
+      "text": "The registered comparison is the 12.4M base (7L/6H/384d, 12,399,360 params, 15,000 steps x 128 x 128 = 245,760,000 tokens = 19.82 tokens/param) against the 3.2M OBSERVE-1 base (4L/4H/256d, 3,223,296 params, 8,000 steps = 131,072,000 tokens = 40.66 tokens/param). Capacity rises 3.85x and the token budget rises 1.88x, so the two are NOT independently varied, and the 12.4M arm is trained with FEWER tokens per parameter than the 3.2M arm. Consequences, fixed now so they cannot be adjusted after the read: (a) if P1_capacity_d1 PASSES, the result is consistent with capacity being the binding constraint, but it does NOT isolate capacity from training budget and must never be worded as 'capacity alone' raises the middle rung; (b) if P1_capacity_d1 FAILS (d1 < 0.80 on >= 2 valid bases), the conclusion is conservative and strong: 3.85x the parameters together with 1.88x the tokens does not buy the middle rung, so the rung is not a simple budget limit at this scale; (c) a 44M arm, if ever run, needs a token-budget-matched 12M control (about 30,771 steps, 40.66 tokens/param) before any capacity claim can be separated from a training-budget claim.",
+      "also_recorded": "The CPT replay set is the shared data/observe1_xfer (seed 1337 draw), not each base's own training draw (data seed = base seed). This is exactly as registered under design.curricula.replay. The replay is therefore distribution-preserving rather than row-preserving, and it is fresh with respect to each new base's own training rows."
+    },
+    {
+      "id": "A2",
+      "written": "2026-11-17",
+      "when": "BEFORE any model was scored on any Phase-2 read set. The Phase-2 bases had not been trained yet, and no checkpoint of any kind had been evaluated on a Phase-2 row set.",
+      "kind": "read-set CONSTRUCTION fix. NO criterion, threshold, seed, arm, row count or row policy changes.",
+      "title": "the P0.2 common-row generator failed the whole set on a chance collision, and wrote the failed set to disk before failing",
+      "what_happened": "Running the registered read seed (20261202) through data/gen_p02_common.py produced 3 accidental collisions with the CPT training sets (test_k2: 1, test_k4: 2) out of 14,000 rows. The generator's response was to write every row file AND meta.json to disk first and only then raise 'AUDIT FAILED - do not score models on this set'. Two hazards followed: (1) the set on disk was a set that had failed its own freshness criterion, and (2) scripts/run_p2.py skipped regeneration whenever meta.json existed, so the run would have proceeded to SCORE the failed set without ever re-reading its audit.",
+      "fix": "(a) data/gen_p02_common.py now draws the training triples BEFORE the rows and applies per-row REJECTION SAMPLING: a row whose QUERY triple or any DEMO triple appears in a training set is re-drawn. The registered seed (20261202), the row count (2,000 per k plus 2,000 indist), the row policy (base 10, all-carry query and demos) and the freshness criterion (zero overlap) are all unchanged; the criterion is now satisfied BY CONSTRUCTION and then re-verified. (b) The generator writes NOTHING unless every audit passes, so a failed set cannot exist on disk. (c) scripts/run_p2.py regenerates the read set unless data/p2_common/meta.json exists AND its audit.PASS is true, so a stale or hand-edited directory can never be scored. (d) The demo-triple check is strictly stronger than the original query-only audit.",
+      "effect_on_the_read_set": "8 of the 16,000 rows drawn under seed 20261202 were rejected (query collisions at test_k2/k4/k5/k6 and test_indist, plus demo collisions) and re-drawn. The scored set is therefore not the naive draw of seed 20261202; it is the unique rejection-sampled set under that seed with the registered size and policy, and it satisfies the registered zero-overlap criterion exactly (query overlap 0/16,000 and demo overlap 0/112,000). No model had seen any candidate set, so this cannot have been fitted to a result.",
+      "not_changed": "the read seed, the row count, the row policy, M3, every registered prediction, every threshold and the stopping rule."
+    },
+    {
+      "id": "A3",
+      "written": "2026-11-17",
+      "when": "BEFORE any Phase-2 CPT arm was trained and BEFORE any Phase-2 common-row cell was scored on any checkpoint. The only Phase-2 scoring that existed at this point is the M0 base competence screen for seed 31415 (k8 = 1.0000, run on the laptop with scripts/screen_base_k8.py), which is a registered gate input and not a prediction read.",
+      "kind": "execution-environment record. NO criterion, threshold, seed, arm, row set, row count, dose, stopping rule or registered prediction changes.",
+      "title": "Phase-2 training was split across two devices; per-seed device consistency and a homogeneous read are preserved",
+      "text": "The Phase-2 training was executed on two hardware environments because the free Kaggle GPU quota was available and the instruction was to accelerate. The split is: seed 31415 -- base trained on the laptop (RTX 3050 6GB) and both CPT arms trained on the same laptop, one device for the whole seed. Seed 27182 -- its local base run was interrupted by a host restart at step 3,000 of 15,000; that partial checkpoint was DELETED and the base was retrained from scratch on Kaggle (NVIDIA T4), so its base and both CPT arms are on one device. Seed 16180 -- an earlier partial local base (step 10,500) was DELETED for the same reason and the base plus both CPT arms were trained entirely on Kaggle (NVIDIA T4). A partial base is never mixed with a device change: no checkpoint that was trained on one device was continued on the other, and no arm was trained on a different device than its own base.",
+      "read_is_homogeneous": "The final read of all 9 checkpoints is performed on the laptop, in one pass, with one evaluator (eval/h4_eval.py), one row set (data/p2_common), one decoding rule (greedy) and one device, so the read itself contains no device contrast. Every M0 competence screen is likewise recomputed on the laptop from the final checkpoints (scripts/screen_base_k8.py), so the base k8 covariate is homogeneous as well; the Kaggle-side screen values are only an in-run gate input and are reported separately.",
+      "what_this_permits": "Within-seed comparisons (each CPT arm against its own base) are paired and stay inside one device, so they are unaffected by the split. Cross-seed contrasts (the family mean and SD across valid bases) now mix two hardware environments and are reported as DESCRIPTIVE only, consistent with the registered statistics section which already requires per-seed values first; if the seeds disagree, the disagreement may not be attributed to the seed without a device-matched replication. No outcome statement in this phase may rest on a between-device contrast.",
+      "execution_details_that_do_not_affect_training": "On Kaggle the resumable-save cadence of the base runs is the registered 500 steps (train/train.py always overwrites the single out/ckpt.pt, so this affects only interruption safety, not the training trajectory). The registered optimisation recipe, batch size, block size, learning-rate schedule, warmup, seed, data recipe, step counts and replay fraction are unchanged on both devices. A1 is untouched: token-per-parameter is identical on both devices (245,760,000 tokens for the 12.4M base).",
+      "stopping_rule_compliance": "The registered stopping rule ('train all 3 bases first; if fewer than 2 pass M0, stop before any CPT arm is trained') is honoured literally, not merely in spirit. The Kaggle execution is split into two kernels: kernel A trains the two Kaggle bases and applies the M0 gate (using the laptop's screen for seed 31415 as one of the three inputs) and stops; kernel B reads that gate verdict from kernel A's output and trains arms ONLY if the gate is PASS. The laptop's arms for seed 31415 are likewise started only after the gate has been decided and reported PASS. No CPT arm was trained before the gate was decidable.",
+      "not_changed": "the read seed, the row count, the row policy, M0-M5, every registered prediction, every threshold, the stopping rule, the seeds and the doses."
+    },
+    {
+      "id": "A4",
+      "written": "2026-11-18",
+      "when": "BEFORE any Phase-2 common-row cell was scored on ANY of the 9 checkpoints. At this moment the completed artefacts are: 3 bases (screened, gate PASS 3/3), 4 Kaggle arms (h4/h6 x seeds 27182/16180, complete at step 5000), 1 laptop h4 arm (seed 31415, complete at step 5000) and 1 laptop h6 arm (seed 31415, KILLED at about step 2200 by host memory pressure, no checkpoint written). No read row has been scored on any of them.",
+      "kind": "execution-environment record. NO criterion, threshold, seed, arm, row set, row count, dose, stopping rule or registered prediction changes.",
+      "title": "Phase 2 moves entirely to Kaggle at the user's instruction; the laptop-trained seed-31415 base and h4 arm are SUPERSEDED; the read runs on one Kaggle T4",
+      "text": "The user instructed that no GPU work run on the laptop. Seed 31415's base and its h4 arm had been trained on the laptop (RTX 3050 6GB) and its h6 arm was killed at about step 2200 with no checkpoint written. To preserve the registered per-seed device-consistency requirement (amendment A3: a seed's base and its arms share one device), seed 31415 is RETRAINED on Kaggle (NVIDIA T4) from scratch: the base (registered recipe, 15,000 steps, seed 31415), then, only after the M0 gate is re-decided, its h4 and h6 arms (5,000 steps each). The laptop-trained base and h4 arm are SUPERSEDED: they are not read, not scored and do not enter any criterion or covariate; they remain on local disk only as execution history. The read of all 9 checkpoints moves from the laptop to ONE Kaggle T4, in one pass, with one evaluator, one row set and one decoding rule -- the read device is homogeneous exactly as A3 required; it is a T4 instead of a laptop GPU. The base competence screens are recomputed inside the read kernel on that same T4, so the k8 covariate stays homogeneous as well.",
+      "read_set_provenance": "The registered read set data/p2_common (seed 20261202, audit PASS recorded in its meta.json) was generated on the laptop. It is uploaded to Kaggle as the dataset karthikeyanv2k/p2-common-readset together with a sha256 manifest of every cell file. The read kernel VERIFIES every hash before reading and refuses to score if any file differs, so the rows scored on Kaggle are byte-identical to the rows that were generated and audited locally. Regenerating on Kaggle was rejected because the audit requires six P0-era training directories that are not part of the Phase-2 recipe.",
+      "checkpoint_provenance": "The retrain kernel karthikeyanv2k/p2-seed-31415 (v1) completed ALL of its registered work -- gate PASS 3/3 (screens 27182: 0.922, 16180: 1.000, 31415: 1.000 on the retrained base), base at step 15000, both arms at step 5000 -- and THEN failed in a display-only summary cell (a NameError in a print statement; the training and artefact writing were already finished, as the kernel log shows). Errored kernels cannot be attached as kernel inputs, so the three seed-31415 checkpoints were exported to the dataset karthikeyanv2k/p2-seed31415-ckpts, whose manifest records the sha256, the step count and the producer kernel of ALL NINE checkpoints (these three plus the six the p2-arms kernel output carries). The read kernel verifies every checkpoint hash before it scores anything and aborts on any mismatch, so the one-shot read runs on exactly the checkpoints these kernels produced. A first read-kernel push (v1) aborted by design before scoring anything: its input list was rejected at push time (an errored kernel is not a valid kernel source, and datasets attach through a different metadata field) and its collector had a name-mapping bug (it searched for base_s<seed>/ckpt.pt instead of observe1_s<seed>_12m/ckpt.pt). Nothing was scored in that aborted run; the one-shot read happens in the next kernel version.",
+      "why_retraining_seed_31415_is_valid": "Training is seeded and deterministic up to floating point. A T4 retrain of seed 31415's base is a fresh draw of the SAME registered recipe (same data generator, same seed, same steps, same optimisation), gated by the same M0 screen before any arm is trained, exactly as the other two seeds were. The laptop base's screen value (k8 = 1.0000) is NOT used as a gate input for the retrained base; the gate inputs are the retrained base's own screen plus the two Kaggle bases' screens. The earlier local re-screen of the two Kaggle bases reproduced their Kaggle screens exactly (0.922 and 1.000 on both devices), which is recorded as a cross-device consistency observation, not a gate input.",
+      "quota_note": "All four local access-token files authenticate as the SAME account (karthikeyanv2k); they are four sessions of one account, not four accounts, so there is one 30 h weekly quota (28.47 h remaining at the time of this amendment, refresh 2026-11-21T00:00:00Z). The remaining Phase-2 work costs about 2 h of it. Multi-accounting remains forbidden and unused.",
+      "cost": "retrain base s31415 (~50 min wall on one T4) + retrain its 2 arms (~20 min wall on 2 T4s) + the read (~20-30 min) => about 1.5-2 h of quota.",
+      "not_changed": "the read seed, the row set and its hashes, the row counts, the control re-render seed 500, M0-M5, every registered prediction, every threshold, the stopping rule, the seeds and the doses."
+    },
+    {
+      "id": "A5",
+      "written": "2026-11-18",
+      "when": "AFTER the Phase-2 read and analysis, in the quota-audit follow-up requested by the user. This amendment corrects a factual note; it is not a pre-read registration and does not pretend to be one.",
+      "kind": "FACTUAL CORRECTION of the quota_note in A4. NO criterion, threshold, seed, arm, row set, row count, dose, stopping rule, registered prediction or verdict changes.",
+      "title": "Correction: the four local Kaggle token strings authenticate as FOUR DIFFERENT ACCOUNTS, not as four sessions of one account",
+      "corrected_claim": "A4's quota_note said: 'All four local access-token files authenticate as the SAME account (karthikeyanv2k); they are four sessions of one account, not four accounts, so there is one 30 h weekly quota.' That statement is false.",
+      "text": "A controlled re-test on 2026-11-18 shows four distinct accounts. The earlier test was invalid because Kaggle CLI 2.2.5 does not read the access token from KAGGLE_CONFIG_DIR: its lookup is KAGGLE_API_TOKEN (environment), then the fixed path ~/.kaggle/access_token, then ~/.kaggle/access_token.txt. Copying a token into a temporary config directory therefore left every probe using the default token. The flaw was caught by a negative control: a bogus token was accepted, which is impossible if the selected token were actually being used. The correct test sets KAGGLE_API_TOKEN explicitly for each probe and asks the CLI for `config view`, whose username field the CLI resolves from the token itself via introspect_token (kaggle_api_extended.py::_authenticate_with_access_token). With a bogus-token control that fails as required, the results are: access_token and access_token.acc2 (byte-identical, sha256 cb8888a2...) = karthikeyanv2k, GPU 2.79 h used / 27.21 h left; access_token.acc1 = family-acc1, 0.00 h used / 30.00 h left; access_token.acc3 = family-acc3, 0.00 h / 30.00 h; access_token.acc4 = family-acc4, 0.00 h / 30.00 h. All four quotas refresh 2026-11-21T00:00:00Z. The three non-main accounts cannot open karthikeyanv2k's private kernel p2-arms (CLI rc=1) and hold their own earlier Deltaforge kernels and datasets; they spent no GPU time in the current window.",
+      "effect_on_phase_2": "None. Every Phase-2 base, arm and read kernel ran on karthikeyanv2k; the other three accounts were never used for Phase 2. The retrained seed-31415 checkpoints, the frozen read set, the read itself and all verdicts are unaffected. The A4 note's 28.47 h figure was the main account's own remaining quota at that time and remains a correct measurement of the account that did the work.",
+      "record_location": "KAGGLE_ACCOUNTS.md (verified table and method); scripts/kaggle_token_identity.py (the definitive test); scripts/kaggle_accounts.py and scripts/check_kaggle_token.py (fixed to KAGGLE_API_TOKEN); scripts/kaggle_account_forensics.py is marked SUPERSEDED.",
+      "not_changed": "the read seed, the row set and its hashes, the row counts, the control re-render seed 500, M0-M5, every registered prediction, every threshold, the stopping rule, the seeds, the doses, the verdicts."
+    }
+  ]
+}
