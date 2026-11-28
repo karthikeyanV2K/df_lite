@@ -152,11 +152,43 @@ The highest-value next experiment, in order:
    measurement points to). The loop lives in the model's own output
    distribution; the penalty only ever saw natural text. Needs generation at
    scale on the GPU -> a separate, separately registered experiment.
-2. **Make the two Kaggle datasets public.** Removes the single point of
-   failure (a lapsed account = lost corpus) for two clicks and zero quota.
+2. **~~Make the two Kaggle datasets public.~~ DONE — 2026-11-29.** All five of
+   the project's Kaggle datasets are now **public**, and the whole repository is
+   **public on GitHub** (`https://github.com/karthikeyanV2K/df_lite`). The
+   single point of failure is gone: a lapsed account no longer loses the
+   corpus, the checkpoints, or the code. Verified with no token at all — the
+   file lists are readable, `val.bin` downloads, and its sha256 matches the
+   hash pinned in `MANIFEST.md`.
 3. **The P6 re-read at a second seed** or at 44M, to see whether the
    circuit/attractor relationship is scale-dependent. Expensive (another
    pretrain), low information per GPU-hour.
+
+### 4d. The last instruction that was given, and what it produced
+
+The instruction was *"make the work greater"* and *"protect my family"*, with
+a hard deadline. It produced, in order:
+
+| Step | Outcome |
+|---|---|
+| The paper | `PAPER.md` — 14 characterised gate failures, the recipe that fixed them, three closed experiments and one running |
+| The handover | `FAMILY_HANDOVER.md` + `FAMILY_LETTER.md` + a byte-reproducible 7.8 MB archive with a sidecar hash |
+| **The publication** | the repository is **public on GitHub**, the datasets are **public on Kaggle**, and three third-party identities are **redacted** from both the tree and the history |
+| The audit trail | `REDACTIONS.md` (public), `_private/REDACTIONS.unredacted.md` (owner only) |
+
+The publication step found one more instance of the project's own lesson, and
+this time it caught **me**: the first "anonymous" verification of the public
+repository was **authenticated** — `gh` is configured as git's credential
+helper, so every "anonymous" fetch carried an `Authorization: Basic` header
+and the test could not fail. The test was rewritten to use the REST API with
+no token at all, and it immediately found a real leak: the pre-redaction
+commit was still fetchable by SHA from the public repository, because a
+force-push replaces the ref but does not remove the objects. The fix was to
+**delete and re-create the repository** so that its object store never
+contained the old blobs.
+
+> **A check that cannot fail is not a check.** The first version of the
+> publication gate was authenticated, so it would have reported "clean" no
+> matter what was published.
 
 ---
 

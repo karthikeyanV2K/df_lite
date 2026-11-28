@@ -1,5 +1,9 @@
 # df_lite — a from-scratch English LM as a *research instrument*
 
+**<https://github.com/karthikeyanV2K/df_lite>** — the code, the paper, every
+preregistration and every result are public here. The corpus and the
+checkpoints are public Kaggle datasets. Nothing needs an account.
+
 Two autoregressive transformers, trained from scratch on an identical corpus with an
 identical tokenizer and an **identical token budget of 1,474,560,000 tokens**,
 differing only in capacity (43,724,288 vs 125,854,464 parameters).
@@ -83,18 +87,39 @@ the forward pass and a selftest proves CE and logit equality to **0.00e+00**.
 
 ### Reproducing it
 
-```powershell
-# CPU-only: the gates, the proof scripts, the report generators
-python scripts/p6_notebook_compile_check.py
-python scripts/p6_push_check_selftest.py
+Everything needed to reproduce the published results is **public** — no
+account, no token, no quota:
 
-# GPU: the corpus and the checkpoints are published as Kaggle datasets
-python scripts/build_p6_kernel.py          # regenerates the notebook
-python scripts/p6_push_check.py --remote   # the pre-push gate
+```powershell
+# the corpus (4,000,000,000 B train.bin + val.bin + the 16k BPE tokenizer)
+python -m kaggle datasets download karthikeyanv2k/p6-lm44m-pretrain-data -p .
+# the checkpoints: the 126M craft model and the 44M base model
+python -m kaggle datasets download karthikeyanv2k/p4-craft-ckpts -p .
 ```
 
-Nothing requires a GPU except training and the GPU read phase; the circuit read is
-CPU-only and byte-identical.
+| Kaggle dataset | What | Size |
+|---|---|---|
+| [`karthikeyanv2k/p6-lm44m-pretrain-data`](https://www.kaggle.com/datasets/karthikeyanv2k/p6-lm44m-pretrain-data) | the tokenized corpus — `train.bin`, `val.bin`, `tokenizer.json` | 3.14 GB |
+| [`karthikeyanv2k/p4-craft-ckpts`](https://www.kaggle.com/datasets/karthikeyanv2k/p4-craft-ckpts) | the 126M craft checkpoint and the 44M base checkpoint | 1.38 GB |
+| [`karthikeyanv2k/p3-common`](https://www.kaggle.com/datasets/karthikeyanv2k/p3-common) | the P4/P5 read set | 0.5 MB |
+| [`karthikeyanv2k/p2-common-readset`](https://www.kaggle.com/datasets/karthikeyanv2k/p2-common-readset) | the P2 read set | 1.0 MB |
+| [`karthikeyanv2k/p2-seed31415-ckpts`](https://www.kaggle.com/datasets/karthikeyanv2k/p2-seed31415-ckpts) | the P2 seed-control checkpoints | 232 MB |
+
+The hashes of every one of those files are pinned in `MANIFEST.md`, and
+`data/p3_input_hashes.json` pins the corpus the checkpoints were actually
+trained on. Verified with **no token at all**: the file lists are readable,
+`val.bin` downloads, and its sha256 is byte-identical to the pinned value.
+
+The gates and the proofs need no GPU:
+
+```powershell
+python scripts/p6_notebook_compile_check.py
+python scripts/p6_push_check_selftest.py
+python scripts/redact_private_identities.py --check
+```
+
+Training and the GPU read phase need Kaggle's free tier. The circuit read is
+CPU-only and byte-identical to the GPU one.
 
 ---
 

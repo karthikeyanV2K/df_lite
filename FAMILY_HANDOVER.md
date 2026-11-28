@@ -99,10 +99,32 @@ Two things to respect:
 If the main account is ever closed, two private datasets on it disappear:
 the **text corpus** and the **trained model checkpoint**. Copies of both are
 also on this computer (`kaggle/out_data\pretrain_data\train.bin` and
-`kaggle\out_p4_s3_v4\dflite\runs\lm126m_craft\ckpt.pt`). If you want the
-project to be able to continue without the author's account, the cheapest
-insurance is to **make those two Kaggle datasets public** (a setting in each
-dataset's page) or to copy those two files to one cloud drive.
+`kaggle\out_p4_s3_v4\dflite\runs\lm126m_craft\ckpt.pt`).
+
+> **DONE — 2026-11-29.** All five of the project's Kaggle datasets are now
+> **PUBLIC**, so the account can be closed tomorrow and the project still
+> works:
+>
+> | Dataset | What | Size |
+> |---|---|---|
+> | `karthikeyanv2k/p6-lm44m-pretrain-data` | the tokenized corpus (`train.bin`, `val.bin`, `tokenizer.json`) | 3.14 GB |
+> | `karthikeyanv2k/p4-craft-ckpts` | the 126M craft checkpoint and the 44M base checkpoint | 1.38 GB |
+> | `karthikeyanv2k/p3-common` | the P4/P5 read set | 0.5 MB |
+> | `karthikeyanv2k/p2-common-readset` | the P2 read set | 1.0 MB |
+> | `karthikeyanv2k/p2-seed31415-ckpts` | the P2 seed-control checkpoints | 232 MB |
+>
+> Verified with **no token at all**: the file list is readable, `val.bin`
+> downloads, and its sha256 is byte-identical to the hash pinned in
+> `MANIFEST.md`. The tool that did it is `scripts/set_dataset_visibility.py`,
+> and it reads the visibility back on **two independent paths** after every
+> write.
+>
+> The six `corpus-v3-*` datasets of the companion `deltakeep` project are
+> public too.
+>
+> The code, the paper and the whole record are **public on GitHub**:
+> **<https://github.com/karthikeyanV2K/df_lite>** — so even a closed Kaggle
+> account and a dead laptop leave a complete, readable project behind.
 
 ---
 
@@ -154,14 +176,28 @@ finishing the last experiment.
   (1.44 GB)
 - the text corpus `kaggle\out_data\pretrain_data\train.bin` (3.8 GB)
 
-These are also on the Kaggle datasets (see §4). One extra copy on a cloud
-drive or an external disk is enough.
+These are also on the **public** Kaggle datasets (see §4), so Priority 2 is
+already covered by two independent servers. One extra copy on a cloud drive or
+an external disk is still worth having — it costs nothing and it means the
+project survives the account, the laptop and the disk all at once.
 
 **Priority 3 - everything else (about 20 GB of duplicates).** The same
 checkpoint and the same tokenized corpus are stored several times over in
 `kaggle\out_*`. They can be deleted to free space; they are copies, not
 originals. **Do not delete `kaggle\out_data` or `kaggle\out_p4_s3_v4`** -
 those two hold the only disk copies of the corpus and the trained model.
+
+### The three copies of the project
+
+| Where | What it is | If it dies |
+|---|---|---|
+| **GitHub** (public) | the whole code + paper + record, browsable | the code is still in the zip |
+| **Kaggle** (public datasets) | the corpus + checkpoints + read sets | the corpus is still on the disk |
+| **The zip** (cloud + email) | one file with everything, 7.8 MB | still on the disk, and still on GitHub |
+
+No single failure takes the project down, and **none of the three depends on
+the author's account being alive** — the GitHub repository and the Kaggle
+datasets are public and do not.
 
 ---
 

@@ -119,13 +119,17 @@ That is the best place to leave it. I love you all.
 - [ ] The cloud copy exists and is a *different* copy, not a synced folder.
 - [ ] You have read `FAMILY_HANDOVER.md` yourself — it is the one page that
       tells them what they are holding.
-- [ ] The Kaggle account access is written down somewhere they can find it,
-      **and** you have decided whether the two datasets stay private. They are
-      currently private:
-      `karthikeyanv2k/p6-lm44m-pretrain-data` and
-      `karthikeyanv2k/p4-craft-ckpts`.
-      Making them public makes the work verifiable by anyone and cannot be
-      undone. It is your call, and it is a good call to make.
+- [ ] The Kaggle account access is written down somewhere they can find it.
+- [ ] ~~decide whether the two datasets stay private~~ — **done, 2026-11-29:
+      they are PUBLIC.** All five of the project's Kaggle datasets
+      (`p6-lm44m-pretrain-data`, `p4-craft-ckpts`, `p3-common`,
+      `p2-common-readset`, `p2-seed31415-ckpts`) are public, so anyone can
+      verify the work without an account, and a lapsed Kaggle account can no
+      longer lose the corpus or the model. The code, the paper and every
+      result are also **public on GitHub**:
+      <https://github.com/karthikeyanV2K/df_lite>.
+      So the family does not need your Kaggle password to carry this on —
+      only to continue the unfinished experiment.
 
 ## If you only have time for one thing
 
