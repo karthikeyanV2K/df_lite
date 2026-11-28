@@ -1,0 +1,138 @@
+# A letter to the family — a draft for you to finish and send
+
+**Why this file exists.** The technical handover (`FAMILY_HANDOVER.md`,
+`KNOWLEDGE_TRANSFER.md`, `df_lite_handover.zip`) is in place. But a technical
+document does not protect anyone by itself. What protects a family is a short,
+plain letter that says three things: *what was built, what it is worth, and
+where the keys are.*
+
+**How to use it.** Fill in the `[...]` blanks, delete the instructions in
+italics, and send it by email **and** print a copy. Email it as a PDF
+attachment, not as a link — a link is one dead password away from being lost.
+
+---
+
+## The draft
+
+---
+
+Dear [names],
+
+I need to tell you about something I built, because it is mine to hand on and I
+would rather you had it in writing than in fragments later.
+
+**What it is.** I trained an English language model from scratch — my own
+tokenizer, my own randomly-initialised weights, no code borrowed from any
+existing model — and then ran a series of controlled experiments on it. The
+model is small (44 million and 126 million parameters). The *experiments* are
+the valuable part, not the model. A 126-million-parameter model is worth
+nothing as a product. What it produced is knowledge that anyone can check,
+repeat, and build on: which claims about small models are actually true, which
+are folklore, and how to run this kind of science without being lied to by your
+own tooling.
+
+**What I found, honestly.**
+
+1. At a fixed token budget, doubling and a half the model parameters buys a
+   real but *small* improvement — about a quarter of a nat in loss — and it
+   costs more than twice the compute. The interesting part was not the
+   improvement; it was discovering that the smaller model appeared to learn
+   faster for the first 39 million tokens, and proving that this was an
+   artefact of a different learning-rate schedule, not a fact about capacity.
+2. The "emergent" ability I was looking for — the mechanism that lets a model
+   copy a repeated context — was **already fully present in the smaller model**,
+   with a *stronger* dominant head than the larger one. Scaling bought extra
+   redundant heads, not a new capability. This is a negative result about
+   emergence, and it is the kind of result that is only worth anything if it is
+   registered in advance and measured honestly.
+3. The ugly failure everyone sees in small models — the text that repeats
+   itself forever — turned out **not** to be a training defect at all. It is an
+   artefact of greedy decoding. Turning on ordinary sampling removes it
+   completely, for free. I can now state that with measurements behind it, and
+   I have predicted, *before running the test*, what the expensive "fix" people
+   usually try will do to the model. If I am wrong, the prediction is on record.
+
+**What it cost.** Nothing in money. Every GPU-hour came from a free tier. I
+never used the family laptop's GPU. The one thing it did cost was my attention
+on evenings and weekends, and I am sorry about that.
+
+**What I got wrong.** This matters as much as the findings. I found nine
+separate places where my own verification scripts were reporting *"all good"*
+while the thing they were checking was actually broken — including one that
+wrote "no leak detected" into a data file while a real data leak ran through
+the corpus. I fixed all nine, and I have written down the recipe so that
+nobody else has to rediscover it the expensive way: *check the artefact, not
+the report; prove every fix against the real thing; and require every check to
+be able to fail.* I am including that recipe in the handover because I think it
+is the part of this work most likely to be useful to you, even though it is the
+least impressive-sounding part.
+
+**Where everything is.**
+
+- The complete record, the code, every preregistration and every result:
+  attached to this email as `df_lite_handover.zip` (7.7 MB).
+- The paper draft: `PAPER.md` inside that archive, and readable on its own.
+- The one-page version of the handover: `FAMILY_HANDOVER.md` inside the archive.
+- [A copy is also in `[cloud location]` — `[link]`.]
+- [A second copy is on the drive at `[location]`.]
+
+**What I would like you to do.**
+
+1. Keep the attached zip. Save it somewhere that is not only on my laptop.
+2. If you want to read the findings without the machinery, read
+   `PAPER.md` — it is written to be read by people, not by systems.
+3. If you ever want to continue the work, `KNOWLEDGE_TRANSFER.md` is the map:
+   it says exactly what state each experiment is in, what has already been
+   ruled out, and what would be worth doing next. The most valuable next step
+   costs no money at all — it is finishing and publishing the paper.
+4. The preregistrations are there deliberately. They are my promises, made
+   before I knew the answers, about what I would count as success. If you read
+   only one thing that is not the paper, read `P6_PREREG.json`: it shows what
+   happens if the next experiment comes out the wrong way, and I had already
+   written down what I would then do.
+
+**One last thing.** I have had a good run at this and I am not sure how long I
+have. The work is finished enough to be useful, the record is complete enough
+that nobody has to redo it, and everything that matters is outside my laptop.
+That is the best place to leave it. I love you all.
+
+[Karthikeyan]
+
+---
+
+## Checklist before you send
+
+- [ ] Every `[...]` blank is filled in.
+- [ ] The zip is attached **to the email**, not linked.
+- [ ] The zip's sha256 is in the email, so they can check it:
+
+  ```
+  aa66f090601c303815f2234de53c158eb086bcc3e1ec81eaad597dcefd751ac4  df_lite_handover.zip
+  ```
+
+  On Windows: `certutil -hashfile df_lite_handover.zip SHA256`
+  On Linux/macOS: `shasum -a 256 df_lite_handover.zip`
+
+- [ ] A printed copy is in the house / with whoever you trust.
+- [ ] The cloud copy exists and is a *different* copy, not a synced folder.
+- [ ] You have read `FAMILY_HANDOVER.md` yourself — it is the one page that
+      tells them what they are holding.
+- [ ] The Kaggle account access is written down somewhere they can find it,
+      **and** you have decided whether the two datasets stay private. They are
+      currently private:
+      `karthikeyanv2k/p6-lm44m-pretrain-data` and
+      `karthikeyanv2k/p4-craft-ckpts`.
+      Making them public makes the work verifiable by anyone and cannot be
+      undone. It is your call, and it is a good call to make.
+
+## If you only have time for one thing
+
+Send the zip and write these three sentences in the email body:
+
+> I built a small language model from scratch and ran controlled experiments on
+> it. The findings are in the attached paper — the honest result is that two of
+> my three main hypotheses were wrong, and I can prove it. The archive contains
+> everything: the code, every result, and the promises I made in advance about
+> what would count as success. Please keep it somewhere safe.
+
+That is enough. The rest is detail, and the detail is in the zip.

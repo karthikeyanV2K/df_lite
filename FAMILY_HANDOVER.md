@@ -127,6 +127,21 @@ and an email attachment to yourself. That single file is the entire project:
 the code, the results, the scientific record, and the instructions for
 finishing the last experiment.
 
+> **Send the email as an ATTACHMENT, not as a link.** A link is one dead
+> password away from being lost. The archive's sha256 is
+> `aa66f090601c303815f2234de53c158eb086bcc3e1ec81eaad597dcefd751ac4` — put
+> it in the email so they can check they received the right file:
+>
+> ```
+> certutil -hashfile df_lite_handover.zip SHA256      # Windows
+> shasum -a 256 df_lite_handover.zip                  # Linux / macOS
+> ```
+>
+> **`FAMILY_LETTER.md` is a ready-made letter to the family.** Fill in the
+> `[...]` blanks, delete the instructions in italics, and send it with the zip
+> attached. If you only have time for one thing, that letter plus the zip is
+> the whole handover.
+
 **Priority 2 - large, and reproducible:**
 
 - the trained model `kaggle\out_p4_s3_v4\dflite\runs\lm126m_craft\ckpt.pt`
