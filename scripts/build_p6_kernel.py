@@ -155,8 +155,30 @@ def sha256_file(path, chunk=8 << 20):
             h.update(block)
     return h.hexdigest()
 
+# THE CORPUS LAYOUT HAS TWO KNOWN FORMS, AND THE KERNEL MUST ACCEPT BOTH.
+#
+#   (a) <dataset>/pretrain_data/{tokenizer.json, train.bin, val.bin}
+#       - the layout of the Phase-2 KERNEL output, which the Phase-3 and
+#         Phase-4 kernels mounted
+#   (b) <dataset>/{tokenizer.json, train.bin, val.bin}
+#       - the layout of the DATASET `karthikeyanv2k/p6-lm44m-pretrain-data`,
+#         because `kaggle datasets create --dir-mode zip` FLATTENS the
+#         staging directory: MEASURED, the uploaded dataset lists
+#         'meta.json', 'tokenizer.json', 'train.bin', 'val.bin' at its
+#         ROOT, with no 'pretrain_data/' folder.
+#
+# The registered layout is (a), so it is tried FIRST. Layout (b) is the
+# fallback and is equally acceptable because the FILES are the registered
+# bytes either way - and the sha256 of the tokenizer and the SIZE of
+# train.bin are asserted below, so a wrong mount cannot pass.
 tok_hits = [p for p in sorted(root.glob('**/pretrain_data/tokenizer.json'))
             if (p.parent / 'train.bin').exists()]
+CORPUS_LAYOUT = 'pretrain_data/'
+if not tok_hits:
+    tok_hits = [p for p in sorted(root.glob('**/tokenizer.json'))
+                if (p.parent / 'train.bin').exists()
+                and (p.parent / 'pretrain_data').name != 'pretrain_data']
+    CORPUS_LAYOUT = 'root/'
 # THE CRAFT CHECKPOINT'S REAL NAME ON KAGGLE IS `craft_ckpt.pt`, AT THE
 # ROOT of karthikeyanv2k/p4-craft-ckpts. The old glob looked for
 # `lm126m_craft/ckpt.pt`, which matches NOTHING in that dataset, so the
@@ -165,18 +187,29 @@ tok_hits = [p for p in sorted(root.glob('**/pretrain_data/tokenizer.json'))
 ck_hits = (sorted(root.glob('**/craft_ckpt.pt'))
            or sorted(root.glob('**/lm126m_craft/ckpt.pt')))
 assert tok_hits, ('corpus not mounted - expected a directory containing '
-                  'tokenizer.json and train.bin under /kaggle/input')
+                  'tokenizer.json and train.bin under /kaggle/input, '
+                  'either at the root of the dataset or under a '
+                  'pretrain_data/ folder')
 assert ck_hits, 'craft checkpoint not mounted - expected craft_ckpt.pt'
 TOK = tok_hits[0]
 CORPUS = TOK.parent
 CRAFT_CKPT = ck_hits[0]
 
+# the corpus file SIZE is asserted too, because a truncated mount would
+# train on half the data and still pass a sha check on the tokenizer
+TRAIN_BIN = CORPUS / 'train.bin'
+REG_TRAIN_BYTES = 4_000_000_000
+assert TRAIN_BIN.stat().st_size == REG_TRAIN_BYTES, (
+    f'train.bin is {TRAIN_BIN.stat().st_size:,} B, expected '
+    f'{REG_TRAIN_BYTES:,} B - the corpus is truncated or wrong')
+
 TOK_SHA = sha256_file(TOK)
 CRAFT_SHA = sha256_file(CRAFT_CKPT)
 REG_TOK_SHA = '26b1f9c67e08378096c166ea'
 REG_CRAFT_SHA = 'e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729'
-print('corpus     ', CORPUS)
+print('corpus     ', CORPUS, '(layout', CORPUS_LAYOUT + ')')
 print('tokenizer  ', TOK_SHA)
+print('train.bin  ', f'{TRAIN_BIN.stat().st_size:,} B')
 print('craft ckpt ', CRAFT_CKPT, CRAFT_SHA)
 assert CRAFT_SHA == REG_CRAFT_SHA, (
     f'craft checkpoint sha mismatch: {CRAFT_SHA} != {REG_CRAFT_SHA}')

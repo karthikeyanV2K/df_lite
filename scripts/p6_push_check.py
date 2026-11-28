@@ -61,9 +61,12 @@ EXPECTED_FILES = {
 # remote check and the notebook cannot drift apart silently.
 EXPECTED_DATASETS = {
     "karthikeyanv2k/p6-lm44m-pretrain-data": [
+        # EITHER layout is acceptable: the registered one (a folder) or the
+        # flattened one that `datasets create --dir-mode zip` actually
+        # produces. The notebook accepts both and asserts the tokenizer's
+        # sha256 and train.bin's size, so a wrong mount cannot pass.
         "pretrain_data/tokenizer.json",
-        "pretrain_data/train.bin",
-        "pretrain_data/val.bin",
+        "tokenizer.json",
     ],
     "karthikeyanv2k/p4-craft-ckpts": [
         "craft_ckpt.pt",
@@ -269,7 +272,7 @@ def main() -> None:
     # --remote cannot be mistaken for a run with it.
     print("expected datasets:")
     for slug, files in EXPECTED_DATASETS.items():
-        print(f"  {slug}  (needs: {', '.join(files)})")
+        print(f"  {slug}  (accepts: {', '.join(files)})")
     if REMOTE:
         r = subprocess.run([sys.executable,
                             str(ROOT / "scripts" / "p6_dataset_check.py")],

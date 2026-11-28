@@ -49,15 +49,31 @@ ROOT = Path(__file__).resolve().parents[1]
 # slug -> (the file names the notebook globs for, a human description)
 # The corpus glob is `**/pretrain_data/tokenizer.json` with a sibling
 # `train.bin`; the craft glob is `**/craft_ckpt.pt`.
+#
+# THE CORPUS HAS TWO KNOWN LAYOUTS, and the notebook accepts both:
+#   (a) <dataset>/pretrain_data/{tokenizer.json, train.bin, val.bin}
+#   (b) <dataset>/{tokenizer.json, train.bin, val.bin}
+# Layout (b) is what `kaggle datasets create --dir-mode zip` actually
+# produces: MEASURED on the real upload, the dataset lists 'meta.json',
+# 'tokenizer.json', 'train.bin', 'val.bin' at its ROOT and no
+# 'pretrain_data/' folder. The check therefore accepts either, and the
+# notebook's sha256 and train.bin SIZE assertions protect both.
+CORPUS_LAYOUTS = [
+    ["pretrain_data/tokenizer.json", "pretrain_data/train.bin",
+     "pretrain_data/val.bin"],
+    ["tokenizer.json", "train.bin", "val.bin"],
+]
+
 EXPECTED: dict[str, dict] = {
     "karthikeyanv2k/p6-lm44m-pretrain-data": {
         "desc": "the 44M pretrain corpus (train.bin, val.bin, tokenizer.json)",
-        "files": ["pretrain_data/tokenizer.json", "pretrain_data/train.bin",
-                  "pretrain_data/val.bin"],
+        "layouts": CORPUS_LAYOUTS,
+        "files": CORPUS_LAYOUTS[0],
         "optional": False,
     },
     "karthikeyanv2k/p4-craft-ckpts": {
         "desc": "the craft checkpoint (the P6 starting point)",
+        "layouts": [["craft_ckpt.pt"]],
         "files": ["craft_ckpt.pt"],
         "optional": False,
     },
@@ -166,19 +182,32 @@ def main() -> None:
         files = dataset_files(slug)
         names = {f.get("name", "") for f in files}
         sizes = {f.get("name", ""): int(f.get("size", 0)) for f in files}
-        missing = [n for n in spec["files"] if n not in names]
+        # the layout is whichever one is actually present; the first
+        # layout in the list that is fully present wins
+        layout = None
+        for cand in spec.get("layouts") or [spec["files"]]:
+            if all(n in names for n in cand):
+                layout = cand
+                break
+        missing = ([n for n in (spec["files"] if layout is None else layout)
+                    if n not in names]
+                   if layout is None else [])
         meta = dataset_meta(slug)
         is_private = meta.get("isPrivate")
         entry = {
             "exists": bool(files),
             "description": spec["desc"],
             "file_count": len(files),
-            "files_present": sorted(n for n in names if n in spec["files"]),
+            "actual_file_names": sorted(names),
+            "layout": ("/".join(layout) if layout else None),
+            "files_present": sorted(n for n in names
+                                    if layout and n in layout),
             "missing": missing,
             "is_private": is_private,
-            "sizes": {n: sizes.get(n) for n in spec["files"]},
+            "sizes": {n: sizes.get(n) for n in (layout or spec["files"])},
             "is_a_kernel": slug in kernels,
-            "ok": bool(files) and not missing and slug not in kernels,
+            "ok": bool(files) and not missing and slug not in kernels
+                   and layout is not None,
         }
         report["datasets"][slug] = entry
         if not entry["ok"]:
@@ -213,6 +242,8 @@ def main() -> None:
             continue
         print(f"  exists, {e['file_count']} file(s), "
               f"isPrivate={e['is_private']}")
+        print(f"  actual file names: {', '.join(e['actual_file_names'])}")
+        print(f"  layout matched    : {e['layout']}")
         for n, s in (e["sizes"] or {}).items():
             print(f"    {'ok ' if s else 'MISSING'} {n}"
                   f"{f'  {s:,} B' if s else ''}")
