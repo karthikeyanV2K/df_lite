@@ -17,6 +17,7 @@
 *.npy
 *.zip
 kaggle/upload_p4_ckpts/
+kaggle/push_p6_corpus/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
