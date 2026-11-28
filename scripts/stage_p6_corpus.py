@@ -40,6 +40,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -148,6 +149,49 @@ def stage() -> int:
     return 0
 
 
+def report_cli_output(out: str, rc: int) -> bool:
+    """Print what the Kaggle CLI actually said, and say whether it worked.
+
+    THE KAGGLE CLI PRINTS ITS MESSAGES FIRST AND ITS PROGRESS BAR LAST.
+    Taking `out.strip()[-800:]` therefore showed ONLY the progress bar and
+    HID the one line that says whether the upload was accepted - which is
+    how two failed uploads looked identical to a successful one.
+
+    It also returns rc=0 while PRINTING AN ERROR: `datasets create` on an
+    existing slug is a silent no-op, and a slug collision is reported in
+    prose with a zero exit code. So the message is checked as well as the
+    exit code.
+
+    Returns True when the CLI said the dataset was created.
+    """
+    lines = out.splitlines()
+    msgs = [ln for ln in lines
+            if ln.strip() and not re.match(r"^\s*\d+%\|", ln)
+            and "B/s]" not in ln and "?B/s]" not in ln]
+    if msgs:
+        print("--- kaggle messages ---")
+        for ln in msgs:
+            print(f"  {ln.rstrip()}")
+    else:
+        print("  (the CLI printed no message - only a progress bar)")
+    # the tail is still worth showing, because that is where the ERROR is
+    tail = [ln for ln in lines if ln.strip()][-6:]
+    if tail and (not msgs or tail[-1].strip() not in [m.strip() for m in msgs]):
+        print("--- kaggle output tail ---")
+        for ln in tail:
+            print(f"  {ln.rstrip()}")
+    if rc != 0:
+        return False
+    low = out.lower()
+    if ("error" in low or "already in use" in low
+            or ("is being created" not in low
+                and "successfully created" not in low)):
+        print("THE KAGGLE CLI REPORTED AN ERROR (rc=0 is not proof - "
+              "`datasets create` on an existing slug is a SILENT NO-OP)")
+        return False
+    return True
+
+
 def upload() -> int:
     if not (STAGE / "dataset-metadata.json").exists():
         print("nothing staged - run --stage first")
@@ -164,8 +208,7 @@ def upload() -> int:
                "--dir-mode", "zip")
     rc, out = kaggle(*cmd)
     print(f"rc={rc}")
-    print(out.strip()[-800:])
-    if rc != 0:
+    if not report_cli_output(out, rc):
         return 1
 
     # VERIFY - and POLL, because the upload is asynchronous.
