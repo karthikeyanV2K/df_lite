@@ -13,5 +13,5 @@
     "karthikeyanv2k/lm44m-pretrain-data",
     "karthikeyanv2k/p4-craft-ckpts"
   ],
-  "notes": "P6 (P6_PREREG.json + amendment A1): four fine-tune arms from the craft checkpoint, lambda ladder 0/16/4/16 at k=8/16, 2x T4 DDP, 2000 steps x 32768 tokens each, then the registered generation + circuit read."
+  "notes": "P6 (P6_PREREG.json + amendment A5): four fine-tune arms from the craft checkpoint, lambda ladder 0/16/64/64 at k=8/8/8/16 (A2 moved 4->64 and A3 16->64 by amendment A4), 2x T4 DDP, 2000 steps x 32768 tokens each, then the registered generation + circuit read."
 }

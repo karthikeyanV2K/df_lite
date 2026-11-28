@@ -30,10 +30,28 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 # (source file in the repo, destination inside the notebook's dflite tree)
+# THE EMBEDDED SET MUST BE IMPORT-CLOSED.
+#
+# The notebook is not a package - it is a tree of files written with
+# %%writefile. A module that is NOT written here cannot be imported, even if
+# the module that needs it is. The previous 8-file set was NOT closed:
+#
+#   eval/fast_sample.py   -> from cpt_bpe import BpeCodec
+#   scripts/p6_eval.py    -> from cpt_bpe import BpeCodec
+#   train/cpt_bpe.py      -> from ckpt_utils import save_checkpoint
+#                            from batchgen import generate_greedy
+#
+# so the generation read - the source of G1's PRIMARY metric - would have
+# died on Kaggle with ModuleNotFoundError, AFTER the arms had burned their
+# GPU hours. `scripts/p6_push_check.py` now computes this closure with an
+# AST scan and refuses to pass a notebook that is not closed.
 SOURCE_FILES = [
     ("model/gpt.py", "model/gpt.py"),
     ("train/pretrain.py", "train/pretrain.py"),
+    ("train/ckpt_utils.py", "train/ckpt_utils.py"),
+    ("train/cpt_bpe.py", "train/cpt_bpe.py"),
     ("train/pretrain_ul.py", "train/pretrain_ul.py"),
+    ("eval/batchgen.py", "eval/batchgen.py"),
     ("eval/fast_sample.py", "eval/fast_sample.py"),
     ("eval/p5_induction.py", "eval/p5_induction.py"),
     ("scripts/p6_eval.py", "scripts/p6_eval.py"),
@@ -477,8 +495,9 @@ def build(out_dir: Path) -> None:
             "karthikeyanv2k/lm44m-pretrain-data",
             "karthikeyanv2k/p4-craft-ckpts",
         ],
-        "notes": ("P6 (P6_PREREG.json + amendment A1): four fine-tune arms from "
-                  "the craft checkpoint, lambda ladder 0/16/4/16 at k=8/16, "
+        "notes": ("P6 (P6_PREREG.json + amendment A5): four fine-tune arms from "
+                  "the craft checkpoint, lambda ladder 0/16/64/64 at k=8/8/8/16 "
+                  "(A2 moved 4->64 and A3 16->64 by amendment A4), "
                   "2x T4 DDP, 2000 steps x 32768 tokens each, then the "
                   "registered generation + circuit read."),
     }

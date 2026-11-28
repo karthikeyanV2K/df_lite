@@ -19,22 +19,30 @@ Usage:
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NB = ROOT / "kaggle" / "push_p6" / "p6_ul.ipynb"
-META = ROOT / "kaggle" / "push_p6" / "kernel-metadata.json"
-PREREG = ROOT / "P6_PREREG.json"
+# The paths can be overridden so the checker can be run against a CANDIDATE
+# notebook (the negative control in scripts/p6_push_check_selftest.py uses
+# this to prove the gate catches a notebook with a hole in its import set).
+NB = Path(os.environ.get("P6_NOTEBOOK", ROOT / "kaggle" / "push_p6" / "p6_ul.ipynb"))
+META = Path(os.environ.get("P6_META", ROOT / "kaggle" / "push_p6" / "kernel-metadata.json"))
+PREREG = Path(os.environ.get("P6_PREREG", ROOT / "P6_PREREG.json"))
 
 # repo path -> the destination the notebook writes it to
 EXPECTED_FILES = {
     "model/gpt.py": "model/gpt.py",
     "train/pretrain.py": "train/pretrain.py",
+    "train/ckpt_utils.py": "train/ckpt_utils.py",
+    "train/cpt_bpe.py": "train/cpt_bpe.py",
     "train/pretrain_ul.py": "train/pretrain_ul.py",
+    "eval/batchgen.py": "eval/batchgen.py",
     "eval/fast_sample.py": "eval/fast_sample.py",
     "eval/p5_induction.py": "eval/p5_induction.py",
     "scripts/p6_eval.py": "scripts/p6_eval.py",
@@ -188,6 +196,63 @@ def main() -> None:
             fail(f"the kernel does not declare the dataset source {need}")
     if meta.get("enable_internet"):
         fail("the kernel has internet enabled; it does not need it")
+
+    # ---- 6. the embedded set is IMPORT-CLOSED -------------------------
+    # This is the check that was missing. The notebook is not a package: it
+    # is a tree of files written with %%writefile. A module that is not
+    # written here CANNOT be imported, even by a module that is. The 8-file
+    # set that this replaced embedded eval/fast_sample.py and
+    # scripts/p6_eval.py, both of which do `from cpt_bpe import BpeCodec`,
+    # but never wrote train/cpt_bpe.py (which itself needs
+    # train/ckpt_utils.py and eval/batchgen.py). The arms would have trained
+    # and the generation read - the source of G1's PRIMARY metric - would
+    # have died on Kaggle with ModuleNotFoundError.
+    #
+    # The closure is computed from the ACTUAL notebook, with an AST scan of
+    # every embedded file, so it cannot rot as the source changes.
+    local: dict[str, str] = {}
+    for d in ("model", "train", "eval", "scripts", "data"):
+        dd = ROOT / d
+        if not dd.is_dir():
+            continue
+        for py in sorted(dd.glob("*.py")):
+            local[py.stem] = f"{d}/{py.name}"
+            local[f"{d}.{py.stem}"] = f"{d}/{py.name}"
+
+    def imports_of(repo_path: str) -> set[str]:
+        try:
+            tree = ast.parse((ROOT / repo_path).read_text(encoding="utf-8"))
+        except SyntaxError as e:
+            fail(f"{repo_path}: cannot be parsed as python ({e})")
+            return set()
+        found: set[str] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for a in node.names:
+                    found.add(a.name)
+            elif isinstance(node, ast.ImportFrom):
+                if node.level:      # relative import - not applicable here
+                    continue
+                if node.module:
+                    found.add(node.module)
+        return found
+
+    for rel in sorted(embedded):
+        # the destination path inside the notebook is the repo path here,
+        # but resolve it anyway so the check survives a destination rename
+        repo_rel = next((k for k, v in EXPECTED_FILES.items() if v == rel), rel)
+        if not (ROOT / repo_rel).exists():
+            continue
+        for name in sorted(imports_of(repo_rel)):
+            target = local.get(name)
+            if target is None:
+                continue                    # a library, not a repo module
+            if target not in embedded:
+                fail(f"the notebook embeds {repo_rel}, which imports "
+                     f"'{name}' ({target}), but {target} is NOT embedded - "
+                     f"the generation read would die with ModuleNotFoundError")
+            else:
+                notes.append(f"import closed: {repo_rel} -> {name} ({target})")
 
     # ---- the trainer's own gate ----
     if "trainer selftest FAILED" not in all_src:
