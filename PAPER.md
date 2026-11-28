@@ -37,10 +37,11 @@ warmup length. We then ask three questions that are usually answered by assertio
 
 The paper's fourth contribution is methodological and, we argue, the most transferable:
 **a gate that reports success while the thing it guards is wrong is worse than no
-gate.** Nine such gates were found and fixed across this project, including one that
+gate.** Fourteen such gates were found and fixed across this project, including one that
 wrote `leak_found: false` into a corpus manifest while a real train/eval leak ran
-through the data, and one that passed a Kaggle notebook whose embedded modules could
-not be imported. We give the general recipe we converged on: check the artefact, not
+through the data, one that passed a Kaggle notebook whose embedded modules could
+not be imported, and one whose "guard" was a tautology that could never be true. We
+give the general recipe we converged on: check the artefact, not
 the report; prove every fix against the real artefact; and require a negative control
 for every gate.
 
@@ -75,7 +76,7 @@ Two properties of that setting shaped the science rather than merely constrainin
 | C2 | A white-box read showing the induction circuit is **already present and stronger per-head** at 43.7M — a negative result about emergence | P5, `P5_RESULT.md` |
 | C3 | A measurement showing degenerate repetition is an **argmax attractor** resolved at decoding time, not a representation defect | P6a, `data/curves/DECODE_SWEEP.md` |
 | C4 | A preregistered, not-yet-run training-side counterfactual whose interpretation table is fixed in advance for all four outcomes | `P6_PREREG.json` |
-| C5 | Nine characterized failure modes of automated verification, with the general recipe that fixed them | §7, `CODEBASE_ANALYSIS.md` |
+| C5 | Fourteen characterized failure modes of automated verification, with the general recipe that fixed them | §7, `CODEBASE_ANALYSIS.md` |
 
 ---
 
@@ -350,12 +351,14 @@ more copying capability than it is worth at this scale.**
 > commonly proposed is predicted to damage the copying circuit that P5 showed is
 > causal for in-context copying.
 
-### 5.4 P6: the training-side counterfactual, preregistered but not yet run
+### 5.4 P6: the training-side counterfactual, preregistered, not yet run
 
 Because the preceding measurements make a *prediction* about what a training-side
 penalty will do, and because the decision of whether to run it should not be made
 after seeing its result, the experiment is fully preregistered now, before any arm is
-trained (`P6_PREREG.json`, amendments A1–A6; A5 and A6 are packaging-only).
+trained (`P6_PREREG.json`, amendments A1–A10; A5–A10 are **packaging-only** — no
+threshold, metric, prompt, seed, penalty, schedule, arm or interpretation rule was
+changed by any of them, and all ten carry `before_any_arm_was_trained: true`).
 
 Four arms from the same craft checkpoint, same data windows in the same order, same
 schedule (2,000 steps, lr 6e-5, warmup 50, batch 8 × accum 2), only the penalty
@@ -393,6 +396,16 @@ Registered interpretation table (fixed in advance for all four outcomes):
 **Expected cost:** ~4 h of Kaggle wall-clock (2× T4), 0 GPU-h for the reads. The
 read phase runs the generation read on GPU (fp32, no autocast) and the circuit read
 on CPU, byte-identical, five reads in parallel.
+
+**Status at the time of writing.** The kernel
+`karthikeyanv2k/p6-anti-repetition-penalty` has been pushed and is **queued** on
+Kaggle's free GPU tier. Two earlier pushes died in the first 21–60 seconds, both
+before any training step, and both for packaging reasons that the prereg's amendments
+A8–A10 address (§7, rows 10–12): the corpus mount layout was not the one the notebook
+assumed, and then the fallback glob was a tautology. Both failures cost 0.01 GPU-h
+between them. No arm has been trained and no result exists; the four arms will run in
+the registered order, A0 (control) first, so the confirmatory pair is complete after
+roughly half the budget.
 
 **We do not yet know which cell this lands in, and that is the point.** The point of
 the table is that the result will be interpretable whichever way it comes out — and
@@ -438,7 +451,7 @@ expect it to change.
 This section is not a postscript. On a free tier, with no bill to tell you that
 something broke silently, **the verification infrastructure is the experiment**.
 
-Nine failure modes were characterized, each of which shared one shape:
+Fourteen failure modes were characterized, each of which shared one shape:
 
 > **A gate that reports success while the thing it guards is wrong is worse than no
 > gate.** It converts an unknown failure into a confident wrong answer, and it does so
@@ -455,6 +468,16 @@ Nine failure modes were characterized, each of which shared one shape:
 | 7 | checkpoint upload | logged `rc 0` and changed nothing | byte comparison |
 | 8 | manifest `leak_found: false` | written by a detector **not capable** of producing it | measured 3/40 windows leaking while the manifest said clean |
 | 9 | P6 push gate | passed a notebook whose embedded modules **could not be imported** | AST import-closure scan + runtime import |
+| 10 | corpus dataset slug | named `lm44m-pretrain-data`, which is a **NOTEBOOK**, not a dataset | the mount came up empty; 2 × 3 GB spent before the root cause |
+| 11 | corpus layout assumption | verified the dataset's **bytes** and then assumed a directory layout Kaggle does not produce — `--dir-mode zip` **flattens** the staging folder | the remote file list, read |
+| 12 | mount discovery | the fallback guard was a **tautology**: `(p.parent / 'pretrain_data').name != 'pretrain_data'` is false for *every* parent, because `.name` is the last component of a path *construction*, not an existence check | the kernel died on `assert tok_hits` in 21 s, 0.01 GPU-h |
+| 13 | kernel slug declaration | declared `id: …/p6-ul`; Kaggle **derives the slug from the title** and silently ignored the id, creating `…/p6-anti-repetition-penalty` | one line of push output; `kernels status` on the declared slug |
+| 14 | upload log printer | printed `out.strip()[-800:]` — the **last** 800 chars, which for a real upload is all progress bar, so the line saying *"creation error"* was never shown | re-read the captured output with the bar reproduced in full |
+
+Failures 10–14 are one shape repeated five times: **Kaggle has two namespaces (dataset
+and notebook), a title is a namespace key, a slug is a namespace key, and an upload
+verdict is a line of prose that the exit code does not carry.** Three of them cost real
+money of the only currency this project has — GPU hours and 6 GB of upload bandwidth.
 
 And the one that mattered most, because it survived three fixes:
 
@@ -467,7 +490,8 @@ The existing 64-gram near-duplicate guard could not see it because it samples gr
 starts on a **fixed-offset grid** — two copies of the same content at different
 offsets land on different phase grids and share almost no grams.
 
-Three fixes were written. Each was plausible. Each was measured. **Two still leaked.**
+Four attempts were written. Each was plausible. Each was measured. **Three still
+leaked.**
 
 | fix | measured result |
 |---|---|
@@ -489,17 +513,72 @@ before it was committed, at a cost of ~1% of the eval shard.
 2. **Prove the fix against the real artefact, exhaustively.** A fix validated on a
    sample is a hypothesis. The working leak fix was validated on every window.
 3. **Give every gate a negative control.** A gate that has never been observed to
-   fail is not known to work. The P6 push gate has a six-case selftest that
-   deliberately drops three modules, tampers with one byte, and changes an arm.
+   fail is not known to work. The P6 push gate has an **eight-case** selftest that
+   deliberately drops three modules, tampers with one byte, changes an arm, declares
+   a notebook slug as a dataset, and declares an id that does not match the title.
 4. **Make staleness detectable.** The corpus manifest now records
    `leak_probe_windows`; the pipeline rejects any manifest with fewer than 20 probes.
    A dataset built by the weak detector can no longer pass verification, so the fix
    reaches production without anyone having to remember to rebuild.
-5. **Two traps that will waste your time if you do not know them.** A Kaggle dataset
+5. **A tautology is not a guard.** `(p.parent / 'x').name != 'x'` is false for every
+   possible parent, so the branch it guards can never be taken. The compiler accepts
+   it, the runtime accepts it, and the failure arrives as an unrelated assertion on a
+   remote machine. Check that the condition you wrote can ever be *true*.
+6. **Prove the cheap thing before the expensive thing.** Two 3 GB uploads and a
+   20-minute polling loop were spent because a 1-byte dataset would have answered the
+   namespace question in two seconds.
+7. **Two traps that will waste your time if you do not know them.** A Kaggle dataset
    *title* must be unique across datasets **and notebooks** — the first P6 corpus
    upload uploaded 3 GB successfully and *then* had its creation rejected. And a
    truncated pipe turns a success into `rc=1`, because the CLI dies on a broken pipe;
    never trust an exit code that came from `… | Select-Object -First N`.
+
+### 7.1a A target is a contract, and both sides must be in the same unit
+
+The deltakeep corpus had a target of 11,500,000 instruction tokens and produced
+6,403,366. The obvious conclusion — *the source is too small* — was **false**. Two
+independent accounting errors were behind it, and both are the kind that hide inside
+plausible-looking code:
+
+- **The per-source budgets were independent.** Each source received
+  `share × want_tokens`, and a source that ran out of data left its budget **unspent
+  and lost**. The yield was therefore **not monotonic in the target**: a 180M target
+  produced 12,420,034 tokens and an 11.5M target produced only 7,255,471 — *less*.
+  OpenHermes was cut off at its 45% share (5.2M tokens) although its dataset has a
+  million rows.
+- **The two sides of the target were measured in different units.** The collection
+  counted *raw* tokens; the shards hold *written* ones, because `fit_pair` trims an
+  over-long pair's prompt to fit the 1024-token window and drops a pair whose
+  completion alone cannot fit. Measured: 7,255,471 raw vs 6,403,366 written — a 12%
+  over-estimate.
+
+> **A yield that *falls* when the target falls is an accounting bug, not a data
+> limit.** Before concluding that a source is too small, measure what it actually
+> yields and check that the number is monotonic in the target. The fix was to
+> redistribute the unspent budget to the sources that still have data, and to count
+> the budget with the same function that writes the shards.
+
+### 7.1b A slug is a namespace, and Kaggle has two of them
+
+Kaggle keeps datasets and notebooks in **separate namespaces** that share a title
+space and report collisions against the wrong one. A dataset cannot be created with
+the title of an existing notebook; the error says *"the requested title is already in
+use by a notebook"*. The same thing happens to the **slug**: the P6 kernel declared
+`id: karthikeyanv2k/p6-ul`, and Kaggle created `karthikeyanv2k/p6-anti-repetition-penalty`
+— derived from the **title** — while printing one line of warning that says the id
+does not resolve. Every subsequent command that named the declared slug addressed
+nothing.
+
+The two lessons that generalise:
+
+> **A name is an address, and an address is only useful if it is the one the server
+> will use.** Ask the server what it created; do not assume the field you wrote is the
+> field it read.
+>
+> **Show the whole tree when a search fails.** The second P6 push died on
+> `assert tok_hits` and the log said only `mounts: /kaggle/input/datasets` — not enough
+> to tell *why*. The fixed cell prints every file under the mount root with its size,
+> so the next failure of this kind is diagnosable from the log alone.
 
 ### 7.2 The transferable statement
 
@@ -538,10 +617,22 @@ ids, and it reproduces P4's published craft completion exactly — at 26 tok/s o
 re-implements the forward pass instead, and a selftest proves CE and logit equality
 to **0.00e+00**.
 
-The handover archive `df_lite_handover.zip` (7.7 MB, sha256
-`aa66f090601c303815f2234de53c158eb086bcc3e1ec81eaad597dcefd751ac4`) contains 1,116
-files: the code, the preregistrations, the result documents, the raw read outputs,
-this paper, and the push-ready Kaggle notebook.
+The handover archive `df_lite_handover.zip` (7.8 MB, 1,122 files) contains the code,
+the preregistrations, the result documents, the raw read outputs, this paper, and the
+push-ready Kaggle notebook. Two details matter for the handover:
+
+- **The archive's own sha256 is in the SIDECAR** `df_lite_handover.zip.sha256`, next to
+  the archive — *not* inside it. A file cannot contain its own hash: writing the hash
+  into a document that is inside the archive changes the archive, and therefore the
+  hash, forever. The archive instead carries `CHECKSUMS.txt`, which lists the sha256 of
+  every one of its other 1,122 members; the builder verifies every one of those
+  against the archive before it prints a verdict, so a corrupt transfer is detected
+  even without the sidecar.
+- **The build is byte-reproducible.** Two consecutive builds of unchanged content
+  produce the identical archive and therefore the identical hash. (The first version
+  did not: `zipfile.writestr` stamps the current time into the entry, so every rebuild
+  produced a different hash — a hash that changes every time you rebuild it is a hash
+  nobody can check.)
 
 ---
 
@@ -563,11 +654,14 @@ Three results, two of them negative, all of them preregistered:
 
 And one methodological result, which we believe is the most transferable thing here:
 
-4. **Nine verification gates were found to report success while the thing they guarded
-   was wrong.** On a free tier this is not a minor annoyance — it is the difference
-   between a result and a plausible fiction. The recipe that fixed them is short:
-   check the artefact, prove the fix exhaustively against the real thing, give every
-   gate a negative control, and make staleness detectable.
+4. **Fourteen verification gates were found to report success while the thing they
+   guarded was wrong.** On a free tier this is not a minor annoyance — it is the
+   difference between a result and a plausible fiction. The recipe that fixed them is
+   short: check the artefact, prove the fix exhaustively against the real thing, give
+   every gate a negative control, and make staleness detectable. Two further rules
+   came out of the same work and are stated in §7.1a–7.1b: **a target is a contract
+   whose two sides must be measured in the same unit**, and **a slug is a namespace
+   address that the server may derive differently than you declare**.
 
 The model is worth approximately nothing as a product. The knowledge is worth
 something: it is a reproducible instrument, a set of preregistrations whose verdicts

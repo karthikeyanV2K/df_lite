@@ -128,14 +128,20 @@ the code, the results, the scientific record, and the instructions for
 finishing the last experiment.
 
 > **Send the email as an ATTACHMENT, not as a link.** A link is one dead
-> password away from being lost. The archive's sha256 is
-> `aa66f090601c303815f2234de53c158eb086bcc3e1ec81eaad597dcefd751ac4` — put
-> it in the email so they can check they received the right file:
+> password away from being lost. The archive's sha256 is in the file
+> `df_lite_handover.zip.sha256`, sitting **next to** the archive — put that
+> hash in the email so they can check they received the right file:
 >
 > ```
 > certutil -hashfile df_lite_handover.zip SHA256      # Windows
 > shasum -a 256 df_lite_handover.zip                  # Linux / macOS
 > ```
+>
+> The hash is in a *separate* file on purpose: a file cannot contain its own
+> hash, and writing it inside the archive would change the archive and
+> therefore the hash. Inside the archive there is a `CHECKSUMS.txt` that lists
+> the sha256 of every other file inside it, so they can check the contents
+> too.
 >
 > **`FAMILY_LETTER.md` is a ready-made letter to the family.** Fill in the
 > `[...]` blanks, delete the instructions in italics, and send it with the zip

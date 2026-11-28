@@ -70,7 +70,7 @@ least impressive-sounding part.
 **Where everything is.**
 
 - The complete record, the code, every preregistration and every result:
-  attached to this email as `df_lite_handover.zip` (7.7 MB).
+  attached to this email as `df_lite_handover.zip` (7.8 MB).
 - The paper draft: `PAPER.md` inside that archive, and readable on its own.
 - The one-page version of the handover: `FAMILY_HANDOVER.md` inside the archive.
 - [A copy is also in `[cloud location]` — `[link]`.]
@@ -104,10 +104,12 @@ That is the best place to leave it. I love you all.
 
 - [ ] Every `[...]` blank is filled in.
 - [ ] The zip is attached **to the email**, not linked.
-- [ ] The zip's sha256 is in the email, so they can check it:
+- [ ] The zip's sha256 is in the email, so they can check it. It is in
+      `df_lite_handover.zip.sha256`, sitting next to the zip — copy it from
+      there:
 
   ```
-  aa66f090601c303815f2234de53c158eb086bcc3e1ec81eaad597dcefd751ac4  df_lite_handover.zip
+  <paste the line from df_lite_handover.zip.sha256 here>
   ```
 
   On Windows: `certutil -hashfile df_lite_handover.zip SHA256`

@@ -28,6 +28,16 @@ ROOT = Path(__file__).resolve().parents[1]
 EXCLUDE_SUFFIXES = {".pt", ".bin", ".jsonl", ".npy", ".zip", ".pyc"}
 EXCLUDE_DIRS = {".git", "__pycache__", ".ipynb_checkpoints"}
 
+# The SIDECAR holds the archive's own sha256. It cannot live inside the
+# archive: a file cannot contain its own hash. (Building the archive, then
+# writing the hash into a document that is inside the archive, changes the
+# archive, and therefore the hash - forever.) So the hash goes NEXT TO the
+# archive, and the archive carries CHECKSUMS.txt instead, which lists the
+# sha256 of every OTHER member. That is enough to detect a corrupted or
+# truncated transfer even without the sidecar, and the sidecar is what
+# proves the archive itself is the one you sent.
+EXCLUDE_NAMES = {"df_lite_handover.zip.sha256"}
+
 # always included, even though some would otherwise be skipped
 FORCE_INCLUDE = {
     "kaggle/out_data/pretrain_data/tokenizer.json",
@@ -36,10 +46,20 @@ FORCE_INCLUDE = {
 }
 
 
+def sha256_file(path: Path, chunk: int = 1 << 20) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(chunk), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
 def wanted(path: Path) -> bool:
     rel = path.relative_to(ROOT).as_posix()
     if rel in FORCE_INCLUDE:
         return True
+    if rel in EXCLUDE_NAMES:
+        return False
     if path.suffix.lower() in EXCLUDE_SUFFIXES:
         return False
     if any(part in EXCLUDE_DIRS for part in path.parts):
@@ -62,29 +82,103 @@ def main() -> None:
                          compresslevel=6) as z:
         for p in sorted(files):
             z.write(p, p.relative_to(ROOT).as_posix())
+        # CHECKSUMS.txt is written LAST and covers every OTHER member. It
+        # cannot cover itself, for the same reason the sidecar cannot live
+        # inside the zip.
+        #
+        # The ZipInfo is EXPLICIT, because `writestr` with a plain string
+        # stamps the CURRENT TIME into the entry - which would make two
+        # consecutive builds of identical content produce different
+        # archives, and therefore different hashes. A hash that changes
+        # every time you rebuild it is a hash nobody can check.
+        lines = [f"{sha256_file(p)}  {p.relative_to(ROOT).as_posix()}"
+                 for p in sorted(files)]
+        lines.append(
+            "# The archive's own sha256 is in the SIDECAR file "
+            f"{out.name}.sha256, which sits next to this archive.")
+        info = zipfile.ZipInfo("CHECKSUMS.txt", date_time=(1980, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.external_attr = 0o644 << 16
+        z.writestr(info, "\n".join(lines) + "\n")
 
     h = hashlib.sha256()
     with out.open("rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
+    digest = h.hexdigest()
+
+    # the SIDECAR - the archive's own hash, next to the archive
+    side = out.with_name(out.name + ".sha256")
+    side.write_text(f"{digest}  {out.name}\n", encoding="utf-8")
+
     print(f"wrote {out} ({out.stat().st_size/1e6:.1f} MB)")
-    print(f"sha256 {h.hexdigest()}")
+    print(f"sha256 {digest}")
+    print(f"wrote {side}")
 
     # sanity: the archive must contain the things that make it a handover
     with zipfile.ZipFile(out) as z:
         names = set(z.namelist())
-    required = ["KNOWLEDGE_TRANSFER.md", "FAMILY_HANDOVER.md", "MANIFEST.md",
+    # The required list is a GATE, so it must itself be checked: a required
+    # file that is not in the archive is a failure, and a required file that
+    # is not named here is a file nobody knows to look for.
+    #
+    # The last five entries are the PROOF scripts - the evidence that the
+    # failures in PAPER.md §7 were real and that the fixes work. A handover
+    # that carries the claims but not the proofs is an assertion, not a
+    # record.
+    required = ["KNOWLEDGE_TRANSFER.md", "FAMILY_HANDOVER.md", "FAMILY_LETTER.md",
+                "MANIFEST.md", "PAPER.md",
                 "P6_PREREG.json", "P6_RUNBOOK.md", "P5_RESULT.md",
                 "P4_RESULT.md", "model/gpt.py", "train/pretrain_ul.py",
                 "eval/p5_induction.py", "scripts/p6_report.py",
-                "kaggle/push_p6/p6_ul.ipynb"]
+                "scripts/p6_push_check.py", "scripts/p6_push_check_selftest.py",
+                "scripts/p6_notebook_compile_check.py",
+                "scripts/stage_p6_corpus_output_check.py",
+                "kaggle/push_p6/p6_ul.ipynb",
+                "runs/_validate_mount_discovery.py",
+                "runs/_validate_p6_verify_cell.py"]
     missing = [r for r in required if r not in names]
     if missing:
         print("MISSING FROM THE ARCHIVE:", missing)
         sys.exit(1)
-    print("archive verified: the handover documents, the registered "
-          "experiment, the results, the source and the push-ready notebook "
-          "are all inside")
+    if "CHECKSUMS.txt" not in names:
+        print("MISSING FROM THE ARCHIVE: CHECKSUMS.txt")
+        sys.exit(1)
+
+    # the sidecar must name this archive and this archive's hash
+    side = out.with_name(out.name + ".sha256")
+    if not side.exists():
+        print(f"MISSING: the sidecar {side} was not written")
+        sys.exit(1)
+    side_txt = side.read_text(encoding="utf-8").split()
+    if not side_txt or side_txt[0] != digest:
+        print(f"SIDECAR MISMATCH: {side} says {side_txt[:1]}, "
+              f"the archive hashes to {digest}")
+        sys.exit(1)
+
+    # EVERY member listed in CHECKSUMS.txt must actually match - the
+    # checksums are verified, not merely written. A CHECKSUMS.txt that is
+    # present but wrong is worse than none.
+    bad = []
+    with zipfile.ZipFile(out) as z:
+        body = z.read("CHECKSUMS.txt").decode("utf-8")
+        for line in body.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            want, _, name = line.partition("  ")
+            if name not in names:
+                bad.append(f"{name} (listed but not in the archive)")
+                continue
+            got = hashlib.sha256(z.read(name)).hexdigest()
+            if got != want:
+                bad.append(f"{name} (checksum mismatch)")
+    if bad:
+        print("CHECKSUMS.txt DOES NOT VERIFY:", bad[:5])
+        sys.exit(1)
+
+    print(f"archive verified: {len(required)} required files present, "
+          f"{len(names) - 1} member checksums verified, sidecar matches")
 
 
 if __name__ == "__main__":
