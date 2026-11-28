@@ -144,9 +144,7 @@ sha-verified. The craft checkpoint's sha256 must be the registered one
 """
 VERIFY_CODE = """import hashlib, json, pathlib
 root = pathlib.Path('/kaggle/input')
-print('mounts:')
-for p in sorted(root.iterdir()):
-    print(' ', p)
+print('mount root:', root)
 
 def sha256_file(path, chunk=8 << 20):
     h = hashlib.sha256()
@@ -155,7 +153,29 @@ def sha256_file(path, chunk=8 << 20):
             h.update(block)
     return h.hexdigest()
 
-# THE CORPUS LAYOUT HAS TWO KNOWN FORMS, AND THE KERNEL MUST ACCEPT BOTH.
+# THE FULL MOUNT TREE IS PRINTED, so that a failure to find the inputs is
+# diagnosable from the log alone - without guessing.
+#
+# The first P6 push died in 21 seconds on 'assert tok_hits', and the log said
+# only 'mounts: /kaggle/input/datasets'. That was not enough to tell WHY.
+# Kaggle mounts datasets under /kaggle/input/datasets/<owner>/<slug>/, which
+# is a DIFFERENT tree shape from the old /kaggle/input/<slug>/.
+print('mount tree (files):')
+_mt = []
+for p in sorted(root.rglob('*')):
+    try:
+        if p.is_file():
+            _mt.append((p, p.stat().st_size))
+    except OSError:
+        pass
+for p, sz in _mt[:200]:
+    print(f'   {p}  {sz:,} B')
+if len(_mt) > 200:
+    print(f'   ... and {len(_mt)-200} more files')
+print(f'  total files under {root}: {len(_mt)}')
+
+# THE CORPUS LAYOUT HAS THREE KNOWN FORMS, AND THE KERNEL MUST ACCEPT ALL
+# THREE. The first two pushes died on this, for two different reasons.
 #
 #   (a) <dataset>/pretrain_data/{tokenizer.json, train.bin, val.bin}
 #       - the layout of the Phase-2 KERNEL output, which the Phase-3 and
@@ -163,35 +183,59 @@ def sha256_file(path, chunk=8 << 20):
 #   (b) <dataset>/{tokenizer.json, train.bin, val.bin}
 #       - the layout of the DATASET `karthikeyanv2k/p6-lm44m-pretrain-data`,
 #         because `kaggle datasets create --dir-mode zip` FLATTENS the
-#         staging directory: MEASURED, the uploaded dataset lists
-#         'meta.json', 'tokenizer.json', 'train.bin', 'val.bin' at its
-#         ROOT, with no 'pretrain_data/' folder.
+#         staging directory. MEASURED on the real upload: the dataset lists
+#         'meta.json', 'tokenizer.json', 'train.bin', 'val.bin' at its ROOT
+#         and has NO 'pretrain_data/' folder.
+#   (c) <mount-root>/datasets/<owner>/<slug>/{...}
+#       - the MOUNT ROOT Kaggle uses today, measured from the first push's
+#         log: 'mounts: /kaggle/input/datasets'.
 #
-# The registered layout is (a), so it is tried FIRST. Layout (b) is the
-# fallback and is equally acceptable because the FILES are the registered
-# bytes either way - and the sha256 of the tokenizer and the SIZE of
-# train.bin are asserted below, so a wrong mount cannot pass.
-tok_hits = [p for p in sorted(root.glob('**/pretrain_data/tokenizer.json'))
-            if (p.parent / 'train.bin').exists()]
-CORPUS_LAYOUT = 'pretrain_data/'
-if not tok_hits:
-    tok_hits = [p for p in sorted(root.glob('**/tokenizer.json'))
-                if (p.parent / 'train.bin').exists()
-                and (p.parent / 'pretrain_data').name != 'pretrain_data']
-    CORPUS_LAYOUT = 'root/'
-# THE CRAFT CHECKPOINT'S REAL NAME ON KAGGLE IS `craft_ckpt.pt`, AT THE
-# ROOT of karthikeyanv2k/p4-craft-ckpts. The old glob looked for
-# `lm126m_craft/ckpt.pt`, which matches NOTHING in that dataset, so the
-# kernel would have died on `assert ck_hits` before training a single
+# Forms (b) and (c) compose: the flattened corpus under the new mount root.
+# The glob is recursive, so the mount root is handled by `**`; what has to be
+# fixed is the LAYOUT INSIDE the dataset, which is what (a) and (b) are.
+#
+# THE FALLBACK IN THE FIRST PUSH WAS A TAUTOLOGY:
+#
+#     and (p.parent / 'pretrain_data').name != 'pretrain_data'
+#
+# `(p.parent / 'pretrain_data')` is a PATH CONSTRUCTION; its `.name` is the
+# last component of that path, which is ALWAYS the string 'pretrain_data',
+# whether or not anything exists there. The clause was therefore False for
+# every possible parent, and the fallback glob could never return anything.
+# PROVED in runs/_validate_mount_discovery.py.
+CORPUS_SLUG = 'p6-lm44m-pretrain-data'
+
+def _has_train_bin(p):
+    return (p.parent / 'train.bin').exists()
+
+def find_corpus(root):
+    \"\"\"(tokenizer_path, layout_name, candidates) - the corpus, or Nones.\"\"\"
+    cands = [p for p in sorted(root.glob('**/tokenizer.json'))
+             if _has_train_bin(p)]
+    # prefer a candidate that lives inside the corpus dataset itself
+    pref = [p for p in cands if CORPUS_SLUG in p.parts]
+    if pref:
+        cands = pref
+    if not cands:
+        return None, None, []
+    # the registered layout wins when both are present
+    reg = [p for p in cands if p.parent.name == 'pretrain_data']
+    if reg:
+        return reg[0], 'pretrain_data/', cands
+    return cands[0], 'root/', cands
+
+TOK, CORPUS_LAYOUT, _cands = find_corpus(root)
+# THE CRAFT CHECKPOINT'S REAL NAME ON KAGGLE IS `craft_ckpt.pt`. The old glob
+# looked for `lm126m_craft/ckpt.pt`, which matches NOTHING in that dataset, so
+# the kernel would have died on `assert ck_hits` before training a single
 # step. Both spellings are accepted; the live one is listed first.
 ck_hits = (sorted(root.glob('**/craft_ckpt.pt'))
            or sorted(root.glob('**/lm126m_craft/ckpt.pt')))
-assert tok_hits, ('corpus not mounted - expected a directory containing '
-                  'tokenizer.json and train.bin under /kaggle/input, '
-                  'either at the root of the dataset or under a '
-                  'pretrain_data/ folder')
-assert ck_hits, 'craft checkpoint not mounted - expected craft_ckpt.pt'
-TOK = tok_hits[0]
+assert TOK, ('corpus not mounted - no directory with a tokenizer.json AND a '
+             'sibling train.bin was found under ' + str(root) + '. '
+             'Mount tree printed above; candidates: ' + repr(_cands))
+assert ck_hits, ('craft checkpoint not mounted - expected craft_ckpt.pt. '
+                 'Mount tree printed above')
 CORPUS = TOK.parent
 CRAFT_CKPT = ck_hits[0]
 
