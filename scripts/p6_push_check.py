@@ -11,10 +11,15 @@ that check and is meant to be run immediately before `kaggle kernels push`:
      notebook match the registration;
   4. the notebook's read commands use the registered flags (greedy, 200 new
      tokens, the registered P5 parameters, the control arm);
-  5. the kernel metadata declares the two dataset sources and GPU.
+  5. the kernel metadata declares the two dataset sources and GPU;
+  5b. WITH --remote: those datasets EXIST on Kaggle and hold the files the
+     notebook will glob for;
+  6. the embedded set is IMPORT-CLOSED, computed from the notebook by an
+     AST scan - so a module that cannot be imported cannot ship.
 
 Usage:
     python scripts/p6_push_check.py
+    python scripts/p6_push_check.py --remote
 """
 
 from __future__ import annotations
@@ -24,6 +29,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -49,6 +55,27 @@ EXPECTED_FILES = {
     "scripts/copy_pressure.py": "scripts/copy_pressure.py",
     "scripts/repeat_prevalence.py": "scripts/repeat_prevalence.py",
 }
+
+# the datasets the kernel mounts, and the FILES it must find inside them.
+# These names are the ones the notebook's VERIFY cell globs for, so the
+# remote check and the notebook cannot drift apart silently.
+EXPECTED_DATASETS = {
+    "karthikeyanv2k/lm44m-pretrain-data": [
+        "pretrain_data/tokenizer.json",
+        "pretrain_data/train.bin",
+        "pretrain_data/val.bin",
+    ],
+    "karthikeyanv2k/p4-craft-ckpts": [
+        "craft_ckpt.pt",
+    ],
+}
+
+# --remote turns on the NETWORK check that asks Kaggle whether those
+# datasets exist and hold those files. It is off by default so the
+# offline gate (and its negative control) stays fast and deterministic,
+# but the gate ALWAYS prints which datasets it expects, so an offline run
+# can never be mistaken for a verified one.
+REMOTE = "--remote" in sys.argv
 
 # the files the prereg pins by hash, and the key it pins them under
 PINNED = {
@@ -196,6 +223,40 @@ def main() -> None:
             fail(f"the kernel does not declare the dataset source {need}")
     if meta.get("enable_internet"):
         fail("the kernel has internet enabled; it does not need it")
+
+    # ---- 5b. the declared datasets must EXIST and hold the right files --
+    #
+    # The metadata check above only proves that the SLUG STRING is present.
+    # `karthikeyanv2k/lm44m-pretrain-data` does not exist on Kaggle at all
+    # - not on this account, not on any of the other three - so the kernel
+    # would have mounted no corpus and died on `assert tok_hits`. And
+    # `p4-craft-ckpts` does exist but holds the checkpoint as
+    # `craft_ckpt.pt`, not as `lm126m_craft/ckpt.pt`, which is what the
+    # notebook globbed for. Both were invisible to this gate because the
+    # gate read the report instead of the artefact.
+    #
+    # This check needs the network, so it is opt-in with --remote. The
+    # gate ALWAYS prints which datasets it expects, so a run without
+    # --remote cannot be mistaken for a run with it.
+    print("expected datasets:")
+    for slug, files in EXPECTED_DATASETS.items():
+        print(f"  {slug}  (needs: {', '.join(files)})")
+    if REMOTE:
+        r = subprocess.run([sys.executable,
+                            str(ROOT / "scripts" / "p6_dataset_check.py")],
+                           capture_output=True, text=True)
+        out = (r.stdout or "") + (r.stderr or "")
+        for line in out.splitlines():
+            print(f"  | {line}")
+        if r.returncode != 0:
+            fail("the REMOTE dataset check failed - the kernel would not "
+                 "find its inputs. Run scripts/p6_dataset_check.py for the "
+                 "detail.")
+        else:
+            notes.append("remote dataset check PASS")
+    else:
+        print("  (remote dataset check NOT RUN - pass --remote to verify "
+              "that these datasets exist on Kaggle)")
 
     # ---- 6. the embedded set is IMPORT-CLOSED -------------------------
     # This is the check that was missing. The notebook is not a package: it

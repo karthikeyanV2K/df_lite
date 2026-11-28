@@ -6,10 +6,15 @@ so the session has to be launched from an account that has one. That is also
 the project's requirement - *any* Kaggle account with a GPU should be able to
 run this, without the author's account.
 
-**Read `P6_PREREG.json` first** (with amendments A1 and A2). The thresholds,
+**Read `P6_PREREG.json` first** (with amendments A1-A6). The thresholds,
 the arms, the metric and the interpretation table are all fixed there, and
 they are fixed BEFORE any arm is trained. Do not change them after the first
 arm's `result.json` exists.
+
+Amendments A5 and A6 are **packaging only** - the import closure of the
+notebook and the existence of the datasets it mounts. Neither changed a
+threshold, a metric, a prompt, a seed, the penalty, the schedule, an arm, or
+the interpretation rule. No arm has been trained.
 
 ## 0. What the session does
 
@@ -58,27 +63,70 @@ Two consequences, both registered in `P6_PREREG.json` (amendment A4):
    copy positions, and the equilibrium p* falls to 0.015). That window is
    what the experiment exists to measure.
 
-## 1. Push
+## 1. Stage, upload, check, then push
+
+The kernel mounts **two datasets**. Both must EXIST on Kaggle and hold the files
+the notebook globs for — a slug string in `kernel-metadata.json` is not enough,
+and a dataset that exists under the wrong file name is just as fatal as one that
+does not exist.
 
 ```powershell
 cd X:\Ai\df_lite
-python scripts\build_p6_kernel.py          # regenerates kaggle/push_p6/
-python scripts\p6_push_check.py            # PROVES the notebook == the registration
-pip install kaggle                          # if needed
-# ~/.kaggle/kaggle.json with your username + key
-kaggle kernels push -p kaggle\push_p6
+
+# 1. STAGE + UPLOAD the corpus dataset (4 GB; hard links, no copy)
+python scripts\stage_p6_corpus.py --stage
+python scripts\stage_p6_corpus.py --upload
+#    -> UPLOAD_VERIFY staged=4,000,000,000 on_kaggle=4,000,000,000
+#    -> UPLOAD_VERIFY OK
+
+# 2. PROVE the datasets exist and hold the right files (read-only)
+python scripts\p6_dataset_check.py
+#    -> P6 REMOTE DATASET CHECK PASS
+
+# 3. regenerate the notebook and gate it (offline + remote)
+python scripts\build_p6_kernel.py
+python scripts\p6_push_check.py            # offline: hashes, arms, import closure
+python scripts\p6_push_check.py --remote   # ALSO asks Kaggle what is really there
+python scripts\p6_push_check_selftest.py   # the negative control, 6 cases
+
+# 4. push
+python -m kaggle kernels push -p kaggle\push_p6
 ```
 
-`scripts/p6_push_check.py` must pass before the push. It verifies that every
-source embedded in the notebook is byte-identical to the repo file, that every
-hash pinned in `P6_PREREG.json` (amendment A3, the live block) matches the
-repo, that the arms, the lambda ladder, k, the schedule, the seeds and the
-read flags in the notebook equal the registration, and that the kernel
-metadata declares the GPU and the two dataset sources. It exits non-zero on
-any mismatch. Do not push if it fails.
+**Do not skip step 1 or 2.** Both were found to be broken on 2026-11-28:
 
-`kaggle/push_p6/kernel-metadata.json` already declares the two dataset
-sources it needs:
+- `karthikeyanv2k/lm44m-pretrain-data` **did not exist** — not on the author's
+  account and not on any of the other three. The corpus was only on the local
+  disk. The kernel would have mounted nothing and died on
+  `assert tok_hits, 'corpus not mounted'`, after the push and after the quota
+  began to burn.
+- `karthikeyanv2k/p4-craft-ckpts` **did** exist, but holds the checkpoint as
+  `craft_ckpt.pt` at its **root**. The notebook globbed for
+  `**/lm126m_craft/ckpt.pt`, which matches nothing in it. The dataset was there
+  and the kernel still could not find it.
+
+Two more traps in step 1:
+
+- `kaggle datasets create` on an **existing** slug returns **rc=0 and does
+  nothing**. `scripts/stage_p6_corpus.py` asks the API first and uses
+  `datasets version` when the slug exists.
+- A Kaggle dataset **title** must be unique across datasets *and notebooks*.
+  The first attempt used `P6 44M pretrain corpus` and Kaggle refused it after
+  the 3 GB zip had uploaded: *"The requested title ... is already in use by a
+  notebook."* The slug was still free; only the title had to change.
+
+`scripts/p6_push_check.py` verifies that every source embedded in the notebook
+is byte-identical to the repo file, that every hash pinned in
+`P6_PREREG.json` (the live amendment block) matches the repo, that the arms, the
+lambda ladder, k, the schedule, the seeds and the read flags in the notebook
+equal the registration, that the kernel metadata declares the GPU and the two
+dataset sources, that the embedded set is **import-closed** (an AST scan, so a
+module that cannot be imported cannot ship), and — with `--remote` — that the
+datasets actually exist with the right file names. It exits non-zero on any
+mismatch. Do not push if it fails.
+
+`kaggle/push_p6/kernel-metadata.json` declares the two dataset sources it
+needs:
 
 - `karthikeyanv2k/lm44m-pretrain-data` - the corpus (train.bin, val.bin, tokenizer)
 - `karthikeyanv2k/p4-craft-ckpts` - the craft checkpoint (sha-verified in-kernel)
@@ -89,7 +137,7 @@ checkpoint to your own dataset - the notebook asserts the checkpoint's sha256
 is `e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729`
 before it trains anything, and refuses to run otherwise.
 
-**Before you push, read the notebook.** It is 28 cells and every one of them
+**Before you push, read the notebook.** It is 34 cells and every one of them
 is readable. Cells 1-3 verify the inputs and run the trainer's selftest; if
 the selftest fails the session stops before any GPU time is spent on training.
 

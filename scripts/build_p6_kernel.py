@@ -148,9 +148,16 @@ def sha256_file(path, chunk=8 << 20):
 
 tok_hits = [p for p in sorted(root.glob('**/pretrain_data/tokenizer.json'))
             if (p.parent / 'train.bin').exists()]
-ck_hits = sorted(root.glob('**/lm126m_craft/ckpt.pt'))
-assert tok_hits, 'corpus not mounted'
-assert ck_hits, 'craft checkpoint not mounted'
+# THE CRAFT CHECKPOINT'S REAL NAME ON KAGGLE IS `craft_ckpt.pt`, AT THE
+# ROOT of karthikeyanv2k/p4-craft-ckpts. The old glob looked for
+# `lm126m_craft/ckpt.pt`, which matches NOTHING in that dataset, so the
+# kernel would have died on `assert ck_hits` before training a single
+# step. Both spellings are accepted; the live one is listed first.
+ck_hits = (sorted(root.glob('**/craft_ckpt.pt'))
+           or sorted(root.glob('**/lm126m_craft/ckpt.pt')))
+assert tok_hits, ('corpus not mounted - expected a directory containing '
+                  'tokenizer.json and train.bin under /kaggle/input')
+assert ck_hits, 'craft checkpoint not mounted - expected craft_ckpt.pt'
 TOK = tok_hits[0]
 CORPUS = TOK.parent
 CRAFT_CKPT = ck_hits[0]

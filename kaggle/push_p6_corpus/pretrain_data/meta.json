@@ -1,0 +1,14 @@
+{
+  "repo_edu": "HuggingFaceFW/fineweb-edu",
+  "repo_fw": "HuggingFaceFW/fineweb",
+  "n_shards_edu": 3,
+  "n_shards_fw": 1,
+  "vocab_size": 16384,
+  "eot_id": 0,
+  "dtype": "uint16",
+  "seed": 1337,
+  "train_tokens": 2000000000,
+  "val_tokens": 5000000,
+  "documents": 2444000,
+  "seconds": 2040.0
+}
