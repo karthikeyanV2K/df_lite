@@ -28,6 +28,9 @@ Cases:
       still works)
   C7  declare a NOTEBOOK slug in dataset_sources -> FAIL (the namespace
       check works - a dataset slug owned by a notebook cannot be mounted)
+  C8  a title that does not slugify to the declared id -> FAIL (Kaggle
+      derives the slug from the title; the id field is only a declaration
+      and a wrong one is silently ignored)
 """
 from __future__ import annotations
 
@@ -189,13 +192,35 @@ def main() -> None:
             FAILS.append("C7")
             print(f"C7 a notebook slug as a dataset is caught : FAIL rc={rc}")
             print("   " + "\n   ".join(out.strip().splitlines()[-6:]))
+
+        # ---- C8: a TITLE that does not resolve to the declared id ------
+        #
+        # Kaggle DERIVES THE SLUG FROM THE TITLE. The `id` field is a
+        # declaration and a wrong one is silently ignored - the first push
+        # of this very kernel declared `karthikeyanv2k/p6-ul` and created
+        # `karthikeyanv2k/p6-anti-repetition-penalty`, with Kaggle only
+        # warning in one line of stdout.
+        nb2 = tmp / "C8.ipynb"
+        nb2.write_text(json.dumps(base, indent=1), encoding="utf-8")
+        m2 = tmp / "C8.json"
+        obj2 = copy.deepcopy(meta_obj)
+        obj2["id"] = "karthikeyanv2k/p6-ul"      # the WRONG declaration
+        m2.write_text(json.dumps(obj2, indent=2), encoding="utf-8")
+        rc, out = run_checker(nb2, m2, prereg)
+        low = out.lower()
+        if rc != 0 and ("slugif" in low or "resolve" in low):
+            print(f"C8 a title that does not match the id    : PASS")
+        else:
+            FAILS.append("C8")
+            print(f"C8 a title that does not match the id    : FAIL rc={rc}")
+            print("   " + "\n   ".join(out.strip().splitlines()[-6:]))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
     if FAILS:
         print(f"\nP6 PUSH CHECK SELFTEST FAILED ({', '.join(FAILS)})")
         sys.exit(1)
-    print(f"\nP6 PUSH CHECK SELFTEST PASS ({7 - len(FAILS)} of 7 cases)")
+    print(f"\nP6 PUSH CHECK SELFTEST PASS ({8 - len(FAILS)} of 8 cases)")
 
 
 if __name__ == "__main__":

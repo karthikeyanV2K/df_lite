@@ -227,6 +227,41 @@ def main() -> None:
     if meta.get("enable_internet"):
         fail("the kernel has internet enabled; it does not need it")
 
+    # ---- 5z. THE TITLE MUST RESOLVE TO THE DECLARED ID -----------------
+    #
+    # Kaggle DERIVES THE SLUG FROM THE TITLE. The `id` field is not the
+    # slug - it is a declaration, and a wrong one is silently ignored.
+    #
+    # MEASURED on the first push of this very kernel:
+    #   kaggle kernels push -p kaggle\push_p6
+    #   -> "Your kernel title does not resolve to the specified id. This may
+    #       result in surprising behavior."
+    #   -> the kernel was created at karthikeyanv2k/p6-anti-repetition-penalty
+    #      and NOT at the declared karthikeyanv2k/p6-ul. `kaggle kernels list`
+    #      shows the former; `kaggle kernels status karthikeyanv2k/p6-ul`
+    #      answers "Permission 'kernels.get' was denied ... wrong kernel slug".
+    #
+    # The cost of that mismatch was not the push - it was that every
+    # downstream command that names the kernel (`kernels status`,
+    # `kernels output`, `kernels logs`) would have addressed a kernel that
+    # does not exist, which on a free tier means a session nobody can read.
+    #
+    # The slug rule Kaggle uses is the standard one: lower-case, spaces and
+    # punctuation replaced by hyphens, runs collapsed. This check reproduces
+    # it and fails when the declared id does not match.
+    def kaggle_slug(title: str) -> str:
+        s = re.sub(r"[^a-z0-9]+", "-", title.strip().lower())
+        return s.strip("-")
+
+    title = meta.get("title") or ""
+    declared = (meta.get("id") or "").rsplit("/", 1)[-1]
+    actual = kaggle_slug(title)
+    if declared != actual:
+        fail(f"the kernel's title {title!r} slugifies to {actual!r}, but "
+             f"the declared id is {declared!r} - Kaggle will create the "
+             f"kernel at {actual!r} and every command that names "
+             f"{declared!r} will address nothing")
+
     # ---- 5a. a DATASET source must not be a NOTEBOOK -------------------
     #
     # `karthikeyanv2k/lm44m-pretrain-data` is the Phase-2 corpus-building

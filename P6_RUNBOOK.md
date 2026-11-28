@@ -160,9 +160,19 @@ the selftest fails the session stops before any GPU time is spent on training.
 ## 2. Watch it
 
 ```powershell
-kaggle kernels status karthikeyanv2k/p6-ul
-kaggle kernels output karthikeyanv2k/p6-ul -p kaggle\out_p6
+kaggle kernels status karthikeyanv2k/p6-anti-repetition-penalty
+kaggle kernels output karthikeyanv2k/p6-anti-repetition-penalty -p kaggle\out_p6
 ```
+
+> **The slug is derived from the TITLE, not from the `id` field.**
+> `kernel-metadata.json` originally declared `karthikeyanv2k/p6-ul`, and Kaggle
+> ignored it: the kernel was created at
+> `karthikeyanv2k/p6-anti-repetition-penalty`, with one line of warning
+> (*"Your kernel title does not resolve to the specified id"*) that is easy to
+> miss. `kaggle kernels status karthikeyanv2k/p6-ul` answers *"wrong kernel
+> slug"*. The declared id has been corrected, and
+> `scripts/p6_push_check.py` now **fails** if the title does not slugify to the
+> declared id (selftest case C8). Use the slug above.
 
 The output contains:
 

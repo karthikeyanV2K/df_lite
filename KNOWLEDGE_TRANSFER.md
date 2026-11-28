@@ -100,12 +100,20 @@ their sha256 hashes so you can tell whether you have the right ones.
 ```powershell
 cd X:\Ai\df_lite
 python scripts\build_p6_kernel.py      # regenerate the notebook from the sources
-python scripts\p6_push_check.py        # MUST print PASS
+python scripts\p6_notebook_compile_check.py   # every code cell must compile
+python scripts\p6_dataset_check.py     # the inputs must exist on Kaggle
+python scripts\p6_push_check.py --remote      # MUST print PASS
+python scripts\p6_push_check_selftest.py      # MUST print PASS (8 cases)
 kaggle kernels push -p kaggle\push_p6
-kaggle kernels status karthikeyanv2k/p6-ul
-kaggle kernels output karthikeyanv2k/p6-ul -p kaggle\out_p6
+kaggle kernels status karthikeyanv2k/p6-anti-repetition-penalty
+kaggle kernels output karthikeyanv2k/p6-anti-repetition-penalty -p kaggle\out_p6
 python scripts\p6_report.py --runs kaggle\out_p6\dflite\runs\p6 --out P6_RESULT.md
 ```
+
+> **Use the slug `p6-anti-repetition-penalty`.** Kaggle derives the slug from
+> the kernel TITLE and ignores the `id` field; the id originally said `p6-ul`
+> and the kernel was created under the title-derived slug instead. The declared
+> id is now correct and the push gate fails if the two ever disagree again.
 
 Full detail in `P6_RUNBOOK.md`. The notebook verifies the corpus and
 checkpoint hashes before it spends anything, runs the trainer's selftest, and

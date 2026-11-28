@@ -476,7 +476,7 @@ for k, v in art.items():
     print(f'  {k:52s} {v["bytes"]:>14,d}  {v["sha256"][:16]}...')
 
 state = {
-    'kernel': 'karthikeyanv2k/p6-ul',
+    'kernel': 'karthikeyanv2k/p6-anti-repetition-penalty',
     'started_at': STARTED_AT,
     'finished_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
     'craft_ckpt_sha256': CRAFT_SHA,
@@ -530,7 +530,27 @@ def build(out_dir: Path) -> None:
     (out_dir / "p6_ul.ipynb").write_text(json.dumps(nb, indent=1), encoding="utf-8")
 
     meta = {
-        "id": "karthikeyanv2k/p6-ul",
+        # THE SLUG IS DERIVED FROM THE TITLE, NOT FROM THIS `id`.
+        #
+        # Kaggle's own warning on the first push:
+        #   "Your kernel title does not resolve to the specified id. This may
+        #    result in surprising behavior."
+        # MEASURED: the kernel was created at
+        #   karthikeyanv2k/p6-anti-repetition-penalty
+        # and NOT at the declared karthikeyanv2k/p6-ul. `kaggle kernels list`
+        # shows the former; `kaggle kernels status karthikeyanv2k/p6-ul`
+        # answers "Permission 'kernels.get' was denied ... wrong kernel slug".
+        #
+        # So the `id` is now the slug the title actually produces. The
+        # notebook FILE is still p6_ul.ipynb (a filename, not a slug), and
+        # the local build script is still build_p6_kernel.py.
+        #
+        # scripts/p6_push_check.py now CHECKS this - a title that does not
+        # slugify to the declared id is a failure - so the mismatch cannot
+        # come back. It is the same lesson as the corpus slug: Kaggle has
+        # two namespaces and its error messages do not name the one you
+        # actually broke.
+        "id": "karthikeyanv2k/p6-anti-repetition-penalty",
         "title": "P6 anti-repetition penalty",
         "code_file": "p6_ul.ipynb",
         "language": "python",
