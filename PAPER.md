@@ -539,9 +539,9 @@ re-implements the forward pass instead, and a selftest proves CE and logit equal
 to **0.00e+00**.
 
 The handover archive `df_lite_handover.zip` (7.7 MB, sha256
-`dfc8f7ef3e3dfcc625b26c57a2db278a9eeeab92ab0b7fcd6eaabf1a8cd65718`) contains 1,111
-files: the code, the preregistrations, the result documents, the raw read outputs and
-the push-ready Kaggle notebook.
+`aa66f090601c303815f2234de53c158eb086bcc3e1ec81eaad597dcefd751ac4`) contains 1,116
+files: the code, the preregistrations, the result documents, the raw read outputs,
+this paper, and the push-ready Kaggle notebook.
 
 ---
 
