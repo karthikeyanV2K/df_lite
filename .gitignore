@@ -21,3 +21,24 @@ kaggle/push_p6_corpus/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# The identifier -> pseudonym map for scripts/redact_private_identities.py.
+# It is PRIVATE and must never be committed: the public script must not ship
+# the key to what it hides. The map is re-derivable from the token files on
+# the owner's own machine (scripts/kaggle_token_identity.py), so keeping it
+# out of the repository costs nothing scientifically.
+_private/
+
+# A Kaggle DOWNLOAD artefact, not project content. `kaggle datasets metadata`
+# writes it into the current directory; it is the metadata of a dataset, not
+# a file this project authored.
+dataset-metadata.json
+
+# The handover archive and its hash sidecar are TRANSPORT artefacts, not
+# source: the archive is rebuilt from the repository (which contains every
+# file it contains), so committing it would only make the repository churn
+# with every rebuild and would put a self-referential hash in the history.
+# They are distributed separately - cloud drive + email attachment - and the
+# builder that produces them IS in the repository.
+df_lite_handover.zip
+df_lite_handover.zip.sha256

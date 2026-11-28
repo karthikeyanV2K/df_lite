@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import sys
 import zipfile
 from pathlib import Path
@@ -26,7 +27,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # excluded by extension or by directory
 EXCLUDE_SUFFIXES = {".pt", ".bin", ".jsonl", ".npy", ".zip", ".pyc"}
-EXCLUDE_DIRS = {".git", "__pycache__", ".ipynb_checkpoints"}
+EXCLUDE_DIRS = {".git", "__pycache__", ".ipynb_checkpoints",
+                # THE PRIVATE REDACTION MAP. It maps third-party identifiers to
+                # the pseudonyms used in the public record. The handover
+                # archive is distributed by cloud drive and email attachment -
+                # putting the de-anonymisation key in it would undo the
+                # redaction the moment the archive is shared. It stays on the
+                # owner's machine, and it is re-derivable from the token
+                # files anyway.
+                "_private"}
 
 # The SIDECAR holds the archive's own sha256. It cannot live inside the
 # archive: a file cannot contain its own hash. (Building the archive, then
@@ -67,6 +76,58 @@ def wanted(path: Path) -> bool:
     return True
 
 
+# ------------------------------------------------------------------ the
+# LEAK GATE. The handover archive is distributed by cloud drive and email
+# attachment. If it contains a third-party identifier, the redaction that
+# the public repository performs is undone the moment the archive is
+# shared.
+#
+# This gate is NOT hypothetical. It fired on the first draft of
+# REDACTIONS.md, which quoted the identifier -> pseudonym mapping table -
+# a redaction record that names what it redacted is not a redaction.
+#
+# The map is read from the PRIVATE, git-ignored file. The builder is a
+# local tool; the map never enters the repository or the archive.
+def private_identifiers() -> list[str]:
+    p = ROOT / "_private" / "redaction_map.json"
+    if not p.exists():
+        return []
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    m = data.get("map") if isinstance(data, dict) else None
+    return sorted(m) if isinstance(m, dict) else []
+
+
+def assert_no_identifiers(files: list[Path]) -> None:
+    """Refuse to build an archive that contains a third-party identifier."""
+    ids = private_identifiers()
+    if not ids:
+        print("NOTE: no private redaction map found - the leak gate could "
+              "not run (build continues)")
+        return
+    bad = []
+    for p in files:
+        try:
+            data = p.read_bytes()
+        except OSError:
+            continue
+        for ident in ids:
+            if ident.encode("utf-8") in data:
+                bad.append((p.relative_to(ROOT).as_posix(), ident))
+    if bad:
+        print("LEAK GATE FAILED - the archive would contain "
+              f"{len(bad)} third-party identifier(s):")
+        for rel, ident in bad[:20]:
+            print(f"  {rel}  (identifier #{ids.index(ident)+1})")
+        print("  The archive was NOT written. Redact the file first, or "
+              "update _private/redaction_map.json.")
+        sys.exit(1)
+    print(f"leak gate: no third-party identifier in any of the "
+          f"{len(files)} members ({len(ids)} identifiers checked)")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "df_lite_handover.zip"))
@@ -76,6 +137,10 @@ def main() -> None:
     files = [p for p in ROOT.rglob("*")
              if p.is_file() and wanted(p) and not str(p).startswith(str(ROOT / ".git"))]
     total = sum(p.stat().st_size for p in files)
+
+    # THE LEAK GATE RUNS BEFORE THE ARCHIVE IS WRITTEN. A gate that runs
+    # after the artefact exists is a report, not a gate.
+    assert_no_identifiers(files)
 
     print(f"archiving {len(files)} files ({total/1e6:.1f} MB uncompressed)")
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED,
@@ -127,13 +192,15 @@ def main() -> None:
     # that carries the claims but not the proofs is an assertion, not a
     # record.
     required = ["KNOWLEDGE_TRANSFER.md", "FAMILY_HANDOVER.md", "FAMILY_LETTER.md",
-                "MANIFEST.md", "PAPER.md",
+                "MANIFEST.md", "PAPER.md", "README.md", "LICENSE",
+                "REDACTIONS.md",
                 "P6_PREREG.json", "P6_RUNBOOK.md", "P5_RESULT.md",
                 "P4_RESULT.md", "model/gpt.py", "train/pretrain_ul.py",
                 "eval/p5_induction.py", "scripts/p6_report.py",
                 "scripts/p6_push_check.py", "scripts/p6_push_check_selftest.py",
                 "scripts/p6_notebook_compile_check.py",
                 "scripts/stage_p6_corpus_output_check.py",
+                "scripts/redact_private_identities.py",
                 "kaggle/push_p6/p6_ul.ipynb",
                 "runs/_validate_mount_discovery.py",
                 "runs/_validate_p6_verify_cell.py"]
