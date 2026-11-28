@@ -104,9 +104,18 @@ and are enough for a verdict), then runs the registered read on every
 checkpoint: the generation read (greedy, 200 new tokens, 20 fixed prompts) and
 the circuit read (`eval/p5_induction.py`, byte-identical to P5's).
 
-**Inputs:** `karthikeyanv2k/lm44m-pretrain-data` (the corpus) and
+**Inputs:** `karthikeyanv2k/p6-lm44m-pretrain-data` (the corpus) and
 `karthikeyanv2k/p4-craft-ckpts` (the craft checkpoint, sha-verified in-kernel
 before it is used).
+
+(The corpus slug is NOT `lm44m-pretrain-data` - that slug belongs to the
+Phase-2 corpus-building NOTEBOOK, and Kaggle refuses to create a dataset with
+a slug a notebook already owns. It reports that as a TITLE collision, which
+is why it is so confusing. The corpus now lives in a dataset of its own,
+with the registered bytes: train.bin 4,000,000,000 B sha256 a57430fc... and
+val.bin 10,000,000 B sha256 85f414dd..., exactly the hashes
+data/p3_input_hashes.json pins for the output the craft checkpoint was
+trained on.)
 """
 
 SETUP = """import os, pathlib, time, torch
@@ -499,7 +508,7 @@ def build(out_dir: Path) -> None:
         "machine_shape": "NvidiaTeslaT4",
         "kernel_sources": [],
         "dataset_sources": [
-            "karthikeyanv2k/lm44m-pretrain-data",
+            "karthikeyanv2k/p6-lm44m-pretrain-data",
             "karthikeyanv2k/p4-craft-ckpts",
         ],
         "notes": ("P6 (P6_PREREG.json + amendment A5): four fine-tune arms from "

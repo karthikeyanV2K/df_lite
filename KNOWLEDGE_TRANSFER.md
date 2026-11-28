@@ -80,9 +80,16 @@ X:\Ai\df_lite\
 
 **Not in the archive:** the 2B-token corpus (`train.bin`, 3.8 GB) and the
 model checkpoints (`ckpt.pt`, 1.44 GB each). They live on Kaggle datasets
-`karthikeyanv2k/lm44m-pretrain-data` and `karthikeyanv2k/p4-craft-ckpts`, and
-copies sit in `kaggle/out_data/` and `kaggle/out_p4_s3_v4/`. The archive has
+`karthikeyanv2k/p6-lm44m-pretrain-data` and `karthikeyanv2k/p4-craft-ckpts`,
+and copies sit in `kaggle/out_data/` and `kaggle/out_p4_s3_v4/`. The archive has
 their sha256 hashes so you can tell whether you have the right ones.
+
+> **A note on the corpus slug.** The corpus also exists as the OUTPUT of the
+> Phase-2 kernel `karthikeyanv2k/lm44m-pretrain-data` — that is a *notebook*,
+> not a dataset, and Kaggle will not let a dataset take that slug (it reports
+> the collision as a *title* problem, which is misleading). The dataset copy
+> under `p6-lm44m-pretrain-data` is the one to use for a new kernel's
+> `dataset_sources`; the kernel-output copy is for `kernel_sources`.
 
 ---
 

@@ -50,7 +50,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # The corpus glob is `**/pretrain_data/tokenizer.json` with a sibling
 # `train.bin`; the craft glob is `**/craft_ckpt.pt`.
 EXPECTED: dict[str, dict] = {
-    "karthikeyanv2k/lm44m-pretrain-data": {
+    "karthikeyanv2k/p6-lm44m-pretrain-data": {
         "desc": "the 44M pretrain corpus (train.bin, val.bin, tokenizer.json)",
         "files": ["pretrain_data/tokenizer.json", "pretrain_data/train.bin",
                   "pretrain_data/val.bin"],
@@ -62,6 +62,19 @@ EXPECTED: dict[str, dict] = {
         "optional": False,
     },
 }
+
+# A SLUG THAT A NOTEBOOK ALREADY OWNS IS NOT A DATASET.
+#
+# `karthikeyanv2k/lm44m-pretrain-data` is the Phase-2 corpus-building
+# NOTEBOOK. The P6 kernel originally declared it in `dataset_sources`, which
+# is the wrong namespace: `kaggle datasets files` on it answers 403, and
+# `kaggle datasets create` with that slug answers "the requested title is
+# already in use by a notebook" - a message that blames the TITLE when the
+# real problem is the SLUG.
+#
+# This check exists so that the mistake cannot come back: every slug the
+# kernel declares as a DATASET must be absent from `kaggle kernels list`.
+KERNEL_SLUG_CONFLICT_CHECK = True
 
 TOKEN_FILE = Path.home() / ".kaggle" / "access_token"
 
@@ -109,6 +122,29 @@ def dataset_meta(slug: str) -> dict:
     return data or {}
 
 
+def kernel_slugs() -> set[str]:
+    """The slugs of every NOTEBOOK on this account.
+
+    A dataset slug that a notebook already owns cannot be created, and the
+    CLI reports that as a TITLE collision. The P6 kernel originally declared
+    the Phase-2 corpus NOTEBOOK (`karthikeyanv2k/lm44m-pretrain-data`) in
+    `dataset_sources` - the wrong namespace - and two 3 GB uploads were spent
+    discovering it. This function makes the mistake impossible to repeat.
+    """
+    rc, out = kaggle("kernels", "list", "-m", "--csv")
+    if rc != 0:
+        return set()
+    slugs: set[str] = set()
+    for line in out.splitlines():
+        line = line.strip()
+        if not line or line.lower().startswith("ref,"):
+            continue
+        ref = line.split(",", 1)[0].strip()
+        if "/" in ref:
+            slugs.add(ref)
+    return slugs
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true",
@@ -116,6 +152,16 @@ def main() -> None:
     a = ap.parse_args()
 
     report: dict = {"datasets": {}, "ok": True}
+
+    # ---- the namespace check ------------------------------------------
+    # Every slug the kernel declares as a DATASET must NOT be a notebook.
+    kernels = kernel_slugs() if KERNEL_SLUG_CONFLICT_CHECK else set()
+    conflicts = sorted(s for s in EXPECTED if s in kernels)
+    report["kernel_slug_conflicts"] = conflicts
+    report["kernel_count"] = len(kernels)
+    if conflicts:
+        report["ok"] = False
+
     for slug, spec in EXPECTED.items():
         files = dataset_files(slug)
         names = {f.get("name", "") for f in files}
@@ -131,7 +177,8 @@ def main() -> None:
             "missing": missing,
             "is_private": is_private,
             "sizes": {n: sizes.get(n) for n in spec["files"]},
-            "ok": bool(files) and not missing,
+            "is_a_kernel": slug in kernels,
+            "ok": bool(files) and not missing and slug not in kernels,
         }
         report["datasets"][slug] = entry
         if not entry["ok"]:
@@ -143,9 +190,22 @@ def main() -> None:
 
     print("P6 REMOTE DATASET CHECK")
     print("=" * 72)
+    print(f"notebooks on this account: {report['kernel_count']}")
+    if conflicts:
+        print()
+        print("  NAMESPACE ERROR - these slugs are NOTEBOOKS, not datasets:")
+        for s in conflicts:
+            print(f"    {s}")
+        print("  Kaggle refuses to create a dataset with a slug a notebook")
+        print("  owns, and reports it as a TITLE collision. The corpus must")
+        print("  live in a DATASET with its own slug.")
     for slug, e in report["datasets"].items():
         print(f"\n{slug}")
         print(f"  {e['description']}")
+        if e.get("is_a_kernel"):
+            print("  THIS SLUG IS A NOTEBOOK - it cannot be mounted as a "
+                  "dataset")
+            continue
         if not e["exists"]:
             print("  MISSING - the dataset does not exist on Kaggle")
             print(f"  FIX: python scripts/stage_p6_corpus.py --upload "

@@ -26,6 +26,8 @@ Cases:
       works)
   C6  point the arm ladder at a different lambda -> FAIL (the arms check
       still works)
+  C7  declare a NOTEBOOK slug in dataset_sources -> FAIL (the namespace
+      check works - a dataset slug owned by a notebook cannot be mounted)
 """
 from __future__ import annotations
 
@@ -163,13 +165,37 @@ def main() -> None:
         else:
             FAILS.append("C6")
             print(f"C6 a changed arm ladder is caught        : FAIL rc={rc}")
+
+        # ---- C7: a NOTEBOOK slug in dataset_sources must be caught ------
+        #
+        # This is the mistake that cost two 3 GB uploads.
+        # `karthikeyanv2k/lm44m-pretrain-data` is the Phase-2 corpus-building
+        # NOTEBOOK. The P6 kernel declared it in `dataset_sources`, which is
+        # the wrong namespace, and Kaggle refuses to create a dataset with a
+        # slug a notebook already owns - reporting it as a TITLE collision.
+        nb2 = tmp / "C7.ipynb"
+        nb2.write_text(json.dumps(base, indent=1), encoding="utf-8")
+        m2 = tmp / "C7.json"
+        obj2 = copy.deepcopy(meta_obj)
+        srcs2 = list(obj2.get("dataset_sources") or [])
+        srcs2[0] = "karthikeyanv2k/lm44m-pretrain-data"   # the NOTEBOOK
+        obj2["dataset_sources"] = srcs2
+        m2.write_text(json.dumps(obj2, indent=2), encoding="utf-8")
+        rc, out = run_checker(nb2, m2, prereg)
+        low = out.lower()
+        if rc != 0 and "notebook" in low:
+            print(f"C7 a notebook slug as a dataset is caught : PASS")
+        else:
+            FAILS.append("C7")
+            print(f"C7 a notebook slug as a dataset is caught : FAIL rc={rc}")
+            print("   " + "\n   ".join(out.strip().splitlines()[-6:]))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
     if FAILS:
         print(f"\nP6 PUSH CHECK SELFTEST FAILED ({', '.join(FAILS)})")
         sys.exit(1)
-    print("\nP6 PUSH CHECK SELFTEST PASS (6 cases)")
+    print(f"\nP6 PUSH CHECK SELFTEST PASS ({7 - len(FAILS)} of 7 cases)")
 
 
 if __name__ == "__main__":

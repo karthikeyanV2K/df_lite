@@ -10,7 +10,7 @@ that need an actual copy somewhere safe.
 
 | file | size | sha256 | also on Kaggle |
 |---|---|---|---|
-| `kaggle/out_data/pretrain_data/train.bin` | 3814.7 MB | `a57430fcd7dea76b58c0c1b464d319ed39fac3eefc810ad58f6defde92e4e2d3` | dataset `karthikeyanv2k/lm44m-pretrain-data` |
+| `kaggle/out_data/pretrain_data/train.bin` | 3814.7 MB | `a57430fcd7dea76b58c0c1b464d319ed39fac3eefc810ad58f6defde92e4e2d3` | dataset `karthikeyanv2k/p6-lm44m-pretrain-data` (and the Phase-2 kernel output `karthikeyanv2k/lm44m-pretrain-data`) |
 | `kaggle/out_data/pretrain_data/val.bin` | 9.5 MB | `85f414dda723777c1c7782ea442ae195c3880ed61770637897fde2b607f25170` | same dataset |
 | `kaggle/out_data/pretrain_data/tokenizer.json` | 0.4 MB | `26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727` | same dataset (and a copy IS in the git snapshot) |
 | `kaggle/out_p4_s3_v4/dflite/runs/lm126m_craft/ckpt.pt` | 1440.4 MB | `e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729` | dataset `karthikeyanv2k/p4-craft-ckpts` |

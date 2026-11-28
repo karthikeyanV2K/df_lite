@@ -1,0 +1,600 @@
+# Repetition Is Not a Training Defect: What 1.47 Billion Tokens Buys at 44M and 126M
+
+**A from-scratch, preregistered study on free compute**
+
+**Status:** draft. Experiments P4, P5 and P6a are CLOSED and their verdicts are
+final. Experiment P6 (the training-side counterfactual) is preregistered and has
+not been run; every mention of it below is a prediction, not a result.
+
+**Author / owner:** Karthikeyan (single author, single operator)
+**Cost to produce:** $0 cash. 20.94 GPU-hours on Kaggle's free tier, ~15 minutes
+of laptop CPU for the mechanistic reads.
+
+---
+
+## Abstract
+
+We train two autoregressive transformers from scratch on an identical corpus with an
+identical tokenizer and an **identical token budget of 1,474,560,000 tokens**,
+differing only in capacity (43,724,288 vs 125,854,464 parameters) and in learning-rate
+warmup length. We then ask three questions that are usually answered by assertion:
+
+1. **Does capacity at a fixed token budget produce a measurable behavioural change?**
+   It produces a small, honest loss gap (0.255 nats on a harmonized evaluator) whose
+   *sign* is stable across 44 of 45 common evaluations and whose *magnitude grows*
+   across the budget rather than closing.
+2. **Is a canonical in-context-learning mechanism (the induction head) an emergent
+   property of scale?** No. The 43.7M model, trained on exactly the same tokens,
+   already contains a dominant induction head whose measured strength *exceeds* the
+   126M model's best. Scale at this budget adds more weak induction heads (19 vs 5),
+   not a stronger one.
+3. **Is degenerate repetition a training defect to be fixed by a training penalty?**
+   No — and we say so *before* running the penalty experiment, because we can already
+   measure that the failure lives at decoding time. Greedy decoding produces a
+   repeated 8-gram in 20/20 completions; temperature 1.0 with top-k 50 or top-p 0.9
+   drives the self-copy rate to ~0 at zero training cost, because the failure is an
+   **argmax attractor**, not a corrupted representation.
+
+The paper's fourth contribution is methodological and, we argue, the most transferable:
+**a gate that reports success while the thing it guards is wrong is worse than no
+gate.** Nine such gates were found and fixed across this project, including one that
+wrote `leak_found: false` into a corpus manifest while a real train/eval leak ran
+through the data, and one that passed a Kaggle notebook whose embedded modules could
+not be imported. We give the general recipe we converged on: check the artefact, not
+the report; prove every fix against the real artefact; and require a negative control
+for every gate.
+
+---
+
+## 1. Introduction
+
+Small language models are usually trained to be *good enough*. Our interest was
+different: we wanted a model small enough to read on a laptop, cheap enough to train
+repeatedly, and simple enough that every parameter and every mechanism could be
+accounted for — a **research instrument** rather than a product.
+
+The compute constraint was real and absolute: **$0 cash**, and a prohibition on using
+the family laptop's GPU. The only accelerator available was Kaggle's free tier, which
+provides 30 GPU-hours per week per account and allows five concurrent CPU sessions.
+Everything in this paper was produced inside that budget.
+
+Two properties of that setting shaped the science rather than merely constraining it:
+
+* **Repeated failures are affordable.** An experiment that errors out costs an hour,
+  not a grant. This let us preregister and then *correct the record* in public.
+* **Silence is the default.** A free tier does not send you a bill when something
+  silently goes wrong. It just produces a null result three weeks later. This turned
+  out to be the single largest threat to the integrity of the work, and Section 7 is
+  about it.
+
+### 1.1 Contributions
+
+| # | Contribution | Evidence |
+|---|---|---|
+| C1 | A fixed-token-budget comparison of a 43.7M and a 126M model trained from scratch on an identical corpus | P4, `P4_RESULT.md` |
+| C2 | A white-box read showing the induction circuit is **already present and stronger per-head** at 43.7M — a negative result about emergence | P5, `P5_RESULT.md` |
+| C3 | A measurement showing degenerate repetition is an **argmax attractor** resolved at decoding time, not a representation defect | P6a, `data/curves/DECODE_SWEEP.md` |
+| C4 | A preregistered, not-yet-run training-side counterfactual whose interpretation table is fixed in advance for all four outcomes | `P6_PREREG.json` |
+| C5 | Nine characterized failure modes of automated verification, with the general recipe that fixed them | §7, `CODEBASE_ANALYSIS.md` |
+
+---
+
+## 2. Method
+
+### 2.1 Models
+
+| | 44M base | 126M craft | 126M control |
+|---|---|---|---|
+| unique parameters | 43,724,288 | 125,854,464 | 125,854,464 |
+| layers / heads / d_model | 11 / 8 / 512 | 16 / 12 / 768 | 16 / 12 / 768 |
+| context | 1024 | 1024 | 1024 |
+| initialization | random (seeded) | random (seeded) | random (seeded) |
+| tokenizer | 16k BPE, digit-atom split | same (sha256 `26b1f9c6…`) | same |
+
+The registered label `base52m` is retained in filenames and JSON keys for
+traceability with earlier runs; amendment A1 to the P5 preregistration records that
+the true unique count is 43,724,288 (the tied embedding had been counted twice).
+Renaming identifiers retroactively would have broken the provenance chain for no
+scientific gain, so the label stays and the correction is documented.
+
+The **control** is a randomly initialized 126M model of identical shape. It exists to
+answer one question: *is the read measuring the model, or is it measuring itself?*
+
+### 2.2 Training
+
+| | 44M base | 126M craft |
+|---|---|---|
+| tokens | 1,474,560,000 | 1,474,560,000 |
+| tokens/step | 32,768 | 32,768 |
+| optimizer steps | 45,000 | 45,000 |
+| peak lr / warmup / floor | 6e-4 / 300 / 6e-5 | 6e-4 / 1,000 / 6e-5 |
+| weight decay / z-loss / clip | 0.1 / 1e-4 / 1.0 | 0.1 / 1e-4 / 1.0 |
+| seed | 424243 | 424243 |
+| hardware | 2× T4 | 2× T4 |
+| median throughput | 44,128 tok/s | 20,328 tok/s |
+| wall clock | ~100 min + ~7.6 h | 11.01 h + 9.38 h |
+
+The 126M model therefore costs **2.17× the wall time per token** for the same
+hardware. Everything that follows is that price being spent deliberately.
+
+### 2.3 Protocol
+
+The protocol is the experimental design, and it is unusual enough to be worth stating
+explicitly.
+
+1. **Preregistration before execution.** Each experiment has a `P*_PREREG.json`
+   containing its hypotheses, its numeric thresholds, its statistical method, its
+   seeds, its cost estimate and — where a decision could be ambiguous — its
+   **interpretation table** mapping every outcome to a conclusion. Amendments are
+   appended as numbered blocks with a date, a `before_any_arm_was_trained` flag, an
+   explicit list of what the amendment does *not* change, and the sha256 of every
+   file it touches.
+2. **One-shot reads.** A registered read is executed once and reported once.
+   Exploratory additions are labelled descriptive and carry no verdict.
+3. **Control cells.** Every behavioural claim has a cell that must fail: a
+   random-init model, a placebo ablation, or a control arm with the penalty off.
+4. **Confidence intervals on every claim.** Wilson intervals for accuracies, paired
+   bootstrap (10,000 resamples, seed 987654) for differences, exact McNemar for
+   paired binary outcomes.
+5. **One code path for the reads.** The mechanistic read ran on CPU float32 and was
+   executed to completion twice; both runs produced identical numbers (acc1 0.6551,
+   gain +9.503), establishing determinism at the registered seed.
+
+### 2.4 Why not just use an existing model
+
+Because the question in C2 is about what a token budget *buys*. An off-the-shelf model
+arrives with an unknown data budget, an unknown curriculum and an unknown number of
+epochs over its corpus. Every one of those is a confound for a fixed-token claim. We
+control the corpus byte-for-byte (identical tokenizer sha256, identical shard
+hashes), the token count exactly, and the seed.
+
+---
+
+## 3. Experiment P4 — capacity at a fixed token budget
+
+### 3.1 Preregistered predictions
+
+| id | prediction | threshold |
+|---|---|---|
+| V1 | craft validation loss beats base | craft ≤ 3.35 and Δ ≤ −0.15 nats |
+| V2 | DDP gives a useful speedup on 2× T4 | ≥ 1.6× and ≤ 22 h projected |
+| V3 | checkpoint/resume is continuous | 100-step jump ≤ 0.05 nats |
+| V4 | the batch-generation stop set fires | ≤ 1% of 3,200 continuations contain a newline |
+
+### 3.2 Results
+
+| id | measured | verdict |
+|---|---|---|
+| V1 | craft **3.2787**, base **3.5340**, Δ = **−0.2553** nats | **PASS** |
+| V2 | **1.944×**, 21,270 tok/s, 19.3 h projected | **PASS** |
+| V3 | registered 100-step jump **+0.0170** nats | **PASS** |
+| V4 | **0 / 3,200** newlines (0.000%, Wilson [0.000%, 0.120%]) | **PASS** |
+
+Cost: **20.94 GPU-hours** across six sessions, of which 20.21 h was training, 0.73 h
+was probes/read/failures, and 0.17 h was pure waste (a cancelled runaway push). Kaggle
+bills wall-clock per session, not per GPU, so 2× T4 costs the same as 1× T4.
+
+### 3.3 The curve is the interesting part
+
+The final loss gap is small. The *shape* of the gap is not.
+
+| tokens | val loss gap (craft − base) |
+|---|---|
+| 33M (step 1,000) | **−0.0344** (craft worse) |
+| 66M | +0.1198 |
+| 328M | +0.2091 |
+| 819M | +0.2547 |
+| 1,475M | **+0.3048** |
+
+The craft model is **below the base at 44 of the 45 common evaluations**; the single
+exception is step 1,000. And the gap **widens** with budget — a capacity advantage
+still growing at the end of the budget is a model that has not yet spent its capacity.
+
+The one place the craft model leads is instructive. The smoothed train-loss curves
+cross at **step 1,200** (39M tokens, 3% of the budget), and from there the craft curve
+is below the base at 100% of logged steps. Taken naively, this reads as "the smaller
+model learns faster." It is not: the base warms up to its 6e-4 peak by step 300,
+while the craft model only reaches 6e-4 at step 1,000. **The crossover lands exactly
+when the craft model's learning rate arrives at the base model's.** The first 39M
+tokens of the comparison are schedule-confounded and cannot be read as a capacity
+finding at all.
+
+> **Finding 1.** At a fixed token budget, 2.88× the parameters buys a small but
+> sign-stable loss advantage that is still growing at the end of the budget. The
+> apparent early advantage of the *smaller* model is a learning-rate warmup artefact,
+> and the curve comparison is only meaningful after the schedules coincide.
+
+---
+
+## 4. Experiment P5 — the induction circuit was already there
+
+### 4.1 What was tested
+
+The canonical mechanistic claim in the literature is that in-context-learning
+mechanisms such as the induction head *emerge* at a scale threshold. We tested the
+weakest form of that claim, which is also the cheapest: **is the induction circuit
+present, and is it stronger, at 43.7M than at 126M after the same 1.47B tokens?**
+
+The probe: a sequence of 64 tokens containing a repeated random block. The first
+occurrence is unpredictable (chance floor 1/16384 = 0.000061). The second occurrence
+is predictable **iff** the model implements induction. We measure top-1 accuracy on
+the second copy (`acc1`) and the log-probability gain over the chance floor.
+
+### 4.2 Preregistered predictions and results
+
+| id | prediction | measured | verdict |
+|---|---|---|---|
+| C1 | craft copies a random repeat | acc1 **0.6551** [0.6447, 0.6654], gain **+9.50 ± 0.05** nats | **PASS** |
+| C2 | craft copies a natural repeat | acc1 **0.8699** [0.8624, 0.8771] | **PASS** |
+| C3 | zeroing the top-3 induction heads is causal and specific | gain **−71.1%**, val loss **+2.6%** | **PASS** |
+| C4 | the 126M gain exceeds the 44M gain | +9.50 vs +9.38, diff **+0.12** [+0.05, +0.19] | **PASS** |
+| C5 | random init scores ~0 | acc1 0.0000 / 0.0001, max excess 0.000 | **PASS** |
+| C6 | a placebo ablation does nothing | drop 1.0% vs 71.1% (0.01×) | **PASS** |
+
+### 4.3 The circuit is real and it is causal
+
+The best head in each model is an induction head by the strict test: attention mass on
+the position **after** the previous occurrence (`ind` 0.83) and essentially none on
+the aligned same-token position (`dup` 0.01).
+
+| model | best head (L,H) | excess | ind | prev | dup | heads with excess ≥ 0.10 |
+|---|---|---|---|---|---|---|
+| craft 126M | L6H6 | 0.826 | 0.828 | 0.010 | 0.011 | **19** |
+| base 44M | L9H0 | **0.848** | 0.852 | 0.011 | 0.015 | **5** |
+| control 126M | L3H1 | 0.000 | 0.011 | 0.035 | 0.011 | 0 |
+
+Zeroing the three strongest induction heads costs **71.1%** of the copying while
+raising English validation loss by only **2.6%**; zeroing three placebo heads costs
+1.0% of the copying and 0.2% of the loss. The effect is causal and specific, and the
+random-init control scores the chance floor — the read is not measuring itself.
+
+The same manipulation on the 44M model removes **78.6%** of its copying at a 4.3%
+loss cost. **The circuit is causal in the smaller model too.**
+
+### 4.4 The headline is a negative result about emergence
+
+The 43.7M model's best induction head (excess 0.848) is **stronger** than the 126M
+model's best (0.826). The interval on C4 excludes zero, so the registered *direction*
+holds — but both models sit near the ceiling of log(16384) = 9.70 nats, which
+compresses the gain metric. The honest effect size is the **few-percentage-point
+accuracy gap** (0.6551 vs 0.6068), not a large behavioural difference.
+
+What the 126M adds is **more induction-capable heads** (19 vs 5 with excess ≥ 0.10),
+not a stronger one.
+
+> **Finding 2.** At a 1.47B-token budget, the induction circuit is **not** a threshold
+> crossed between 44M and 126M. It is already present and deployed at 43.7M, with a
+> *stronger* dominant head. Capacity at this budget buys redundancy and head count,
+> not a new mechanism. Any claim of emergence that compares a small model against a
+> large one without matching the token budget is measuring the budget.
+
+### 4.5 What P5 does not establish
+
+- **Not a scaling curve.** One seed per model; depth and width differ together.
+  "Scale" here means *this pair*, at *this budget*.
+- **Not a composition proof.** That a previous-token head feeds an induction head is
+  inferred from layer ordering, prev/ind statistics and ablation. No activation
+  patching was done.
+- **Not a general ICL claim.** Copying a repeat is one probe.
+- **Gain is not comparable across families.** The natural-family gain (~3.1 nats) is
+  smaller than the random-family gain (~9.5) because English is already predictable
+  on the first copy; the accuracy columns are the comparable ones.
+- **Head-zeroing measures necessity of the head's *output*, not composition** —
+  zeroing removes the output from the residual stream, so a downstream reader of that
+  output is hit twice.
+
+---
+
+## 5. Experiment P6a — repetition is an argmax attractor
+
+### 5.1 The observation
+
+Under greedy decoding, both checkpoints collapse into repeated text. The 126M craft
+model's Roman Empire completion repeats a three-sentence unit that the sentence
+splitter breaks at "A.D." — so a **sentence-level** loop detector calls it "not
+looped" while the longest repeated phrase averages **37 words**.
+
+### 5.2 The measurement
+
+13 decoders × 20 registered prompts × 150 tokens, on both checkpoints. **0 GPU-hours** —
+this is a decoding-time measurement on existing checkpoints. `copy8` (share of
+generated word 8-grams that repeat) is the primary metric, chosen after a metric audit
+(`scripts/metric_audit.py`) showed that the sentence-level metric under-detects a
+phrase-level failure.
+
+| decoder | loops (sentence) | sent_share | copy4 | **copy8** | distinct-2 |
+|---|---|---|---|---|---|
+| greedy | 30.0% | 0.428 | 0.707 | **0.660** | 0.249 |
+| temp 0.8 + top-k 50 | 0.0% | 0.161 | 0.032 | **0.002** | 0.892 |
+| temp 1.0 | 0.0% | 0.172 | 0.001 | **0.000** | 0.985 |
+| top-p 0.9, temp 1.0 | 0.0% | 0.189 | 0.014 | **0.002** | 0.943 |
+| no-repeat-8gram + greedy | 0.0% | 0.162 | 0.306 | **0.064** | 0.488 |
+| sentence-level loop breaker | 30.0% | 0.428 | 0.707 | **0.660** | 0.249 |
+
+The base 44M behaves identically (greedy 35% loops, copy4 0.747; every sampling
+decoder 0–5% loops, copy8 0.000–0.143).
+
+Two details worth keeping:
+
+* The **sentence-level loop breaker never fires** — its output is byte-identical to
+  plain greedy on every prompt (all deltas exactly 0.000). It looks like it works
+  because the loop flag is unchanged; it works because it does nothing.
+* `no_repeat_8gram` is the **only deterministic** intervention that moves the needle,
+  and it is a *partial* fix: copy8 0.660 → 0.064, longest repeated phrase 37 → 9
+  words, but 16 of 20 completions still contain a repeated *word* 8-gram, because the
+  ban operates on token 8-grams while the metric counts word 8-grams.
+
+### 5.3 Why the fix belongs at decoding time
+
+P5 established that the copying mechanism is **causal** and **specific**: zeroing the
+top-3 induction heads removes 71% of the copying for 2.6% of validation loss. A
+training-side penalty saying "do not copy a repeated context" suppresses exactly that
+circuit — the circuit that makes the model able to copy *at all*.
+
+The mechanism was measured directly on the model's own output. Inside the model's own
+greedy completions there were 2,893 copy positions; the target token held
+p(target) mean 0.883 / median 0.953 / p90 0.997, against a runner-up mean 0.037 /
+median 0.017, and the copy was the argmax at **100.0%** of those positions. In the
+model's *training* text, a repeated 8-gram appears in only 1.59% of positions. So
+the model is not trained to avoid copying — it is trained to copy at a rate 55× lower
+than the rate at which greedy decoding makes it copy.
+
+The exact local flip was simulated: with a penalty of λ = 4, the argmax would flip at
+99.1% of loop positions; λ = 16, 79.8%; λ = 64, 47.6%; λ = 100, 36.5%; λ = 256,
+22.7%. **A penalty strong enough to move the argmax at a majority of positions costs
+more copying capability than it is worth at this scale.**
+
+> **Finding 3.** Degenerate repetition under greedy decoding is an **argmax attractor**,
+> not a corrupted representation. It is eliminated at decoding time at zero training
+> cost (temperature 1.0 + top-k 50, or top-p 0.9), and the training-side fix that is
+> commonly proposed is predicted to damage the copying circuit that P5 showed is
+> causal for in-context copying.
+
+### 5.4 P6: the training-side counterfactual, preregistered but not yet run
+
+Because the preceding measurements make a *prediction* about what a training-side
+penalty will do, and because the decision of whether to run it should not be made
+after seeing its result, the experiment is fully preregistered now, before any arm is
+trained (`P6_PREREG.json`, amendments A1–A6; A5 and A6 are packaging-only).
+
+Four arms from the same craft checkpoint, same data windows in the same order, same
+schedule (2,000 steps, lr 6e-5, warmup 50, batch 8 × accum 2), only the penalty
+differs:
+
+| arm | λ | k | role |
+|---|---|---|---|
+| A0 | 0 | 8 | control — identical code path, penalty off |
+| A1 | 16 | 8 | **primary** |
+| A2 | 64 | 8 | high dose |
+| A3 | 64 | 16 | surgical at the detection threshold |
+
+The **λ ladder was amended before any arm was trained** (A1: primary λ fixed at 16;
+A4: A2's λ raised from 4 to 64, A3's k raised from 16 to 64) so that the arms span
+the measured local-flip curve rather than clustering where it is saturated.
+
+Registered gates (unchanged since filing):
+
+| gate | criterion |
+|---|---|
+| G0 | trainer selftest passes; copy-position rate within factor 2 of 1.59%; ≥ 2,000 steps/arm |
+| G1 | copy8(A1) − copy8(A0): paired-bootstrap CI upper < 0 and point ≤ −0.20 |
+| G2 | val loss(A1) ≤ val loss(A0) + 0.05 nats |
+| G3 | P5 thresholds preserved: acc1 ≥ 0.50, gain ≥ 4.0, top-3 ablation gain drop ≥ 40% |
+| G4 | A0 reproduces the craft baseline: \|Δcopy8\| ≤ 0.05, \|Δloop\| ≤ 5 pts, \|Δval\| ≤ 0.02 |
+| G5 | p(target) at k = 8 ≤ 0.50 |
+
+Registered interpretation table (fixed in advance for all four outcomes):
+
+| | G3 passes | G3 fails |
+|---|---|---|
+| **G1 passes** | training route viable | loop and copy are one circuit → use decoding |
+| **G1 fails** | attractor not moved → use decoding | dead end at this budget |
+
+**Expected cost:** ~4 h of Kaggle wall-clock (2× T4), 0 GPU-h for the reads. The
+read phase runs the generation read on GPU (fp32, no autocast) and the circuit read
+on CPU, byte-identical, five reads in parallel.
+
+**We do not yet know which cell this lands in, and that is the point.** The point of
+the table is that the result will be interpretable whichever way it comes out — and
+that no threshold can be moved once the first `result.json` exists.
+
+---
+
+## 6. Threats to validity
+
+**One seed per model.** Every cross-model claim in this paper is a statement about
+these two runs, not a population claim. There are no error bars over seeds.
+
+**Depth and width vary together.** The 126M is deeper *and* wider. "Capacity" is not
+isolated to one dimension.
+
+**Warmup lengths differ** (300 vs 1,000 steps), so the first ~2% of the budget is
+not a like-for-like comparison. Section 3.3 identifies the confound and excludes the
+affected region from the capacity claim.
+
+**Loop rates depend on the protocol.** 10/20 at 200 tokens under P4's criterion,
+7/20 with the 0.5 sentence-share criterion at 200 tokens, 6/20 at 150 tokens. Any
+quoted rate must state its protocol. `copy8` is the protocol-stable metric, which is
+why it is P6's primary.
+
+**No quality metric is claimed for the decoder sweep.** A model scores its own text
+well precisely when the text is repetitive, so loss under the generator is not a judge
+here. Every completion of every strategy is published for eyeballing.
+
+**Sampling raises factual-nonsense risk, not just repetition risk.** The 126M model
+is small; at temperature 1.0 it produces fluent-looking but frequently factually
+empty text. For a research instrument that is the right trade. For factual use,
+temperature 0.8 with top-k 50 is the safer default — it still drives loops to 0% and
+copy8 to 0.002.
+
+**Two checkpoints.** The decoder conclusion is measured on the 44M base and the 126M
+craft model. It has not been tested on a larger model and there is no reason to
+expect it to change.
+
+---
+
+## 7. The methodological finding: gates that lie
+
+This section is not a postscript. On a free tier, with no bill to tell you that
+something broke silently, **the verification infrastructure is the experiment**.
+
+Nine failure modes were characterized, each of which shared one shape:
+
+> **A gate that reports success while the thing it guards is wrong is worse than no
+> gate.** It converts an unknown failure into a confident wrong answer, and it does so
+> at exactly the moment the reader stops looking.
+
+| # | The gate | What it actually did | How it was found |
+|---|---|---|---|
+| 1 | digit-atom check | flagged *non-digits* — inverted, so it failed correct builds | read the failing build's log |
+| 2 | upload check | returned `rc 0` while uploading nothing | compared the on-Kaggle size to the staged size |
+| 3 | corpus gate C1–C9 | read `meta.json`; the corpus has `meta-<source>.json`, so it **returned before running any gate** | looked for the gate's own output |
+| 4 | leak detector | searched the **last 128 KB** of the eval shard as one contiguous run — a *scattered* leak is invisible to it | byte-level probing of the real shard |
+| 5 | dataset creation | `datasets create` on an existing slug returns rc=0 and **does nothing** | found the old data still there |
+| 6 | runner's kernel check | verified only the states it liked; a kernel in ERROR with a stale dataset was neither verified nor re-pushed | read the stuck `3/6` state |
+| 7 | checkpoint upload | logged `rc 0` and changed nothing | byte comparison |
+| 8 | manifest `leak_found: false` | written by a detector **not capable** of producing it | measured 3/40 windows leaking while the manifest said clean |
+| 9 | P6 push gate | passed a notebook whose embedded modules **could not be imported** | AST import-closure scan + runtime import |
+
+And the one that mattered most, because it survived three fixes:
+
+**The instructions corpus really leaked.** The first reading — "the same pair appears
+4–8 times" — was *wrong*: all 49,178 pairs are unique. The true cause is that **the
+same task appears in two source datasets**, one of which appends a `\nPLAINFORMAT`
+suffix to its prompts and one of which does not, so the two copies differ by that
+suffix while sharing a long contiguous answer body (up to 503 windows of 256 tokens).
+The existing 64-gram near-duplicate guard could not see it because it samples gram
+starts on a **fixed-offset grid** — two copies of the same content at different
+offsets land on different phase grids and share almost no grams.
+
+Three fixes were written. Each was plausible. Each was measured. **Two still leaked.**
+
+| fix | measured result |
+|---|---|
+| order-independent gram guard | caught 2 of 3 known leaks; one survived |
+| exact-pair dedup | does nothing — all pairs already unique |
+| group by the **exact** prompt text | still 3 of 40 eval windows leaked |
+| group by a **NORMALISED** prompt key + a normalised completion-prefix key | **0 leaks**, exhaustively |
+
+The working fix was validated on the real 49,178-pair file with an **exhaustive**
+window index (every eval window against every train window, exact, no sampling)
+before it was committed, at a cost of ~1% of the eval shard.
+
+### 7.1 The recipe
+
+1. **Check the artefact, not the report.** Not the manifest, not the metadata field,
+   not the exit code — the bytes. Does the uploaded file have the staged size? Does
+   the eval window appear inside the train blob? Does the notebook's embedded set
+   import?
+2. **Prove the fix against the real artefact, exhaustively.** A fix validated on a
+   sample is a hypothesis. The working leak fix was validated on every window.
+3. **Give every gate a negative control.** A gate that has never been observed to
+   fail is not known to work. The P6 push gate has a six-case selftest that
+   deliberately drops three modules, tampers with one byte, and changes an arm.
+4. **Make staleness detectable.** The corpus manifest now records
+   `leak_probe_windows`; the pipeline rejects any manifest with fewer than 20 probes.
+   A dataset built by the weak detector can no longer pass verification, so the fix
+   reaches production without anyone having to remember to rebuild.
+5. **Two traps that will waste your time if you do not know them.** A Kaggle dataset
+   *title* must be unique across datasets **and notebooks** — the first P6 corpus
+   upload uploaded 3 GB successfully and *then* had its creation rejected. And a
+   truncated pipe turns a success into `rc=1`, because the CLI dies on a broken pipe;
+   never trust an exit code that came from `… | Select-Object -First N`.
+
+### 7.2 The transferable statement
+
+The first lesson is a warning about automation. The second is a warning about
+*methodology*:
+
+> **A fix that is not proved against the real artefact is not a fix** — and a gate that
+> has never been observed to fail is a gate that has never been tested.
+
+Both are the same idea applied at different levels, and both are cheap to state and
+expensive to learn. On a $0 free tier, where a silently broken pipeline yields a
+plausible null result rather than an error, this is the difference between a research
+instrument and an expensive way of generating plausible noise.
+
+---
+
+## 8. Reproducibility
+
+Everything in this paper is reproducible from the repository, at $0.
+
+| artefact | path | sha256 (prefix) |
+|---|---|---|
+| corpus `train.bin` | `kaggle/out_data/pretrain_data/train.bin` | `a57430fc…` |
+| corpus `val.bin` | same directory | `85f414dd…` |
+| tokenizer | same directory | `26b1f9c6…` |
+| craft checkpoint | `karthikeyanv2k/p4-craft-ckpts` | `e6d9fd6077297de5…` |
+| base checkpoint | `karthikeyanv2k/p4-craft-ckpts` | `55b1755614509ee2…` |
+| model code | `model/gpt.py` | `36ae7f4f3b54e3cc…` |
+| P5 read code | `eval/p5_induction.py` | `f226d72380094e96…` |
+| fast sampler | `eval/fast_sample.py` | `130cc344…` |
+
+The fast sampler (`eval/fast_sample.py`) is validated against `GPT.forward`:
+prefill logits within **7.6e-06** (126M) and **9.5e-06** (44M), identical greedy token
+ids, and it reproduces P4's published craft completion exactly — at 26 tok/s on the
+126M model. `model/gpt.py` was **not modified** for any experiment; the P6 trainer
+re-implements the forward pass instead, and a selftest proves CE and logit equality
+to **0.00e+00**.
+
+The handover archive `df_lite_handover.zip` (7.7 MB, sha256
+`dfc8f7ef3e3dfcc625b26c57a2db278a9eeeab92ab0b7fcd6eaabf1a8cd65718`) contains 1,111
+files: the code, the preregistrations, the result documents, the raw read outputs and
+the push-ready Kaggle notebook.
+
+---
+
+## 9. Conclusion
+
+Three results, two of them negative, all of them preregistered:
+
+1. **Capacity at a fixed token budget is worth a small, stable, still-growing loss
+   gap** — 0.255 nats at 1.47B tokens, sign-stable across 44 of 45 evaluations — and
+   costs 2.17× the wall clock per token. The apparent early advantage of the smaller
+   model is a warmup artefact, and saying so is part of the result.
+2. **The induction circuit is not emergent at this scale.** It is already present and
+   deployed at 43.7M, with a *stronger* dominant head than the 126M model's. Scale
+   bought head count, not mechanism.
+3. **Degenerate repetition is an argmax attractor, not a training defect.** It is
+   eliminated at decoding time for free; the common training-side fix is predicted,
+   on measured grounds, to damage the copying circuit that makes in-context copying
+   possible at all.
+
+And one methodological result, which we believe is the most transferable thing here:
+
+4. **Nine verification gates were found to report success while the thing they guarded
+   was wrong.** On a free tier this is not a minor annoyance — it is the difference
+   between a result and a plausible fiction. The recipe that fixed them is short:
+   check the artefact, prove the fix exhaustively against the real thing, give every
+   gate a negative control, and make staleness detectable.
+
+The model is worth approximately nothing as a product. The knowledge is worth
+something: it is a reproducible instrument, a set of preregistrations whose verdicts
+are already final, and a body of hard-won procedural knowledge about running
+science on free compute without being lied to by your own tooling.
+
+---
+
+## Appendix A — the full preregistration ledger
+
+| prereg | status | amendments | arms/arms trained |
+|---|---|---|---|
+| `P4_PREREG.json` | closed, 4/4 PASS | A1–A6 | 1 craft run (2 sessions) |
+| `P5_PREREG.json` | closed, 6/6 PASS | A1 (parameter count correction) | 0 (CPU reads) |
+| `P6_PREREG.json` | **open, not run** | A1–A6 (A5, A6 packaging-only) | 0 of 4 |
+
+Amendments A5 and A6 to the P6 preregistration are **packaging only**: they fix the
+notebook's import closure and the existence of the datasets the kernel mounts. They
+change no threshold, no metric, no prompt, no seed, no penalty, no schedule, no arm
+and no interpretation rule, and they were written with `before_any_arm_was_trained:
+true`.
+
+## Appendix B — a note on the 5-session Kaggle limit
+
+Five concurrent CPU sessions per account is the real concurrency limit of the free
+tier, not the 30 GPU-hours. All six corpus builds therefore run as an orchestrator
+with a DEFERRED-push queue: a push refused by the session limit is not a failure, it
+is a deferral, and it costs nothing to retry. The `datasets create`-on-existing-slug
+trap (§7) also shows why the runner must check for a *typed* success string rather
+than an exit code — the CLI can return 0 and print an error.

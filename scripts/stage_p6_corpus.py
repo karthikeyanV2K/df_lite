@@ -49,15 +49,40 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS_SRC = ROOT / "kaggle" / "out_data" / "pretrain_data"
 STAGE = ROOT / "kaggle" / "push_p6_corpus"
-SLUG = "karthikeyanv2k/lm44m-pretrain-data"
-# THE TITLE MUST BE UNIQUE ACROSS DATASETS *AND* NOTEBOOKS ON KAGGLE.
-# The first attempt used "P6 44M pretrain corpus" and Kaggle refused it:
-#     "The requested title 'P6 44M pretrain corpus' is already in use by a
-#      notebook. Please choose another title."
-# The zip uploaded fine (3 GB) and then the dataset creation was REJECTED -
-# so the failure happened AFTER the upload and BEFORE the dataset existed.
-# The slug was still free, so only the title had to change.
-TITLE = "lm44m pretrain data 4GB"
+SLUG = "karthikeyanv2k/p6-lm44m-pretrain-data"
+# THE TITLE MUST BE UNIQUE ACROSS DATASETS *AND* NOTEBOOKS ON KAGGLE, AND
+# SO MUST THE SLUG.
+#
+# THE FIRST TWO ATTEMPTS BOTH FAILED, AND THE ERROR MESSAGE WAS MISLEADING:
+#
+#   attempt 1: title "P6 44M pretrain corpus", slug "lm44m-pretrain-data"
+#   attempt 2: title "lm44m pretrain data 4GB", slug "lm44m-pretrain-data"
+#   both:     "Dataset creation error: The requested title ... is already in
+#              use by a notebook. Please choose another title."
+#
+# The obvious reading - "the title collides" - was WRONG. Changing the title
+# did not help, because the check is on the SLUG. `kaggle kernels list -m`
+# shows:
+#
+#     karthikeyanv2k/lm44m-pretrain-data,LM44M Pretrain Data,...
+#
+# `lm44m-pretrain-data` is a NOTEBOOK (the Phase-2 corpus-building kernel),
+# not a dataset. Kaggle refuses to create a dataset whose slug a notebook
+# already owns, and reports it as a TITLE collision. The deltakeep project
+# already knows this: it creates a notebook `corpus-v3-<src>` and a dataset
+# `corpus-v3-<src>-data` for exactly this reason.
+#
+# PROVEN, not assumed: scripts/slug_probe.py created a 1-BYTE dataset with
+# the old slug and a brand-new title and got the SAME error, then created one
+# with a fresh slug and got "Your private Dataset is being created". Cost:
+# seconds, instead of the ~20 minutes a 3 GB upload costs.
+#
+# The new slug and title are therefore PROVEN to create, and the corpus bytes
+# are the REGISTERED bytes: train.bin 4,000,000,000 B sha256 a57430fc... and
+# val.bin 10,000,000 B sha256 85f414dd..., which are exactly the hashes
+# data/p3_input_hashes.json pins for the Phase-2 kernel output that the craft
+# checkpoint was trained on.
+TITLE = "P6 LM44M pretrain data"
 
 FILES = ["train.bin", "val.bin", "tokenizer.json", "meta.json"]
 # the name the notebook's glob looks for: <parent>/pretrain_data/tokenizer.json

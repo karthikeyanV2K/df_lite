@@ -60,7 +60,7 @@ EXPECTED_FILES = {
 # These names are the ones the notebook's VERIFY cell globs for, so the
 # remote check and the notebook cannot drift apart silently.
 EXPECTED_DATASETS = {
-    "karthikeyanv2k/lm44m-pretrain-data": [
+    "karthikeyanv2k/p6-lm44m-pretrain-data": [
         "pretrain_data/tokenizer.json",
         "pretrain_data/train.bin",
         "pretrain_data/val.bin",
@@ -217,12 +217,41 @@ def main() -> None:
         fail(f"the kernel's machine_shape is {meta.get('machine_shape')}, "
              "not NvidiaTeslaT4")
     srcs = set(meta.get("dataset_sources") or [])
-    for need in ("karthikeyanv2k/lm44m-pretrain-data",
+    for need in ("karthikeyanv2k/p6-lm44m-pretrain-data",
                  "karthikeyanv2k/p4-craft-ckpts"):
         if need not in srcs:
             fail(f"the kernel does not declare the dataset source {need}")
     if meta.get("enable_internet"):
         fail("the kernel has internet enabled; it does not need it")
+
+    # ---- 5a. a DATASET source must not be a NOTEBOOK -------------------
+    #
+    # `karthikeyanv2k/lm44m-pretrain-data` is the Phase-2 corpus-building
+    # NOTEBOOK. The P6 kernel originally declared it in `dataset_sources`,
+    # which is the wrong namespace: `kaggle datasets files` on it answers
+    # 403, and `kaggle datasets create` with that slug answers "the
+    # requested title is already in use by a notebook" - a message that
+    # blames the TITLE when the real problem is the SLUG. Two 3 GB uploads
+    # were spent discovering that.
+    #
+    # This check is OFFLINE and free: it compares the declared dataset
+    # slugs against the notebook's own declared `kernel_sources` and
+    # against a hard-coded list of the corpus-building kernels, so the
+    # wrong-namespace mistake cannot ship even before the remote check.
+    NOTEBOOK_ONLY_SLUGS = {
+        "karthikeyanv2k/lm44m-pretrain-data",   # the Phase-2 corpus kernel
+        "karthikeyanv2k/lm44m-s2",               # the Phase-2 training kernel
+        "karthikeyanv2k/lm44m-relay",            # the P3 relay kernel
+    }
+    for s in sorted(srcs):
+        if s in NOTEBOOK_ONLY_SLUGS:
+            fail(f"the kernel declares the dataset source {s}, but that "
+                 f"slug is a NOTEBOOK, not a dataset - Kaggle will mount "
+                 f"nothing. Use the dataset slug instead.")
+    for s in (meta.get("kernel_sources") or []):
+        if s in srcs:
+            fail(f"the slug {s} is declared as BOTH a dataset and a "
+                 f"kernel source - one of the two is wrong")
 
     # ---- 5b. the declared datasets must EXIST and hold the right files --
     #

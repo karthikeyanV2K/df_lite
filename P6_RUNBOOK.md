@@ -6,15 +6,16 @@ so the session has to be launched from an account that has one. That is also
 the project's requirement - *any* Kaggle account with a GPU should be able to
 run this, without the author's account.
 
-**Read `P6_PREREG.json` first** (with amendments A1-A6). The thresholds,
+**Read `P6_PREREG.json` first** (with amendments A1-A7). The thresholds,
 the arms, the metric and the interpretation table are all fixed there, and
 they are fixed BEFORE any arm is trained. Do not change them after the first
 arm's `result.json` exists.
 
-Amendments A5 and A6 are **packaging only** - the import closure of the
-notebook and the existence of the datasets it mounts. Neither changed a
-threshold, a metric, a prompt, a seed, the penalty, the schedule, an arm, or
-the interpretation rule. No arm has been trained.
+Amendments A5, A6 and A7 are **packaging only** - the import closure of the
+notebook, the existence of the datasets it mounts, and the slug of the corpus
+dataset. None of them changed a threshold, a metric, a prompt, a seed, the
+penalty, the schedule, an arm, or the interpretation rule. No arm has been
+trained.
 
 ## 0. What the session does
 
@@ -105,7 +106,7 @@ python -m kaggle kernels push -p kaggle\push_p6
   `**/lm126m_craft/ckpt.pt`, which matches nothing in it. The dataset was there
   and the kernel still could not find it.
 
-Two more traps in step 1:
+Three more traps in step 1:
 
 - `kaggle datasets create` on an **existing** slug returns **rc=0 and does
   nothing**. `scripts/stage_p6_corpus.py` asks the API first and uses
@@ -114,6 +115,21 @@ Two more traps in step 1:
   The first attempt used `P6 44M pretrain corpus` and Kaggle refused it after
   the 3 GB zip had uploaded: *"The requested title ... is already in use by a
   notebook."* The slug was still free; only the title had to change.
+- **The SLUG must be unique across datasets *and notebooks* too — and Kaggle
+  reports a slug collision as a TITLE collision.** The real blocker was that
+  `karthikeyanv2k/lm44m-pretrain-data` is the Phase-2 corpus-building
+  **notebook**, so no dataset can ever own that slug. Changing the title
+  cannot fix it; only a new slug can. The corpus therefore lives in
+  `karthikeyanv2k/p6-lm44m-pretrain-data` (title `P6 LM44M pretrain data`).
+  `scripts/slug_probe.py` and `scripts/slug_probe2.py` prove a slug+title
+  pair can be created with a **1-byte** dataset — seconds instead of the ~20
+  minutes a 3 GB upload costs. Run them before any large upload.
+
+The corpus **bytes** are unchanged and are the registered ones: `train.bin`
+4,000,000,000 B sha256 `a57430fc…`, `val.bin` 10,000,000 B sha256 `85f414dd…`
+— exactly the hashes `data/p3_input_hashes.json` pins for the Phase-2 kernel
+output the craft checkpoint was trained on, so the P6 arms continue from the
+craft model on the same distribution.
 
 `scripts/p6_push_check.py` verifies that every source embedded in the notebook
 is byte-identical to the repo file, that every hash pinned in
@@ -128,7 +144,7 @@ mismatch. Do not push if it fails.
 `kaggle/push_p6/kernel-metadata.json` declares the two dataset sources it
 needs:
 
-- `karthikeyanv2k/lm44m-pretrain-data` - the corpus (train.bin, val.bin, tokenizer)
+- `karthikeyanv2k/p6-lm44m-pretrain-data` - the corpus (train.bin, val.bin, tokenizer)
 - `karthikeyanv2k/p4-craft-ckpts` - the craft checkpoint (sha-verified in-kernel)
 
 If your account cannot mount the author's datasets, edit `kernel-metadata.json`

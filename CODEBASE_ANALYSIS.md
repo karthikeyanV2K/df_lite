@@ -28,6 +28,26 @@ without uploading):
 
 Every gate added or repaired below now has a **negative control** that proves it can fail.
 
+**And two more, found in the next pass** (2026-11-29), both of which would have
+burned the session's quota before a single step was trained:
+
+| # | Finding | Blast radius | Status |
+|---|---|---|---|
+| **4** | The declared corpus dataset **did not exist** — not on the author's account and not on any of the other three | The kernel mounts no corpus and dies on `assert tok_hits`, *after* the push and after the quota starts burning | **FIXED** ✅ |
+| **5** | The craft checkpoint is named **`craft_ckpt.pt` at the dataset root**; the notebook globbed for `**/lm126m_craft/ckpt.pt` | The dataset is there and the kernel still cannot find it — the same failure with a different disguise | **FIXED** ✅ |
+
+**And one more** (2026-11-29, later the same session), the most expensive of all:
+
+| # | Finding | Blast radius | Status |
+|---|---|---|---|
+| **6** | The corpus slug the kernel declared, `karthikeyanv2k/lm44m-pretrain-data`, is a **NOTEBOOK**, not a dataset — and Kaggle reports a *slug* collision as a *title* collision | **Two 3 GB uploads spent** (≈40 min) before the real cause was found; a third would have done the same | **FIXED** ✅ — new slug + a gate that catches the namespace error |
+
+**All six are the same mistake at six different levels.** #1 and #2 are about the
+notebook's *contents*; #4, #5 and #6 are about the notebook's *inputs*; #3 is about
+the data those inputs point at. In every case the check read a **report** (a metadata
+field, a manifest, a hash of a file) instead of asking the **artefact** what it
+actually contains.
+
 ---
 
 ## 1. DIRECTORY MAP
@@ -157,6 +177,152 @@ generation read — which is the source of **G1's primary metric** (`copy8`,
    arm, or interpretation rule. `before_any_arm_was_trained: true`.
 
 **Post-fix state ✅:** `P6 PUSH CHECK PASS` and `P6 PUSH CHECK SELFTEST PASS (6 cases)`.
+
+---
+
+## 4b. FINDINGS 4 & 5 — THE KERNEL'S INPUTS DID NOT EXIST  🔴 FIXED
+
+**These are the same class of failure as finding 1, one level out.** Finding 1 asked
+"can the embedded set import itself?" and the answer was no. Findings 4 and 5 ask
+"are the datasets the kernel mounts actually there, with the files it will look for?"
+and the answer was **also no**.
+
+### Finding 4 — the corpus dataset did not exist ✅
+
+`karthikeyanv2k/lm44m-pretrain-data` was in the kernel metadata's `dataset_sources`.
+It was **not a dataset at all** — it is the Phase-2 corpus-building **notebook**
+(see §4b and finding 6 below). Listing every dataset on all four accounts found no
+`lm44m` or `pretrain-data` entry on any of them, and listing the notebooks found
+the slug there instead.
+
+| account | datasets owned | `lm44m` / `pretrain-data` |
+|---|---:|---|
+| `karthikeyanv2k` (main) | 16 | none |
+| `family-acc1` (acc1) | 3 | none |
+| `karthikeyanv2k` (acc2) | 0 | none |
+| `family-acc3` (acc3) | 3 | none |
+| `family-acc4` (acc4) | 2 | none |
+
+The corpus existed **only on the local disk** (`kaggle/out_data/pretrain_data/`:
+train.bin 4,000,000,000 B + val.bin 10,000,000 B + tokenizer.json 465,222 B +
+meta.json 299 B). It had never been staged and uploaded.
+
+**The blast radius:** the kernel mounts no corpus and dies on
+`assert tok_hits, 'corpus not mounted'` — *after* the push, *after* the session
+starts, *after* the quota begins to burn. And the push gate said **PASS**, because
+it checked that the **slug string** was in the metadata.
+
+**Fixed** ✅: `scripts/stage_p6_corpus.py` stages the corpus with **hard links**
+(no 4 GB copy), uploads it, and **polls until the on-Kaggle size of `train.bin`
+equals the staged size**. `scripts/p6_dataset_check.py` (new, read-only) asks the
+API whether each declared dataset exists and holds the required file names.
+`scripts/p6_push_check.py` gained **check 5b**, which runs that gate under
+`--remote` and prints the expected datasets on every run — so an offline run can
+never be mistaken for a verified one.
+### Finding 5 — the checkpoint is there under a different name ✅
+
+```
+karthikeyanv2k/p4-craft-ckpts:
+   craft_ckpt.pt                       1,510,374,085 B
+   craft_rng_rank0.pt                          6,839 B
+   craft_rng_rank1.pt                          6,839 B
+   manifest.json                               1,030 B
+```
+
+The notebook globbed for `**/lm126m_craft/ckpt.pt` — which matches **nothing** in
+that dataset. The dataset was there, and the kernel still could not find it.
+
+**Fixed** ✅: the glob tries `**/craft_ckpt.pt` first and keeps the old spelling as
+a fallback. The checkpoint's sha256 is still asserted in-kernel, so a wrong file
+still stops the session before training.
+
+### Three Kaggle traps found while fixing these ✅
+
+1. **`datasets create` on an existing slug returns rc=0 and does NOTHING.** The
+   script asks the API first and uses `datasets version` when the slug exists.
+2. **A dataset TITLE must be unique across datasets *and notebooks*.** The first
+   upload said: *"The requested title 'P6 44M pretrain corpus' is already in use
+   by a notebook. Please choose another title."* The **3 GB zip uploaded fine**
+   and then the dataset creation was **rejected** — after the upload, before the
+   dataset existed.
+3. **The SLUG must be unique across datasets *and notebooks* too — and Kaggle
+   reports a slug collision as a TITLE collision.** This is trap 2's real
+   explanation, and it was found by *spending* trap 2: changing the title to
+   `lm44m pretrain data 4GB` and uploading **3 GB again** produced the **same
+   error**. `kaggle kernels list -m` then showed why:
+
+   ```
+   karthikeyanv2k/lm44m-pretrain-data,LM44M Pretrain Data,Karthikeyan_V2K,2026-11-11 22:10:42
+   ```
+
+   `lm44m-pretrain-data` is the Phase-2 corpus-building **NOTEBOOK**. No dataset
+   can ever own that slug, whatever its title. The P4 craft run — the one that
+   actually trained the checkpoint P6 continues from — mounted it correctly, as a
+   **`kernel_source`**:
+
+   ```json
+   "kernel_sources": ["karthikeyanv2k/lm44m-pretrain-data", "karthikeyanv2k/lm44m-s2"],
+   "dataset_sources": ["karthikeyanv2k/p3-common", "karthikeyanv2k/p4-craft-ckpts"]
+   ```
+
+   The P6 kernel had it in **`dataset_sources`** — the wrong namespace.
+   `kaggle datasets files karthikeyanv2k/lm44m-pretrain-data` answered
+   **403 Forbidden**, which is the API refusing to list a notebook as a dataset.
+
+   **Cost of this one: two 3 GB uploads, ≈40 minutes, and a 20-minute polling
+   loop that could never succeed** — because `datasets create` returns rc=0 even
+   when it prints an error, so the script happily entered its verification loop
+   against a dataset that was never going to exist.
+
+**Fixed** ✅: the corpus now lives in a dataset of its own —
+`karthikeyanv2k/p6-lm44m-pretrain-data`, title `P6 LM44M pretrain data` — and the
+pair is **PROVEN, not assumed**: `scripts/slug_probe.py` and `scripts/slug_probe2.py`
+create a **1-byte** dataset with the candidate slug+title and delete it again.
+That costs seconds, and it is what should have been done before the first 3 GB
+upload.
+
+**The corpus bytes are unchanged and are the registered ones.** `train.bin`
+4,000,000,000 B sha256 `a57430fcd7dea76b58c0c1b464d319ed39fac3eefc810ad58f6defde92e4e2d3`
+and `val.bin` 10,000,000 B sha256 `85f414dd…` — exactly the hashes
+`data/p3_input_hashes.json` pins for the Phase-2 kernel output that the craft
+checkpoint was trained on. The P6 arms therefore continue from the craft model on
+the same distribution, which is the whole point of the comparison.
+
+### The gate that would have caught it ✅
+
+Three gates now exist for this failure mode, each with a negative control:
+
+| gate | what it checks | negative control |
+|---|---|---|
+| `p6_push_check.py` **check 5a** (offline) | a declared **dataset** source must not be a notebook-only slug | selftest **C7**: declaring `lm44m-pretrain-data` as a dataset source is caught |
+| `p6_dataset_check.py` (live) | every declared dataset slug is compared against `kaggle kernels list` | the live run reports the notebook count and names any conflict |
+| `scripts/slug_probe*.py` (live) | a candidate slug+title pair can actually create | runs against the real slug and deletes what it creates |
+
+**Recorded as prereg amendments A6 and A7** — packaging only, no threshold,
+metric, prompt, seed, penalty, schedule, arm or interpretation rule changed, and
+no arm has been trained.
+
+---
+
+## 4c. FINDING 6 — THE CORPUS SLUG WAS A NOTEBOOK  🔴 FIXED
+
+*(covered in detail above — the three Kaggle traps)*
+
+The generalisable statement, because it will happen again:
+
+> **A slug is a namespace, and Kaggle has two of them.** A dataset and a notebook
+> cannot own the same slug, and when they collide Kaggle tells you about the
+> **title**. Read the error as "this identifier is taken", then go and look at
+> `kaggle kernels list` and `kaggle datasets list` **before** uploading anything
+> large.
+
+And the cost lesson, which is the general one:
+
+> **Prove the cheap thing before the expensive thing.** Two 3 GB uploads and a
+> 20-minute polling loop were spent because a 1-byte dataset would have answered
+> the question in two seconds. Whenever a large upload is preceded by a
+> *predictable* failure, probe the failure with the smallest possible payload
+> first.
 
 ---
 
@@ -324,16 +490,20 @@ new reader has, and **every one is wrong**.
 
 ## 9. WHAT TO DO NEXT (in order)
 
-1. **Push P6.** The blocker is fixed and the gate now proves the notebook can import.
-   ```
+1. **Push P6.** The blockers are fixed and the gates now prove the notebook can
+   import **and** that its inputs exist in the right namespace:
+   ```powershell
    cd X:\Ai\df_lite
+   python scripts\stage_p6_corpus.py --stage
+   python scripts\stage_p6_corpus.py --upload      # must print UPLOAD_VERIFY OK
+   python scripts\p6_dataset_check.py              # must PASS
    python scripts\build_p6_kernel.py
-   python scripts\p6_push_check.py          # must PASS
-   python scripts\p6_push_check_selftest.py # must PASS (6 cases)
-   kaggle kernels push -p kaggle\push_p6
+   python scripts\p6_push_check.py --remote        # must PASS
+   python scripts\p6_push_check_selftest.py        # must PASS (7 cases)
+   python -m kaggle kernels push -p kaggle\push_p6
    ```
 2. **Read the result** — `python scripts\p6_report.py --runs kaggle\out_p6\dflite\runs\p6 --out P6_RESULT.md`.
-3. **Paper draft** (0 GPU-h) — P4/P5/P6a are all closed; the write-up costs nothing but time.
+3. **Paper draft** (0 GPU-h) — `PAPER.md` now exists; P4/P5/P6a are all closed.
 4. **Copy `df_lite_handover.zip` to two places** (cloud + email) and make the two
    Kaggle datasets public.
 5. Only then: the 350M scaling point (2–3 weeks) or the self-generation experiment.
