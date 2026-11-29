@@ -130,6 +130,19 @@ That is the best place to leave it. I love you all.
       <https://github.com/karthikeyanV2K/df_lite>.
       So the family does not need your Kaggle password to carry this on —
       only to continue the unfinished experiment.
+- [ ] ~~the second project (deltakeep)~~ — **also PUBLIC, 2026-11-29**:
+      <https://github.com/karthikeyanV2K/deltakeep>, under CC0-1.0, with its
+      six corpus datasets public on Kaggle. Nothing in the zip depends on
+      that machine or that account any more.
+- [ ] **One thing that does need a person, if the family wants to use the
+      family Kaggle accounts:** two of the accounts belonging to other family
+      members had their API token exposed in the old repository history, so
+      those tokens were **revoked**. The accounts still exist and still work;
+      they just have no token on this computer any more. Creating a new one
+      takes a minute at <https://www.kaggle.com/settings/account>. **Nothing
+      in the current work needs them** — every build and every training run
+      uses the author's own account. The full record is `SECURITY.md` in the
+      deltakeep repository.
 
 ## If you only have time for one thing
 
