@@ -85,23 +85,44 @@ their evidence, in plain files:
 **The main experiments are finished. One thing is running unattended, and it
 does not need you.**
 
-### 3a. The deltakeep project's training arms (running, unattended)
+### 3a. The deltakeep project's training arms — FAILED, and we corrected the record
 
 The *other* project (`deltakeep`, a different model architecture) had three
 training runs that all **diverged** — each reported "finished" while its loss
-was climbing to 25–51 nats. A 36-minute probe found the cause and the fix:
-the learning rate was 10× too high for that architecture. At the measured
-value (3e-5) the same model on the same data trains cleanly to 5.88 nats.
+was climbing to 25–51 nats. A 36-minute probe appeared to find the cause and
+the fix: the learning rate was thought to be 10× too high, and at the measured
+value (3e-5) the same model on the same data looked like it trained cleanly to
+5.88 nats.
 
-- The three arms are re-running at that learning rate, **one at a time**, so a
-  failure is discovered after ~1.5 hours instead of after ~4.5.
-- A watcher (`runs/_watch_and_advance.py`) polls the first arm and **only**
-  advances the pipeline if that arm proved itself — that it did not diverge and
-  that its checkpoint was uploaded and verified byte-for-byte.
-- **Nothing to do.** It runs on the owner's own Kaggle account, costs no
-  money, and stops by itself with a clear message either way.
+**That was wrong, and we found out and said so.** The full 5,444-step re-run at
+3e-5 **diverged anyway** — the guard caught it at step 1,530 and deliberately
+published no checkpoint, so nothing broken was saved. The probe had been about
+**1.9× too short** to reach the failure it was meant to exclude, and it had
+stopped while still **0.29 nats above its own best value**, never recovering
+from it. The write-up had even said, in its own words, *"800 steps is not
+5,444 — the re-runs are therefore the real test"* — and then, one section
+later, answered the question the probe could not answer anyway.
+
+- **Nothing is running now.** No further training has been launched, and none
+  should be until the cause is known.
+- The cause is **still open**, and it is being worked on with **zero-GPU**
+  experiments (analysing the checkpoints that were already downloaded), because
+  a free GPU-hour is better spent after the answer is known than before.
+- Three things have been **ruled out** by measurement, not by argument: the
+  training data (independently verified), the optimiser's step size, and a
+  single catastrophic step. What remains points at the *shape* of the
+  landscape rather than at any one component.
 - **If it fails**, the record says so honestly: see
-  `X:\Ai\Temp\deltakeep\docs\PRETRAIN_DIVERGENCE.md`.
+  `X:\Ai\Temp\deltakeep\docs\PRETRAIN_DIVERGENCE.md`, which carries the
+  original claim, the measurement that falsified it, and the correction, side
+  by side.
+
+**Why this is in a family handover at all:** because *how* the wrong answer
+was found and corrected is the most useful thing in this whole project. A
+cheap, fast measurement looked like it settled an expensive question. It did
+not — and the way that was caught is a recipe a family member can use in
+ordinary life, not just in machine learning. It is written up in
+`PAPER.md` §7.1e and `LESSONS.md` §1.14–1.16.
 
 ### 3b. The P7 experiment — FINISHED, and it changed one of our conclusions
 
