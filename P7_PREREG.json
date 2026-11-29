@@ -220,7 +220,7 @@
     "the P7 result folded into PAPER.md, README.md and LESSONS.md - INCLUDING the public correction if G1 fails with a healthy control"
   ],
 
-  "selftest_result": "27 passed, 0 failed (runs/p7_selftest.log). T1 the explicit path's prefill logits match GPT.forward to 1.335e-05 and 4 cached decode steps to 1.049e-05, with identical argmax; the negative control (a perturbed logit) is detected. T2 all 20 published greedy completions are byte-identical; the negative control (a one-character change) is detected. T3 the explicit-vs-SDPA difference is DISCLOSED: 0 of 5 prompts differ and the mean copy4 is identical to 4 decimal places (0.4686 vs 0.4686). T4 the top-3 ablation changes the logits by 3.358e-01 and changes 5 of 6 completions. T5 all three placebo sets are disjoint from the treatment sets and have the registered sizes, and the size-3 placebo is byte-for-byte P5's registered placebo {(3,6),(6,1),(14,7)}; the negative control (an overlapping set) is detected. T6 the k=8 trigger is exact: an 8-token repeat fires, a 7-token repeat does not, and a repeated 13-token unit fires one period later. T7 the trigger fires in 5/5 of the sentence-looped completions and 3/3 of the others. T8 the conditional arm is identical to the control, token for token, up to the first trigger step on 8/8 prompts, with no violations.",
+  "selftest_result": "29 passed, 0 failed (runs/p7_selftest.log), run with the A2 code. T1 the explicit path's prefill logits match GPT.forward to 1.335e-05 and 4 cached decode steps to 1.049e-05, with identical argmax; the negative control (a perturbed logit) is detected. T2 all 20 published greedy completions are byte-identical; the negative control (a one-character change) is detected. T3 the explicit-vs-SDPA difference is DISCLOSED: 0 of 5 prompts differ and the mean copy4 is identical to 4 decimal places (0.4686 vs 0.4686). T4 the top-3 ablation changes the logits by 3.358e-01 and changes 5 of 6 completions. T5 all three placebo sets are disjoint from the treatment sets and have the registered sizes, and the size-3 placebo is byte-for-byte P5's registered placebo {(3,6),(6,1),(14,7)}; the negative control (an overlapping set) is detected. T6 the k=8 trigger is exact: an 8-token repeat fires, a 7-token repeat does not, and a repeated 13-token unit fires one period later. T7 the trigger fires in 5/5 of the sentence-looped completions and 3/3 of the others. T8 the conditional arm is identical to the control, token for token, up to the first trigger step on 8/8 prompts, with no violations. T9 THE RUNNER'S OWN construction of the conditional arm is genuinely conditional on 8/8 prompts - n_ablated_steps == n_trigger_steps < n_generated, the first ablated step IS the first trigger step - and the conditional arm differs from its unconditional twin. T9 FAILS on the pre-A2 code, which is how the bug was caught.",
 
   "amendments": [
     {
@@ -259,6 +259,23 @@
         "scripts/p7_selftest.py": "9b220201617138a4e8dfc26a094fba421674a11c2b4a82a6edef09b0d8c89e2b",
         "scripts/p7_run.py": "feb328a84d9d850bfda51ca2ce75708c36f1316788767c60e9ee9acfe0ea9d56",
         "scripts/p7_report.py": "481f5b7a048e7949355707bb03f4cab591364b10c549b329c2cb61234928425c (UNCHANGED since A1)",
+        "note": "eval/p5_induction.py, eval/fast_sample.py, scripts/p6_eval.py, train/pretrain_ul.py and model/gpt.py are all UNCHANGED since registration."
+      }
+    },
+    {
+      "id": "A3",
+      "written": "2026-11-29",
+      "after_the_first_arm_output_file_existed": true,
+      "what": "TWO BUG FIXES IN THE RENDERER, and the selftest_result field updated from 27 to 29 checks. NO threshold, metric, arm, seed, prompt, intervention definition, statistical method or interpretation rule was changed.",
+      "the_two_bugs": "(1) The renderer read the control's completions from `p7_results.json`, which stores only each arm's SUMMARY, so the byte-identity disclosure against P6's published baseline raised a KeyError and the report could not be rendered at all. It now reads `runs/p7/C0.json`, which holds the completions. (2) With missing arms, the verdict fell through the interpretation table to a substantive sentence ('the ablation did not remove the circuit') that no data supported. It now prints **INCOMPLETE** and names the gates that have no data, so a partial run can never produce a verdict.",
+      "why_it_matters": "bug (2) is this project's lesson in its purest form: a table lookup with a missing key produced a confident, wrong conclusion. The report must be unable to state a verdict it has not earned - the same rule the gates are held to.",
+      "what_it_does_NOT_change": "every gate (G0-G5), every threshold, the primary metric (copy8), the arms, the seeds, the prompts, the decoder, max_new 200, the statistical method (paired bootstrap, 10,000 resamples, seed 987654), the intervention definition, the head sets, the placebo sets, the trigger (k = 8), the interpretation table, the stopping rule, and the cost estimate.",
+      "files_changed": ["scripts/p7_report.py (the renderer only; it computes no measurement - it reads the JSONs written by scripts/p7_run.py)"],
+      "artifact_hash_after_A3": {
+        "scripts/p7_report.py": "f061c1eefe7bbfd3eed9dba6a24a50b3a94d9b7bbab4145aa2a61a91a7a5f920",
+        "eval/circuit_intervene.py": "6c6dbf7bbd58fb8cc73f33ba601c632b07fa9db4c56fc3abc957aef66b84dbad (UNCHANGED since A2)",
+        "scripts/p7_selftest.py": "9b220201617138a4e8dfc26a094fba421674a11c2b4a82a6edef09b0d8c89e2b (UNCHANGED since A2)",
+        "scripts/p7_run.py": "feb328a84d9d850bfda51ca2ce75708c36f1316788767c60e9ee9acfe0ea9d56 (UNCHANGED since A2)",
         "note": "eval/p5_induction.py, eval/fast_sample.py, scripts/p6_eval.py, train/pretrain_ul.py and model/gpt.py are all UNCHANGED since registration."
       }
     }
