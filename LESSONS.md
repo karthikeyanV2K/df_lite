@@ -234,6 +234,45 @@ status. And **do not publish a checkpoint from a run you have not read** —
 a diverged checkpoint that exists is *worse* than no checkpoint, because the
 next stage attaches it by slug and inherits the garbage silently.
 
+### 1.11 Spend 5% of the budget to avoid spending 100%
+
+The three arms above had all diverged, and the obvious next move was to
+re-run them — 12 GPU-hours to find out whether the configuration works at
+all. Instead we ran **one 800-step probe** with a single parameter changed:
+**0.6 GPU-hours, 36 minutes, and it settled the question.**
+
+| | LR 3e-4 (three failed arms) | **LR 3e-5 (the probe)** |
+|---|---|---|
+| loss at step 10 | 10.30 (random init) | 10.3475 |
+| minimum | 6.12 @ step 130 | **5.8814 @ step 570** |
+| loss at the end | 25.8 / 50.9 / 31.6 nats | **6.1708** |
+| shape | descends 130 steps, then climbs for 5,300 | descends to a plateau and stays there |
+| divergence guard | **FIRED** at step 270/280/290 | **did not fire** |
+
+Same architecture, same six datasets, same mix, same seed, same 32,768-token
+step, same 2-GPU DataParallel — **only the learning rate differed**. The
+architecture was not untrainable; the configuration was unstable. The
+default learning rate became the *measured* value instead of a guess.
+
+Two things made the probe worth more than its 36 minutes:
+
+1. **It was designed to double as a negative control.** The divergence
+   guard (which aborts a run that walks away from its own best loss) now has
+   a same-architecture, same-data, same-seed **healthy** control that must
+   not fire. That is the strictest possible healthy control, because it is
+   the exact model the other side of the guard exists to catch.
+2. **It published no checkpoint.** A probe that leaves a checkpoint behind
+   is a training run that nobody looked at. `UPLOAD_CKPT=False` made it
+   impossible to mistake the probe for the real thing.
+
+**THE CHECK:** when an expensive run has exactly one uncertain parameter,
+spend ~5% of the budget varying **that parameter** before spending 100% of
+it on the run. Design the probe so that it also serves as a control for
+whatever gate the expensive run depends on. And **write the probe's result
+down** — for a moment the single most informative GPU-hour in that project
+existed only in a Kaggle log that nobody had parsed. Log files are
+evidence; the write-up is the product.
+
 ---
 
 ## 2. Module 2 — Measurement discipline
