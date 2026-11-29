@@ -1315,7 +1315,8 @@ ids, and it reproduces P4's published craft completion exactly — at 26 tok/s o
 re-implements the forward pass instead, and a selftest proves CE and logit equality
 to **0.00e+00**.
 
-The handover archive `df_lite_handover.zip` (7.8 MB, 1,122 files) contains the code,
+The handover archive `df_lite_handover.zip` (8.4 MB, 1,246 files as of the
+2026-11-30 rebuild) contains the code,
 the preregistrations, the result documents, the raw read outputs, this paper, and the
 push-ready Kaggle notebook. Two details matter for the handover:
 
@@ -1323,9 +1324,13 @@ push-ready Kaggle notebook. Two details matter for the handover:
   the archive — *not* inside it. A file cannot contain its own hash: writing the hash
   into a document that is inside the archive changes the archive, and therefore the
   hash, forever. The archive instead carries `CHECKSUMS.txt`, which lists the sha256 of
-  every one of its other 1,122 members; the builder verifies every one of those
+  every one of its other 1,246 members; the builder verifies every one of those
   against the archive before it prints a verdict, so a corrupt transfer is detected
-  even without the sidecar.
+  even without the sidecar. **The member count and the archive's hash both change
+  whenever the content changes** — read them from the sidecar, never from a document
+  that quotes them. (This paragraph is itself an instance of the rule: the numbers
+  above were stale by one rebuild, 1,122 files and 7.8 MB, before they were checked
+  against the archive the builder had just written.)
 - **The build is byte-reproducible.** Two consecutive builds of unchanged content
   produce the identical archive and therefore the identical hash. (The first version
   did not: `zipfile.writestr` stamps the current time into the entry, so every rebuild

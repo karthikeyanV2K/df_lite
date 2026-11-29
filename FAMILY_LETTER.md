@@ -70,7 +70,7 @@ least impressive-sounding part.
 **Where everything is.**
 
 - The complete record, the code, every preregistration and every result:
-  attached to this email as `df_lite_handover.zip` (7.8 MB).
+  attached to this email as `df_lite_handover.zip` (about 8 MB).
 - The paper draft: `PAPER.md` inside that archive, and readable on its own.
 - The one-page version of the handover: `FAMILY_HANDOVER.md` inside the archive.
 - [A copy is also in `[cloud location]` — `[link]`.]
