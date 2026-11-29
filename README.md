@@ -74,9 +74,11 @@ See [`PAPER.md`](PAPER.md) §7 — the fullest write-up.
 
 | If you want… | Read |
 |---|---|
+| **The handbook — everything we learned, written to be taught** | **[`LESSONS.md`](LESSONS.md)** |
 | The whole thing, in order | [`PAPER.md`](PAPER.md) |
 | What to read if you have 10 minutes | `PAPER.md` abstract + §7 |
 | The preregistered experiments and their verdicts | `P*_PREREG.json`, `P*_RESULT.md` |
+| P6 — the machine half and the honest reading | [`P6_RESULT.md`](P6_RESULT.md), [`P6_ANALYSIS.md`](P6_ANALYSIS.md) |
 | How to hand this to someone else | [`FAMILY_HANDOVER.md`](FAMILY_HANDOVER.md) |
 | The knowledge, written to be taught | [`KNOWLEDGE_TRANSFER.md`](KNOWLEDGE_TRANSFER.md) |
 | Everything the project knows about running science on free compute | [`CODEBASE_ANALYSIS.md`](CODEBASE_ANALYSIS.md) |

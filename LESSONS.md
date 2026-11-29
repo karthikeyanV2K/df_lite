@@ -1,0 +1,807 @@
+# THE FIELD MANUAL
+### Everything we learned running real science on $0 of compute — and the checks that now catch each failure
+
+**For:** my family, and anyone who has to trust this work without reading the code.
+**By:** the author. **Date:** 2026-11-29.
+**Sources:** two public repositories (`df_lite`, `deltakeep`), four preregistrations,
+six result documents, and ~11,000 lines of code that mostly exists to catch mistakes.
+
+---
+
+## How to use this book
+
+Read **§0** if you have ten minutes. Read **§1–§5** if you want to run
+anything like this yourself. **§6** is the actual science. **§7** is the
+catalogue you will come back to.
+
+Every rule in this book has three parts:
+
+> **THE RULE** — one sentence you can act on.
+> **WHAT HAPPENED** — the real event, with real numbers, so you can recognise
+> the pattern in your own work.
+> **THE CHECK** — the thing to build so you never have to learn it twice.
+
+Nothing in here is advice from a textbook. Every rule was bought with GPU
+hours, uploads, or a wrong number in a public paper. Where something is still
+a hypothesis, it says so.
+
+---
+
+## 0. The whole thing in one page
+
+**What was built.** Two language models, trained from scratch — our own
+tokenizer, our own weights, random initialisation — on an identical corpus
+for an identical **1,474,560,000 tokens** each, differing only in size
+(43.7M vs 125.9M parameters). Four preregistered experiments. Everything on
+Kaggle's free tier. **$0 cash**, and not one GPU-hour on the family's laptop.
+
+**What we found.**
+
+1. **Capacity buys a small, honest, still-growing loss gap** — 0.255 nats at
+   1.47B tokens, with the same sign in 44 of 45 independent evaluations. It
+   costs 2.17× the wall clock per token. The smaller model *looked* better
+   early; that was a learning-rate warmup artefact, and saying so is part of
+   the result.
+
+2. **The induction circuit — the mechanism that lets a model copy a pattern it
+   just saw — is not an emergent property of scale.** The 43.7M model, on
+   exactly the same tokens, already has a dominant induction head whose
+   measured strength *exceeds* the 125.9M model's best. Scale at this budget
+   bought head *count* (19 strong heads vs 5), not a stronger mechanism.
+
+3. **Degenerate repetition is a decoding bug, not a training bug.** Greedy
+   decoding puts a repeated 8-gram in 20 of 20 completions. Temperature 1.0
+   with top-k 50 drives the self-copy rate to ~0 at **zero** training cost and
+   zero quality cost. We then ran the preregistered training-side fix to find
+   out what it costs: it breaks the loop **by destroying the induction
+   circuit** (second-copy accuracy 0.674 → 0.040, and the causal head
+   ablation that removes 69.5% of the circuit's gain in the control now
+   removes *nothing*), it costs 0.06–0.14 nats of quality, and the smallest
+   dose in the ladder beats every larger one on *both* axes. **The training
+   fix buys a worse copy rate than a temperature and pays for it with a
+   destroyed capability.**
+
+**The most transferable thing we produced is not the model — it is the
+instrumentation.** Sixteen separate verification gates were found to report
+**success while the thing they guarded was wrong.** On a free tier, where
+nothing sends you a bill when something breaks silently, that is the
+difference between a result and a plausible fiction. §1–§5 are the lessons;
+§7 is the catalogue.
+
+**The model is worth approximately nothing as a product.** The knowledge is
+worth something: a reproducible instrument, preregistrations whose verdicts
+are already final, and a body of hard-won procedural knowledge about running
+science on free compute without being lied to by your own tooling.
+
+---
+
+## 1. Module 1 — The gate discipline
+
+> **THE MASTER RULE: a gate that reports success while the thing it guards is
+> wrong is worse than no gate.** It converts an unknown failure into a
+> confident wrong answer, and it does so at exactly the moment the reader
+> stops looking.
+
+This is the one rule everything else in this book serves. A gate is any check
+you run to decide whether something is true: a unit test, a validator, a
+"does the corpus look right?" script, a status field, an exit code, a
+one-line print. The failure mode is always the same shape: **the gate
+returns a verdict, and the verdict is derived from something other than the
+thing you care about.**
+
+### 1.1 Check the artefact, not the report
+
+Not the manifest. Not the metadata field. Not the exit code. **The bytes.**
+
+The corpus builder wrote `leak_found: false` into its own manifest — and the
+detector that wrote it was **not capable of producing that value**. Measured
+afterwards, 3 of 40 eval windows were leaking. A second gate read
+`meta.json` while the corpus actually ships `meta-<source>.json`, so it
+**returned before running any gate at all**. An upload check returned `rc 0`
+while uploading nothing, because the exit code was being read from a
+different command.
+
+**THE CHECK:** before trusting a verdict, find the line of code that produces
+it and ask *what artefact does it read?* If the answer is "a file this
+process wrote earlier", you have measured nothing.
+
+### 1.2 Prove the fix against the real artefact, exhaustively
+
+The instructions corpus leaked. Three plausible fixes were written, and
+**two of them still leaked**. The working fix was found only by validating it
+against the *real* 49,178-pair file with an exhaustive index — every eval
+window against every train window, not a sample.
+
+| fix attempted | measured result |
+|---|---|
+| order-independent gram guard | caught 2 of 3 known leaks; one survived |
+| exact-pair dedup | does nothing — all pairs were already unique |
+| group by the **exact** prompt text | still 3 of 40 eval windows leaked |
+| group by a **NORMALISED** prompt key + a normalised completion-prefix key | **0 leaks**, exhaustively |
+
+**THE CHECK:** validate a fix on the actual artefact, exhaustively if the
+artefact is small enough. A fix validated on a sample is a hypothesis.
+
+### 1.3 Give every gate a negative control
+
+A gate that has never been observed to fail is not known to work.
+
+The push checker for the P6 notebook has an **eight-case** selftest that
+deliberately drops three modules, tampers with one byte, changes an arm,
+declares a notebook slug as a dataset, and declares an id that does not match
+the title. The divergence guard (below) has a real healthy 45,000-step run as
+its negative control and three real diverged runs as its positive control.
+
+**THE CHECK:** write the test that makes your gate fail. If you cannot make
+it fail, it is not a gate; it is a decoration.
+
+### 1.4 Make staleness detectable
+
+The corpus manifest now records `leak_probe_windows`. The pipeline **rejects**
+any manifest with fewer than 20 probes. A dataset built by the old, weak
+detector can no longer pass verification — so the fix reaches production
+without anyone having to remember to rebuild it.
+
+**THE CHECK:** make the artefact carry the evidence that it was built with the
+current code, and make the reader refuse it if that evidence is missing.
+
+### 1.5 Make the unknown case a failure
+
+The dataset-privacy check could return `None` — "could not tell". A `None`
+that is treated as "not private" is a check that passes when it knows
+nothing. It now **refuses to pass on an unknown**.
+
+**THE CHECK:** `if unknown: FAIL`. Never `if unknown: continue`.
+
+### 1.6 A tautology is not a guard
+
+```python
+if (p.parent / 'pretrain_data').name != 'pretrain_data':
+    # use the fallback glob
+```
+
+`.name` on a constructed path is the **last component of a path
+construction**, not an existence check. The condition is false for *every*
+possible parent, so the branch it guards can never be taken. The compiler
+accepts it, the runtime accepts it, and the failure arrives as an unrelated
+assertion on a remote machine. It cost 0.01 GPU-h to find and would have cost
+a full run to misdiagnose.
+
+**THE CHECK:** for every condition you write, construct the input that makes
+it **true**, and confirm your test hits it.
+
+### 1.7 Prove the cheap thing before the expensive thing
+
+Kaggle has two namespaces: **datasets** and **notebooks**. A dataset cannot
+be created with a title that a notebook already uses, and Kaggle reports the
+collision as a *title* collision. To find out which namespace a slug lives
+in, we uploaded **2 × 3 GB** of corpus and read the error. A **1-byte**
+dataset would have answered it in two seconds.
+
+**THE CHECK:** before an expensive irreversible operation, run the cheapest
+possible version of the same operation and read its output.
+
+### 1.8 A check that cannot fail is not a check
+
+The first "anonymous" verification of the published repository was
+**authenticated**. `gh` is git's credential helper, so every anonymous fetch
+carried an `Authorization: Basic` header — the test would have reported
+"clean" no matter what was published. Rewritten to use the REST API with no
+token at all, it immediately found a real leak.
+
+**THE CHECK:** for every check that claims to be independent, prove it is
+independent. Print the headers. Assert the token is absent.
+
+### 1.9 Measure the yardstick before you blame the treatment
+
+This one cost a whole experiment's credibility and is the most transferable
+rule in the book.
+
+The P6 experiment has a gate G0 that checks the measured copy-position rate
+against a reference of **1.59%**, within a factor of 2. G0 **failed**. The
+obvious reading was "the intervention was wrong". It was not.
+
+The reference 1.59% came from a **48-window** measurement. Measured over
+**1,000 windows** on the real corpus, the true rate is **0.619%** (SE
+0.00008). The 48-window estimator's own bootstrap 95% CI is **[0.262%,
+1.243%]**, and the probability that a 48-window run produces a value at least
+as large as the reference is **0.003** — a one-in-333 tail draw. The band
+built around that tail draw, [0.795%, 3.18%], **excluded the truth**. All
+four arms were statistically consistent with the true rate, and the two
+independent implementations of the mask agreed to a factor of **1.001**.
+
+> **A reference that is a small-sample point estimate can be noisier than the
+> band built around it.**
+
+**THE CHECK:** every reference used in a gate must report the number of
+samples it came from **and its own confidence interval**, and the band must
+be at least as wide as that interval. When a gate fails, the first question
+is not *"did the intervention fail?"* but *"would this gate fail on a correct
+intervention?"* — and the way to answer that is to **bootstrap the
+reference's own estimator**.
+
+### 1.10 `COMPLETE` is not `SUCCESS`
+
+Three deltakeep pretrain arms each ran four GPU-hours and each reported
+kernel status `COMPLETE`. All three **diverged**: the loss started at 10.305
+nats (random init for a 32,768-token vocabulary is exactly 10.398), descended
+to 6.121 by step 130, and then climbed monotonically to **25.8 nats** at the
+end. A model with a 25-nat loss is far worse than uniform. `COMPLETE` means
+the kernel ran its step schedule; it says nothing about the model.
+
+**THE CHECK:** read the loss trajectory of every training run, not its exit
+status. And **do not publish a checkpoint from a run you have not read** —
+a diverged checkpoint that exists is *worse* than no checkpoint, because the
+next stage attaches it by slug and inherits the garbage silently.
+
+---
+
+## 2. Module 2 — Measurement discipline
+
+### 2.1 A target is a contract, and both sides must be measured in the same unit
+
+The deltakeep corpus had a target of 11,500,000 instruction tokens and
+produced 6,403,366. The obvious conclusion — *the source is too small* — was
+**false**. Two independent accounting errors were behind it:
+
+- **The per-source budgets were independent.** Each source received
+  `share × want_tokens`, and a source that ran out of data left its budget
+  **unspent and lost**. The yield was therefore **not monotonic in the
+  target**: a 180M target produced 12,420,034 tokens and an 11.5M target
+  produced only 7,255,471 — *less*.
+- **The two sides of the target were measured in different units.** The
+  collection counted *raw* tokens; the shards hold *written* ones, because
+  `fit_pair` trims an over-long pair's prompt to fit the 1024-token window
+  and drops a pair whose completion alone cannot fit. Measured: 7,255,471 raw
+  vs 6,403,366 written — a **12% over-estimate**.
+
+> **A yield that *falls* when the target falls is an accounting bug, not a
+> data limit.**
+
+**THE CHECK:** before concluding that a source is too small, measure what it
+actually yields and check that the number is **monotonic in the target**.
+Count with the same function that writes the artefact. (Fixed: 6,403,366 →
+**11,278,736** tokens, and the build now passes all ten gates.)
+
+### 2.2 Measure the failure at the granularity it occurs
+
+The sentence-level loop metric said 0.30 ("not looped") for a completion
+that plainly repeated a three-sentence unit — because the splitter broke the
+unit at `"A.D."`. The failure is **phrase-level**, so the word-level 8-gram
+metric (`copy8`) was registered as the primary one (amendment A2, filed
+before any arm ran).
+
+**THE CHECK:** audit every metric against real *failing* outputs before
+trusting it. A metric that cannot see the failure cannot certify a fix.
+
+### 2.3 Verify that an intervention can fire
+
+A sentence-level loop breaker produced output **byte-identical** to plain
+greedy on every prompt (all deltas exactly 0.000). It was not a null
+result; it was an intervention that could never trigger, because the failure
+was phrase-level. A null and a no-op must be distinguishable.
+
+**THE CHECK:** before believing a null, check that the mechanism was able to
+act. The P6 experiment's G5 does exactly this: it asks whether the model's
+probability of the copied token moved (0.836 → **0.0138**). Without G5, G1's
+pass would have been ambiguous between "the penalty worked" and "the penalty
+was measured on the wrong thing".
+
+### 2.4 Calibrate against the distribution where the failure lives
+
+The λ ladder was first calibrated on repeated contexts in *natural* text
+(p(target) = 0.836, runner-up 0.069). The failure happens in the model's
+*own* output, where p(target) has median **0.953** and the copy is the argmax
+**100%** of the time. The dose needed there is ~4× higher. This one
+measurement changed the whole design before any GPU hour was spent.
+
+**THE CHECK:** before tuning a knob, measure the knob's environment *where
+the failure actually is*.
+
+### 2.5 A control must run the same code path
+
+The P6 control arm originally skipped mask construction entirely, so the
+preregistration's "identical code path" claim was literally false and the
+control's log carried no diagnostic. The fix: build the shared machinery for
+**every** arm, even where it has no effect. That is what makes the strongest
+control statement in this project possible:
+
+> **A0's copy-position sequence is a byte-identical *prefix* of A1's and
+> A2's** (all 58 logged steps: A0 6,309 hits == A1's first 58 lines == A2's
+> first 58 lines).
+
+That proves the treatment and the control saw the same positions, in the
+same order, on the same data — a stronger statement than "the log says the
+mask was built".
+
+**THE CHECK:** build controls that can be compared at the **sequence** level,
+not only in the summary.
+
+### 2.6 Never let evaluation consume the training stream
+
+Drawing validation windows from the training RNG makes the training data
+depend on the evaluation schedule, so an early-truncated arm trains on
+different windows than its peers — and nothing errors.
+
+**THE CHECK:** separate RNGs, always. Verify that a truncated arm and a full
+arm saw the same data.
+
+### 2.7 A truncated control makes a quality gate read the wrong direction
+
+The P6 control ran 1,452 of the registered 2,000 steps. It was the **first
+arm in the session**, paid the cold-cache cost for the 4 GB corpus
+(**4,524 tok/s** at step 25, against 17,334 / 17,432 / 17,549 for the three
+arms that followed), and hit the `--max_minutes 95` wall-clock guard.
+
+Two consequences, both of which had to be reported rather than smoothed over:
+
+- **G2's failure is conservative.** A0 was cut off while still improving, so
+  its val loss is an *overestimate* and the registered penalty cost of
+  **+0.061 nats** is a *lower bound*. At **matched steps** — same evaluator,
+  same data, same seed — the penalty costs **+0.135 nats at step 1,000** and
+  +0.162 at step 500. That is 2.7–3.2× the materiality threshold, not 1.2×.
+- **G4's failure voids exactly one claim, and it is the tempting one.** The
+  control drifted toward *more* looping (55.0% vs craft's 35.0%), so A1's
+  advantage is **overstated** — and by G4's own registered wording, **no
+  claim of the form "A1 is better than the craft checkpoint" may be made.**
+  That claim was never needed; the registered verdict is about A1 vs A0.
+
+**THE CHECK:** budget by **steps**, not by wall-clock. If a wall-clock guard
+is unavoidable, run a throwaway warm-up arm before the confirmatory pair, or
+randomise the arm order and re-register. And when an arm is truncated,
+**compare at a matched step** and report both numbers.
+
+### 2.8 The small measurement traps that cost real time
+
+| trap | what happened |
+|---|---|
+| **Wrong axis** | A logits tensor is `(B, 1, V)`. `out[0, t]` indexes the *time* axis; it raises `IndexError` for token ids ≥ 1 and silently does nothing for token id 0. Always `out[..., t]`. This killed three decoder-sweep strategies. |
+| **Broadcasting is not broadcasting** | `(T-1,)` against `(T-1, 1)` makes a `(T-1, T-1)` matrix, and then `.mean()` averages the wrong axis. One metric reported "the model copies 0.5% of the time" when the truth was **94%**. |
+| **Keep the graph** | Accumulating a loss in a Python float detaches it. The symptom is `'float' object has no attribute 'backward'` — a crash after the run has started. |
+| **Mask/target alignment** | A repeat mask built from `x` (block_size tokens) instead of the full window (block_size + 1) is one position short; an end-position mask instead of an inclusive one is off by two. The project's own first "correct" hand-check was wrong, and the selftest caught it. |
+| **Truncated pipes** | `... | Select-Object -First N` closes the pipe, so the CLI exits `rc=1` while the output is fine. Never trust an exit code that came from a truncated pipe. |
+| **CLI progress bars** | The Kaggle CLI's progress bar is not valid cp1252 → `UnicodeDecodeError` in the reader thread. Read with `encoding="utf-8", errors="replace"`. |
+| **Redirected JSON** | `kaggle datasets files --format json` writes **UTF-16** (BOM `0xff`) when redirected — read with `encoding="utf-16"`. PowerShell's `>` redirection writes UTF-16 too: `gh api … --jq .body > LICENSE` produced a binary blob. |
+| **The banner breaks JSON parsers** | The Kaggle banner `[kag] account …` starts with `[` — a parser that looks for the first `[` finds the banner. Find the array at the **start of a line** and use `raw_decode`. |
+| **The CLI prints the verdict first** | `kaggle datasets create` prints human messages **first** and the progress bar **last**, so `out.strip()[-800:]` hides the verdict. Read the head, not the tail. |
+| **`datasets metadata` downloads** | It writes `dataset-metadata.json` into the **current directory** and prints no metadata. Run it in a temp directory. |
+| **Index lag** | Kaggle's dataset index lags kernel status by minutes. `COMPLETE` + "dataset not visible yet" is normal for a few minutes; do not re-push. |
+| **`create` on an existing slug** | `datasets create` on an existing slug is a **silent no-op** (rc=0). Use `datasets version`. |
+| **`datasets delete` takes a positional** | `datasets delete <owner>/<slug> --yes`, not `-d`. |
+| **Public is a one-way door** | A public dataset **cannot** be changed back to private. |
+
+---
+
+## 3. Module 3 — Names, addresses and namespaces
+
+> **A name is an address, and an address is only useful if it is the one the
+> server will use.** Ask the server what it created; do not assume the field
+> you wrote is the field it read.
+
+### 3.1 Kaggle has two namespaces and one title space
+
+- A dataset and a notebook **cannot own the same slug**.
+- A dataset's **title** must be unique across datasets **and notebooks**, and
+  Kaggle reports a *slug* collision as a *title* collision.
+- Kaggle **derives the slug from the title** and silently ignores the `id`
+  field. The P6 kernel declared `id: …/p6-ul`; Kaggle created
+  `…/p6-anti-repetition-penalty`. Every subsequent command that named the
+  declared slug addressed nothing.
+
+**THE CHECK:** after every create, **ask the server what it created** and use
+*that* name for everything downstream.
+
+### 3.2 Show the whole tree when a search fails
+
+The second P6 push died on `assert tok_hits` and the log said only
+`mounts: /kaggle/input/datasets` — not enough to tell *why*. The fixed cell
+prints every file under the mount root with its size, so the next failure of
+this kind is diagnosable from the log alone.
+
+### 3.3 The layout the server actually produces
+
+The P6 corpus dataset had to be uploaded with `--dir-mode zip`, which
+**flattens** the staging folder. The files therefore live at the dataset's
+**root**, not under `pretrain_data/`. Two 3 GB uploads were spent before
+this was read off the remote file list.
+
+**THE CHECK:** after an upload, read the **remote** file list. Never assume a
+local directory structure survived the transfer.
+
+---
+
+## 4. Module 4 — Secrets, publication, and the delete/recreate doctrine
+
+### 4.1 A secret that has ever been committed must be treated as published
+
+Three live Kaggle API tokens were found committed in the deltakeep
+repository, inside `parked/` — a directory that was "not part of the
+project". Deleting the line is not a fix; **rotating the credential** is.
+
+The tokens were revoked programmatically:
+
+```
+POST https://www.kaggle.com/api/v1/tokens/revoke
+{"token": "<value>"}
+```
+
+Verified by a **fresh process** failing to authenticate. (The SDK's
+`expire_api_token` uses the wrong, service-style URL and 404s; there is **no
+endpoint for minting** a token — that requires a browser.)
+
+**THE CHECK:** rotate, then verify with a **brand-new process**. A reused
+`requests.Session` is not a trustworthy oracle for "did my write take
+effect" — an in-process read-back after revoking a token wrongly reported
+"STILL WORKS".
+
+### 4.2 An archive is still part of the repository
+
+`parked/` held 290 archived files (17 MB) including a full session
+transcript. It was untracked in the working tree — but it had been
+**committed**, so it was in the history and on the remote, carrying live
+credentials.
+
+**THE CHECK:** scan the **whole repository** for secrets — the working tree,
+**every commit**, every other ref, and untracked directories. `deltakeep`'s
+`scripts/publish_gate.py` does exactly this, with 8 credential patterns plus
+known literals, and it caught four *real* problems in files that had been
+written minutes earlier.
+
+### 4.3 A force-push replaces the ref; it does not remove the objects
+
+After rewriting the history to redact third-party usernames, the
+pre-redaction commit `f80fe70…` was **still anonymously fetchable by SHA**
+from the public repository — and was still served from
+`raw.githubusercontent.com` (cached for 300 s) after the force-push.
+
+The only reliable fix was to **delete and re-create the repository**, so its
+object store never contained the old blobs. The old repositories survive as
+`df_lite_pre_redaction` and `deltakeep_pre_redaction` (both **private**),
+with the clean history pushed over them, so the orphans are unreachable
+anonymously and are prunable by GitHub's garbage collector.
+
+**THE CHECK:** after any history rewrite, verify by **anonymous clone with
+credentials disabled** — `git -c credential.helper= GIT_TERMINAL_PROMPT=0
+GIT_ASKPASS=<always-fail script>` — and then try to fetch the known-bad
+commit **by SHA**. If the SHA is still reachable, the rewrite did not work.
+
+### 4.4 The one-way doors
+
+- **A public dataset cannot be made private again.** We had to flip all
+  seven df_lite datasets and all six deltakeep corpus datasets to public.
+- **`gh repo delete` needs a `delete_repo` scope** we do not have. Renaming
+  the old repository aside and creating a fresh one is the workaround.
+- **A revoked Kaggle token cannot be un-revoked**, and a new one can only be
+  minted in a browser.
+
+### 4.5 What was actually left undone, and why it is not hidden
+
+The author's own Kaggle token was committed before the incident and **was
+deliberately not revoked**, because the running pipeline authenticates with
+it on every poll and no replacement can be minted without the web UI. It is
+the single outstanding human step, recorded in `SECURITY.md` §4c and in the
+family letter. The two family tokens **were** revoked and are dead; they
+are not needed for anything.
+
+---
+
+## 5. Module 5 — The machine is not your machine
+
+### 5.1 The same command can be portable in the source and broken in the environment
+
+The deltakeep pretrain kernel called the Kaggle CLI as
+`[sys.executable, "-m", "kaggle", …]`. On the laptop that works (kaggle
+2.2.5 has a `__main__`). On the Kaggle image, `sys.executable` is
+`/usr/bin/python3` with kaggle **2.0.2**, which has **no `__main__`**:
+
+```
+/usr/bin/python3: No module named kaggle.__main__; 'kaggle' is a package and
+cannot be directly executed
+```
+
+All three arms staged a 1.14 GB checkpoint and then failed to upload it.
+The six **corpus** kernels do it right — they pip-upgrade kaggle and then
+call the `kaggle` **console script** by name — which is exactly why all six
+corpus datasets exist and no checkpoint dataset does.
+
+**THE CHECK:** resolve the invocation **at run time, in the environment that
+will run it**, and verify it before the expensive part:
+
+```python
+for cand in ([shutil.which("kaggle")], [sys.executable, "-m", "kaggle"]):
+    if subprocess.run([*cand, "--version"]).returncode == 0:
+        KAG_CLI = cand; break
+else:
+    raise SystemExit("no usable Kaggle CLI invocation")
+```
+
+This is now a **fail-fast gate (G0k)** that costs twenty seconds instead of
+four GPU-hours, and it has a negative control: a candidate that always exits
+non-zero is not chosen, and if every candidate is broken the resolution
+reports `NONE` so the gate can fail.
+
+### 5.2 `torchrun` is broken on the Kaggle image
+
+Its child command resolved to the interpreter binary and died with an
+ELF/SyntaxError. The fix: launch two processes with explicit `RANK`,
+`WORLD_SIZE`, `MASTER_ADDR`, `MASTER_PORT` and `CUDA_VISIBLE_DEVICES`.
+
+### 5.3 The divergence guard, as a worked example
+
+The guard that now stops a diverged run early is a good template for any
+"did this go wrong?" check:
+
+- **Two independent clauses**, each requiring three consecutive logged
+  windows: (A) the loss is >1.0 nat above the run's own best value; (B) the
+  loss is worse than uniform by >1.0 nat.
+- **The clauses must stay independent.** The first version folded them into
+  `max(best + 1.0, ln(V) + 1.0)`, which silently masked clause A whenever
+  the vocabulary was large (for 16,384 tokens the floor is 10.70 nats, so a
+  healthy run at 4.0 nats could never trip A) **and** could never catch the
+  bad-from-the-start case (the running minimum of a bad-from-the-start run
+  *is* the bad value, so the threshold rises with it). The synthetic edge
+  cases caught this — which is the entire reason the edge cases exist.
+- **Calibrate against real runs on both sides.** The positive control is the
+  three real diverged arms (all three fire, at step 270/280/290 of 5,444 —
+  **5% of the run**, instead of four GPU-hours of waste). The negative
+  control is df_lite's real healthy 45,000-step P4 craft run and its 44M
+  base run (neither fires; the healthy run's worst excursion above its own
+  running minimum is **0.53 nats** against a 1.00 threshold).
+
+### 5.4 Cost discipline on the family laptop
+
+- **No GPU work on the laptop**, ever. CPU evaluation is fine.
+- Background CPU jobs run with **2 threads** and `os.nice(5)`, and write
+  incrementally, so the machine stays usable for the humans who live on it.
+- Everything is **incrementally written**, so a crash never costs more than
+  the last checkpoint.
+
+---
+
+## 6. Module 6 — The science
+
+### 6.1 P4 — capacity at a fixed token budget
+
+Two models, identical corpus, identical **1.47456B tokens**, differing only
+in size and in warmup length.
+
+| prediction | measured | threshold | verdict |
+|---|---|---|---|
+| V1 val loss | craft 3.2787, base 3.5340, **Δ −0.2553** | craft ≤ 3.35, Δ ≤ −0.15 | PASS |
+| V2 DDP speedup | **1.944×**, 21,270 tok/s, 19.3 h projected | ≥ 1.6×, ≤ 22 h | PASS |
+| V3 resume continuity | registered 100-step jump **+0.0170** nats | ≤ 0.05 | PASS |
+| V4 stop fix | **0 / 3,200** newlines (0.000%, Wilson [0.000%, 0.120%]) | ≤ 1% | PASS |
+
+The sign of the loss gap is stable across **44 of 45** common evaluations, and
+its magnitude **grows** across the budget rather than closing. Cost: 20.94
+GPU-h.
+
+### 6.2 P5 — the induction circuit was already there
+
+The white-box read (C1–C6, all PASS, **0 GPU-h**, CPU float32) found:
+
+- The 44M base model's best induction head is **stronger** than the 126M
+  craft model's best (base L9H0 excess **0.848** > craft L6H6 **0.826**).
+- Craft has **19** heads with excess ≥ 0.10; base has **5**.
+- The mechanism is **causal**: ablating the top heads removes **71.1%** of
+  the gain; a placebo ablation removes **1.0%**.
+- The headline is a **negative result about emergence**: at this budget,
+  scale bought head count, not mechanism.
+
+### 6.3 P6a — repetition is an argmax attractor
+
+The decoder sweep (13 strategies × 20 prompts × 150 tokens, craft and base,
+0 GPU-h):
+
+| decoder | loops | copy4 | copy8 | distinct-2 | longest repeated phrase |
+|---|---|---|---|---|---|
+| greedy | **30.0%** | 0.707 | **0.660** | 0.249 | 37.1 words |
+| **temp 0.8 + top-k 50** | **0.0%** | 0.032 | **0.002** | **0.892** | 4.6 words |
+| **temp 1.0** | **0.0%** | 0.001 | **0.000** | **0.985** | 1.9 words |
+| top-p 0.9, temp 1.0 | 0.0% | 0.014 | 0.002 | 0.943 | — |
+| no-repeat-8gram + greedy (deterministic) | 0.0% | 0.306 | 0.064 | 0.488 | 9.4 words |
+| sentence-level loop breaker | 30.0% | 0.707 | 0.660 | 0.249 | 37.1 words |
+
+**Recommendation: temperature 1.0 with top-k 50, or top-p 0.9.** The loops go
+to zero, the self-copy rate goes to ~0, diversity doubles, the induction
+circuit stays intact, and the quality cost is exactly zero.
+
+**For factual use prefer temp 0.8 + top-k 50** — pure temperature 1.0 raises
+the factual-nonsense rate for a 126M model. **If you need determinism**,
+`no_repeat_8gram` is the only deterministic option that moves the needle,
+and it is a *partial* fix (16 of 20 completions still contain a repeated
+*word* 8-gram) because the ban works on **token** 8-grams while the metric
+counts **word** 8-grams.
+
+### 6.4 P6 — the training-side counterfactual, and what it cost
+
+Four arms from the same craft checkpoint, same windows in the same order,
+same schedule (2,000 steps, lr 6e-5, warmup 50, batch 8 × accum 2), only the
+penalty differs.
+
+| arm | λ | k | copy8 | loop rate | longest repeat | distinct-2 | val loss | circuit acc1 | causal drop |
+|---|---|---|---|---|---|---|---|---|---|
+| craft | — | — | 0.746 | 35.0% | 40.0 w | 0.189 | 3.2787 | 0.6551 | 71.11% |
+| A0 (control) | 0 | 8 | 0.786 | 55.0% | 39.6 w | 0.160 | 3.2754 | 0.6736 | 69.49% |
+| **A1 (primary)** | 16 | 8 | **0.040** | **0.0%** | **10.6 w** | 0.593 | **3.3362** | **0.0404** | **−5.97%** |
+| A2 | 64 | 8 | 0.085 | 0.0% | 15.1 w | 0.562 | 3.3625 | 0.0340 | −9.97% |
+| A3 | 64 | 16 | 0.119 | 0.0% | 12.2 w | 0.546 | 3.4486 | 0.0931 | −24.96% |
+
+**Gates:** G0 FAIL, G1 **PASS**, G2 FAIL, G3 FAIL, G4 FAIL, G5 **PASS**.
+The registered interpretation table selected the row **G1 PASS / G3 FAIL**:
+
+> *The loop and the copy are the same circuit at this scale: you can have one
+> without the other. The decoding fix is the answer. The training-side route
+> would need a different mechanism — exposure to the model's own generations,
+> or a decode-time intervention on the circuit itself — and this experiment
+> says **not to try more lambda/k values**.*
+
+Both halves are measured:
+
+- **The dose ladder confirms "not more lambda/k".** A1 (λ = 16) has the
+  *lowest* copy8 **and** the *lowest* val loss. Quadrupling λ made both
+  worse; so did moving the mask to k = 16.
+- **The mechanism check confirms "same circuit".** G5 passes: p(target) at
+  copy positions fell 0.836 → **0.0138**. And in A1 the top-3-head ablation
+  gain (2.9939) is *larger* than the un-ablated gain (2.8254) and
+  indistinguishable from the placebo (2.8447): **no head is left that
+  carries the effect.**
+
+**What the run cannot support**, stated explicitly: that A1 is better than
+the craft checkpoint (voided by G4's own wording); that the penalty is free
+(G2); that A1 is "the same model, less repetitive" (G3); anything about A1
+vs a *completed* A0 (the registered stopping rule forbids re-training an arm
+after a result exists).
+
+**Cost:** 4 arms, ~4.6 h of training inside a ~14.4 h Kaggle session. Reads:
+0 GPU-h.
+
+---
+
+## 7. The trap catalogue
+
+Thirty-one rules, each earned. This is the quick-reference table; the
+modules above have the stories.
+
+### Gates and verification
+
+1. A gate that reports success while the thing it guards is wrong is worse
+   than no gate.
+2. Check the artefact, not the report.
+3. Prove the fix against the real artefact, exhaustively.
+4. Give every gate a negative control.
+5. Make staleness detectable.
+6. Make the unknown case a failure.
+7. A tautology is not a guard.
+8. Prove the cheap thing before the expensive thing.
+9. A check that cannot fail is not a check.
+10. Measure the yardstick before you blame the treatment.
+11. `COMPLETE` is not `SUCCESS`.
+12. A checkpoint that exists is not a checkpoint that is good — gate the
+    *publish* step, not just the train step.
+
+### Measurement
+
+13. A target is a contract, and both sides must be measured in the same unit.
+14. Know which axis you are indexing.
+15. Broadcasting is not broadcasting.
+16. Keep the graph.
+17. Check mask/target alignment by hand.
+18. Never let evaluation consume the training stream.
+19. A control must run the same code path.
+20. Measure the failure at the granularity it occurs.
+21. Verify that an intervention can fire.
+22. Calibrate against the distribution where the failure lives.
+23. A truncated control makes a quality gate read the wrong direction.
+24. Order your arms so the control is not the one that pays the cold-cache
+    cost.
+25. Build controls that can be compared at the sequence level.
+26. Every reference must carry its own sample size and error bar.
+
+### Names and addresses
+
+27. A slug is a namespace, and Kaggle has two of them.
+28. A name is an address; ask the server what it created.
+29. Show the whole tree when a search fails.
+
+### Secrets and publication
+
+30. A secret that has ever been committed must be treated as published —
+    rotate it.
+31. An archive is still part of the repository.
+32. A force-push replaces the ref; it does not remove the objects.
+33. Verify "anonymous" checks are actually anonymous.
+
+### Method (the part that makes results believable)
+
+34. Preregister before compute — including the interpretation table for
+    **every** possible outcome.
+35. Amend only before data; after an arm exists, thresholds do not move.
+36. One-shot reads. A read is a measurement, not a selection knob.
+37. Intervals, not vibes: paired bootstrap with a fixed seed, exact McNemar
+    for paired binary outcomes.
+38. Mechanism gates next to behavioural gates.
+39. Negative results are results — publish them.
+40. Correct the record in writing; do not quietly edit.
+41. Do not modify the files that are the control (`model/gpt.py`,
+    `eval/p5_induction.py`, `scripts/p6_report.py` are sha-pinned for
+    exactly this reason).
+
+---
+
+## 8. How to reproduce
+
+```powershell
+cd X:\Ai\df_lite
+$env:PYTHONIOENCODING="utf-8"
+
+# the three closed experiments' reports
+python scripts\p6_report.py --runs kaggle\out_p6\dflite\runs\p6 --out P6_RESULT.md
+python scripts\test_detect_divergence.py      # 26/26
+python scripts\p6_report_selftest.py          # 8/8
+python scripts\p6_push_check_selftest.py      # 8/8
+
+# the P6 diagnosis
+python runs\_diag_p6_arm_order.py
+python runs\_diag_p6_copypos_rate.py
+python runs\_diag_p6_g0_reference.py
+python runs\_extract_p6_circuit.py
+python runs\_verify_p6_claims.py
+```
+
+```powershell
+cd X:\ai\Temp\deltakeep
+python runs\_validate_pretrain_kernel_fixes.py   # 34/34
+python scripts\publish_gate.py --self-test       # negative control
+python scripts\publish_gate.py --remote          # credential-free remote check
+```
+
+Everything is at **$0** and on the public repositories:
+
+- <https://github.com/karthikeyanV2K/df_lite> — the science
+- <https://github.com/karthikeyanV2K/deltakeep> — the second project
+- Browser-only download (no account, no git):
+  `https://github.com/karthikeyanV2K/df_lite/archive/refs/heads/master.zip`
+  and the same for `deltakeep`.
+
+---
+
+## 9. What comes next, in the order we decided
+
+| # | next step | cost | why |
+|---|---|---|---|
+| 1 | **P7: exposure to the model's own generations** | 4–6 GPU-h | The registered P6 verdict names it as the remaining route. Must be **preregistered before any arm runs**, must measure the copy-position reference over **≥1,000 windows** (not 48), must **step-match** the arms, and must hold the self-generation exposure **constant across arms**. |
+| 2 | A 350M scaling point | ~55–65 GPU-h, 2–3 weeks | The third point on the 44M → 126M → 350M curve at the same 1.47B-token budget. The corpus (2B tokens) is the ceiling, not the quota. |
+| 3 | Fix the deltakeep retention architecture | ~4 GPU-h per attempt | The pretrain arms **diverged**. The leading hypothesis is an LR sensitivity of the retention layer (a gated linear-attention state with no subtraction term, read through a scale-invariant `RMSNorm`, which creates an unbounded direction in parameter space). A 800-step probe at LR 3e-5 is running. |
+| 4 | Rotate the author's own Kaggle token | 5 minutes, in a browser | The only outstanding human step in the security story. `https://www.kaggle.com/settings/account` → generate a new token → write it to `C:\Users\karth\.kaggle\access_token` **and** `access_token.acc2` → verify with `python -m kaggle config view` → run `python runs\_revoke_leaked_token.py --alias main --include-main`. |
+| 5 | Optionally delete the two pre-redaction repositories | 2 minutes | `gh auth refresh -h github.com -s delete_repo`, then `gh repo delete karthikeyanV2K/df_lite_pre_redaction --yes` and the same for `deltakeep_pre_redaction`. Both are already private and unreachable anonymously; this only tidies up. |
+
+---
+
+## 10. For the family
+
+If you read one thing, read **`FAMILY_LETTER.md`** in the `df_lite`
+repository. It is one page, in plain language, and it says what is worth
+keeping and what to do with it.
+
+Everything is public and needs no account:
+
+- the two repositories, downloadable as zip files from a browser;
+- `df_lite_handover.zip` — the whole `df_lite` project in one file, with a
+  `CHECKSUMS.txt` inside and a `.sha256` sidecar next to it (the archive
+  cannot contain its own hash, so the hash lives beside it);
+- `FAMILY_LETTER.md`, `FAMILY_HANDOVER.md` and `KNOWLEDGE_TRANSFER.md`.
+
+The Kaggle datasets (`p6-lm44m-pretrain-data`, `p4-craft-ckpts`,
+`p3-common`, `p2-common-readset`, `p2-seed31415-ckpts`, and deltakeep's six
+`corpus-v3-*`) are all **public** and were verified with **no token at all**.
+
+**What is not finished:** one browser step (rotate the author's Kaggle
+token), and one open scientific question (does the deltakeep retention
+architecture train at all). Both are named above and in the repository
+rather than left for you to discover.
+
+---
+
+*This document is the product. The model is worth approximately nothing; the
+knowledge is worth something. It was written so that it survives the author.*

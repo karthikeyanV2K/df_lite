@@ -19,6 +19,25 @@ The practical finding that matters: **the model repeated itself when writing
 long text**, and we now know exactly why (it copies its own output), and we
 know the exact setting that stops it. That is a complete, usable answer.
 
+**Since then, the training-side alternative was also tested** — and it turned
+out to be the *wrong* answer: the training fix does stop the repetition, but
+only by damaging the very mechanism that lets the model copy patterns at all,
+and it costs a measurable amount of quality. The simple setting (use
+sampling instead of always picking the most likely next word) is better on
+every count and costs nothing. That result is recorded in `P6_RESULT.md` and
+`P6_ANALYSIS.md`.
+
+---
+
+## 1a. The one document to read first
+
+**[`LESSONS.md`](LESSONS.md)** — the handbook. Everything the two projects
+learned about running real science on $0 of compute, written to be taught,
+with the real numbers and the check that now catches each failure.
+
+If you only have time for one thing: `FAMILY_LETTER.md`. If you have an
+hour: `LESSONS.md`.
+
 ---
 
 ## 2. What is finished and safe
