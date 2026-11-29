@@ -1,0 +1,6 @@
+== A1 (step 2000) ==
+  k |   n pos   p(tgt)   p med  greedy=copy runner-up   margin
+  4 |     338   0.3692  0.2521        0.505    0.1002   0.2690
+  8 |     135   0.0138  0.0005        0.056    0.0063   0.0075
+ 16 |      33   0.0009  0.0004        0.013    0.0035  -0.0026
+wrote /kaggle/working/dflite/runs/p6/copy_pressure_A1.json

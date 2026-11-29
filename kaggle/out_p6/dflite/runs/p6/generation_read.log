@@ -1,0 +1,15 @@
+== craft (step 45000) ==
+  loop 35.0% (7/20)  copy8 0.746  max_rep_phrase 40.0w  sent_share 0.455  copy4 0.779  d2 0.189  d3 0.208  words 166
+== A0 (step 1452) ==
+  loop 55.0% (11/20)  copy8 0.786  max_rep_phrase 39.6w  sent_share 0.459  copy4 0.816  d2 0.160  d3 0.175  words 159
+== A1 (step 2000) ==
+  loop  0.0% (0/20)  copy8 0.040  max_rep_phrase 10.6w  sent_share 0.107  copy4 0.210  d2 0.593  d3 0.709  words 183
+== A2 (step 2000) ==
+  loop  0.0% (0/20)  copy8 0.085  max_rep_phrase 15.1w  sent_share 0.118  copy4 0.243  d2 0.562  d3 0.674  words 180
+== A3 (step 2000) ==
+  loop  0.0% (0/20)  copy8 0.119  max_rep_phrase 12.2w  sent_share 0.162  copy4 0.294  d2 0.546  d3 0.637  words 116
+-- craft vs A0: copy8 (PRIMARY) -0.041 [-0.116, +0.032]  max_rep_phrase +0.40 [+0.00, +1.20]  sent_share -0.004  copy4 -0.037  loop -20.0% McNemar p=0.2891
+-- A1 vs A0: copy8 (PRIMARY) -0.746 [-0.811, -0.680]  max_rep_phrase -29.00 [-30.45, -27.45]  sent_share -0.353  copy4 -0.606  loop -55.0% McNemar p=0.0010
+-- A2 vs A0: copy8 (PRIMARY) -0.701 [-0.773, -0.629]  max_rep_phrase -24.50 [-29.40, -18.60]  sent_share -0.342  copy4 -0.573  loop -55.0% McNemar p=0.0010
+-- A3 vs A0: copy8 (PRIMARY) -0.667 [-0.744, -0.588]  max_rep_phrase -27.35 [-28.75, -25.85]  sent_share -0.297  copy4 -0.523  loop -55.0% McNemar p=0.0010
+wrote /kaggle/working/dflite/runs/p6/generation.json

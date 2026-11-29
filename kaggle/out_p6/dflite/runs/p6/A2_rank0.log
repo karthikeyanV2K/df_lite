@@ -1,0 +1,89 @@
+rank=0 world=2 device=cuda:0 params=125,854,464 base_step=45000 ft_steps=2000 ul_lambda=64.0 ul_k=8
+optimizer state carried over from the pretrained run
+train=2,000,000,000 tokens val=5,000,000
+initial val_loss 3.2481
+step     25/2000 ce 3.3378 lr 3.00e-05 tok/s 17,432 ult 1.9723 copypos 99
+step     50/2000 ce 5.4220 lr 6.00e-05 tok/s 20,160 ult 0.0198 copypos 118
+step     75/2000 ce 5.7751 lr 6.00e-05 tok/s 19,855 ult 0.0018 copypos 88
+step    100/2000 ce 4.8561 lr 5.99e-05 tok/s 20,077 ult 0.0090 copypos 108
+step    125/2000 ce 5.1248 lr 5.98e-05 tok/s 19,937 ult 0.0014 copypos 116
+step    150/2000 ce 4.0353 lr 5.97e-05 tok/s 20,046 ult 0.0442 copypos 84
+step    175/2000 ce 3.8152 lr 5.95e-05 tok/s 20,052 ult 0.0003 copypos 56
+step    200/2000 ce 3.9660 lr 5.92e-05 tok/s 19,997 ult 0.0009 copypos 83
+step    225/2000 ce 3.6426 lr 5.89e-05 tok/s 20,128 ult 0.0005 copypos 77
+step    250/2000 ce 3.7362 lr 5.86e-05 tok/s 20,118 ult 0.0075 copypos 171
+step    275/2000 ce 3.5260 lr 5.83e-05 tok/s 20,196 ult 0.0221 copypos 29
+step    300/2000 ce 3.5956 lr 5.79e-05 tok/s 20,156 ult 0.0007 copypos 455
+step    325/2000 ce 3.6288 lr 5.74e-05 tok/s 20,146 ult 0.0004 copypos 91
+step    350/2000 ce 3.5014 lr 5.69e-05 tok/s 20,156 ult 0.0004 copypos 39
+step    375/2000 ce 3.6420 lr 5.64e-05 tok/s 20,155 ult 0.0002 copypos 68
+step    400/2000 ce 3.5567 lr 5.58e-05 tok/s 20,234 ult 0.0022 copypos 190
+step    425/2000 ce 3.6579 lr 5.52e-05 tok/s 20,159 ult 0.0055 copypos 154
+step    450/2000 ce 3.6702 lr 5.46e-05 tok/s 20,185 ult 0.0002 copypos 32
+step    475/2000 ce 3.6255 lr 5.39e-05 tok/s 20,119 ult 0.0032 copypos 56
+step    500/2000 ce 3.6393 lr 5.32e-05 tok/s 20,163 ult 0.0003 copypos 75
+EVAL step   500 val_loss 3.4766
+step    525/2000 ce 3.6317 lr 5.25e-05 tok/s 17,590 ult 0.0009 copypos 31
+step    550/2000 ce 3.5600 lr 5.17e-05 tok/s 20,248 ult 0.0002 copypos 107
+step    575/2000 ce 3.5601 lr 5.09e-05 tok/s 20,223 ult 0.0002 copypos 57
+step    600/2000 ce 3.4285 lr 5.01e-05 tok/s 20,231 ult 0.0012 copypos 91
+step    625/2000 ce 3.5435 lr 4.93e-05 tok/s 20,196 ult 0.0006 copypos 68
+step    650/2000 ce 3.4325 lr 4.84e-05 tok/s 20,160 ult 0.0334 copypos 124
+step    675/2000 ce 3.5286 lr 4.75e-05 tok/s 20,161 ult 0.0495 copypos 131
+step    700/2000 ce 3.4254 lr 4.65e-05 tok/s 20,132 ult 0.0004 copypos 95
+step    725/2000 ce 3.5545 lr 4.56e-05 tok/s 20,155 ult 0.0027 copypos 85
+step    750/2000 ce 3.5458 lr 4.46e-05 tok/s 20,147 ult 0.0087 copypos 223
+step    775/2000 ce 3.5107 lr 4.36e-05 tok/s 20,228 ult 0.0014 copypos 63
+step    800/2000 ce 3.4328 lr 4.26e-05 tok/s 20,170 ult 0.0002 copypos 98
+step    825/2000 ce 3.5450 lr 4.16e-05 tok/s 20,204 ult 0.0003 copypos 24
+step    850/2000 ce 3.6081 lr 4.06e-05 tok/s 20,185 ult 0.0030 copypos 166
+step    875/2000 ce 3.5837 lr 3.95e-05 tok/s 20,213 ult 0.0706 copypos 236
+step    900/2000 ce 3.5075 lr 3.84e-05 tok/s 20,219 ult 0.0004 copypos 43
+step    925/2000 ce 3.4970 lr 3.74e-05 tok/s 20,225 ult 0.0005 copypos 186
+step    950/2000 ce 3.4568 lr 3.63e-05 tok/s 20,237 ult 0.0004 copypos 69
+step    975/2000 ce 3.5338 lr 3.52e-05 tok/s 20,192 ult 0.0003 copypos 196
+step   1000/2000 ce 3.4548 lr 3.41e-05 tok/s 20,208 ult 0.0276 copypos 95
+EVAL step  1000 val_loss 3.3964
+step   1025/2000 ce 3.4301 lr 3.30e-05 tok/s 17,291 ult 0.0007 copypos 136
+step   1050/2000 ce 3.5418 lr 3.20e-05 tok/s 20,311 ult 0.0001 copypos 101
+step   1075/2000 ce 3.5540 lr 3.09e-05 tok/s 20,290 ult 0.0003 copypos 129
+step   1100/2000 ce 3.5377 lr 2.98e-05 tok/s 20,271 ult 0.0002 copypos 238
+step   1125/2000 ce 3.5541 lr 2.87e-05 tok/s 20,243 ult 0.0001 copypos 13
+step   1150/2000 ce 3.4609 lr 2.76e-05 tok/s 20,209 ult 0.0043 copypos 219
+step   1175/2000 ce 3.5736 lr 2.66e-05 tok/s 20,212 ult 0.0002 copypos 24
+step   1200/2000 ce 3.4498 lr 2.55e-05 tok/s 20,181 ult 0.0199 copypos 213
+step   1225/2000 ce 3.4370 lr 2.45e-05 tok/s 20,227 ult 0.0005 copypos 106
+step   1250/2000 ce 3.4311 lr 2.35e-05 tok/s 20,288 ult 0.0132 copypos 129
+step   1275/2000 ce 3.4670 lr 2.25e-05 tok/s 20,286 ult 0.0324 copypos 107
+step   1300/2000 ce 3.6100 lr 2.15e-05 tok/s 20,308 ult 0.0001 copypos 88
+step   1325/2000 ce 3.4054 lr 2.05e-05 tok/s 20,300 ult 0.0002 copypos 36
+step   1350/2000 ce 3.5040 lr 1.95e-05 tok/s 20,309 ult 0.0304 copypos 71
+step   1375/2000 ce 3.3937 lr 1.86e-05 tok/s 20,299 ult 0.0001 copypos 16
+step   1400/2000 ce 3.4233 lr 1.77e-05 tok/s 20,309 ult 0.0059 copypos 55
+step   1425/2000 ce 3.5564 lr 1.68e-05 tok/s 20,178 ult 0.0024 copypos 83
+step   1450/2000 ce 3.5282 lr 1.60e-05 tok/s 20,129 ult 0.0001 copypos 168
+step   1475/2000 ce 3.6395 lr 1.51e-05 tok/s 13,785 ult 0.0001 copypos 16
+step   1500/2000 ce 3.4257 lr 1.43e-05 tok/s 14,401 ult 0.0002 copypos 92
+EVAL step  1500 val_loss 3.4071
+step   1525/2000 ce 3.6126 lr 1.36e-05 tok/s 11,963 ult 0.0009 copypos 207
+step   1550/2000 ce 3.4307 lr 1.28e-05 tok/s 12,737 ult 0.0046 copypos 26
+step   1575/2000 ce 3.5220 lr 1.21e-05 tok/s 14,365 ult 0.0003 copypos 196
+step   1600/2000 ce 3.5554 lr 1.14e-05 tok/s 14,037 ult 0.0002 copypos 24
+step   1625/2000 ce 3.6199 lr 1.08e-05 tok/s 14,724 ult 0.0236 copypos 51
+step   1650/2000 ce 3.5764 lr 1.02e-05 tok/s 14,441 ult 0.0002 copypos 94
+step   1675/2000 ce 3.5484 lr 9.64e-06 tok/s 14,027 ult 0.0003 copypos 63
+step   1700/2000 ce 3.4341 lr 9.11e-06 tok/s 14,543 ult 0.0001 copypos 103
+step   1725/2000 ce 3.5087 lr 8.63e-06 tok/s 14,195 ult 0.0062 copypos 137
+step   1750/2000 ce 3.4634 lr 8.18e-06 tok/s 14,232 ult 0.0002 copypos 70
+step   1775/2000 ce 3.5215 lr 7.77e-06 tok/s 14,147 ult 0.0012 copypos 63
+step   1800/2000 ce 3.5699 lr 7.40e-06 tok/s 14,806 ult 0.0004 copypos 175
+step   1825/2000 ce 3.4645 lr 7.08e-06 tok/s 14,399 ult 0.0001 copypos 87
+step   1850/2000 ce 3.3897 lr 6.80e-06 tok/s 13,748 ult 0.0002 copypos 56
+step   1875/2000 ce 3.4595 lr 6.55e-06 tok/s 14,577 ult 0.0129 copypos 68
+step   1900/2000 ce 3.4195 lr 6.36e-06 tok/s 14,575 ult 0.0258 copypos 38
+step   1925/2000 ce 3.4032 lr 6.20e-06 tok/s 15,152 ult 0.0028 copypos 77
+step   1950/2000 ce 3.5314 lr 6.09e-06 tok/s 14,273 ult 0.0008 copypos 100
+step   1975/2000 ce 3.4652 lr 6.02e-06 tok/s 14,502 ult 0.0004 copypos 41
+step   2000/2000 ce 3.5240 lr 6.00e-06 tok/s 14,545 ult 0.0014 copypos 159
+EVAL step  2000 val_loss 3.4043
+DONE val_loss 3.4043 steps 2000

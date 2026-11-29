@@ -1,0 +1,31 @@
+### [0]
+    id: G0_implementation_validity
+    threshold: the trainer selftest passes (CE equality <= 1e-4, logits equality <= 1e-4, mask hand-checks exact); the measured training-time copy-position rate for k=8 is within a factor of 2 of the offline prevalence (1.59%); A0's training loss shows no NaN or divergence; every arm writes a checkpoint and a result.json
+    rationale: a penalty that fires on the wrong positions, or a control that diverged, would make every other gate meaningless
+### [1]
+    id: G1_loop_broken_PRIMARY
+    threshold: A1 vs A0, greedy, 20 registered prompts, max_new 200: the paired bootstrap (10,000 resamples over prompts, seed 987654) 95% CI UPPER BOUND of (copy8_A1 - copy8_A0) is BELOW 0 AND the point estimate is <= -0.20
+    metric: copy8 = the share of generated WORD 8-grams that repeat an earlier 8-gram of the same completion. It is the primary metric (amendment A2).
+    secondary: max_rep_phrase (the longest repeated word n-gram, in words), sent_share, copy4, copy12, distinct_2/3, the sentence-level loop rate and the exact McNemar test on the paired loop flags are all reported. They are NOT gates: they are reported so that a binary reader can see the same direction.
+    partial_result_rule: if the point estimate is <= -0.20 but the CI includes 0, the result is reported as 'direction correct, not resolved at n=20 prompts' and is NOT called a PASS
+### [2]
+    id: G2_quality_retained
+    threshold: harmonized val loss (P4/P5 estimator) of A1 <= that of A0 + 0.05 nats
+    rationale: 0.05 nats is the project's established materiality threshold (it is P4's V3 resume-continuity threshold). The comparison is against A0, not against the craft checkpoint, so the penalty's cost is measured net of the cost of the extra 65.5M tokens.
+### [3]
+    id: G3_circuit_survives
+    threshold: the registered P5 read on A1's checkpoint: random-family second-copy top-1 accuracy >= 0.50 AND gain >= 4.0 nats AND the top-3-head ablation still reduces the gain by >= 40% relative
+    rationale: these are P5's own C1 and C3 thresholds, unchanged. The circuit must still be present, still be deployed, and still be causal. A model that cannot copy is not a better language model; it is a different model.
+### [4]
+    id: G4_control_stable
+    threshold: A0 vs the craft baseline: |val_loss difference| <= 0.02 nats AND |copy8 difference| <= 0.05 AND |loop_rate difference| <= 5 percentage points
+    rationale: if the control drifts, the extra training itself changed the model and the A1-vs-A0 difference has to be read with that in mind. G4 failing does NOT void A1-vs-A0 (A0 is the control for that comparison), but it does void any claim of the form 'A1 is better than the craft checkpoint'.
+    directional_caveat: if A0 drifts toward LESS looping, A1's measured advantage is understated; if A0 drifts toward MORE looping, it is overstated. Either way the drift is reported.
+    metric_note: the repetition criterion is copy8, not sent_share, for the same reason as amendment A2: the sentence-level metric does not see this project's failure, so it cannot certify that the control stayed put.
+### [5]
+    id: G5_copy_probability_moved
+    threshold: the model's mean probability of the true token at k=8 copy positions (scripts/copy_pressure.py, the SAME 6 val windows and seed 20261120) is <= 0.50 in A1, versus 0.836 in the craft baseline
+    rationale: this is the MECHANISM check, not a behavioural one: it asks whether the penalty did what it was designed to do to the model's conditional distribution. Without it, a null on G1 could be 'the penalty did not fire' rather than 'the penalty fired and did not change the behaviour'. It is a diagnostic, and a failure of G5 with a failure of G1 is reported as 'the penalty did not take effect', which is a different conclusion from 'the penalty took effect and did not help'.
+
+### stopping_rule
+    One training run per arm, 2,000 steps, no early stopping, no mid-run re-reads except the logged train/val losses. The confirmatory pair (A0, A1) is trained first and read once. The exploratory arms run only if the quota allows. No arm is re-trained with different hyperparameters after a result exists; a second run would be a new registered experiment with its own amendment.

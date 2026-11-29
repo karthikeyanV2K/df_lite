@@ -33,17 +33,30 @@ warmup length. We then ask three questions that are usually answered by assertio
    measure that the failure lives at decoding time. Greedy decoding produces a
    repeated 8-gram in 20/20 completions; temperature 1.0 with top-k 50 or top-p 0.9
    drives the self-copy rate to ~0 at zero training cost, because the failure is an
-   **argmax attractor**, not a corrupted representation.
+   **argmax attractor**, not a corrupted representation. We then ran the
+   preregistered training-side counterfactual to find out what it costs: the penalty
+   **does** break the loop (copy8 −0.746, 95% CI [−0.811, −0.680], McNemar
+   p = 0.0010) — but it does so by **destroying the induction circuit** (second-copy
+   accuracy 0.674 → 0.040; the top-3-head ablation that removes 69.5% of the
+   circuit's gain in the control now removes **nothing**), it is **not free**
+   (+0.061 nats registered, +0.135 nats at matched steps), and the smallest dose
+   (λ = 16) beats every larger one on *both* axes. **The training-side fix buys a
+   worse self-copy rate than a temperature, and pays for it with a destroyed
+   capability.** The loop and the copy are the same circuit at this scale.
 
 The paper's fourth contribution is methodological and, we argue, the most transferable:
 **a gate that reports success while the thing it guards is wrong is worse than no
-gate.** Fourteen such gates were found and fixed across this project, including one that
+gate.** Sixteen such gates were found and fixed across this project, including one that
 wrote `leak_found: false` into a corpus manifest while a real train/eval leak ran
 through the data, one that passed a Kaggle notebook whose embedded modules could
 not be imported, and one whose "guard" was a tautology that could never be true. We
 give the general recipe we converged on: check the artefact, not
 the report; prove every fix against the real artefact; and require a negative control
-for every gate.
+for every gate. Two of the sixteen were found only *because* a preregistered gate
+failed and we measured the yardstick instead of the treatment: **a reference that is
+a small-sample point estimate can be noisier than the band built around it**, and
+**the first arm in a session pays the cold-cache cost, so a wall-clock guard
+truncates whichever arm ran first**.
 
 ---
 
@@ -75,8 +88,8 @@ Two properties of that setting shaped the science rather than merely constrainin
 | C1 | A fixed-token-budget comparison of a 43.7M and a 126M model trained from scratch on an identical corpus | P4, `P4_RESULT.md` |
 | C2 | A white-box read showing the induction circuit is **already present and stronger per-head** at 43.7M — a negative result about emergence | P5, `P5_RESULT.md` |
 | C3 | A measurement showing degenerate repetition is an **argmax attractor** resolved at decoding time, not a representation defect | P6a, `data/curves/DECODE_SWEEP.md` |
-| C4 | A preregistered, not-yet-run training-side counterfactual whose interpretation table is fixed in advance for all four outcomes | `P6_PREREG.json` |
-| C5 | Fourteen characterized failure modes of automated verification, with the general recipe that fixed them | §7, `CODEBASE_ANALYSIS.md` |
+| C4 | A preregistered training-side counterfactual, run and closed: the penalty breaks the loop **by destroying the induction circuit**, costs 0.06–0.14 nats, and is beaten on both axes by the decoding fix | P6, `P6_RESULT.md`, `P6_ANALYSIS.md` |
+| C5 | Sixteen characterized failure modes of automated verification, with the general recipe that fixed them | §7, `CODEBASE_ANALYSIS.md` |
 
 ---
 
@@ -351,11 +364,11 @@ more copying capability than it is worth at this scale.**
 > commonly proposed is predicted to damage the copying circuit that P5 showed is
 > causal for in-context copying.
 
-### 5.4 P6: the training-side counterfactual, preregistered, not yet run
+### 5.4 P6: the training-side counterfactual — preregistered, run, and closed
 
 Because the preceding measurements make a *prediction* about what a training-side
 penalty will do, and because the decision of whether to run it should not be made
-after seeing its result, the experiment is fully preregistered now, before any arm is
+after seeing its result, the experiment was fully preregistered before any arm was
 trained (`P6_PREREG.json`, amendments A1–A10; A5–A10 are **packaging-only** — no
 threshold, metric, prompt, seed, penalty, schedule, arm or interpretation rule was
 changed by any of them, and all ten carry `before_any_arm_was_trained: true`).
@@ -377,14 +390,14 @@ the measured local-flip curve rather than clustering where it is saturated.
 
 Registered gates (unchanged since filing):
 
-| gate | criterion |
-|---|---|
-| G0 | trainer selftest passes; copy-position rate within factor 2 of 1.59%; ≥ 2,000 steps/arm |
-| G1 | copy8(A1) − copy8(A0): paired-bootstrap CI upper < 0 and point ≤ −0.20 |
-| G2 | val loss(A1) ≤ val loss(A0) + 0.05 nats |
-| G3 | P5 thresholds preserved: acc1 ≥ 0.50, gain ≥ 4.0, top-3 ablation gain drop ≥ 40% |
-| G4 | A0 reproduces the craft baseline: \|Δcopy8\| ≤ 0.05, \|Δloop\| ≤ 5 pts, \|Δval\| ≤ 0.02 |
-| G5 | p(target) at k = 8 ≤ 0.50 |
+| gate | criterion | measured | verdict |
+|---|---|---|---|
+| G0 | trainer selftest passes; copy-position rate within factor 2 of 1.59%; ≥ 2,000 steps/arm | selftest PASS ×4; rate 0.0063; **A0 ran 1,452 steps** | **FAIL** (§5.4.1) |
+| G1 | copy8(A1) − copy8(A0): paired-bootstrap CI upper < 0 and point ≤ −0.20 | **−0.746 [−0.811, −0.680]**, McNemar p = 0.0010 | **PASS** |
+| G2 | val loss(A1) ≤ val loss(A0) + 0.05 nats | 3.3362 vs 3.2754 = **+0.0608** | **FAIL** |
+| G3 | P5 thresholds preserved: acc1 ≥ 0.50, gain ≥ 4.0, top-3 ablation gain drop ≥ 40% | acc1 **0.040**, gain 2.83, drop **−5.97%** | **FAIL** |
+| G4 | A0 reproduces the craft baseline: \|Δcopy8\| ≤ 0.05, \|Δloop\| ≤ 5 pts, \|Δval\| ≤ 0.02 | copy8 0.041 ✓, val 0.0033 ✓, **loop 20.0 pts ✗** | **FAIL** |
+| G5 | p(target) at k = 8 ≤ 0.50 | **0.0138** (craft 0.836, A0 0.836) | **PASS** |
 
 Registered interpretation table (fixed in advance for all four outcomes):
 
@@ -393,23 +406,103 @@ Registered interpretation table (fixed in advance for all four outcomes):
 | **G1 passes** | training route viable | loop and copy are one circuit → use decoding |
 | **G1 fails** | attractor not moved → use decoding | dead end at this budget |
 
-**Expected cost:** ~4 h of Kaggle wall-clock (2× T4), 0 GPU-h for the reads. The
-read phase runs the generation read on GPU (fp32, no autocast) and the circuit read
-on CPU, byte-identical, five reads in parallel.
+**The result lands in the top-right cell: G1 PASS / G3 FAIL.** The penalty breaks the
+loop and destroys the circuit that makes the copying possible. The registered
+verdict was:
 
-**Status at the time of writing.** The kernel
-`karthikeyanv2k/p6-anti-repetition-penalty` has been pushed and is **queued** on
-Kaggle's free GPU tier. Two earlier pushes died in the first 21–60 seconds, both
-before any training step, and both for packaging reasons that the prereg's amendments
-A8–A10 address (§7, rows 10–12): the corpus mount layout was not the one the notebook
-assumed, and then the fallback glob was a tautology. Both failures cost 0.01 GPU-h
-between them. No arm has been trained and no result exists; the four arms will run in
-the registered order, A0 (control) first, so the confirmatory pair is complete after
-roughly half the budget.
+> **The loop and the copy are the same circuit at this scale: you can have one without
+> the other. The decoding fix is the answer.** The training-side route would need a
+> different mechanism — exposure to the model's own generations, or a decode-time
+> intervention on the circuit itself — and this experiment says **not to try more
+> lambda/k values**.
 
-**We do not yet know which cell this lands in, and that is the point.** The point of
-the table is that the result will be interpretable whichever way it comes out — and
-that no threshold can be moved once the first `result.json` exists.
+Both halves of that verdict are measured, not inferred:
+
+- **The dose ladder confirms the last clause.** A1 (λ = 16) has the *lowest* copy8
+  (0.040 vs 0.085 and 0.119) *and* the *lowest* val loss (3.3362 vs 3.3625 and
+  3.4486). Quadrupling λ made both worse; so did moving the mask to k = 16. More
+  penalty does not buy more loop suppression — it buys more damage.
+- **The mechanism check confirms the first clause.** G5 passes: the penalty moved
+  the model's probability of the copied token from 0.836 to **0.0138**. And the
+  control certifies that it fired in the right place: A0's copy-position sequence is
+  a **byte-identical prefix** of A1's and A2's (all 58 logged steps), so the control
+  and the treatment saw exactly the same positions, in the same order, on the same
+  data.
+
+#### 5.4.1 G0 failed, and neither cause was the intervention
+
+G0 failed on two clauses at once, and they have to be separated before the other
+gates can be read.
+
+**Cause A (real): the control was truncated by the wall-clock guard.** The kernel
+launched the arms in the registered order A0 → A1 → A2 → A3, every arm with
+`--max_minutes 95`. A0 ran **first**, paid the session's cold-cache cost for the
+4 GB corpus (**4,524 tok/s** at step 25, against 17,334 / 17,432 / 17,549 for the
+three arms that followed), and hit the 95-minute guard at step **1,452 of 2,000**.
+The treatment arms ran in 54–64 minutes each with the corpus already cached.
+
+**Cause B (a reference-precision artefact): the band is narrower than the error of
+the measurement it is built on.** The registered reference — "the offline
+prevalence", 1.59% — came from a **48-window** measurement. Measured over **1,000
+windows** on the real corpus the true k = 8 rate is **0.619%** (SE 0.00008); the
+48-window estimator's own bootstrap 95% CI is **[0.262%, 1.243%]**, and the
+probability that a 48-window run produces a value at least as large as the
+reference is **0.003** — a one-in-333 tail draw. The band [0.795%, 3.18%] built
+around that tail draw therefore *excludes the truth*. All four arms are
+statistically consistent with the true rate (A0 0.00664 [0.00518, 0.00734], A1
+0.00630 [0.00533, 0.00717], A2 0.00630 [0.00534, 0.00715], A3 0.00132 [0.00121,
+0.00222] for k = 16), and the trainer's and the prevalence script's two
+implementations of the mask agree to a factor of **1.001**.
+
+> **A reference that is a small-sample point estimate can be noisier than the band
+> built around it.** When a gate fails, measure the *yardstick's* precision before
+> concluding that the *treatment* was wrong. Here the run was "invalidated" by the
+> error in the reference, not by anything about the penalty.
+
+#### 5.4.2 The bias directions, stated
+
+- **G1 is safe.** The step-count confound runs *against* the treatment: 1,452 steps
+  of the same natural text moved copy8 from craft's 0.746 to **0.786** — nominally
+  *up*. Natural-text training does not reduce self-copying; that is why P6 exists.
+  The effect (−0.746 copy8, −55 loop-rate points) is ~18× the entire drift G4
+  detected, so even the maximum possible distortion leaves it standing.
+- **G2's failure is conservative.** A0 was cut off while still improving, so its
+  val loss is an *overestimate* and the registered +0.061 nats is a *lower bound*.
+  At **matched steps** (same evaluator, same data, same seed) the penalty costs
+  **+0.135 nats at step 1,000** and +0.162 at step 500 — 2.7–3.2× the materiality
+  threshold, not 1.2×. A truncated control makes a quality gate read the wrong way.
+- **G3's failure is not a step artefact.** The control, with **548 fewer steps**
+  than the treatment, has a fully working circuit (acc1 0.6736, causal ablation
+  drop 69.49%). It was destroyed by the **penalty**. In A1 the top-3-head ablation
+  gain (2.9939) is *larger* than the un-ablated gain (2.8254) and indistinguishable
+  from the placebo (2.8447): no head is left that carries the effect.
+- **G4's failure voids exactly one claim and it is the tempting one.** The control
+  drifted toward *more* looping (55.0% vs craft's 35.0%), so A1's advantage is
+  **overstated** — and by G4's own registered wording, **no claim of the form "A1 is
+  better than the craft checkpoint" may be made.** That claim was never needed; the
+  registered verdict is about A1 vs A0.
+
+#### 5.4.3 The practical comparison
+
+| | decoding fix (P6a) | training-side fix (P6 A1) |
+|---|---|---|
+| copy8 | **0.000** (temp 1.0) / 0.002 (temp 0.8 + top-k 50) | 0.040 |
+| loop rate | **0.0%** | 0.0% |
+| distinct-2 | **0.985** / 0.892 | 0.593 |
+| quality cost | **zero** (weights untouched) | +0.061 nats registered, +0.135 at matched steps |
+| induction circuit | **intact** (acc1 0.655, causal drop 71.1%) | **destroyed** (acc1 0.040, drop −6.0%) |
+
+The protocols differ (max_new 150 vs 200), so the two copy8 columns are not
+strictly comparable — but the ordering is not close enough for that to matter. **The
+training-side penalty bought a worse self-copy rate than a temperature, and paid for
+it with a destroyed circuit and a measurable loss of quality.**
+
+**Status: CLOSED.** Full machine half: `P6_RESULT.md` (generated by the pinned
+`scripts/p6_report.py`). Full honest reading, with the diagnosis, the bias
+directions and the explicit list of what the run cannot support: `P6_ANALYSIS.md`.
+The next registered experiment is **P7**: exposure to the model's own generations,
+which must be preregistered before any arm runs and must not inherit either of the
+two failure modes above.
 
 ---
 
@@ -444,6 +537,30 @@ copy8 to 0.002.
 craft model. It has not been tested on a larger model and there is no reason to
 expect it to change.
 
+**P6's control was truncated, so A1-vs-A0 is not a step-matched comparison.** The
+control ran 1,452 of the registered 2,000 steps because it was the first arm in the
+session and hit a wall-clock guard (§5.4.1). Every A1-vs-A0 statement in this paper
+is therefore read against a *truncated* control. The bias directions are stated
+explicitly in §5.4.2 and they are conservative for the conclusion that was drawn,
+but they are real: we cannot say what a completed A0 would have done. Re-training
+A0 is **not permitted** by the registered stopping rule — "no arm is re-trained with
+different hyperparameters after a result exists; a second run would be a new
+registered experiment with its own amendment."
+
+**P6's G0 band was built on a 48-sample reference.** The gate compares a measured
+copy-position rate against a point estimate whose own 95% interval is wider than the
+band around it (§5.4.1). The gate failed for a reason that has nothing to do with
+the intervention. We report this rather than re-deriving a corrected band, because
+re-deriving a band after seeing the result is exactly the move the preregistration
+exists to prevent. The measurement that the *next* experiment must make differently
+is stated in `P6_ANALYSIS.md` §9.
+
+**P6 is one corpus, one model, one budget, one mask family.** 4.0 GB of tokens, a
+126M model, 2,000 steps at 32,768 tokens/step, and a k ∈ {8, 16} unlikelihood mask.
+Nothing here transfers automatically to a different architecture, a longer budget or
+a larger model — including the finding that the loop and the copy are the same
+circuit, which is a claim about *this* model at *this* scale.
+
 ---
 
 ## 7. The methodological finding: gates that lie
@@ -451,7 +568,7 @@ expect it to change.
 This section is not a postscript. On a free tier, with no bill to tell you that
 something broke silently, **the verification infrastructure is the experiment**.
 
-Fourteen failure modes were characterized, each of which shared one shape:
+Sixteen failure modes were characterized, each of which shared one shape:
 
 > **A gate that reports success while the thing it guards is wrong is worse than no
 > gate.** It converts an unknown failure into a confident wrong answer, and it does so
@@ -473,11 +590,23 @@ Fourteen failure modes were characterized, each of which shared one shape:
 | 12 | mount discovery | the fallback guard was a **tautology**: `(p.parent / 'pretrain_data').name != 'pretrain_data'` is false for *every* parent, because `.name` is the last component of a path *construction*, not an existence check | the kernel died on `assert tok_hits` in 21 s, 0.01 GPU-h |
 | 13 | kernel slug declaration | declared `id: …/p6-ul`; Kaggle **derives the slug from the title** and silently ignored the id, creating `…/p6-anti-repetition-penalty` | one line of push output; `kernels status` on the declared slug |
 | 14 | upload log printer | printed `out.strip()[-800:]` — the **last** 800 chars, which for a real upload is all progress bar, so the line saying *"creation error"* was never shown | re-read the captured output with the bar reproduced in full |
+| 15 | G0's copy-position reference | compared a measurement against a **48-window point estimate** whose own 95% CI is wider than the band built around it, so the band excluded the truth | bootstrapped the reference estimator itself: P(a 48-window run gives ≥ the reference) = 0.003 |
+| 16 | the wall-clock guard as a stopping rule | truncated **whichever arm ran first** — and the arm that ran first was the **control** | the launch order in the session log plus the first-step throughput (4,524 vs 17,334 tok/s) |
 
 Failures 10–14 are one shape repeated five times: **Kaggle has two namespaces (dataset
 and notebook), a title is a namespace key, a slug is a namespace key, and an upload
 verdict is a line of prose that the exit code does not carry.** Three of them cost real
 money of the only currency this project has — GPU hours and 6 GB of upload bandwidth.
+
+Failures 15–16 are one shape repeated twice, and it is a shape the earlier fourteen
+could not have produced, because they only appear once an experiment is *read*:
+**a measurement whose yardstick was never itself measured.** A reference is not a
+constant. It is an estimate, with a sample size and an error bar, and if the bar
+around it is narrower than the reference's own error then the comparison is not a
+comparison — it is a coin toss with extra steps. The second one is a *design* error
+of the same family: **arm order is a confound, and the cheapest arm to make
+confounded is the control**, because the control is the one that runs first and
+pays the cold-cache cost.
 
 And the one that mattered most, because it survived three fixes:
 
@@ -532,6 +661,31 @@ before it was committed, at a cost of ~1% of the eval shard.
    upload uploaded 3 GB successfully and *then* had its creation rejected. And a
    truncated pipe turns a success into `rc=1`, because the CLI dies on a broken pipe;
    never trust an exit code that came from `… | Select-Object -First N`.
+8. **Measure the yardstick before you blame the treatment.** A reference is an
+   estimate, not a constant. Every reference used in a gate must report the number of
+   samples it came from **and its own confidence interval**, and the band around it
+   must be at least as wide as that interval. When a gate fails, the first question
+   is not "did the intervention fail?" but "would this gate fail on a correct
+   intervention?" — and the way to answer that is to bootstrap the reference's own
+   estimator. In P6 the band [0.795%, 3.18%] was built around a 48-window estimate
+   of 1.59% whose own 95% CI was [0.262%, 1.243%]; the true rate was 0.619%, and
+   the band excluded it. The gate failed; the intervention was fine.
+9. **Order your arms so the control is not the one that pays.** The first arm in a
+   session pays the cold-cache cost for the corpus — in P6 the control ran at
+   4,524 tok/s against 17,334 for the next arm — and a wall-clock guard then
+   truncates it. Budget by **steps**, not by wall-clock; if a wall-clock guard is
+   unavoidable, run a throwaway warm-up arm before the confirmatory pair, or
+   randomise the order and re-register.
+10. **When an arm is truncated, compare at a matched step.** A truncated control
+    makes a quality gate read the wrong direction: P6's registered comparison of
+    A1@2000 against A0@1452 found a penalty cost of +0.061 nats, while the
+    matched-step comparison found **+0.135**. Report both, and say which way the
+    bias points.
+11. **Build controls that can be compared at the sequence level.** A0's
+    copy-position sequence being a byte-identical *prefix* of A1's and A2's is a
+    stronger statement than "the log says the mask was built": it proves the
+    treatment and the control saw the same positions, in the same order, on the
+    same data.
 
 ### 7.1a A target is a contract, and both sides must be in the same unit
 
@@ -648,20 +802,28 @@ Three results, two of them negative, all of them preregistered:
    deployed at 43.7M, with a *stronger* dominant head than the 126M model's. Scale
    bought head count, not mechanism.
 3. **Degenerate repetition is an argmax attractor, not a training defect.** It is
-   eliminated at decoding time for free; the common training-side fix is predicted,
-   on measured grounds, to damage the copying circuit that makes in-context copying
-   possible at all.
+   eliminated at decoding time for free; and the preregistered training-side
+   counterfactual, once run, showed that the common training-side fix **breaks the
+   loop by destroying the induction circuit** (second-copy accuracy 0.674 → 0.040,
+   with the causal head ablation going from a 69.5% gain reduction to none), costs
+   0.06–0.14 nats of quality, and is beaten on *both* axes by the smallest dose in
+   the ladder. **The loop and the copy are the same circuit at this scale**, and the
+   decoding fix is the answer.
 
 And one methodological result, which we believe is the most transferable thing here:
 
-4. **Fourteen verification gates were found to report success while the thing they
+4. **Sixteen verification gates were found to report success while the thing they
    guarded was wrong.** On a free tier this is not a minor annoyance — it is the
    difference between a result and a plausible fiction. The recipe that fixed them is
    short: check the artefact, prove the fix exhaustively against the real thing, give
-   every gate a negative control, and make staleness detectable. Two further rules
-   came out of the same work and are stated in §7.1a–7.1b: **a target is a contract
-   whose two sides must be measured in the same unit**, and **a slug is a namespace
-   address that the server may derive differently than you declare**.
+   every gate a negative control, and make staleness detectable. Three further rules
+   came out of the same work and are stated in §7.1a–7.1b and §7.1 rules 8–11:
+   **a target is a contract whose two sides must be measured in the same unit**, **a
+   slug is a namespace address that the server may derive differently than you
+   declare**, **a reference is an estimate whose own error bar must be measured
+   before you blame the treatment**, **the control must not be the arm that pays the
+   cold-cache cost**, and **a truncated control makes a quality gate read the wrong
+   way**.
 
 The model is worth approximately nothing as a product. The knowledge is worth
 something: it is a reproducible instrument, a set of preregistrations whose verdicts
@@ -676,7 +838,7 @@ science on free compute without being lied to by your own tooling.
 |---|---|---|---|
 | `P4_PREREG.json` | closed, 4/4 PASS | A1–A6 | 1 craft run (2 sessions) |
 | `P5_PREREG.json` | closed, 6/6 PASS | A1 (parameter count correction) | 0 (CPU reads) |
-| `P6_PREREG.json` | **open, not run** | A1–A6 (A5, A6 packaging-only) | 0 of 4 |
+| `P6_PREREG.json` | **closed** — G1 PASS, G3 FAIL (G0/G2/G4 FAIL) | A1–A10 (A5–A10 packaging-only) | 4 of 4 (A0 truncated at 1,452 steps) |
 
 Amendments A5 and A6 to the P6 preregistration are **packaging only**: they fix the
 notebook's import closure and the existence of the datasets the kernel mounts. They

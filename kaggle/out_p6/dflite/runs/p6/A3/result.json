@@ -1,0 +1,11 @@
+{
+  "steps": 2000,
+  "base_step": 45000,
+  "val_loss": 3.5612737059593202,
+  "params": 125854464,
+  "ul_lambda": 64.0,
+  "ul_k": 16,
+  "ft_lr": 6e-05,
+  "ft_steps": 2000,
+  "tokens_seen": 65536000
+}

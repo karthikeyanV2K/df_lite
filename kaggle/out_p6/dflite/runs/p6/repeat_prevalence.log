@@ -1,0 +1,7 @@
+  k | train prev  max win |  val prev | loop prev
+  4 |     0.0513   0.2910 |    0.0291 |    0.9580
+  6 |     0.0266   0.2061 |    0.0100 |    0.9561
+  8 |     0.0159   0.1865 |    0.0032 |    0.9541
+ 12 |     0.0072   0.1504 |    0.0005 |    0.9502
+ 16 |     0.0037   0.1152 |    0.0000 |    0.9463
+wrote /kaggle/working/dflite/runs/p6/repeat_prevalence.json

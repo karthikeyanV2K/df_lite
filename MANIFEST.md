@@ -19,6 +19,25 @@ that need an actual copy somewhere safe.
 The craft checkpoint's hash is the one the P6 notebook asserts before it
 trains anything, so a wrong copy stops the run instead of corrupting it.
 
+## The P6 arm checkpoints (4 x 1.51 GB)
+
+`kaggle/out_p6/dflite/runs/p6/{A0,A1,A2,A3}/ckpt.pt` are the four trained
+P6 arms (control, lambda=16/k=8, lambda=64/k=8, lambda=64/k=16). They are
+**not** on a Kaggle dataset and **not** in the git snapshot - only the
+`*.pt` files are excluded, and there are no copies elsewhere. The
+*evidence* (all logs, all JSONs, `generation.json`, the five circuit reads,
+the copy-pressure reads, the prevalence measurement and the artefact
+manifest) **is** in git, under `kaggle/out_p6/`, and is enough to re-derive
+every number in `P6_RESULT.md` and `P6_ANALYSIS.md` except the weights
+themselves.
+
+If the weights are needed again (e.g. to re-run the P7 self-generation
+experiment from A1's checkpoint), they must be uploaded to a Kaggle dataset
+first. The gate that must pass before that upload is in
+`scripts/p6_push_check.py`; the same hash assertion used for the craft
+checkpoint should be applied to each arm's `ckpt_sha256` as recorded in
+`kaggle/out_p6/dflite/runs/p6/p5_<arm>.json`.
+
 ## Duplicates on this disk (safe to delete, but keep the two paths above)
 
 - `kaggle/upload_p4_ckpts/craft_ckpt.pt` - another copy of the craft

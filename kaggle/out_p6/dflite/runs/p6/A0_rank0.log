@@ -1,0 +1,65 @@
+rank=0 world=2 device=cuda:0 params=125,854,464 base_step=45000 ft_steps=2000 ul_lambda=0.0 ul_k=8
+optimizer state carried over from the pretrained run
+train=2,000,000,000 tokens val=5,000,000
+initial val_loss 3.2481
+step     25/2000 ce 3.3193 lr 3.00e-05 tok/s 4,524 copypos 99
+step     50/2000 ce 3.3124 lr 6.00e-05 tok/s 5,067 copypos 118
+step     75/2000 ce 3.4753 lr 6.00e-05 tok/s 5,256 copypos 88
+step    100/2000 ce 3.2531 lr 5.99e-05 tok/s 5,522 copypos 108
+step    125/2000 ce 3.3065 lr 5.98e-05 tok/s 5,715 copypos 116
+step    150/2000 ce 3.2814 lr 5.97e-05 tok/s 5,808 copypos 84
+step    175/2000 ce 3.2990 lr 5.95e-05 tok/s 5,894 copypos 56
+step    200/2000 ce 3.5536 lr 5.92e-05 tok/s 5,958 copypos 83
+step    225/2000 ce 3.3527 lr 5.89e-05 tok/s 6,191 copypos 77
+step    250/2000 ce 3.4024 lr 5.86e-05 tok/s 6,508 copypos 171
+step    275/2000 ce 3.3931 lr 5.83e-05 tok/s 6,368 copypos 29
+step    300/2000 ce 3.1168 lr 5.79e-05 tok/s 6,515 copypos 455
+step    325/2000 ce 3.4015 lr 5.74e-05 tok/s 6,631 copypos 91
+step    350/2000 ce 3.3808 lr 5.69e-05 tok/s 6,778 copypos 39
+step    375/2000 ce 3.4834 lr 5.64e-05 tok/s 6,781 copypos 68
+step    400/2000 ce 3.2745 lr 5.58e-05 tok/s 7,100 copypos 190
+step    425/2000 ce 3.3884 lr 5.52e-05 tok/s 7,325 copypos 154
+step    450/2000 ce 3.5386 lr 5.46e-05 tok/s 7,130 copypos 32
+step    475/2000 ce 3.5139 lr 5.39e-05 tok/s 7,684 copypos 56
+step    500/2000 ce 3.4698 lr 5.32e-05 tok/s 7,887 copypos 75
+EVAL step   500 val_loss 3.2552
+step    525/2000 ce 3.5482 lr 5.25e-05 tok/s 7,250 copypos 31
+step    550/2000 ce 3.3439 lr 5.17e-05 tok/s 7,315 copypos 107
+step    575/2000 ce 3.4408 lr 5.09e-05 tok/s 8,132 copypos 57
+step    600/2000 ce 3.2688 lr 5.01e-05 tok/s 8,003 copypos 91
+step    625/2000 ce 3.3660 lr 4.93e-05 tok/s 8,458 copypos 68
+step    650/2000 ce 3.2648 lr 4.84e-05 tok/s 8,236 copypos 124
+step    675/2000 ce 3.3393 lr 4.75e-05 tok/s 8,498 copypos 131
+step    700/2000 ce 3.2751 lr 4.65e-05 tok/s 8,799 copypos 95
+step    725/2000 ce 3.4400 lr 4.56e-05 tok/s 8,681 copypos 85
+step    750/2000 ce 3.2945 lr 4.46e-05 tok/s 8,968 copypos 223
+step    775/2000 ce 3.3911 lr 4.36e-05 tok/s 8,803 copypos 63
+step    800/2000 ce 3.2403 lr 4.26e-05 tok/s 9,575 copypos 98
+step    825/2000 ce 3.4289 lr 4.16e-05 tok/s 9,050 copypos 24
+step    850/2000 ce 3.3564 lr 4.06e-05 tok/s 9,587 copypos 166
+step    875/2000 ce 3.2842 lr 3.95e-05 tok/s 9,245 copypos 236
+step    900/2000 ce 3.4075 lr 3.84e-05 tok/s 9,738 copypos 43
+step    925/2000 ce 3.2663 lr 3.74e-05 tok/s 9,661 copypos 186
+step    950/2000 ce 3.2825 lr 3.63e-05 tok/s 9,544 copypos 69
+step    975/2000 ce 3.3003 lr 3.52e-05 tok/s 9,453 copypos 196
+step   1000/2000 ce 3.3142 lr 3.41e-05 tok/s 10,333 copypos 95
+EVAL step  1000 val_loss 3.2493
+step   1025/2000 ce 3.2151 lr 3.30e-05 tok/s 9,337 copypos 136
+step   1050/2000 ce 3.3645 lr 3.20e-05 tok/s 10,182 copypos 101
+step   1075/2000 ce 3.3021 lr 3.09e-05 tok/s 10,610 copypos 129
+step   1100/2000 ce 3.3037 lr 2.98e-05 tok/s 9,944 copypos 238
+step   1125/2000 ce 3.4911 lr 2.87e-05 tok/s 10,941 copypos 13
+step   1150/2000 ce 3.2083 lr 2.76e-05 tok/s 10,904 copypos 219
+step   1175/2000 ce 3.4940 lr 2.66e-05 tok/s 10,850 copypos 24
+step   1200/2000 ce 3.1817 lr 2.55e-05 tok/s 10,920 copypos 213
+step   1225/2000 ce 3.2623 lr 2.45e-05 tok/s 11,547 copypos 106
+step   1250/2000 ce 3.2051 lr 2.35e-05 tok/s 10,947 copypos 129
+step   1275/2000 ce 3.3325 lr 2.25e-05 tok/s 11,835 copypos 107
+step   1300/2000 ce 3.4511 lr 2.15e-05 tok/s 11,602 copypos 88
+step   1325/2000 ce 3.3118 lr 2.05e-05 tok/s 11,675 copypos 36
+step   1350/2000 ce 3.3515 lr 1.95e-05 tok/s 11,599 copypos 71
+step   1375/2000 ce 3.2875 lr 1.86e-05 tok/s 11,409 copypos 16
+step   1400/2000 ce 3.2969 lr 1.77e-05 tok/s 12,195 copypos 55
+step   1425/2000 ce 3.4312 lr 1.68e-05 tok/s 11,603 copypos 83
+step   1450/2000 ce 3.3366 lr 1.60e-05 tok/s 12,287 copypos 168
+DONE val_loss 3.2416 steps 1452

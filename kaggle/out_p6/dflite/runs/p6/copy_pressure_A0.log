@@ -1,0 +1,6 @@
+== A0 (step 1452) ==
+  k |   n pos   p(tgt)   p med  greedy=copy runner-up   margin
+  4 |     338   0.7399  0.8881        0.859    0.1316   0.6084
+  8 |     135   0.8357  0.9312        0.937    0.0714   0.7643
+ 16 |      33   0.8646  0.8520        0.987    0.0517   0.8129
+wrote /kaggle/working/dflite/runs/p6/copy_pressure_A0.json

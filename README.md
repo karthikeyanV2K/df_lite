@@ -28,27 +28,43 @@ parameter and every mechanism can be accounted for.
 | **P5** | Is the induction head an *emergent* property of scale? | **No.** At 43.7M the model already has a dominant induction head whose measured strength **exceeds** the 126M model's best (excess 0.848 vs 0.826). Scale at this budget adds more *weak* heads (19 vs 5), not a stronger one | `P5_RESULT.md` |
 | **P6a** | Is degenerate repetition a training defect to be fixed by a training penalty? | **No — and the fix is free.** Greedy decoding produces a repeated 8-gram in **20/20** completions. Temperature 1.0 + top-k 50 drives the self-copy rate to **~0 at zero training cost**, because the failure is an **argmax attractor**, not a corrupted representation | `PAPER.md` §5, `data/curves/DECODE_SWEEP.md` |
 
-**P6's training-side counterfactual is preregistered and running** — four arms, a
-control, a paired bootstrap with 10,000 resamples, and thresholds fixed before any
-arm was trained (`P6_PREREG.json`, amendments A1–A10, all filed before the first
-step).
+**P6's training-side counterfactual is closed** — four arms, a control, a paired
+bootstrap with 10,000 resamples, and thresholds fixed before any arm was trained
+(`P6_PREREG.json`, amendments A1–A10, all filed before the first step).
+
+**Verdict: G1 PASS / G3 FAIL.** The penalty *does* break the loop (copy8 −0.746,
+95% CI [−0.811, −0.680], McNemar p = 0.0010) — but it does so by **destroying the
+induction circuit** (second-copy accuracy 0.674 → 0.040; the top-3-head ablation
+that removes 69.5% of the circuit's gain in the control now removes **nothing**),
+it costs 0.06–0.14 nats of quality, and the smallest dose in the ladder beats
+every larger one on both axes. **The training-side fix buys a worse self-copy rate
+than a temperature, and pays for it with a destroyed capability.** The loop and the
+copy are the same circuit at this scale.
+
+See [`P6_RESULT.md`](P6_RESULT.md) (machine half) and
+[`P6_ANALYSIS.md`](P6_ANALYSIS.md) (the honest reading: the G0 diagnosis, the bias
+directions, and what the run cannot support).
 
 ### The fourth finding — the one most worth stealing
 
 > **A gate that reports success while the thing it guards is wrong is worse than
 > no gate.**
 
-**Fourteen** such gates were found and fixed in this project. Including one that
+**Sixteen** such gates were found and fixed in this project. Including one that
 wrote `leak_found: false` into a corpus manifest while a real train/eval leak ran
 through the data; one that passed a Kaggle notebook whose embedded modules could
 not be imported; one whose "guard" was a **tautology** — `(p.parent / 'x').name != 'x'`
 is false for every possible parent, because `.name` is the last component of a path
-*construction*, not an existence check; and one that checked a string in a
-metadata file that the server **never reads**.
+*construction*, not an existence check; one that checked a string in a
+metadata file that the server **never reads**; one that compared a measurement
+against a **48-window point estimate** whose own error bar was wider than the band
+built around it; and one whose **wall-clock guard truncated whichever arm ran
+first** — which was the control.
 
 The recipe we converged on: **check the artefact, not the report; prove every fix
 against the real artefact; give every gate a negative control; make staleness
-detectable; and make the unknown case a failure.**
+detectable; make the unknown case a failure; and measure the yardstick before you
+blame the treatment.**
 
 See [`PAPER.md`](PAPER.md) §7 — the fullest write-up.
 

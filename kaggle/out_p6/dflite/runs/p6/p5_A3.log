@@ -1,0 +1,10 @@
+[A3] params 125,854,464 config {'vocab_size': 16384, 'block_size': 1024, 'n_layer': 16, 'n_head': 12, 'n_embd': 768, 'dropout': 0.0, 'bias': False, 'tie_embeddings': True, 'z_loss_weight': 0.0001}
+  random: acc1_second 0.0931 gain +1.903 (122.6s)
+  natural: acc1_second 0.1677 gain -4.225 (118.0s)
+  top heads by excess (random family):
+    L06H06  excess 0.867 ind 0.869 prev 0.009
+    L07H02  excess 0.525 ind 0.546 prev 0.013
+    L08H08  excess 0.455 ind 0.465 prev 0.016
+  ablation top: gain(random) +2.378 val 3.5325807213783262
+  ablation placebo: gain(random) +1.959 val 3.4429640650749205
+wrote runs/p6/p5_A3.json in 1498.7s

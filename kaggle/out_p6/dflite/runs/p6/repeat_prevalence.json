@@ -1,0 +1,136 @@
+{
+  "meta": {
+    "train_bin": "/kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/train.bin",
+    "val_bin": "/kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin",
+    "windows": 48,
+    "block": 1024,
+    "seed": 424243,
+    "definition": "mask[i] = the k-gram row[i-k+1:i+1] occurred earlier in the same window (canonical rule: train/pretrain_ul.py copy_mask); prevalence = share of positions with mask True"
+  },
+  "train": [
+    {
+      "k": 4,
+      "prevalence": 0.05126953125,
+      "per_window_mean": 0.05126953125,
+      "per_window_max": 0.291015625,
+      "hits": 2520,
+      "positions": 49152
+    },
+    {
+      "k": 6,
+      "prevalence": 0.02655029296875,
+      "per_window_mean": 0.02655029296875,
+      "per_window_max": 0.2060546875,
+      "hits": 1305,
+      "positions": 49152
+    },
+    {
+      "k": 8,
+      "prevalence": 0.015889485677083332,
+      "per_window_mean": 0.015889485677083332,
+      "per_window_max": 0.1865234375,
+      "hits": 781,
+      "positions": 49152
+    },
+    {
+      "k": 12,
+      "prevalence": 0.0072021484375,
+      "per_window_mean": 0.0072021484375,
+      "per_window_max": 0.150390625,
+      "hits": 354,
+      "positions": 49152
+    },
+    {
+      "k": 16,
+      "prevalence": 0.0036824544270833335,
+      "per_window_mean": 0.0036824544270833335,
+      "per_window_max": 0.115234375,
+      "hits": 181,
+      "positions": 49152
+    }
+  ],
+  "val": [
+    {
+      "k": 4,
+      "prevalence": 0.029052734375,
+      "per_window_mean": 0.029052734375,
+      "per_window_max": 0.080078125,
+      "hits": 238,
+      "positions": 8192
+    },
+    {
+      "k": 6,
+      "prevalence": 0.010009765625,
+      "per_window_mean": 0.010009765625,
+      "per_window_max": 0.0400390625,
+      "hits": 82,
+      "positions": 8192
+    },
+    {
+      "k": 8,
+      "prevalence": 0.003173828125,
+      "per_window_mean": 0.003173828125,
+      "per_window_max": 0.009765625,
+      "hits": 26,
+      "positions": 8192
+    },
+    {
+      "k": 12,
+      "prevalence": 0.00048828125,
+      "per_window_mean": 0.00048828125,
+      "per_window_max": 0.001953125,
+      "hits": 4,
+      "positions": 8192
+    },
+    {
+      "k": 16,
+      "prevalence": 0.0,
+      "per_window_mean": 0.0,
+      "per_window_max": 0.0,
+      "hits": 0,
+      "positions": 8192
+    }
+  ],
+  "synthetic_loop": [
+    {
+      "k": 4,
+      "prevalence": 0.9580078125,
+      "per_window_mean": 0.9580078125,
+      "per_window_max": 0.9580078125,
+      "hits": 981,
+      "positions": 1024
+    },
+    {
+      "k": 6,
+      "prevalence": 0.9560546875,
+      "per_window_mean": 0.9560546875,
+      "per_window_max": 0.9560546875,
+      "hits": 979,
+      "positions": 1024
+    },
+    {
+      "k": 8,
+      "prevalence": 0.9541015625,
+      "per_window_mean": 0.9541015625,
+      "per_window_max": 0.9541015625,
+      "hits": 977,
+      "positions": 1024
+    },
+    {
+      "k": 12,
+      "prevalence": 0.9501953125,
+      "per_window_mean": 0.9501953125,
+      "per_window_max": 0.9501953125,
+      "hits": 973,
+      "positions": 1024
+    },
+    {
+      "k": 16,
+      "prevalence": 0.9462890625,
+      "per_window_mean": 0.9462890625,
+      "per_window_max": 0.9462890625,
+      "hits": 969,
+      "positions": 1024
+    }
+  ]
+}

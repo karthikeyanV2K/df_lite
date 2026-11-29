@@ -1,0 +1,697 @@
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+P6 KERNEL START at 2026-11-28T22:15:28Z
+torch 2.11.0+cu130 cuda True devices 2
+  gpu 0: Tesla T4  15.6 GB
+  gpu 1: Tesla T4  15.6 GB
+CUDA_VISIBLE_DEVICES= None
+Writing /kaggle/working/dflite/model/gpt.py
+Writing /kaggle/working/dflite/train/pretrain.py
+Writing /kaggle/working/dflite/train/ckpt_utils.py
+Writing /kaggle/working/dflite/train/cpt_bpe.py
+Writing /kaggle/working/dflite/train/pretrain_ul.py
+Writing /kaggle/working/dflite/eval/batchgen.py
+Writing /kaggle/working/dflite/eval/fast_sample.py
+Writing /kaggle/working/dflite/eval/p5_induction.py
+Writing /kaggle/working/dflite/scripts/p6_eval.py
+Writing /kaggle/working/dflite/scripts/copy_pressure.py
+Writing /kaggle/working/dflite/scripts/repeat_prevalence.py
+mount root: /kaggle/input
+mount tree (files):
+   /kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/craft_ckpt.pt  1,510,374,085 B
+   /kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/craft_rng_rank0.pt  6,839 B
+   /kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/craft_rng_rank1.pt  6,839 B
+   /kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/manifest.json  1,030 B
+   /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/meta.json  299 B
+   /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/tokenizer.json  465,222 B
+   /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/train.bin  4,000,000,000 B
+   /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin  10,000,000 B
+  total files under /kaggle/input: 8
+corpus      /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data (layout root/)
+tokenizer   26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727
+train.bin   4,000,000,000 B
+craft ckpt  /kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/craft_ckpt.pt e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729
+INPUTS VERIFIED
+loss agreement: ours 4.14314270 vs GPT.forward 4.14314270 |diff| 0.00e+00
+logit agreement: max abs diff 0.00e+00
+copy mask hand-check: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0] OK
+copy mask overlapping case OK
+copy mask target alignment OK
+ult algebra OK: [0.0, 0.105, 0.693, 2.303, 4.605]
+SELFTEST PASS
+
+
+SELFTEST PASS
++A0: --data /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data --ckpt /kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/craft_ckpt.pt --out /kaggle/working/dflite/runs/p6/A0 --ft_steps 2000 --ft_lr 6e-5 --ft_warmup 50 --ul_lambda 0.0 --ul_k 8 --batch_size 8 --accum 2 --eval_every 500 --eval_batches 20 --log_every 25 --save_every 500 --seed 424243 --device cuda --tokenizer /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/tokenizer.json --max_minutes 95
+[r0] rank=0 world=2 device=cuda:0 params=125,854,464 base_step=45000 ft_steps=2000 ul_lambda=0.0 ul_k=8
+[r0] initial val_loss 3.2481
+[r0] step     25/2000 ce 3.3193 lr 3.00e-05 tok/s 4,524 copypos 99
+[r0] step     50/2000 ce 3.3124 lr 6.00e-05 tok/s 5,067 copypos 118
+[r0] step     75/2000 ce 3.4753 lr 6.00e-05 tok/s 5,256 copypos 88
+[r0] step    100/2000 ce 3.2531 lr 5.99e-05 tok/s 5,522 copypos 108
+[r0] step    125/2000 ce 3.3065 lr 5.98e-05 tok/s 5,715 copypos 116
+[r0] step    150/2000 ce 3.2814 lr 5.97e-05 tok/s 5,808 copypos 84
+[r0] step    175/2000 ce 3.2990 lr 5.95e-05 tok/s 5,894 copypos 56
+[r0] step    200/2000 ce 3.5536 lr 5.92e-05 tok/s 5,958 copypos 83
+[r0] step    225/2000 ce 3.3527 lr 5.89e-05 tok/s 6,191 copypos 77
+[r0] step    250/2000 ce 3.4024 lr 5.86e-05 tok/s 6,508 copypos 171
+[r0] step    275/2000 ce 3.3931 lr 5.83e-05 tok/s 6,368 copypos 29
+[r0] step    300/2000 ce 3.1168 lr 5.79e-05 tok/s 6,515 copypos 455
+[r0] step    325/2000 ce 3.4015 lr 5.74e-05 tok/s 6,631 copypos 91
+[r0] step    350/2000 ce 3.3808 lr 5.69e-05 tok/s 6,778 copypos 39
+[r0] step    375/2000 ce 3.4834 lr 5.64e-05 tok/s 6,781 copypos 68
+[r0] step    400/2000 ce 3.2745 lr 5.58e-05 tok/s 7,100 copypos 190
+[r0] step    425/2000 ce 3.3884 lr 5.52e-05 tok/s 7,325 copypos 154
+[r0] step    450/2000 ce 3.5386 lr 5.46e-05 tok/s 7,130 copypos 32
+[r0] step    475/2000 ce 3.5139 lr 5.39e-05 tok/s 7,684 copypos 56
+[r0] step    500/2000 ce 3.4698 lr 5.32e-05 tok/s 7,887 copypos 75
+[r0] EVAL step   500 val_loss 3.2552
+[r0] step    525/2000 ce 3.5482 lr 5.25e-05 tok/s 7,250 copypos 31
+[r0] step    550/2000 ce 3.3439 lr 5.17e-05 tok/s 7,315 copypos 107
+[r0] step    575/2000 ce 3.4408 lr 5.09e-05 tok/s 8,132 copypos 57
+[r0] step    600/2000 ce 3.2688 lr 5.01e-05 tok/s 8,003 copypos 91
+[r0] step    625/2000 ce 3.3660 lr 4.93e-05 tok/s 8,458 copypos 68
+[r0] step    650/2000 ce 3.2648 lr 4.84e-05 tok/s 8,236 copypos 124
+[r0] step    675/2000 ce 3.3393 lr 4.75e-05 tok/s 8,498 copypos 131
+[r0] step    700/2000 ce 3.2751 lr 4.65e-05 tok/s 8,799 copypos 95
+[r0] step    725/2000 ce 3.4400 lr 4.56e-05 tok/s 8,681 copypos 85
+[r0] step    750/2000 ce 3.2945 lr 4.46e-05 tok/s 8,968 copypos 223
+[r0] step    775/2000 ce 3.3911 lr 4.36e-05 tok/s 8,803 copypos 63
+[r0] step    800/2000 ce 3.2403 lr 4.26e-05 tok/s 9,575 copypos 98
+[r0] step    825/2000 ce 3.4289 lr 4.16e-05 tok/s 9,050 copypos 24
+[r0] step    850/2000 ce 3.3564 lr 4.06e-05 tok/s 9,587 copypos 166
+[r0] step    875/2000 ce 3.2842 lr 3.95e-05 tok/s 9,245 copypos 236
+[r0] step    900/2000 ce 3.4075 lr 3.84e-05 tok/s 9,738 copypos 43
+[r0] step    925/2000 ce 3.2663 lr 3.74e-05 tok/s 9,661 copypos 186
+[r0] step    950/2000 ce 3.2825 lr 3.63e-05 tok/s 9,544 copypos 69
+[r0] step    975/2000 ce 3.3003 lr 3.52e-05 tok/s 9,453 copypos 196
+[r0] step   1000/2000 ce 3.3142 lr 3.41e-05 tok/s 10,333 copypos 95
+[r0] EVAL step  1000 val_loss 3.2493
+[r0] step   1025/2000 ce 3.2151 lr 3.30e-05 tok/s 9,337 copypos 136
+[r0] step   1050/2000 ce 3.3645 lr 3.20e-05 tok/s 10,182 copypos 101
+[r0] step   1075/2000 ce 3.3021 lr 3.09e-05 tok/s 10,610 copypos 129
+[r0] step   1100/2000 ce 3.3037 lr 2.98e-05 tok/s 9,944 copypos 238
+[r0] step   1125/2000 ce 3.4911 lr 2.87e-05 tok/s 10,941 copypos 13
+[r0] step   1150/2000 ce 3.2083 lr 2.76e-05 tok/s 10,904 copypos 219
+[r0] step   1175/2000 ce 3.4940 lr 2.66e-05 tok/s 10,850 copypos 24
+[r0] step   1200/2000 ce 3.1817 lr 2.55e-05 tok/s 10,920 copypos 213
+[r0] step   1225/2000 ce 3.2623 lr 2.45e-05 tok/s 11,547 copypos 106
+[r0] step   1250/2000 ce 3.2051 lr 2.35e-05 tok/s 10,947 copypos 129
+[r0] step   1275/2000 ce 3.3325 lr 2.25e-05 tok/s 11,835 copypos 107
+[r0] step   1300/2000 ce 3.4511 lr 2.15e-05 tok/s 11,602 copypos 88
+[r0] step   1325/2000 ce 3.3118 lr 2.05e-05 tok/s 11,675 copypos 36
+[r0] step   1350/2000 ce 3.3515 lr 1.95e-05 tok/s 11,599 copypos 71
+[r0] step   1375/2000 ce 3.2875 lr 1.86e-05 tok/s 11,409 copypos 16
+[r0] step   1400/2000 ce 3.2969 lr 1.77e-05 tok/s 12,195 copypos 55
+[r0] step   1425/2000 ce 3.4312 lr 1.68e-05 tok/s 11,603 copypos 83
+[r0] step   1450/2000 ce 3.3366 lr 1.60e-05 tok/s 12,287 copypos 168
+[r0] DONE val_loss 3.2416 steps 1452
+A0: ranks rc=[0, 0] wall=97.6 min
+A0 RESULT {"trained": true, "wall_min": 97.64854965607326, "ul_lambda": 0.0, "ul_k": 8, "steps": 1452, "base_step": 45000, "val_loss": 3.241631305217743, "params": 125854464, "ft_lr": 6e-05, "ft_steps": 2000, "tokens_seen": 47579136}
++A1: --data /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data --ckpt /kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/craft_ckpt.pt --out /kaggle/working/dflite/runs/p6/A1 --ft_steps 2000 --ft_lr 6e-5 --ft_warmup 50 --ul_lambda 16.0 --ul_k 8 --batch_size 8 --accum 2 --eval_every 500 --eval_batches 20 --log_every 25 --save_every 500 --seed 424243 --device cuda --tokenizer /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/tokenizer.json --max_minutes 95
+[r0] rank=0 world=2 device=cuda:0 params=125,854,464 base_step=45000 ft_steps=2000 ul_lambda=16.0 ul_k=8
+[r0] initial val_loss 3.2481
+[r0] step     25/2000 ce 3.3379 lr 3.00e-05 tok/s 17,334 ult 1.9701 copypos 99
+[r0] step     50/2000 ce 5.0775 lr 6.00e-05 tok/s 20,113 ult 0.0275 copypos 118
+[r0] step     75/2000 ce 4.9607 lr 6.00e-05 tok/s 19,782 ult 0.0050 copypos 88
+[r0] step    100/2000 ce 4.3892 lr 5.99e-05 tok/s 20,012 ult 0.0128 copypos 108
+[r0] step    125/2000 ce 4.4349 lr 5.98e-05 tok/s 19,907 ult 0.0039 copypos 116
+[r0] step    150/2000 ce 3.7412 lr 5.97e-05 tok/s 20,055 ult 0.0768 copypos 84
+[r0] step    175/2000 ce 3.6248 lr 5.95e-05 tok/s 20,157 ult 0.0011 copypos 56
+[r0] step    200/2000 ce 3.7835 lr 5.92e-05 tok/s 20,094 ult 0.0023 copypos 83
+[r0] step    225/2000 ce 3.5381 lr 5.89e-05 tok/s 20,082 ult 0.0035 copypos 77
+[r0] step    250/2000 ce 3.6469 lr 5.86e-05 tok/s 20,077 ult 0.0101 copypos 171
+[r0] step    275/2000 ce 3.4892 lr 5.83e-05 tok/s 20,187 ult 0.0122 copypos 29
+[r0] step    300/2000 ce 3.4424 lr 5.79e-05 tok/s 20,177 ult 0.0074 copypos 455
+[r0] step    325/2000 ce 3.5701 lr 5.74e-05 tok/s 20,242 ult 0.0035 copypos 91
+[r0] step    350/2000 ce 3.4820 lr 5.69e-05 tok/s 20,211 ult 0.0012 copypos 39
+[r0] step    375/2000 ce 3.5965 lr 5.64e-05 tok/s 20,168 ult 0.0087 copypos 68
+[r0] step    400/2000 ce 3.4507 lr 5.58e-05 tok/s 20,268 ult 0.0441 copypos 190
+[r0] step    425/2000 ce 3.5847 lr 5.52e-05 tok/s 20,183 ult 0.0150 copypos 154
+[r0] step    450/2000 ce 3.6397 lr 5.46e-05 tok/s 20,222 ult 0.0262 copypos 32
+[r0] step    475/2000 ce 3.5909 lr 5.39e-05 tok/s 20,200 ult 0.0153 copypos 56
+[r0] step    500/2000 ce 3.5839 lr 5.32e-05 tok/s 20,221 ult 0.0092 copypos 75
+[r0] EVAL step   500 val_loss 3.4174
+[r0] step    525/2000 ce 3.6188 lr 5.25e-05 tok/s 17,621 ult 0.0006 copypos 31
+[r0] step    550/2000 ce 3.5482 lr 5.17e-05 tok/s 20,294 ult 0.0006 copypos 107
+[r0] step    575/2000 ce 3.5438 lr 5.09e-05 tok/s 20,200 ult 0.0006 copypos 57
+[r0] step    600/2000 ce 3.3866 lr 5.01e-05 tok/s 20,214 ult 0.0116 copypos 91
+[r0] step    625/2000 ce 3.4979 lr 4.93e-05 tok/s 20,262 ult 0.0017 copypos 68
+[r0] step    650/2000 ce 3.4556 lr 4.84e-05 tok/s 20,195 ult 0.0010 copypos 124
+[r0] step    675/2000 ce 3.5184 lr 4.75e-05 tok/s 20,200 ult 0.0014 copypos 131
+[r0] step    700/2000 ce 3.4090 lr 4.65e-05 tok/s 20,168 ult 0.0027 copypos 95
+[r0] step    725/2000 ce 3.5302 lr 4.56e-05 tok/s 20,200 ult 0.0176 copypos 85
+[r0] step    750/2000 ce 3.5068 lr 4.46e-05 tok/s 20,187 ult 0.0012 copypos 223
+[r0] step    775/2000 ce 3.4873 lr 4.36e-05 tok/s 20,279 ult 0.0025 copypos 63
+[r0] step    800/2000 ce 3.3882 lr 4.26e-05 tok/s 20,187 ult 0.0006 copypos 98
+[r0] step    825/2000 ce 3.5228 lr 4.16e-05 tok/s 20,209 ult 0.0010 copypos 24
+[r0] step    850/2000 ce 3.5604 lr 4.06e-05 tok/s 20,220 ult 0.0056 copypos 166
+[r0] step    875/2000 ce 3.4890 lr 3.95e-05 tok/s 20,281 ult 0.0652 copypos 236
+[r0] step    900/2000 ce 3.4850 lr 3.84e-05 tok/s 20,254 ult 0.0008 copypos 43
+[r0] step    925/2000 ce 3.4571 lr 3.74e-05 tok/s 20,249 ult 0.0070 copypos 186
+[r0] step    950/2000 ce 3.4081 lr 3.63e-05 tok/s 20,269 ult 0.0015 copypos 69
+[r0] step    975/2000 ce 3.4629 lr 3.52e-05 tok/s 20,221 ult 0.0016 copypos 196
+[r0] step   1000/2000 ce 3.4316 lr 3.41e-05 tok/s 20,253 ult 0.0029 copypos 95
+[r0] EVAL step  1000 val_loss 3.3846
+[r0] step   1025/2000 ce 3.3578 lr 3.30e-05 tok/s 17,426 ult 0.0106 copypos 136
+[r0] step   1050/2000 ce 3.5050 lr 3.20e-05 tok/s 20,259 ult 0.0052 copypos 101
+[r0] step   1075/2000 ce 3.5021 lr 3.09e-05 tok/s 20,240 ult 0.0014 copypos 129
+[r0] step   1100/2000 ce 3.5021 lr 2.98e-05 tok/s 20,256 ult 0.0007 copypos 238
+[r0] step   1125/2000 ce 3.5400 lr 2.87e-05 tok/s 20,257 ult 0.0003 copypos 13
+[r0] step   1150/2000 ce 3.4344 lr 2.76e-05 tok/s 20,196 ult 0.0057 copypos 219
+[r0] step   1175/2000 ce 3.5553 lr 2.66e-05 tok/s 20,131 ult 0.0008 copypos 24
+[r0] step   1200/2000 ce 3.3785 lr 2.55e-05 tok/s 20,102 ult 0.0177 copypos 213
+[r0] step   1225/2000 ce 3.3936 lr 2.45e-05 tok/s 20,117 ult 0.0329 copypos 106
+[r0] step   1250/2000 ce 3.3817 lr 2.35e-05 tok/s 20,163 ult 0.0022 copypos 129
+[r0] step   1275/2000 ce 3.4452 lr 2.25e-05 tok/s 20,178 ult 0.0079 copypos 107
+[r0] step   1300/2000 ce 3.5599 lr 2.15e-05 tok/s 20,222 ult 0.0020 copypos 88
+[r0] step   1325/2000 ce 3.3960 lr 2.05e-05 tok/s 20,218 ult 0.0005 copypos 36
+[r0] step   1350/2000 ce 3.4753 lr 1.95e-05 tok/s 20,207 ult 0.0026 copypos 71
+[r0] step   1375/2000 ce 3.3580 lr 1.86e-05 tok/s 20,171 ult 0.0005 copypos 16
+[r0] step   1400/2000 ce 3.3863 lr 1.77e-05 tok/s 20,155 ult 0.0098 copypos 55
+[r0] step   1425/2000 ce 3.5351 lr 1.68e-05 tok/s 20,088 ult 0.0022 copypos 83
+[r0] step   1450/2000 ce 3.4992 lr 1.60e-05 tok/s 19,897 ult 0.0006 copypos 168
+[r0] step   1475/2000 ce 3.6218 lr 1.51e-05 tok/s 11,100 ult 0.0005 copypos 16
+[r0] step   1500/2000 ce 3.4011 lr 1.43e-05 tok/s 11,021 ult 0.0008 copypos 92
+[r0] EVAL step  1500 val_loss 3.3730
+[r0] step   1525/2000 ce 3.5620 lr 1.36e-05 tok/s 10,381 ult 0.0053 copypos 207
+[r0] step   1550/2000 ce 3.4087 lr 1.28e-05 tok/s 11,390 ult 0.0075 copypos 26
+[r0] step   1575/2000 ce 3.4819 lr 1.21e-05 tok/s 12,416 ult 0.0006 copypos 196
+[r0] step   1600/2000 ce 3.5325 lr 1.14e-05 tok/s 12,484 ult 0.0007 copypos 24
+[r0] step   1625/2000 ce 3.5990 lr 1.08e-05 tok/s 12,852 ult 0.0044 copypos 51
+[r0] step   1650/2000 ce 3.5145 lr 1.02e-05 tok/s 12,434 ult 0.0030 copypos 94
+[r0] step   1675/2000 ce 3.5260 lr 9.64e-06 tok/s 12,708 ult 0.0007 copypos 63
+[r0] step   1700/2000 ce 3.4022 lr 9.11e-06 tok/s 12,753 ult 0.0285 copypos 103
+[r0] step   1725/2000 ce 3.4726 lr 8.63e-06 tok/s 12,430 ult 0.0045 copypos 137
+[r0] step   1750/2000 ce 3.4362 lr 8.18e-06 tok/s 13,356 ult 0.0224 copypos 70
+[r0] step   1775/2000 ce 3.4957 lr 7.77e-06 tok/s 13,631 ult 0.0013 copypos 63
+[r0] step   1800/2000 ce 3.5257 lr 7.40e-06 tok/s 13,710 ult 0.0014 copypos 175
+[r0] step   1825/2000 ce 3.4224 lr 7.08e-06 tok/s 13,119 ult 0.0012 copypos 87
+[r0] step   1850/2000 ce 3.3530 lr 6.80e-06 tok/s 13,446 ult 0.0008 copypos 56
+[r0] step   1875/2000 ce 3.4210 lr 6.55e-06 tok/s 13,508 ult 0.0874 copypos 68
+[r0] step   1900/2000 ce 3.3946 lr 6.36e-06 tok/s 13,138 ult 0.0565 copypos 38
+[r0] step   1925/2000 ce 3.3699 lr 6.20e-06 tok/s 13,728 ult 0.0089 copypos 77
+[r0] step   1950/2000 ce 3.5045 lr 6.09e-06 tok/s 13,513 ult 0.0016 copypos 100
+[r0] step   1975/2000 ce 3.4368 lr 6.02e-06 tok/s 14,207 ult 0.0009 copypos 41
+[r0] step   2000/2000 ce 3.4773 lr 6.00e-06 tok/s 14,577 ult 0.0026 copypos 159
+[r0] EVAL step  2000 val_loss 3.3585
+[r0] DONE val_loss 3.3585 steps 2000
+A1: ranks rc=[0, 0] wall=63.6 min
+A1 RESULT {"trained": true, "wall_min": 63.568271446228025, "ul_lambda": 16.0, "ul_k": 8, "steps": 2000, "base_step": 45000, "val_loss": 3.3584900975227354, "params": 125854464, "ft_lr": 6e-05, "ft_steps": 2000, "tokens_seen": 65536000}
++A2: --data /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data --ckpt /kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/craft_ckpt.pt --out /kaggle/working/dflite/runs/p6/A2 --ft_steps 2000 --ft_lr 6e-5 --ft_warmup 50 --ul_lambda 64.0 --ul_k 8 --batch_size 8 --accum 2 --eval_every 500 --eval_batches 20 --log_every 25 --save_every 500 --seed 424243 --device cuda --tokenizer /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/tokenizer.json --max_minutes 95
+[r0] rank=0 world=2 device=cuda:0 params=125,854,464 base_step=45000 ft_steps=2000 ul_lambda=64.0 ul_k=8
+[r0] initial val_loss 3.2481
+[r0] step     25/2000 ce 3.3378 lr 3.00e-05 tok/s 17,432 ult 1.9723 copypos 99
+[r0] step     50/2000 ce 5.4220 lr 6.00e-05 tok/s 20,160 ult 0.0198 copypos 118
+[r0] step     75/2000 ce 5.7751 lr 6.00e-05 tok/s 19,855 ult 0.0018 copypos 88
+[r0] step    100/2000 ce 4.8561 lr 5.99e-05 tok/s 20,077 ult 0.0090 copypos 108
+[r0] step    125/2000 ce 5.1248 lr 5.98e-05 tok/s 19,937 ult 0.0014 copypos 116
+[r0] step    150/2000 ce 4.0353 lr 5.97e-05 tok/s 20,046 ult 0.0442 copypos 84
+[r0] step    175/2000 ce 3.8152 lr 5.95e-05 tok/s 20,052 ult 0.0003 copypos 56
+[r0] step    200/2000 ce 3.9660 lr 5.92e-05 tok/s 19,997 ult 0.0009 copypos 83
+[r0] step    225/2000 ce 3.6426 lr 5.89e-05 tok/s 20,128 ult 0.0005 copypos 77
+[r0] step    250/2000 ce 3.7362 lr 5.86e-05 tok/s 20,118 ult 0.0075 copypos 171
+[r0] step    275/2000 ce 3.5260 lr 5.83e-05 tok/s 20,196 ult 0.0221 copypos 29
+[r0] step    300/2000 ce 3.5956 lr 5.79e-05 tok/s 20,156 ult 0.0007 copypos 455
+[r0] step    325/2000 ce 3.6288 lr 5.74e-05 tok/s 20,146 ult 0.0004 copypos 91
+[r0] step    350/2000 ce 3.5014 lr 5.69e-05 tok/s 20,156 ult 0.0004 copypos 39
+[r0] step    375/2000 ce 3.6420 lr 5.64e-05 tok/s 20,155 ult 0.0002 copypos 68
+[r0] step    400/2000 ce 3.5567 lr 5.58e-05 tok/s 20,234 ult 0.0022 copypos 190
+[r0] step    425/2000 ce 3.6579 lr 5.52e-05 tok/s 20,159 ult 0.0055 copypos 154
+[r0] step    450/2000 ce 3.6702 lr 5.46e-05 tok/s 20,185 ult 0.0002 copypos 32
+[r0] step    475/2000 ce 3.6255 lr 5.39e-05 tok/s 20,119 ult 0.0032 copypos 56
+[r0] step    500/2000 ce 3.6393 lr 5.32e-05 tok/s 20,163 ult 0.0003 copypos 75
+[r0] EVAL step   500 val_loss 3.4766
+[r0] step    525/2000 ce 3.6317 lr 5.25e-05 tok/s 17,590 ult 0.0009 copypos 31
+[r0] step    550/2000 ce 3.5600 lr 5.17e-05 tok/s 20,248 ult 0.0002 copypos 107
+[r0] step    575/2000 ce 3.5601 lr 5.09e-05 tok/s 20,223 ult 0.0002 copypos 57
+[r0] step    600/2000 ce 3.4285 lr 5.01e-05 tok/s 20,231 ult 0.0012 copypos 91
+[r0] step    625/2000 ce 3.5435 lr 4.93e-05 tok/s 20,196 ult 0.0006 copypos 68
+[r0] step    650/2000 ce 3.4325 lr 4.84e-05 tok/s 20,160 ult 0.0334 copypos 124
+[r0] step    675/2000 ce 3.5286 lr 4.75e-05 tok/s 20,161 ult 0.0495 copypos 131
+[r0] step    700/2000 ce 3.4254 lr 4.65e-05 tok/s 20,132 ult 0.0004 copypos 95
+[r0] step    725/2000 ce 3.5545 lr 4.56e-05 tok/s 20,155 ult 0.0027 copypos 85
+[r0] step    750/2000 ce 3.5458 lr 4.46e-05 tok/s 20,147 ult 0.0087 copypos 223
+[r0] step    775/2000 ce 3.5107 lr 4.36e-05 tok/s 20,228 ult 0.0014 copypos 63
+[r0] step    800/2000 ce 3.4328 lr 4.26e-05 tok/s 20,170 ult 0.0002 copypos 98
+[r0] step    825/2000 ce 3.5450 lr 4.16e-05 tok/s 20,204 ult 0.0003 copypos 24
+[r0] step    850/2000 ce 3.6081 lr 4.06e-05 tok/s 20,185 ult 0.0030 copypos 166
+[r0] step    875/2000 ce 3.5837 lr 3.95e-05 tok/s 20,213 ult 0.0706 copypos 236
+[r0] step    900/2000 ce 3.5075 lr 3.84e-05 tok/s 20,219 ult 0.0004 copypos 43
+[r0] step    925/2000 ce 3.4970 lr 3.74e-05 tok/s 20,225 ult 0.0005 copypos 186
+[r0] step    950/2000 ce 3.4568 lr 3.63e-05 tok/s 20,237 ult 0.0004 copypos 69
+[r0] step    975/2000 ce 3.5338 lr 3.52e-05 tok/s 20,192 ult 0.0003 copypos 196
+[r0] step   1000/2000 ce 3.4548 lr 3.41e-05 tok/s 20,208 ult 0.0276 copypos 95
+[r0] EVAL step  1000 val_loss 3.3964
+[r0] step   1025/2000 ce 3.4301 lr 3.30e-05 tok/s 17,291 ult 0.0007 copypos 136
+[r0] step   1050/2000 ce 3.5418 lr 3.20e-05 tok/s 20,311 ult 0.0001 copypos 101
+[r0] step   1075/2000 ce 3.5540 lr 3.09e-05 tok/s 20,290 ult 0.0003 copypos 129
+[r0] step   1100/2000 ce 3.5377 lr 2.98e-05 tok/s 20,271 ult 0.0002 copypos 238
+[r0] step   1125/2000 ce 3.5541 lr 2.87e-05 tok/s 20,243 ult 0.0001 copypos 13
+[r0] step   1150/2000 ce 3.4609 lr 2.76e-05 tok/s 20,209 ult 0.0043 copypos 219
+[r0] step   1175/2000 ce 3.5736 lr 2.66e-05 tok/s 20,212 ult 0.0002 copypos 24
+[r0] step   1200/2000 ce 3.4498 lr 2.55e-05 tok/s 20,181 ult 0.0199 copypos 213
+[r0] step   1225/2000 ce 3.4370 lr 2.45e-05 tok/s 20,227 ult 0.0005 copypos 106
+[r0] step   1250/2000 ce 3.4311 lr 2.35e-05 tok/s 20,288 ult 0.0132 copypos 129
+[r0] step   1275/2000 ce 3.4670 lr 2.25e-05 tok/s 20,286 ult 0.0324 copypos 107
+[r0] step   1300/2000 ce 3.6100 lr 2.15e-05 tok/s 20,308 ult 0.0001 copypos 88
+[r0] step   1325/2000 ce 3.4054 lr 2.05e-05 tok/s 20,300 ult 0.0002 copypos 36
+[r0] step   1350/2000 ce 3.5040 lr 1.95e-05 tok/s 20,309 ult 0.0304 copypos 71
+[r0] step   1375/2000 ce 3.3937 lr 1.86e-05 tok/s 20,299 ult 0.0001 copypos 16
+[r0] step   1400/2000 ce 3.4233 lr 1.77e-05 tok/s 20,309 ult 0.0059 copypos 55
+[r0] step   1425/2000 ce 3.5564 lr 1.68e-05 tok/s 20,178 ult 0.0024 copypos 83
+[r0] step   1450/2000 ce 3.5282 lr 1.60e-05 tok/s 20,129 ult 0.0001 copypos 168
+[r0] step   1475/2000 ce 3.6395 lr 1.51e-05 tok/s 13,785 ult 0.0001 copypos 16
+[r0] step   1500/2000 ce 3.4257 lr 1.43e-05 tok/s 14,401 ult 0.0002 copypos 92
+[r0] EVAL step  1500 val_loss 3.4071
+[r0] step   1525/2000 ce 3.6126 lr 1.36e-05 tok/s 11,963 ult 0.0009 copypos 207
+[r0] step   1550/2000 ce 3.4307 lr 1.28e-05 tok/s 12,737 ult 0.0046 copypos 26
+[r0] step   1575/2000 ce 3.5220 lr 1.21e-05 tok/s 14,365 ult 0.0003 copypos 196
+[r0] step   1600/2000 ce 3.5554 lr 1.14e-05 tok/s 14,037 ult 0.0002 copypos 24
+[r0] step   1625/2000 ce 3.6199 lr 1.08e-05 tok/s 14,724 ult 0.0236 copypos 51
+[r0] step   1650/2000 ce 3.5764 lr 1.02e-05 tok/s 14,441 ult 0.0002 copypos 94
+[r0] step   1675/2000 ce 3.5484 lr 9.64e-06 tok/s 14,027 ult 0.0003 copypos 63
+[r0] step   1700/2000 ce 3.4341 lr 9.11e-06 tok/s 14,543 ult 0.0001 copypos 103
+[r0] step   1725/2000 ce 3.5087 lr 8.63e-06 tok/s 14,195 ult 0.0062 copypos 137
+[r0] step   1750/2000 ce 3.4634 lr 8.18e-06 tok/s 14,232 ult 0.0002 copypos 70
+[r0] step   1775/2000 ce 3.5215 lr 7.77e-06 tok/s 14,147 ult 0.0012 copypos 63
+[r0] step   1800/2000 ce 3.5699 lr 7.40e-06 tok/s 14,806 ult 0.0004 copypos 175
+[r0] step   1825/2000 ce 3.4645 lr 7.08e-06 tok/s 14,399 ult 0.0001 copypos 87
+[r0] step   1850/2000 ce 3.3897 lr 6.80e-06 tok/s 13,748 ult 0.0002 copypos 56
+[r0] step   1875/2000 ce 3.4595 lr 6.55e-06 tok/s 14,577 ult 0.0129 copypos 68
+[r0] step   1900/2000 ce 3.4195 lr 6.36e-06 tok/s 14,575 ult 0.0258 copypos 38
+[r0] step   1925/2000 ce 3.4032 lr 6.20e-06 tok/s 15,152 ult 0.0028 copypos 77
+[r0] step   1950/2000 ce 3.5314 lr 6.09e-06 tok/s 14,273 ult 0.0008 copypos 100
+[r0] step   1975/2000 ce 3.4652 lr 6.02e-06 tok/s 14,502 ult 0.0004 copypos 41
+[r0] step   2000/2000 ce 3.5240 lr 6.00e-06 tok/s 14,545 ult 0.0014 copypos 159
+[r0] EVAL step  2000 val_loss 3.4043
+[r0] DONE val_loss 3.4043 steps 2000
+A2: ranks rc=[0, 0] wall=61.2 min
+A2 RESULT {"trained": true, "wall_min": 61.15905671914418, "ul_lambda": 64.0, "ul_k": 8, "steps": 2000, "base_step": 45000, "val_loss": 3.4042861104011535, "params": 125854464, "ft_lr": 6e-05, "ft_steps": 2000, "tokens_seen": 65536000}
++A3: --data /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data --ckpt /kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/craft_ckpt.pt --out /kaggle/working/dflite/runs/p6/A3 --ft_steps 2000 --ft_lr 6e-5 --ft_warmup 50 --ul_lambda 64.0 --ul_k 16 --batch_size 8 --accum 2 --eval_every 500 --eval_batches 20 --log_every 25 --save_every 500 --seed 424243 --device cuda --tokenizer /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/tokenizer.json --max_minutes 95
+[r0] rank=0 world=2 device=cuda:0 params=125,854,464 base_step=45000 ft_steps=2000 ul_lambda=64.0 ul_k=16
+[r0] initial val_loss 3.2481
+[r0] step     25/2000 ce 3.3214 lr 3.00e-05 tok/s 17,549 ult 0.0000 copypos 0
+[r0] step     50/2000 ce 3.3983 lr 6.00e-05 tok/s 20,438 ult 0.3023 copypos 49
+[r0] step     75/2000 ce 3.7210 lr 6.00e-05 tok/s 20,190 ult 0.2196 copypos 24
+[r0] step    100/2000 ce 4.0144 lr 5.99e-05 tok/s 20,345 ult 0.0021 copypos 46
+[r0] step    125/2000 ce 3.7166 lr 5.98e-05 tok/s 20,252 ult 0.0720 copypos 45
+[r0] step    150/2000 ce 4.0817 lr 5.97e-05 tok/s 20,248 ult 0.0074 copypos 8
+[r0] step    175/2000 ce 3.4433 lr 5.95e-05 tok/s 20,334 ult 0.0000 copypos 0
+[r0] step    200/2000 ce 4.3389 lr 5.92e-05 tok/s 20,298 ult 0.0061 copypos 8
+[r0] step    225/2000 ce 3.5687 lr 5.89e-05 tok/s 20,394 ult 0.0672 copypos 38
+[r0] step    250/2000 ce 4.1008 lr 5.86e-05 tok/s 20,363 ult 0.0011 copypos 69
+[r0] step    275/2000 ce 3.5086 lr 5.83e-05 tok/s 20,422 ult 0.0000 copypos 0
+[r0] step    300/2000 ce 3.4594 lr 5.79e-05 tok/s 20,415 ult 0.0007 copypos 13
+[r0] step    325/2000 ce 3.5501 lr 5.74e-05 tok/s 20,425 ult 0.0169 copypos 24
+[r0] step    350/2000 ce 3.4461 lr 5.69e-05 tok/s 20,468 ult 0.0000 copypos 0
+[r0] step    375/2000 ce 3.5655 lr 5.64e-05 tok/s 20,427 ult 0.0017 copypos 11
+[r0] step    400/2000 ce 3.4470 lr 5.58e-05 tok/s 20,471 ult 0.0187 copypos 21
+[r0] step    425/2000 ce 3.5132 lr 5.52e-05 tok/s 20,462 ult 0.0001 copypos 25
+[r0] step    450/2000 ce 3.6032 lr 5.46e-05 tok/s 20,448 ult 0.0000 copypos 0
+[r0] step    475/2000 ce 3.5784 lr 5.39e-05 tok/s 20,422 ult 0.0001 copypos 15
+[r0] step    500/2000 ce 3.5406 lr 5.32e-05 tok/s 20,484 ult 0.0000 copypos 37
+[r0] EVAL step   500 val_loss 3.3457
+[r0] step    525/2000 ce 3.6108 lr 5.25e-05 tok/s 17,750 ult 0.0000 copypos 0
+[r0] step    550/2000 ce 3.4257 lr 5.17e-05 tok/s 20,492 ult 0.0001 copypos 24
+[r0] step    575/2000 ce 3.5083 lr 5.09e-05 tok/s 20,459 ult 0.0000 copypos 7
+[r0] step    600/2000 ce 3.3320 lr 5.01e-05 tok/s 20,455 ult 0.0001 copypos 18
+[r0] step    625/2000 ce 3.4323 lr 4.93e-05 tok/s 20,514 ult 0.0004 copypos 20
+[r0] step    650/2000 ce 3.3409 lr 4.84e-05 tok/s 20,540 ult 0.5994 copypos 16
+[r0] step    675/2000 ce 3.4055 lr 4.75e-05 tok/s 20,514 ult 0.0845 copypos 5
+[r0] step    700/2000 ce 3.3610 lr 4.65e-05 tok/s 20,538 ult 0.0000 copypos 14
+[r0] step    725/2000 ce 3.5397 lr 4.56e-05 tok/s 20,550 ult 0.0001 copypos 35
+[r0] step    750/2000 ce 3.4476 lr 4.46e-05 tok/s 20,494 ult 0.1196 copypos 86
+[r0] step    775/2000 ce 3.4773 lr 4.36e-05 tok/s 20,553 ult 0.3876 copypos 2
+[r0] step    800/2000 ce 3.3364 lr 4.26e-05 tok/s 20,534 ult 0.0000 copypos 0
+[r0] step    825/2000 ce 3.5067 lr 4.16e-05 tok/s 20,553 ult 0.0000 copypos 0
+[r0] step    850/2000 ce 3.5035 lr 4.06e-05 tok/s 20,495 ult 0.0002 copypos 25
+[r0] step    875/2000 ce 3.4333 lr 3.95e-05 tok/s 20,543 ult 0.1035 copypos 71
+[r0] step    900/2000 ce 3.5105 lr 3.84e-05 tok/s 20,529 ult 0.0006 copypos 15
+[r0] step    925/2000 ce 3.4425 lr 3.74e-05 tok/s 20,553 ult 0.0002 copypos 21
+[r0] step    950/2000 ce 3.4047 lr 3.63e-05 tok/s 20,549 ult 0.0000 copypos 2
+[r0] step    975/2000 ce 3.4827 lr 3.52e-05 tok/s 20,516 ult 0.0004 copypos 148
+[r0] step   1000/2000 ce 3.4303 lr 3.41e-05 tok/s 20,482 ult 0.0001 copypos 9
+[r0] EVAL step  1000 val_loss 3.3892
+[r0] step   1025/2000 ce 3.3600 lr 3.30e-05 tok/s 17,653 ult 0.0004 copypos 6
+[r0] step   1050/2000 ce 3.5436 lr 3.20e-05 tok/s 20,650 ult 0.0023 copypos 21
+[r0] step   1075/2000 ce 3.5268 lr 3.09e-05 tok/s 20,575 ult 0.0000 copypos 19
+[r0] step   1100/2000 ce 3.5689 lr 2.98e-05 tok/s 20,607 ult 0.0339 copypos 115
+[r0] step   1125/2000 ce 3.6881 lr 2.87e-05 tok/s 20,568 ult 0.0000 copypos 0
+[r0] step   1150/2000 ce 3.4368 lr 2.76e-05 tok/s 20,614 ult 0.0000 copypos 7
+[r0] step   1175/2000 ce 3.7007 lr 2.66e-05 tok/s 20,669 ult 0.0000 copypos 0
+[r0] step   1200/2000 ce 3.4412 lr 2.55e-05 tok/s 20,604 ult 0.0000 copypos 18
+[r0] step   1225/2000 ce 3.5049 lr 2.45e-05 tok/s 20,523 ult 0.0270 copypos 21
+[r0] step   1250/2000 ce 3.4675 lr 2.35e-05 tok/s 20,539 ult 0.0005 copypos 10
+[r0] step   1275/2000 ce 3.5938 lr 2.25e-05 tok/s 20,599 ult 0.0003 copypos 24
+[r0] step   1300/2000 ce 3.7013 lr 2.15e-05 tok/s 20,585 ult 0.0000 copypos 4
+[r0] step   1325/2000 ce 3.5459 lr 2.05e-05 tok/s 20,605 ult 0.0000 copypos 0
+[r0] step   1350/2000 ce 3.6222 lr 1.95e-05 tok/s 20,538 ult 0.0001 copypos 1
+[r0] step   1375/2000 ce 3.5490 lr 1.86e-05 tok/s 20,610 ult 0.0000 copypos 0
+[r0] step   1400/2000 ce 3.5608 lr 1.77e-05 tok/s 20,632 ult 0.0000 copypos 2
+[r0] step   1425/2000 ce 3.7035 lr 1.68e-05 tok/s 20,565 ult 0.0000 copypos 5
+[r0] step   1450/2000 ce 3.6420 lr 1.60e-05 tok/s 20,614 ult 0.0001 copypos 47
+[r0] step   1475/2000 ce 3.8500 lr 1.51e-05 tok/s 20,579 ult 0.0000 copypos 0
+[r0] step   1500/2000 ce 3.5720 lr 1.43e-05 tok/s 20,616 ult 0.0001 copypos 14
+[r0] EVAL step  1500 val_loss 3.5419
+[r0] step   1525/2000 ce 3.7299 lr 1.36e-05 tok/s 17,703 ult 0.0692 copypos 66
+[r0] step   1550/2000 ce 3.6329 lr 1.28e-05 tok/s 20,626 ult 0.0000 copypos 0
+[r0] step   1575/2000 ce 3.6273 lr 1.21e-05 tok/s 20,604 ult 0.0332 copypos 106
+[r0] step   1600/2000 ce 3.7604 lr 1.14e-05 tok/s 20,598 ult 0.0000 copypos 0
+[r0] step   1625/2000 ce 3.8390 lr 1.08e-05 tok/s 20,613 ult 0.0000 copypos 17
+[r0] step   1650/2000 ce 3.7156 lr 1.02e-05 tok/s 20,543 ult 0.0003 copypos 26
+[r0] step   1675/2000 ce 3.7268 lr 9.64e-06 tok/s 20,546 ult 0.0000 copypos 0
+[r0] step   1700/2000 ce 3.6011 lr 9.11e-06 tok/s 20,529 ult 0.0001 copypos 19
+[r0] step   1725/2000 ce 3.6706 lr 8.63e-06 tok/s 20,551 ult 0.0004 copypos 27
+[r0] step   1750/2000 ce 3.6542 lr 8.18e-06 tok/s 20,532 ult 0.0000 copypos 7
+[r0] step   1775/2000 ce 3.7308 lr 7.77e-06 tok/s 20,550 ult 0.0003 copypos 15
+[r0] step   1800/2000 ce 3.7451 lr 7.40e-06 tok/s 20,533 ult 0.0002 copypos 69
+[r0] step   1825/2000 ce 3.6257 lr 7.08e-06 tok/s 20,561 ult 0.0007 copypos 7
+[r0] step   1850/2000 ce 3.5681 lr 6.80e-06 tok/s 20,527 ult 0.0000 copypos 2
+[r0] step   1875/2000 ce 3.6193 lr 6.55e-06 tok/s 20,554 ult 0.0028 copypos 5
+[r0] step   1900/2000 ce 3.6119 lr 6.36e-06 tok/s 20,600 ult 0.0000 copypos 0
+[r0] step   1925/2000 ce 3.5944 lr 6.20e-06 tok/s 20,612 ult 0.0000 copypos 10
+[r0] step   1950/2000 ce 3.7306 lr 6.09e-06 tok/s 20,547 ult 0.0001 copypos 36
+[r0] step   1975/2000 ce 3.6797 lr 6.02e-06 tok/s 20,522 ult 0.0000 copypos 11
+[r0] step   2000/2000 ce 3.6615 lr 6.00e-06 tok/s 20,365 ult 0.0020 copypos 42
+[r0] EVAL step  2000 val_loss 3.5613
+[r0] DONE val_loss 3.5613 steps 2000
+A3: ranks rc=[0, 0] wall=54.1 min
+A3 RESULT {"trained": true, "wall_min": 54.06501956383387, "ul_lambda": 64.0, "ul_k": 16, "steps": 2000, "base_step": 45000, "val_loss": 3.5612737059593202, "params": 125854464, "ft_lr": 6e-05, "ft_steps": 2000, "tokens_seen": 65536000}
+ARMS DONE {
+  "A0": {
+    "trained": true,
+    "wall_min": 97.64854965607326,
+    "ul_lambda": 0.0,
+    "ul_k": 8,
+    "steps": 1452,
+    "base_step": 45000,
+    "val_loss": 3.241631305217743,
+    "params": 125854464,
+    "ft_lr": 6e-05,
+    "ft_steps": 2000,
+    "tokens_seen": 47579136
+  },
+  "A1": {
+    "trained": true,
+    "wall_min": 63.568271446228025,
+    "ul_lambda": 16.0,
+    "ul_k": 8,
+    "steps": 2000,
+    "base_step": 45000,
+    "val_loss": 3.3584900975227354,
+    "params": 125854464,
+    "ft_lr": 6e-05,
+    "ft_steps": 2000,
+    "tokens_seen": 65536000
+  },
+  "A2": {
+    "trained": true,
+    "wall_min": 61.15905671914418,
+    "ul_lambda": 64.0,
+    "ul_k": 8,
+    "steps": 2000,
+    "base_step": 45000,
+    "val_loss": 3.4042861104011535,
+    "params": 125854464,
+    "ft_lr": 6e-05,
+    "ft_steps": 2000,
+    "tokens_seen": 65536000
+  },
+  "A3": {
+    "trained": true,
+    "wall_min": 54.06501956383387,
+    "ul_lambda": 64.0,
+    "ul_k": 16,
+    "steps": 2000,
+    "base_step": 45000,
+    "val_loss": 3.5612737059593202,
+    "params": 125854464,
+    "ft_lr": 6e-05,
+    "ft_steps": 2000,
+    "tokens_seen": 65536000
+  }
+}
+checkpoints for the read: {'craft': '/kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/craft_ckpt.pt', 'A0': '/kaggle/working/dflite/runs/p6/A0/ckpt.pt', 'A1': '/kaggle/working/dflite/runs/p6/A1/ckpt.pt', 'A2': '/kaggle/working/dflite/runs/p6/A2/ckpt.pt', 'A3': '/kaggle/working/dflite/runs/p6/A3/ckpt.pt'}
++ /usr/bin/python3 scripts/p6_eval.py --ckpts craft=/kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/craft_ckpt.pt A0=/kaggle/working/dflite/runs/p6/A0/ckpt.pt A1=/kaggle/working/dflite/runs/p6/A1/ckpt.pt A2=/kaggle/working/dflite/runs/p6/A2/ckpt.pt A3=/kaggle/working/dflite/runs/p6/A3/ckpt.pt --control A0 --tokenizer /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/tokenizer.json --max_new 200 --threads 4 --device cuda --out runs/p6/generation.json
+  loop 35.0% (7/20)  copy8 0.746  max_rep_phrase 40.0w  sent_share 0.455  copy4 0.779  d2 0.189  d3 0.208  words 166
+== A0 (step 1452) ==
+  loop 55.0% (11/20)  copy8 0.786  max_rep_phrase 39.6w  sent_share 0.459  copy4 0.816  d2 0.160  d3 0.175  words 159
+== A1 (step 2000) ==
+  loop  0.0% (0/20)  copy8 0.040  max_rep_phrase 10.6w  sent_share 0.107  copy4 0.210  d2 0.593  d3 0.709  words 183
+== A2 (step 2000) ==
+  loop  0.0% (0/20)  copy8 0.085  max_rep_phrase 15.1w  sent_share 0.118  copy4 0.243  d2 0.562  d3 0.674  words 180
+== A3 (step 2000) ==
+  loop  0.0% (0/20)  copy8 0.119  max_rep_phrase 12.2w  sent_share 0.162  copy4 0.294  d2 0.546  d3 0.637  words 116
+-- craft vs A0: copy8 (PRIMARY) -0.041 [-0.116, +0.032]  max_rep_phrase +0.40 [+0.00, +1.20]  sent_share -0.004  copy4 -0.037  loop -20.0% McNemar p=0.2891
+-- A1 vs A0: copy8 (PRIMARY) -0.746 [-0.811, -0.680]  max_rep_phrase -29.00 [-30.45, -27.45]  sent_share -0.353  copy4 -0.606  loop -55.0% McNemar p=0.0010
+-- A2 vs A0: copy8 (PRIMARY) -0.701 [-0.773, -0.629]  max_rep_phrase -24.50 [-29.40, -18.60]  sent_share -0.342  copy4 -0.573  loop -55.0% McNemar p=0.0010
+-- A3 vs A0: copy8 (PRIMARY) -0.667 [-0.744, -0.588]  max_rep_phrase -27.35 [-28.75, -25.85]  sent_share -0.297  copy4 -0.523  loop -55.0% McNemar p=0.0010
+wrote /kaggle/working/dflite/runs/p6/generation.json
+  rc=0 wall=4.8 min
+generation read rc 0
++ [parallel] /usr/bin/python3 eval/p5_induction.py --ckpt /kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/craft_ckpt.pt --label craft --out runs/p6/p5_craft.json --val_bin /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin --n_seq 128 --L 64 --batch 16 --seed 50505 --eval_seed 12345 --val_batches 20 --topk 3
++ [parallel] /usr/bin/python3 eval/p5_induction.py --ckpt /kaggle/working/dflite/runs/p6/A0/ckpt.pt --label A0 --out runs/p6/p5_A0.json --val_bin /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin --n_seq 128 --L 64 --batch 16 --seed 50505 --eval_seed 12345 --val_batches 20 --topk 3
++ [parallel] /usr/bin/python3 eval/p5_induction.py --ckpt /kaggle/working/dflite/runs/p6/A1/ckpt.pt --label A1 --out runs/p6/p5_A1.json --val_bin /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin --n_seq 128 --L 64 --batch 16 --seed 50505 --eval_seed 12345 --val_batches 20 --topk 3
++ [parallel] /usr/bin/python3 eval/p5_induction.py --ckpt /kaggle/working/dflite/runs/p6/A2/ckpt.pt --label A2 --out runs/p6/p5_A2.json --val_bin /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin --n_seq 128 --L 64 --batch 16 --seed 50505 --eval_seed 12345 --val_batches 20 --topk 3
++ [parallel] /usr/bin/python3 eval/p5_induction.py --ckpt /kaggle/working/dflite/runs/p6/A3/ckpt.pt --label A3 --out runs/p6/p5_A3.json --val_bin /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin --n_seq 128 --L 64 --batch 16 --seed 50505 --eval_seed 12345 --val_batches 20 --topk 3
+--- p5 craft rc=0 ---
+[craft] params 125,854,464 config {'vocab_size': 16384, 'block_size': 1024, 'n_layer': 16, 'n_head': 12, 'n_embd': 768, 'dropout': 0.0, 'bias': False, 'tie_embeddings': True, 'z_loss_weight': 0.0001}
+  random: acc1_second 0.6551 gain +9.503 (130.5s)
+  natural: acc1_second 0.8699 gain +3.125 (120.1s)
+  top heads by excess (random family):
+    L06H06  excess 0.826 ind 0.828 prev 0.010
+    L10H01  excess 0.658 ind 0.665 prev 0.011
+    L08H08  excess 0.590 ind 0.602 prev 0.014
+  ablation top: gain(random) +2.745 val 3.364328920841217
+  ablation placebo: gain(random) +9.408 val 3.2838836789131163
+wrote runs/p6/p5_craft.json in 1532.3s
+--- p5 A0 rc=0 ---
+[A0] params 125,854,464 config {'vocab_size': 16384, 'block_size': 1024, 'n_layer': 16, 'n_head': 12, 'n_embd': 768, 'dropout': 0.0, 'bias': False, 'tie_embeddings': True, 'z_loss_weight': 0.0001}
+  random: acc1_second 0.6736 gain +9.707 (115.9s)
+  natural: acc1_second 0.8692 gain +3.125 (118.7s)
+  top heads by excess (random family):
+    L06H06  excess 0.837 ind 0.839 prev 0.010
+    L10H01  excess 0.668 ind 0.675 prev 0.011
+    L08H08  excess 0.603 ind 0.615 prev 0.015
+  ablation top: gain(random) +2.962 val 3.3609087467193604
+  ablation placebo: gain(random) +9.633 val 3.2804880380630492
+wrote runs/p6/p5_A0.json in 1485.5s
+--- p5 A1 rc=0 ---
+[A1] params 125,854,464 config {'vocab_size': 16384, 'block_size': 1024, 'n_layer': 16, 'n_head': 12, 'n_embd': 768, 'dropout': 0.0, 'bias': False, 'tie_embeddings': True, 'z_loss_weight': 0.0001}
+  random: acc1_second 0.0404 gain +2.825 (117.4s)
+  natural: acc1_second 0.1063 gain -3.216 (117.0s)
+  top heads by excess (random family):
+    L06H06  excess 0.820 ind 0.822 prev 0.009
+    L08H08  excess 0.532 ind 0.543 prev 0.015
+    L07H02  excess 0.523 ind 0.543 prev 0.012
+  ablation top: gain(random) +2.994 val 3.379593753814697
+  ablation placebo: gain(random) +2.845 val 3.341608536243439
+wrote runs/p6/p5_A1.json in 1487.0s
+--- p5 A2 rc=0 ---
+[A2] params 125,854,464 config {'vocab_size': 16384, 'block_size': 1024, 'n_layer': 16, 'n_head': 12, 'n_embd': 768, 'dropout': 0.0, 'bias': False, 'tie_embeddings': True, 'z_loss_weight': 0.0001}
+  random: acc1_second 0.0340 gain +2.812 (117.8s)
+  natural: acc1_second 0.0650 gain -4.238 (113.6s)
+  top heads by excess (random family):
+    L06H06  excess 0.832 ind 0.834 prev 0.009
+    L07H02  excess 0.498 ind 0.520 prev 0.012
+    L08H08  excess 0.495 ind 0.506 prev 0.015
+  ablation top: gain(random) +3.092 val 3.390154469013214
+  ablation placebo: gain(random) +2.811 val 3.3670698165893556
+wrote runs/p6/p5_A2.json in 1475.8s
+--- p5 A3 rc=0 ---
+[A3] params 125,854,464 config {'vocab_size': 16384, 'block_size': 1024, 'n_layer': 16, 'n_head': 12, 'n_embd': 768, 'dropout': 0.0, 'bias': False, 'tie_embeddings': True, 'z_loss_weight': 0.0001}
+  random: acc1_second 0.0931 gain +1.903 (122.6s)
+  natural: acc1_second 0.1677 gain -4.225 (118.0s)
+  top heads by excess (random family):
+    L06H06  excess 0.867 ind 0.869 prev 0.009
+    L07H02  excess 0.525 ind 0.546 prev 0.013
+    L08H08  excess 0.455 ind 0.465 prev 0.016
+  ablation top: gain(random) +2.378 val 3.5325807213783262
+  ablation placebo: gain(random) +1.959 val 3.4429640650749205
+wrote runs/p6/p5_A3.json in 1498.7s
++ /usr/bin/python3 scripts/copy_pressure.py --ckpt /kaggle/input/datasets/karthikeyanv2k/p4-craft-ckpts/craft_ckpt.pt --label craft --val_bin /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin --windows 6 --ks 4 8 16 --device cuda --seed 20261120 --out runs/p6/copy_pressure_craft.json
+== craft (step 45000) ==
+  k |   n pos   p(tgt)   p med  greedy=copy runner-up   margin
+  4 |     338   0.7379  0.8758        0.864    0.1362   0.6016
+  8 |     135   0.8363  0.9219        0.942    0.0689   0.7674
+ 16 |      33   0.8464  0.8367        0.987    0.0589   0.7875
+wrote /kaggle/working/dflite/runs/p6/copy_pressure_craft.json
+  rc=0 wall=0.1 min
+copy pressure craft rc 0
++ /usr/bin/python3 scripts/copy_pressure.py --ckpt /kaggle/working/dflite/runs/p6/A0/ckpt.pt --label A0 --val_bin /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin --windows 6 --ks 4 8 16 --device cuda --seed 20261120 --out runs/p6/copy_pressure_A0.json
+== A0 (step 1452) ==
+  k |   n pos   p(tgt)   p med  greedy=copy runner-up   margin
+  4 |     338   0.7399  0.8881        0.859    0.1316   0.6084
+  8 |     135   0.8357  0.9312        0.937    0.0714   0.7643
+ 16 |      33   0.8646  0.8520        0.987    0.0517   0.8129
+wrote /kaggle/working/dflite/runs/p6/copy_pressure_A0.json
+  rc=0 wall=0.1 min
+copy pressure A0 rc 0
++ /usr/bin/python3 scripts/copy_pressure.py --ckpt /kaggle/working/dflite/runs/p6/A1/ckpt.pt --label A1 --val_bin /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin --windows 6 --ks 4 8 16 --device cuda --seed 20261120 --out runs/p6/copy_pressure_A1.json
+== A1 (step 2000) ==
+  k |   n pos   p(tgt)   p med  greedy=copy runner-up   margin
+  4 |     338   0.3692  0.2521        0.505    0.1002   0.2690
+  8 |     135   0.0138  0.0005        0.056    0.0063   0.0075
+ 16 |      33   0.0009  0.0004        0.013    0.0035  -0.0026
+wrote /kaggle/working/dflite/runs/p6/copy_pressure_A1.json
+  rc=0 wall=0.1 min
+copy pressure A1 rc 0
++ /usr/bin/python3 scripts/copy_pressure.py --ckpt /kaggle/working/dflite/runs/p6/A2/ckpt.pt --label A2 --val_bin /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin --windows 6 --ks 4 8 16 --device cuda --seed 20261120 --out runs/p6/copy_pressure_A2.json
+== A2 (step 2000) ==
+  k |   n pos   p(tgt)   p med  greedy=copy runner-up   margin
+  4 |     338   0.3591  0.2402        0.483    0.0994   0.2597
+  8 |     135   0.0087  0.0001        0.007    0.0044   0.0043
+ 16 |      33   0.0002  0.0001        0.000    0.0021  -0.0019
+wrote /kaggle/working/dflite/runs/p6/copy_pressure_A2.json
+  rc=0 wall=0.1 min
+copy pressure A2 rc 0
++ /usr/bin/python3 scripts/copy_pressure.py --ckpt /kaggle/working/dflite/runs/p6/A3/ckpt.pt --label A3 --val_bin /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin --windows 6 --ks 4 8 16 --device cuda --seed 20261120 --out runs/p6/copy_pressure_A3.json
+== A3 (step 2000) ==
+  k |   n pos   p(tgt)   p med  greedy=copy runner-up   margin
+  4 |     338   0.5569  0.5600        0.700    0.1189   0.4380
+  8 |     135   0.4070  0.3797        0.525    0.0602   0.3468
+ 16 |      33   0.0000  0.0000        0.000    0.0172  -0.0172
+wrote /kaggle/working/dflite/runs/p6/copy_pressure_A3.json
+  rc=0 wall=0.1 min
+copy pressure A3 rc 0
++ /usr/bin/python3 scripts/repeat_prevalence.py --train_bin /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/train.bin --val_bin /kaggle/input/datasets/karthikeyanv2k/p6-lm44m-pretrain-data/val.bin --windows 48 --out runs/p6/repeat_prevalence.json
+  k | train prev  max win |  val prev | loop prev
+  4 |     0.0513   0.2910 |    0.0291 |    0.9580
+  6 |     0.0266   0.2061 |    0.0100 |    0.9561
+  8 |     0.0159   0.1865 |    0.0032 |    0.9541
+ 12 |     0.0072   0.1504 |    0.0005 |    0.9502
+ 16 |     0.0037   0.1152 |    0.0000 |    0.9463
+wrote /kaggle/working/dflite/runs/p6/repeat_prevalence.json
+  rc=0 wall=0.0 min
+prevalence rc 0
+READ PHASE DONE
+  runs/p6/A0/ckpt.pt                                    1,510,371,717  6d1d52cc750e141f...
+  runs/p6/A0/metrics.jsonl                                        223  6979ee885fef828f...
+  runs/p6/A0/result.json                                          195  3d4e7a9ddbaa37dc...
+  runs/p6/A0/rng_rank0.pt                                       6,839  0480cb572430a86f...
+  runs/p6/A0/rng_rank1.pt                                       6,839  9a777ad76b659bb7...
+  runs/p6/A0_rank0.log                                          3,951  9833129272346adf...
+  runs/p6/A0_rank1.log                                              0  e3b0c44298fc1c14...
+  runs/p6/A1/ckpt.pt                                    1,510,371,845  5982c0802cf7345a...
+  runs/p6/A1/metrics.jsonl                                        522  daeed641ee8000bc...
+  runs/p6/A1/result.json                                          197  0b81e3af4f0be598...
+  runs/p6/A1/rng_rank0.pt                                       6,839  33462b84f8c9bf0c...
+  runs/p6/A1/rng_rank1.pt                                       6,839  bd5f6aa658d0561e...
+  runs/p6/A1_rank0.log                                          6,330  56f5e8d76b0c9569...
+  runs/p6/A1_rank1.log                                              0  e3b0c44298fc1c14...
+  runs/p6/A2/ckpt.pt                                    1,510,371,845  5765a33b75d5b3d0...
+  runs/p6/A2/metrics.jsonl                                        526  2b23a4f82586f2d2...
+  runs/p6/A2/result.json                                          197  1de078a5053d57a5...
+  runs/p6/A2/rng_rank0.pt                                       6,839  33462b84f8c9bf0c...
+  runs/p6/A2/rng_rank1.pt                                       6,839  bd5f6aa658d0561e...
+  runs/p6/A2_rank0.log                                          6,330  56f878d42885ac73...
+  runs/p6/A2_rank1.log                                              0  e3b0c44298fc1c14...
+  runs/p6/A3/ckpt.pt                                    1,510,371,845  28cf457a0698ae97...
+  runs/p6/A3/metrics.jsonl                                        526  a0623dd65038a0a6...
+  runs/p6/A3/result.json                                          198  2252b4f59cfd87e1...
+  runs/p6/A3/rng_rank0.pt                                       6,839  33462b84f8c9bf0c...
+  runs/p6/A3/rng_rank1.pt                                       6,839  bd5f6aa658d0561e...
+  runs/p6/A3_rank0.log                                          6,268  33432007f6f5346d...
+  runs/p6/A3_rank1.log                                              0  e3b0c44298fc1c14...
+  runs/p6/arm_status.json                                       1,134  910b382c0ca2f493...
+  runs/p6/copy_pressure_A0.json                                 6,028  5dbeaa16847c8e4e...
+  runs/p6/copy_pressure_A0.log                                    332  711826190a92177f...
+  runs/p6/copy_pressure_A1.json                                 6,135  498c0801c948aac2...
+  runs/p6/copy_pressure_A1.log                                    332  68d97567fff4bb61...
+  runs/p6/copy_pressure_A2.json                                 6,131  9dea13177d8e4d9f...
+  runs/p6/copy_pressure_A2.log                                    332  1d1b258d6c45132a...
+  runs/p6/copy_pressure_A3.json                                 6,080  651b8cd86f2cacdf...
+  runs/p6/copy_pressure_A3.log                                    332  1f6d06e53c125d4f...
+  runs/p6/copy_pressure_craft.json                              6,051  f32a8dec4f27074e...
+  runs/p6/copy_pressure_craft.log                                 339  e85f8519ef7b193a...
+  runs/p6/generation.json                                     149,673  6a9e04034010526d...
+  runs/p6/generation_read.log                                   1,372  061cda956fa95eaf...
+  runs/p6/p5_A0.json                                          119,151  893c77edba38806c...
+  runs/p6/p5_A0.log                                               633  a09fefedfea6d724...
+  runs/p6/p5_A1.json                                          119,752  4a6971cc287c263b...
+  runs/p6/p5_A1.log                                               631  2fa76a55e9e94215...
+  runs/p6/p5_A2.json                                          119,743  2f25bd282d0821ee...
+  runs/p6/p5_A2.log                                               632  27f9b1f4dfba1958...
+  runs/p6/p5_A3.json                                          120,171  fd09237baea7f76a...
+  runs/p6/p5_A3.log                                               633  558dbccd4f057f4e...
+  runs/p6/p5_craft.json                                       118,974  052bfa6486172b4c...
+  runs/p6/p5_craft.log                                            638  5e24c9469acdcc4a...
+  runs/p6/repeat_prevalence.json                                3,255  6a8388918924beba...
+  runs/p6/repeat_prevalence.log                                   360  037ab53cc79c4189...
+{
+  "kernel": "karthikeyanv2k/p6-anti-repetition-penalty",
+  "started_at": "2026-11-28T22:15:28Z",
+  "finished_at": "2026-11-29T03:23:32Z",
+  "craft_ckpt_sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729",
+  "tokenizer_sha256": "26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727",
+  "arms": {
+    "A0": {
+      "trained": true,
+      "wall_min": 97.64854965607326,
+      "ul_lambda": 0.0,
+      "ul_k": 8,
+      "steps": 1452,
+      "base_step": 45000,
+      "val_loss": 3.241631305217743,
+      "params": 125854464,
+      "ft_lr": 6e-05,
+      "ft_steps": 2000,
+      "tokens_seen": 47579136
+    },
+    "A1": {
+      "trained": true,
+      "wall_min": 63.568271446228025,
+      "ul_lambda": 16.0,
+      "ul_k": 8,
+      "steps": 2000,
+      "base_step": 45000,
+      "val_loss": 3.3584900975227354,
+      "params": 125854464,
+      "ft_lr": 6e-05,
+      "ft_steps": 2000,
+      "tokens_seen": 65536000
+    },
+    "A2": {
+      "trained": true,
+      "wall_min": 61.15905671914418,
+      "ul_lambda": 64.0,
+      "ul_k": 8,
+      "steps": 2000,
+      "base_step": 45000,
+      "val_loss": 3.4042861104011535,
+      "params": 125854464,
+      "ft_lr": 6e-05,
+      "ft_steps": 2000,
+      "tokens_seen": 65536000
+    },
+    "A3": {
+      "trained": true,
+      "wall_min": 54.06501956383387,
+      "ul_lambda": 64.0,
+      "ul_k": 16,
+      "steps": 2000,
+      "base_step": 45000,
+      "val_loss": 3.5612737059593202,
+      "params": 125854464,
+      "ft_lr": 6e-05,
+      "ft_steps": 2000,
+      "tokens_seen": 65536000
+    }
+  }
+}
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+[NbConvertApp] Writing 267741 bytes to __notebook__.ipynb
+[NbConvertApp] Converting notebook __notebook__.ipynb to html
+[NbConvertApp] Writing 1120171 bytes to __results__.html
