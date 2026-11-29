@@ -91,10 +91,13 @@ Kaggle's free tier. **$0 cash**, and not one GPU-hour on the family's laptop.
 **The most transferable thing we produced is not the model — it is the
 instrumentation.** Seventeen separate verification gates were found to report
 **success while the thing they guarded was wrong** — and in P7's case the
-thing that lied was not even a gate, it was a **diagnostic**. On a free tier,
-where nothing sends you a bill when something breaks silently, that is the
-difference between a result and a plausible fiction. §1–§5 are the lessons;
-§7 is the catalogue.
+thing that lied was not even a gate, it was a **diagnostic**. Then, after the
+verdict was published, the *reader* turned out to be broken too: it could not
+read its own log and reported "no data" about a gate that had passed 29/29,
+and the log it could not read was **stale** — it predated the code it was
+supposed to certify. On a free tier, where nothing sends you a bill when
+something breaks silently, that is the difference between a result and a
+plausible fiction. §1–§5 are the lessons; §7 is the catalogue.
 
 **The model is worth approximately nothing as a product.** The knowledge is
 worth something: a reproducible instrument, preregistrations whose verdicts
@@ -339,6 +342,22 @@ A gate is supposed to be adversarial about the thing it guards. A diagnostic
 has no such job — it is a readout, written next to the code it measures, and
 it inherits every assumption of that code.
 
+**Lesson 3 — and this is the one to keep: a lesson you write down is not a
+lesson you have applied.** The check that was written to carry Lesson 1 —
+T9, *"the RUNNER'S construction"* — **re-implemented** that construction
+inline instead of importing it. And it re-implemented the **pre-fix** version
+(a sampler *carrying* the treatment set) while the runner builds a sampler
+*without* it. After the `_DEFAULT` sentinel both behave identically, so T9
+still passed and nothing was wrong. But T9 was a **look-alike**, and the gap
+between a look-alike and the real thing is where the next bug will live.
+**The rule has to be applied to the check that was written to embody it**,
+because that check is the one nobody re-reads.
+
+The fix: the runner's construction is now two named functions,
+`build_arm_sampler()` and `arm_completion()`, which the arm loop **calls**
+and which T9 **imports**. There is only one of them, so they cannot drift
+apart.
+
 **THE CHECK:** derive every diagnostic from the **executed operation**, not
 from the intent. And when a diagnostic reports something suspicious (or
 something *too* convenient), make an **arithmetic prediction** that the bug
@@ -360,6 +379,50 @@ code** — a check that has never been observed to fail is not known to work.
 > next to the thing that does the work.* It has produced sixteen gates that
 > lied and one diagnostic that lied. The defence is always the same — **make
 > the checker disagree with the code when the code is wrong.**
+
+### 1.13 A reader is part of the gate — and a log must name its version
+
+The P7 result was read, the verdict was published, the correction was made in
+public. Then the renderer ran, and said:
+
+> **INCOMPLETE.** The gates G0 have no data, so no verdict is claimed.
+
+But the selftest had **passed 29/29**. Three faults were stacked between the
+passing selftest and the renderer.
+
+**Fault 1 — the reader could not read its own log.** The log had been written
+by a PowerShell `>` redirection, which writes **UTF-16LE with a BOM**. The
+renderer read it as UTF-8, so every character was separated by a NUL byte and
+the substring `passed,` never appeared. A gate reported *no data* about a
+gate that had passed everything. This is the **same trap** that swallowed the
+first chunk of the Kaggle log two months earlier. **A reader is part of the
+gate:** the measurement was perfect and the thing that reported it was broken.
+The fix: a BOM-detecting reader — and the log is now written by the program
+that produces it, in a known encoding, so the shell no longer gets a vote.
+
+**Fault 2 — the log was stale, and nothing knew.** The log was written at
+18:25; the runner was changed at 18:48. The selftest had **never been run
+against the code that produced the results**, and no mechanism anywhere could
+have noticed. **A log must name the version it certifies.** "The selftest
+passed" is not a statement about anything until you can say *which code* it
+passed on. The selftest now prints the **sha256 of every file it exercises**,
+and the renderer compares those hashes with the files on disk now: a changed
+file makes G0 **FAIL**. A log with no marker at all also fails.
+
+**Fault 3 — the selftest was still a look-alike.** See §1.12, lesson 3.
+
+And because *a gate that has never been observed to fail is not known to
+work*, the renderer got **its own selftest** (16 checks, all PASS) which
+builds synthetic logs from the *real* current hashes and proves that G0
+**fails** for: one failed check; `0 passed, 0 failed`; no summary line; a
+hash that does not match the file on disk (**stale**); no staleness marker; a
+missing covered file; and a missing log — and **passes** for a good log in
+both UTF-8 and UTF-16LE.
+
+**THE CHECK:** when a gate reports "no data", ask **why** before assuming the
+data is missing. The question "why did a passing selftest have no data?" found
+all three faults at once. And when a log is the evidence, make it carry the
+**version** it is evidence about — the hash of what it actually exercised.
 
 ---
 
@@ -801,13 +864,24 @@ attention rows are zeroed **at decode time**, and the loop is measured again.
 | C3b placebo, 3 random heads | 50.0% | 0.689 | −0.057 | [−0.118, +0.013] | 4/20 |
 | R1 `no_repeat_4gram` | **0.0%** | **0.004** | **−0.742** | **[−0.806, −0.671]** | 0/20 |
 
-**Gates:** G0 **PASS** (selftest 29/29; the control is byte-identical to P6's
-published baseline on 20/20 prompts), G1 **FAIL**, G2 **PASS**, G3 **PASS**,
-G4 **PASS** (identical to the control up to the first trigger step on 20/20
-prompts, for every conditional arm), G5 see `P7_RESULT.md`.
+**Gates:** G0 **PASS** (selftest 32/32; the renderer's own selftest, 16/16,
+proves this gate *can* fail; the log carries a **staleness marker** — the
+sha256 of every exercised file — so a stale log fails G0 instead of
+certifying it; the control is byte-identical to P6's published baseline on
+20/20 prompts), G1 **FAIL**, G2 **PASS**, G3 **PASS**, G4 **PASS** (identical
+to the control up to the first trigger step on 20/20 prompts, for every
+conditional arm), G5 **PASS** (p(target) at the k = 8 copy positions of
+natural text fell **0.836 → 0.427**, below the registered 0.50 threshold; the
+greedy-is-copy rate fell 0.942 → 0.628).
 
 **G3:** the top-3 set removes **71.1%** of the induction gain (exactly P5's
 number); the placebo removes 3.0%.
+
+**G5 is what makes this a clean falsification rather than a shrug.** The
+intervention *did* take effect on the model's distribution — the copied token's
+probability halved — and the circuit *was* gone. **This is not "the
+intervention was too weak." The intervention did exactly what it was designed
+to do, and the loop survived it.**
 
 **The verdict, from the registered interpretation table:** G1 FAIL / G3 PASS /
 G2 PASS → **P6's central claim is WRONG and must be corrected in public.**
@@ -840,7 +914,7 @@ one to remember.
 
 ## 7. The trap catalogue
 
-Thirty-nine rules, each earned. This is the quick-reference table; the
+Fifty-two rules, each earned. This is the quick-reference table; the
 modules above have the stories.
 
 ### Gates and verification
@@ -866,62 +940,73 @@ modules above have the stories.
 15. Make the three states impossible to confuse: *omit the argument*, *pass
     `None`* and *pass a value* are three things, and an explicit sentinel
     (`_DEFAULT`) is what stops them merging.
+16. **A reader is part of the gate** — handle the encoding the artefact
+    actually has.
+17. **A log must name the version it certifies** — carry the hash of what
+    it exercised, and fail when it does not match.
 
 ### Measurement
 
-16. A target is a contract, and both sides must be measured in the same unit.
-17. Know which axis you are indexing.
-18. Broadcasting is not broadcasting.
-19. Keep the graph.
-20. Check mask/target alignment by hand.
-21. Never let evaluation consume the training stream.
-22. A control must run the same code path.
-23. Measure the failure at the granularity it occurs.
-24. Verify that an intervention can fire.
-25. Calibrate against the distribution where the failure lives.
-26. A truncated control makes a quality gate read the wrong direction.
-27. Order your arms so the control is not the one that pays the cold-cache
+18. A target is a contract, and both sides must be measured in the same unit.
+19. Know which axis you are indexing.
+20. Broadcasting is not broadcasting.
+21. Keep the graph.
+22. Check mask/target alignment by hand.
+23. Never let evaluation consume the training stream.
+24. A control must run the same code path.
+25. Measure the failure at the granularity it occurs.
+26. Verify that an intervention can fire.
+27. Calibrate against the distribution where the failure lives.
+28. A truncated control makes a quality gate read the wrong direction.
+29. Order your arms so the control is not the one that pays the cold-cache
     cost.
-28. Build controls that can be compared at the sequence level.
-29. Every reference must carry its own sample size and error bar.
+30. Build controls that can be compared at the sequence level.
+31. Every reference must carry its own sample size and error bar.
 
 ### Names and addresses
 
-30. A slug is a namespace, and Kaggle has two of them.
-31. A name is an address; ask the server what it created.
-32. Show the whole tree when a search fails.
+32. A slug is a namespace, and Kaggle has two of them.
+33. A name is an address; ask the server what it created.
+34. Show the whole tree when a search fails.
 
 ### Secrets and publication
 
-33. A secret that has ever been committed must be treated as published —
+35. A secret that has ever been committed must be treated as published —
     rotate it.
-34. An archive is still part of the repository.
-35. A force-push replaces the ref; it does not remove the objects.
-36. Verify "anonymous" checks are actually anonymous.
+36. An archive is still part of the repository.
+37. A force-push replaces the ref; it does not remove the objects.
+38. Verify "anonymous" checks are actually anonymous.
 
 ### Method (the part that makes results believable)
 
-37. Preregister before compute — including the interpretation table for
+39. Preregister before compute — including the interpretation table for
     **every** possible outcome.
-38. Amend only before data; after an arm exists, thresholds do not move.
-39. One-shot reads. A read is a measurement, not a selection knob.
-40. Intervals, not vibes: paired bootstrap with a fixed seed, exact McNemar
+40. Amend only before data; after an arm exists, thresholds do not move.
+41. One-shot reads. A read is a measurement, not a selection knob.
+42. Intervals, not vibes: paired bootstrap with a fixed seed, exact McNemar
     for paired binary outcomes.
-41. Mechanism gates next to behavioural gates.
-42. Negative results are results — publish them.
-43. Correct the record in writing; do not quietly edit.
-44. Do not modify the files that are the control (`model/gpt.py`,
+43. Mechanism gates next to behavioural gates.
+44. Negative results are results — publish them.
+45. Correct the record in writing; do not quietly edit.
+46. Do not modify the files that are the control (`model/gpt.py`,
     `eval/p5_induction.py`, `scripts/p6_report.py` are sha-pinned for
     exactly this reason).
-45. **A joint claim needs a test that can kill it.** Two well-measured facts
+47. **A joint claim needs a test that can kill it.** Two well-measured facts
     do not add up to a third claim neither can carry.
-46. **A directory name is not a content hash.** "This folder holds another
+48. **A directory name is not a content hash.** "This folder holds another
     copy of the checkpoint" is a guess; three of the six such guesses in this
     project were wrong and would have destroyed unique artefacts.
-47. **Write the correction down before the result, not after.** The
+49. **A file path is not a copy either.** `train.bin` is a HARD LINK, so
+    deleting the "duplicate" freed **0 bytes**, not 3.8 GB.
+50. **Write the correction down before the result, not after.** The
     preregistration sentence — *"a G1 FAIL with a healthy control means the
     earlier claim is WRONG and must be corrected in public"* — is what makes
     the correction calm instead of embarrassing.
+51. **A lesson you write down is not a lesson you have applied.** The
+    selftest written to carry "test the runner's own construction" was itself
+    a re-implementation of it.
+52. **When a gate says "no data", ask why before assuming the data is
+    missing.** One question found three stacked faults.
 
 ---
 

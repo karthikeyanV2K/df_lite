@@ -62,21 +62,43 @@ are in git.
 
 | file | MB | identical to |
 |---|---|---|
-| `kaggle/push_p6_corpus/pretrain_data/train.bin` | 3814.7 | `kaggle/out_data/pretrain_data/train.bin` (`a57430fc…`) |
 | `kaggle/out_p4_s2_v1/dflite/runs/lm126m_craft/ckpt.pt` | 1440.4 | `kaggle/out_p4_s3_v4/…/ckpt.pt` (`e6d9fd60…`) |
 | `kaggle/upload_p4_ckpts/craft_ckpt.pt` | 1440.4 | `kaggle/out_p4_s3_v4/…/ckpt.pt` (`e6d9fd60…`) |
 | `kaggle/out_gen/ckpt.pt` | 500.5 | `kaggle/out_lm44m_s2_probe/…/ckpt.pt` (`55b17556…`) |
-| `kaggle/out_s2/dflite/runs/lm44m_s1/ckpt.pt` | 500.5 | `kaggle/out_lm44m_s2_probe/…/ckpt.pt` (`55b17556…`) |
-| the `out_p2_*` checkpoint groups (3–4 copies each of `2493fb0c…`, `253eb2a3…`, `eb80b8fe…`, `9435c172…`, `7d897c15…`, `96529a54…`, `1e74a1b2…`, `b955de66…`, `d03d69d9…`) | ~1984 | one copy of each group |
+| the `out_p2_*` checkpoint groups (4 copies each of `2493fb0c…`, `253eb2a3…`, `eb80b8fe…`, `9435c172…`, `7d897c15…`, `96529a54…`, `1e74a1b2…`, `b955de66…`, `d03d69d9…`) | ~1984 | one copy of each group, in `runs/` and in `out_p2_arms` / `out_p2_seed31415` |
 
-**Total reclaimable: 9.47 GB** (9,698.3 MB), verified byte-for-byte.
+### What was actually reclaimed (2026-11-29), and what was NOT
+
+> **The "9.47 GB reclaimable" figure in the first version of this list was
+> WRONG, twice over, and the two mistakes are worth keeping.**
+
+1. **`train.bin` is a HARD LINK, not a copy.** `scripts/stage_p6_corpus.py`
+   stages it with `os.link`, so `kaggle/push_p6_corpus/pretrain_data/train.bin`
+   and `kaggle/out_data/pretrain_data/train.bin` are **two names for the same
+   bytes** (`fsutil hardlink list` shows both). Deleting one frees **0 bytes**,
+   not 3,814.7 MB. **A file path is not a copy.** The same lesson as "a
+   directory name is not a content hash", one level down.
+2. **Some paths cannot be deleted even when a twin exists**, because a script
+   names them: `scripts/hash_p3_inputs.py` hard-codes
+   `kaggle/out_s2/dflite/runs/lm44m_s1/ckpt.pt`, and
+   `scripts/stage_p2_ckpts_dataset.py` sources the p2 checkpoints from
+   `kaggle/out_p2_arms/` and `kaggle/out_p2_seed31415/`. Those were kept.
+
+**Measured result: 34 files deleted, 5,510.6 MB (5.38 GB) genuinely freed**,
+confirmed by the free-space delta (34,477.2 MB → 39,987.7 MB) and by
+re-hashing every surviving file: **every deleted file's sha256 still exists
+elsewhere on disk.** The manifest of what was deleted, with each file's hash
+and the twin that keeps it, is `runs/disk_reclaim_manifest.json`; the tool is
+`runs/_reclaim_disk.py` (dry-run by default, `--execute` to act).
 
 **KEEP — these are the only copies, or they are the canonical ones:**
 
 - `kaggle/out_p4_s3_v4/…/lm126m_craft/ckpt.pt` — the **canonical craft**
-  checkpoint (`e6d9fd60…`). P7 reads this one.
+  checkpoint (`e6d9fd60…`). P5, P6 and P7 read this one.
 - `kaggle/out_lm44m_s2_probe/…/lm44m_s1/ckpt.pt` — the **canonical base**
   checkpoint (`55b17556…`).
+- `kaggle/out_s2/…/lm44m_s1/ckpt.pt` — a second copy of the base, kept
+  because `scripts/hash_p3_inputs.py` names this exact path.
 - `kaggle/out_p6/dflite/runs/p6/{A0,A1,A2,A3}/ckpt.pt` — the four P6 arms,
   **each the only copy of itself** (5.64 GB). They are not on Kaggle.
 - `kaggle/out_p4_s1_v3/…/probe_1gpu/ckpt.pt` (`2478e608…`),
@@ -84,6 +106,9 @@ are in git.
   `kaggle/out_s1/…/lm44m_s1/ckpt.pt` (`1dd3c9ea…`),
   `kaggle/out_validate/…/lm44m_validate/ckpt.pt` (`1dcf77a0…`),
   and the three `observe1_xfer_*` checkpoints — **each is unique.**
+- `runs/observe1_s*_12m/ckpt.pt` and `runs/p2_h*_cpt_*/ckpt.pt` — the
+  canonical local copies of the nine Phase-2 checkpoints (all 9 verified
+  byte-identical to `kaggle/push_p2_ckpts/manifest.json`).
 - `data/observe1_*/` and `kaggle/out_*/dflite/data/observe1_*/` — the same
   tokenized corpus in `.jsonl` and packed `.npy` form, ~60 copies, ~20 GB
   total. **These are the bulk of the disk and all are regenerable from

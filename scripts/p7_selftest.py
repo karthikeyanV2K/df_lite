@@ -37,12 +37,32 @@ T9  the RUNNER'S OWN construction of the conditional arm is genuinely
     from the unconditional arm. (This is the check that catches the
     "None means fall back to the sampler's default" bug, which made the
     conditional arms the unconditional arms in disguise while the original
-    selftest still passed.)
+    selftest still passed.) T9 now IMPORTS the runner's construction from
+    scripts/p7_run.py instead of re-implementing it, because a
+    re-implementation is a look-alike and the gap between a look-alike and
+    the real thing is where the next bug will live.
+T10 the three states cannot be confused: OMIT the argument, pass None and
+    pass a set are three distinguishable states, and the sentinel that makes
+    them so is proved to be live by a negative control.
+                                        negative: if the sentinel ever
+    collapses, the None case becomes equal to the omitted case and this
+    check FAILS.
+
+STALENESS
+=========
+The log ends with the sha256 of every file this selftest exercises.
+scripts/p7_report.py compares those hashes with the files on disk NOW and
+FAILS gate G0 if any of them has changed since this selftest ran. A stale
+log cannot certify the code that is about to be reported on.
+
+Usage:
+    python scripts/p7_selftest.py --log runs/p7_selftest.log
 
 Exit code 0 = all cases pass.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import pathlib
 import sys
@@ -50,9 +70,22 @@ import sys
 import torch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "eval"))
-sys.path.insert(0, str(ROOT / "train"))
 sys.path.insert(0, str(ROOT / "scripts"))
+# NOTE: ROOT/"train" is NOT put on sys.path here, and must not be, until
+# scripts/p7_run.py has been imported. `train/train.py` exists and a REGULAR
+# module always beats the namespace package ROOT/train, so with ROOT/"train"
+# on the path `import train` finds train/train.py and p5_induction's
+# `from train.pretrain import PackedCorpus` fails with "'train' is not a
+# package". p7_run.py imports p5_induction FIRST, while `train` still
+# resolves as the namespace package; everything else puts ROOT/"train" on the
+# path itself, and by then `train` is already in sys.modules.
+#
+# T9 imports the RUNNER's construction from here, so the selftest and the
+# runner cannot drift apart again.
+import p7_run  # noqa: E402
+from p7_run import arm_completion, build_arm_sampler  # noqa: E402
 
 from cpt_bpe import BpeCodec  # noqa: E402
 from fast_sample import PROMPTS, CachedSampler, copy_rate, generate, load_model  # noqa: E402
@@ -60,11 +93,20 @@ from circuit_intervene import (  # noqa: E402
     AblatableSampler, generate_intervened, head_set, make_placebo,
     trigger_fires,
 )
+from p7_report import CODE_UNDER_TEST  # noqa: E402  (the single source of truth)
 
 CKPT = ROOT / "kaggle" / "out_p4_s3_v4" / "dflite" / "runs" / "lm126m_craft" / "ckpt.pt"
 TOK = ROOT / "kaggle" / "out_data" / "pretrain_data" / "tokenizer.json"
 SWEEP = ROOT / "data" / "curves" / "decode_sweep_craft.json"
 P5 = ROOT / "kaggle" / "out_p6" / "dflite" / "runs" / "p6" / "p5_craft.json"
+
+# The files this selftest actually exercises. Their sha256 is printed into
+# the log, and scripts/p7_report.py compares those hashes with the files on
+# disk NOW. If any of them has changed since this selftest ran, G0 FAILS.
+# A log that is stale cannot certify the code that is about to be reported
+# on, and "the selftest passed" is not a statement about a version.
+# (The list itself lives in scripts/p7_report.py, so there is ONE list and
+# not two that can drift.)
 
 # The registered placebo seeds (see P7_PREREG.json). 50506 is P5's own
 # seed+1, so P7's size-3 placebo IS P5's registered placebo.
@@ -372,15 +414,16 @@ def main() -> int:
     runner_style_checked = 0
     runner_style_bad = []
     for i, p in enumerate(PROMPTS[:8]):
-        # EXACTLY how scripts/p7_run.py builds it
-        smp_c = AblatableSampler(model, ablate=None, explicit=True)
-        t_ctl, d_ctl = generate_intervened(
-            model, codec, p, 150, ablate=None, trigger_k=8,
-            sampler=smp_c, explicit=True)
-        smp_t = AblatableSampler(model, ablate=top3, explicit=True)
-        t_cond, d_cond = generate_intervened(
-            model, codec, p, 150, ablate=top3, trigger_k=8,
-            sampler=smp_t, explicit=True)
+        # THE RUNNER'S OWN CONSTRUCTION - imported from scripts/p7_run.py.
+        # It used to be re-implemented here, which is how a look-alike test
+        # passed while the experiment was wrong; and the re-implementation
+        # was of the PRE-FIX construction (a sampler CARRYING the treatment
+        # set), while the runner now builds a sampler WITHOUT it. This check
+        # now calls the same two functions the runner calls.
+        smp_c = build_arm_sampler(model)
+        t_ctl, d_ctl = arm_completion(model, codec, p, 150, None, 8, smp_c)
+        smp_t = build_arm_sampler(model)
+        t_cond, d_cond = arm_completion(model, codec, p, 150, top3, 8, smp_t)
         runner_style_checked += 1
         # (a) the arm must NOT be ablated at every step
         n_gen = d_cond["n_generated"]
@@ -403,23 +446,101 @@ def main() -> int:
           f"bad {runner_style_bad}")
 
     # a conditional arm must DIFFER from its unconditional twin
-    smp_u = AblatableSampler(model, ablate=top3, explicit=True)
-    t_uncond, _d = generate_intervened(model, codec, PROMPTS[0], 150,
-                                        ablate=top3, trigger_k=0,
-                                        sampler=smp_u, explicit=True)
-    smp_c2 = AblatableSampler(model, ablate=top3, explicit=True)
-    t_cond2, _d2 = generate_intervened(model, codec, PROMPTS[0], 150,
-                                        ablate=top3, trigger_k=8,
-                                        sampler=smp_c2, explicit=True)
+    smp_u = build_arm_sampler(model)
+    t_uncond, _d = arm_completion(model, codec, PROMPTS[0], 150, top3, 0, smp_u)
+    smp_c2 = build_arm_sampler(model)
+    t_cond2, _d2 = arm_completion(model, codec, PROMPTS[0], 150, top3, 8, smp_c2)
     check("the conditional arm differs from the unconditional arm",
           t_uncond != t_cond2)
 
+    # ------------------------------------------------------------------
     print()
+    print("=" * 76)
+    print("T10  the three states cannot be confused")
+    print("=" * 76)
+    # THE BUG THIS PROTECTS AGAINST
+    # =============================
+    # `prefill(idx, ablate=None)` used to mean "fall back to the sampler's
+    # own default", and `None` meant "no ablation" at one call site and
+    # "ablate the treatment heads" at another. The fix was an explicit
+    # `_DEFAULT` sentinel, so that
+    #     OMIT the argument  -> use the sampler's default
+    #     pass None          -> explicitly NO ablation
+    #     pass a dict        -> that set
+    # are three distinguishable states. This check proves they are, with a
+    # NEGATIVE CONTROL: if the sentinel ever collapses again, the second
+    # comparison below becomes an equality and this check FAILS.
+    s_def = AblatableSampler(model, ablate=top3, explicit=True)
+    s_none = AblatableSampler(model, ablate=None, explicit=True)
+    with torch.no_grad():
+        a_omit = s_def.prefill(x)                       # omitted -> default
+        b_none = s_none.prefill(x, ablate=None)         # explicit None -> none
+        c_dict = s_def.prefill(x, ablate=top3)          # explicit set -> set
+    check("omitting the argument uses the sampler's own default",
+          torch.equal(a_omit, c_dict))
+    check("passing None explicitly means NO ablation",
+          not torch.equal(a_omit, b_none),
+          "NEGATIVE CONTROL: if the sentinel collapses, these become equal")
+    check("passing None explicitly equals omitting it when the default is None",
+          torch.equal(s_none.prefill(x), s_none.prefill(x, ablate=None)))
+
+    print()
+    print("=" * 76)
+    print("the code under test (sha256) - the staleness marker")
+    print("=" * 76)
+    for rel in CODE_UNDER_TEST:
+        p = ROOT / rel
+        h = hashlib.sha256(p.read_bytes()).hexdigest()
+        print(f"CODEHASH {rel} {h}")
+    print()
+
     print("=" * 76)
     print(f"{PASS} passed, {FAIL} failed")
     print("=" * 76)
     return 1 if FAIL else 0
 
 
+class _Tee:
+    """Write to the console AND to a file, in UTF-8, whatever the shell does.
+
+    This log was originally written by a PowerShell `>` redirection, which
+    writes UTF-16LE with a BOM. The reader then assumed UTF-8, found NUL
+    bytes between every character, and reported "no data" for a selftest
+    that had actually passed. The log is now written by the program that
+    produces it, in a known encoding - and the reader is still taught to
+    handle a BOM, because the next shell may be a different one.
+    """
+
+    def __init__(self, path: pathlib.Path):
+        self.path = path
+        self.console = sys.stdout
+        self.f = open(path, "w", encoding="utf-8", newline="\n")
+
+    def write(self, s: str) -> int:
+        self.console.write(s)
+        return self.f.write(s)
+
+    def flush(self) -> None:
+        self.console.flush()
+        self.f.flush()
+
+    def close(self) -> None:
+        self.f.close()
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    _log = None
+    if "--log" in sys.argv:
+        _i = sys.argv.index("--log")
+        _log = pathlib.Path(sys.argv[_i + 1])
+        del sys.argv[_i:_i + 2]
+    _tee = _Tee(_log) if _log else None
+    if _tee:
+        sys.stdout = _tee
+    try:
+        _rc = main()
+    finally:
+        if _tee:
+            sys.stdout = _tee.console
+            _tee.close()
+    sys.exit(_rc)

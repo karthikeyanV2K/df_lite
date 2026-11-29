@@ -182,6 +182,39 @@ def row_metrics(text: str, extra: dict | None = None) -> dict:
 
 
 # --------------------------------------------------------------------------
+# THE RUNNER'S CONSTRUCTION
+# --------------------------------------------------------------------------
+# These two functions ARE the runner. scripts/p7_selftest.py's T9 imports
+# THEM, rather than re-implementing them, because a re-implementation is a
+# look-alike and a look-alike is exactly where the next bug will live.
+#
+# The rule this encodes (P7 amendment A2): the sampler is built WITHOUT the
+# ablation set, and the set is passed EXPLICITLY to every forward call.
+# `AblatableSampler.prefill/step` treat an OMITTED `ablate` as "use my
+# default", so a sampler that CARRIES the treatment set is one refactor away
+# from ablating the conditional arms at every step - which is exactly the bug
+# that was found here (the conditional arms were the unconditional arms in
+# disguise, while the selftest passed).
+def build_arm_sampler(model) -> AblatableSampler:
+    """The runner's sampler for an intervened arm: no treatment set inside."""
+    return AblatableSampler(model, ablate=None, explicit=True)
+
+
+def arm_completion(model, codec, prompt: str, max_new: int,
+                   ablate: dict | None, trigger_k: int,
+                   sampler: AblatableSampler) -> tuple[str, dict]:
+    """Generate ONE completion for an intervened arm, the way the runner does.
+
+    Returns (text, diagnostic). The diagnostic's `n_active_steps` is the
+    number of steps at which the intervention was actually applied - it is
+    counted from the executed operation, not from the intent.
+    """
+    return generate_intervened(model, codec, prompt, max_new, ablate=ablate,
+                               trigger_k=trigger_k, sampler=sampler,
+                               explicit=True)
+
+
+# --------------------------------------------------------------------------
 # the generation arms
 # --------------------------------------------------------------------------
 def run_generation_arms(arms: list[str], sets: dict, max_new: int,
@@ -214,11 +247,15 @@ def run_generation_arms(arms: list[str], sets: dict, max_new: int,
             # treatment set is one refactor away from ablating the
             # conditional arms at every step - which is exactly the bug
             # that was found and fixed here (P7 amendment A2).
-            smp = AblatableSampler(model, ablate=None, explicit=True)
+            #
+            # The construction itself lives in build_arm_sampler() and
+            # arm_completion() so that the selftest can exercise THE SAME
+            # OBJECT rather than a look-alike of it.
+            smp = build_arm_sampler(model)
             for i, p in enumerate(prompts):
-                txt, diag = generate_intervened(
-                    model, codec, p, max_new, ablate=ablate,
-                    trigger_k=spec["trigger_k"], sampler=smp, explicit=True)
+                txt, diag = arm_completion(
+                    model, codec, p, max_new, ablate,
+                    spec["trigger_k"], smp)
                 rows.append(row_metrics(txt, {
                     "n_trigger_steps": diag["n_trigger_steps"],
                     "n_ablated_steps": diag["n_active_steps"],

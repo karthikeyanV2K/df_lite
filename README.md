@@ -89,11 +89,20 @@ checker disagree with the code when the code is wrong.** Here that meant a new
 selftest check that runs the **runner's own construction** of the arm, because the
 original selftest had exercised a *look-alike* of it and passed anyway.
 
+Then, **after the verdict was published**, an eighteenth fault appeared — this
+one in the *safe* direction. The renderer could not read its own log (the log was
+UTF-16, the reader assumed UTF-8), so it reported **"the gates G0 have no data"**
+about a selftest that had **passed 29/29**; and the log was **stale** — it
+predated the code it was supposed to certify, and nothing anywhere could tell.
+The fixes: a BOM-aware reader, a **staleness marker** (the sha256 of every file
+the selftest exercises, compared against the files on disk now, so a changed file
+*fails* G0), and a **16-check renderer selftest** proving the gate can fail.
+
 The recipe we converged on: **check the artefact, not the report; prove every fix
 against the real artefact; give every gate a negative control; make staleness
 detectable; make the unknown case a failure; measure the yardstick before you
-blame the treatment; and derive every diagnostic from the executed operation,
-not from the intent.**
+blame the treatment; derive every diagnostic from the executed operation,
+not from the intent; and make the reader as robust as the gate.**
 
 See [`PAPER.md`](PAPER.md) §7 — the fullest write-up.
 

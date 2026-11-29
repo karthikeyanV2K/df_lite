@@ -1,0 +1,301 @@
+{
+  "written": "2026-11-29",
+  "rule": "a file is deleted only if a byte-identical (sha256) twin survives; paths named by scripts or documents are never deleted; a kept directory is never broken; a hard link frees nothing and is reported as such",
+  "keep_explicit": [
+    "kaggle/out_lm44m_s2_probe/dflite/runs/lm44m_s1/ckpt.pt",
+    "kaggle/out_p2_arms/dflite/runs/observe1_s16180_12m/ckpt.pt",
+    "kaggle/out_p2_arms/dflite/runs/observe1_s27182_12m/ckpt.pt",
+    "kaggle/out_p2_arms/dflite/runs/p2_h4_cpt_s16180/ckpt.pt",
+    "kaggle/out_p2_arms/dflite/runs/p2_h4_cpt_s27182/ckpt.pt",
+    "kaggle/out_p2_arms/dflite/runs/p2_h6_cpt_s16180/ckpt.pt",
+    "kaggle/out_p2_arms/dflite/runs/p2_h6_cpt_s27182/ckpt.pt",
+    "kaggle/out_p2_seed31415/dflite/runs/observe1_s31415_12m/ckpt.pt",
+    "kaggle/out_p2_seed31415/dflite/runs/p2_h4_cpt_s31415/ckpt.pt",
+    "kaggle/out_p2_seed31415/dflite/runs/p2_h6_cpt_s31415/ckpt.pt",
+    "kaggle/out_p4_s1_v3/dflite/runs/probe_1gpu/ckpt.pt",
+    "kaggle/out_p4_s1_v7/dflite/runs/lm126m_craft/ckpt.pt",
+    "kaggle/out_p4_s3_v4/dflite/runs/lm126m_craft/ckpt.pt",
+    "kaggle/out_p6/dflite/runs/p6/A0/ckpt.pt",
+    "kaggle/out_p6/dflite/runs/p6/A1/ckpt.pt",
+    "kaggle/out_p6/dflite/runs/p6/A2/ckpt.pt",
+    "kaggle/out_p6/dflite/runs/p6/A3/ckpt.pt",
+    "kaggle/out_s1/dflite/runs/lm44m_s1/ckpt.pt",
+    "kaggle/out_s2/dflite/runs/lm44m_s1/ckpt.pt",
+    "kaggle/out_validate/dflite/runs/lm44m_validate/ckpt.pt"
+  ],
+  "deleted": [
+    {
+      "path": "kaggle/out_gen/ckpt.pt",
+      "sha256": "55b1755614509ee2fe26a7981d3a6818e9dab5b03ef8e3f970f655c1fb201516",
+      "bytes": 524777857,
+      "nlink": 1,
+      "frees": 524777857,
+      "kept_twin": "kaggle/out_lm44m_s2_probe/dflite/runs/lm44m_s1/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_bases/dflite/runs/observe1_s16180_12m/ckpt.pt",
+      "sha256": "2493fb0c5b96aa0063df3e2b8cf6366ef8dba2b282844d2a62445eec8d27e21f",
+      "bytes": 148846257,
+      "nlink": 1,
+      "frees": 148846257,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/observe1_s16180_12m/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_bases/dflite/runs/observe1_s27182_12m/ckpt.pt",
+      "sha256": "253eb2a32cd7ec24b05a52df8f2a99775b9f002fcdb519078d85df9cf70ef765",
+      "bytes": 148846257,
+      "nlink": 1,
+      "frees": 148846257,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/observe1_s27182_12m/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read/dflite/runs/base_s16180/ckpt.pt",
+      "sha256": "2493fb0c5b96aa0063df3e2b8cf6366ef8dba2b282844d2a62445eec8d27e21f",
+      "bytes": 148846257,
+      "nlink": 1,
+      "frees": 148846257,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/observe1_s16180_12m/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read/dflite/runs/base_s27182/ckpt.pt",
+      "sha256": "253eb2a32cd7ec24b05a52df8f2a99775b9f002fcdb519078d85df9cf70ef765",
+      "bytes": 148846257,
+      "nlink": 1,
+      "frees": 148846257,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/observe1_s27182_12m/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read/dflite/runs/base_s31415/ckpt.pt",
+      "sha256": "eb80b8fe3149139d8221dd89ef992a0f01792e134d3f99d01ecb600ceafd8e0b",
+      "bytes": 148846257,
+      "nlink": 1,
+      "frees": 148846257,
+      "kept_twin": "kaggle/out_p2_seed31415/dflite/runs/observe1_s31415_12m/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read/dflite/runs/p2_h4_cpt_s16180/ckpt.pt",
+      "sha256": "9435c172b2df7eb78459161e6aee86524e29b5ea0e553bc8c703336a01a1b3ae",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/p2_h4_cpt_s16180/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read/dflite/runs/p2_h4_cpt_s27182/ckpt.pt",
+      "sha256": "7d897c15df8627b312406c1861c71b5a02b8b0bfe4af22c6d2c243524fcb6074",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/p2_h4_cpt_s27182/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read/dflite/runs/p2_h4_cpt_s31415/ckpt.pt",
+      "sha256": "b955de66e243cb24c4750fc7c91d317c5952cc7ba02b1f30c09f4f16c41095fb",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_seed31415/dflite/runs/p2_h4_cpt_s31415/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read/dflite/runs/p2_h6_cpt_s16180/ckpt.pt",
+      "sha256": "1e74a1b27f8e81975aa8dbdcf88b4d67f608b49d25c6b30231c45796b58a20e3",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/p2_h6_cpt_s16180/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read/dflite/runs/p2_h6_cpt_s27182/ckpt.pt",
+      "sha256": "96529a54a91eaeee24b3149668a24022e3fba0d9969080b0919405389d7d0639",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/p2_h6_cpt_s27182/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read/dflite/runs/p2_h6_cpt_s31415/ckpt.pt",
+      "sha256": "d03d69d903631825df5569b61532be283230687048fbdf797092994785471498",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_seed31415/dflite/runs/p2_h6_cpt_s31415/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v1/dflite/runs/p2_h4_cpt_s16180/ckpt.pt",
+      "sha256": "9435c172b2df7eb78459161e6aee86524e29b5ea0e553bc8c703336a01a1b3ae",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/p2_h4_cpt_s16180/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v1/dflite/runs/p2_h4_cpt_s27182/ckpt.pt",
+      "sha256": "7d897c15df8627b312406c1861c71b5a02b8b0bfe4af22c6d2c243524fcb6074",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/p2_h4_cpt_s27182/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v1/dflite/runs/p2_h6_cpt_s16180/ckpt.pt",
+      "sha256": "1e74a1b27f8e81975aa8dbdcf88b4d67f608b49d25c6b30231c45796b58a20e3",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/p2_h6_cpt_s16180/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v1/dflite/runs/p2_h6_cpt_s27182/ckpt.pt",
+      "sha256": "96529a54a91eaeee24b3149668a24022e3fba0d9969080b0919405389d7d0639",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/p2_h6_cpt_s27182/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v3/dflite/runs/base_s16180/ckpt.pt",
+      "sha256": "2493fb0c5b96aa0063df3e2b8cf6366ef8dba2b282844d2a62445eec8d27e21f",
+      "bytes": 148846257,
+      "nlink": 1,
+      "frees": 148846257,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/observe1_s16180_12m/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v3/dflite/runs/base_s27182/ckpt.pt",
+      "sha256": "253eb2a32cd7ec24b05a52df8f2a99775b9f002fcdb519078d85df9cf70ef765",
+      "bytes": 148846257,
+      "nlink": 1,
+      "frees": 148846257,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/observe1_s27182_12m/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v3/dflite/runs/base_s31415/ckpt.pt",
+      "sha256": "eb80b8fe3149139d8221dd89ef992a0f01792e134d3f99d01ecb600ceafd8e0b",
+      "bytes": 148846257,
+      "nlink": 1,
+      "frees": 148846257,
+      "kept_twin": "kaggle/out_p2_seed31415/dflite/runs/observe1_s31415_12m/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v3/dflite/runs/p2_h4_cpt_s16180/ckpt.pt",
+      "sha256": "9435c172b2df7eb78459161e6aee86524e29b5ea0e553bc8c703336a01a1b3ae",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/p2_h4_cpt_s16180/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v3/dflite/runs/p2_h4_cpt_s27182/ckpt.pt",
+      "sha256": "7d897c15df8627b312406c1861c71b5a02b8b0bfe4af22c6d2c243524fcb6074",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/p2_h4_cpt_s27182/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v3/dflite/runs/p2_h4_cpt_s31415/ckpt.pt",
+      "sha256": "b955de66e243cb24c4750fc7c91d317c5952cc7ba02b1f30c09f4f16c41095fb",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_seed31415/dflite/runs/p2_h4_cpt_s31415/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v3/dflite/runs/p2_h6_cpt_s16180/ckpt.pt",
+      "sha256": "1e74a1b27f8e81975aa8dbdcf88b4d67f608b49d25c6b30231c45796b58a20e3",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/p2_h6_cpt_s16180/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v3/dflite/runs/p2_h6_cpt_s27182/ckpt.pt",
+      "sha256": "96529a54a91eaeee24b3149668a24022e3fba0d9969080b0919405389d7d0639",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_arms/dflite/runs/p2_h6_cpt_s27182/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p2_read_v3/dflite/runs/p2_h6_cpt_s31415/ckpt.pt",
+      "sha256": "d03d69d903631825df5569b61532be283230687048fbdf797092994785471498",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_seed31415/dflite/runs/p2_h6_cpt_s31415/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p4_s2_v1/dflite/runs/lm126m_craft/ckpt.pt",
+      "sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729",
+      "bytes": 1510374085,
+      "nlink": 1,
+      "frees": 1510374085,
+      "kept_twin": "kaggle/out_p4_s3_v4/dflite/runs/lm126m_craft/ckpt.pt"
+    },
+    {
+      "path": "kaggle/out_p4_s2_v1/dflite/runs/lm126m_craft/rng_rank0.pt",
+      "sha256": "4a0f21905772e2fdf3680827e8623ed3ec387c305ac7d5fadae2c16d67757256",
+      "bytes": 6839,
+      "nlink": 1,
+      "frees": 6839,
+      "kept_twin": "kaggle/out_p4_s3_v4/dflite/runs/lm126m_craft/rng_rank0.pt"
+    },
+    {
+      "path": "kaggle/out_p4_s2_v1/dflite/runs/lm126m_craft/rng_rank1.pt",
+      "sha256": "75346be799e37406691b02bfd3fa2c7516eacc345a30c54688be5704c3c1d016",
+      "bytes": 6839,
+      "nlink": 1,
+      "frees": 6839,
+      "kept_twin": "kaggle/out_p4_s3_v4/dflite/runs/lm126m_craft/rng_rank1.pt"
+    },
+    {
+      "path": "kaggle/push_p2_ckpts/base_s31415.pt",
+      "sha256": "eb80b8fe3149139d8221dd89ef992a0f01792e134d3f99d01ecb600ceafd8e0b",
+      "bytes": 148846257,
+      "nlink": 1,
+      "frees": 148846257,
+      "kept_twin": "kaggle/out_p2_seed31415/dflite/runs/observe1_s31415_12m/ckpt.pt"
+    },
+    {
+      "path": "kaggle/push_p2_ckpts/p2_h4_cpt_s31415.pt",
+      "sha256": "b955de66e243cb24c4750fc7c91d317c5952cc7ba02b1f30c09f4f16c41095fb",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_seed31415/dflite/runs/p2_h4_cpt_s31415/ckpt.pt"
+    },
+    {
+      "path": "kaggle/push_p2_ckpts/p2_h6_cpt_s31415.pt",
+      "sha256": "d03d69d903631825df5569b61532be283230687048fbdf797092994785471498",
+      "bytes": 49614495,
+      "nlink": 1,
+      "frees": 49614495,
+      "kept_twin": "kaggle/out_p2_seed31415/dflite/runs/p2_h6_cpt_s31415/ckpt.pt"
+    },
+    {
+      "path": "kaggle/upload_p4_ckpts/craft_ckpt.pt",
+      "sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729",
+      "bytes": 1510374085,
+      "nlink": 1,
+      "frees": 1510374085,
+      "kept_twin": "kaggle/out_p4_s3_v4/dflite/runs/lm126m_craft/ckpt.pt"
+    },
+    {
+      "path": "kaggle/upload_p4_ckpts/craft_rng_rank0.pt",
+      "sha256": "4a0f21905772e2fdf3680827e8623ed3ec387c305ac7d5fadae2c16d67757256",
+      "bytes": 6839,
+      "nlink": 1,
+      "frees": 6839,
+      "kept_twin": "kaggle/out_p4_s3_v4/dflite/runs/lm126m_craft/rng_rank0.pt"
+    },
+    {
+      "path": "kaggle/upload_p4_ckpts/craft_rng_rank1.pt",
+      "sha256": "75346be799e37406691b02bfd3fa2c7516eacc345a30c54688be5704c3c1d016",
+      "bytes": 6839,
+      "nlink": 1,
+      "frees": 6839,
+      "kept_twin": "kaggle/out_p4_s3_v4/dflite/runs/lm126m_craft/rng_rank1.pt"
+    }
+  ],
+  "bytes_freed": 5778230606
+}

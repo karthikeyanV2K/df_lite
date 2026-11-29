@@ -315,6 +315,55 @@
       "why_it_matters": "This is the project's own rule applied to its own tooling: a command that runs MORE than the thing it says is a command whose output cannot be trusted. The fix was made BEFORE the reads were launched, so no read was affected by it.",
       "what_it_does_NOT_change": "every gate (G0-G5), every threshold, the primary metric (copy8), the arms, the seeds, the prompts, the decoder, max_new 200, the statistical method (paired bootstrap, 10,000 resamples, seed 987654), the intervention definition, the head sets, the placebo sets, the trigger (k = 8), the interpretation table, the stopping rule, and the cost estimate. Every function that MEASURES anything - run_generation_arms, score_rows, row_metrics, build_sets, run_circuit, run_g5, run_report, ARM_SPECS - is byte-identical to A2; the diff is confined to main()'s dispatch.",
       "files_changed": ["scripts/p7_run.py (the dispatch in main() only)"]
+    },
+    {
+      "id": "A7",
+      "written": "2026-11-29",
+      "after_the_first_arm_output_file_existed": true,
+      "what": "TWO ADDITIONAL SECTIONS IN THE RENDERER, and the hashes of A5 and A6 recorded. NO gate, threshold, metric, arm, seed, prompt, intervention definition, statistical method or interpretation rule was changed, and NO measurement code was changed.",
+      "the_two_sections": "(1) THE DOSE LADDER. The registration's `dose_response_rule` and `partial_result_rules` require that a ladder arm whose CI excludes zero but whose point estimate is GREATER than -0.20 be reported as 'the direction is resolved but the effect is smaller than the registered materiality threshold - a G1 FAIL with the magnitude reported'. The renderer now prints that ladder and applies those rules verbatim. (2) THE PER-PROMPT BEHAVIOUR. The mean is not the story when the effect is a reshuffle, so the renderer now reports, for every arm, how many of the 20 prompts got BETTER, how many got WORSE, and the worst and best single prompt. That is the property that distinguishes a safe nudge from a coin flip.",
+      "why_it_matters": "The registered dose-response rule was written BEFORE any arm ran, precisely so that it could not be applied only to the arm that happened to work. Rendering it is not optional - a rule that is registered and then not shown is a rule that did not happen.",
+      "what_it_does_NOT_change": "every gate (G0-G5), every threshold, the primary metric (copy8), the arms, the seeds, the prompts, the decoder, max_new 200, the statistical method (paired bootstrap, 10,000 resamples, seed 987654), the intervention definition, the head sets, the placebo sets, the trigger (k = 8), the interpretation table, the stopping rule, and the cost estimate. Every function that MEASURES anything is byte-identical to A2; the diff is confined to scripts/p7_report.py, which computes no measurement - it reads the JSONs written by scripts/p7_run.py.",
+      "files_changed": ["scripts/p7_report.py (the renderer only)"],
+      "artifact_hash_after_A7": {
+        "scripts/p7_report.py": "1949cce99698ed74bd3d95c9b08ab782aed3dbde498dec0ab1e6dc7b11fa9f2a",
+        "scripts/p7_run.py": "e531cb779ec05dbc1390f75fe21f28eca3b2115af466990ff0a08f508e4136aa (A5 + A6)",
+        "eval/circuit_intervene.py": "6c6dbf7bbd58fb8cc73f33ba601c632b07fa9db4c56fc3abc957aef66b84dbad (UNCHANGED since A2)",
+        "scripts/p7_selftest.py": "9b220201617138a4e8dfc26a094fba421674a11c2b4a82a6edef09b0d8c89e2b (UNCHANGED since A2)",
+        "note": "eval/p5_induction.py, eval/fast_sample.py, scripts/p6_eval.py, train/pretrain_ul.py and model/gpt.py are all UNCHANGED since registration."
+      }
+    },
+    {
+      "id": "A8",
+      "written": "2026-11-29",
+      "after_the_first_arm_output_file_existed": true,
+      "what": "THE GATE G0 WAS STRENGTHENED AND THE LOOK-ALIKE WAS REMOVED. NO gate threshold, metric, arm, seed, prompt, intervention definition, statistical method or interpretation rule was changed, and NO published measurement was changed.",
+      "the_defect_that_started_it": "The renderer reported 'INCOMPLETE. The gates G0 have no data' about a run whose selftest had actually PASSED 29/29. Three separate faults, all found by asking why a passing selftest had no data:",
+      "fault_1_the_encoding": "runs/p7_selftest.log had been written by a PowerShell `>` redirection, which writes UTF-16LE with a BOM. The renderer read it as UTF-8, so every character was separated by a NUL byte and the substring 'passed,' never appeared. The reader now detects a BOM and decodes accordingly (read_text_any). This is the SAME trap that swallowed the first chunk of the Kaggle log.",
+      "fault_2_the_stale_log": "The log was written at 18:25 and scripts/p7_run.py was changed at 18:48 (amendments A5 and A6). The selftest had therefore NEVER been run against the code that produced the results, and nothing anywhere detected that. There was no staleness marker at all.",
+      "fault_3_the_look_alike": "T9 claimed to test 'the RUNNER'S construction' but RE-IMPLEMENTED it inline - and it re-implemented the PRE-FIX construction (a sampler CARRYING the treatment set), while the runner builds a sampler WITHOUT it. After the _DEFAULT sentinel both behave identically, so T9 still passed - but it was a look-alike, and a look-alike is exactly where the next bug will live. This is the lesson of section 7.1c, discovered not to have been fully applied to the very check that was written to embody it.",
+      "the_fixes": "(1) scripts/p7_run.py's construction was extracted into two named functions, build_arm_sampler() and arm_completion(), and the arm loop now CALLS them; scripts/p7_selftest.py's T9 IMPORTS them, so the selftest and the runner cannot drift apart. (2) A new check T10 proves the three states - OMIT the argument, pass None, pass a set - are distinguishable, with a NEGATIVE CONTROL that fails if the _DEFAULT sentinel ever collapses. (3) The selftest now prints the sha256 of every file it exercises (the staleness marker), and the renderer compares those hashes with the files on disk NOW: a changed file makes G0 FAIL. (4) The selftest writes its own log in UTF-8 via a --log flag, so the log's encoding is a property of the program, not of the shell. (5) The G0 parser now uses a regex, requires passed > 0 AND failed == 0, and treats a log with no staleness marker as a FAILURE.",
+      "the_proof_that_the_gate_can_fail": "scripts/p7_report_selftest.py - 16 checks, all PASS - builds synthetic logs from the REAL current file hashes and proves that G0 PASSES a good UTF-8 log, PASSES the same log in UTF-16LE with a BOM (the exact encoding that broke it), and FAILS a log with one failed check, a log with '0 passed, 0 failed', a log with no summary line, a log whose hash does not match the file on disk, a log with no staleness marker, a log missing one covered file, and a missing log. A gate that has never been observed to fail is not known to work.",
+      "the_refactor_was_proved_behaviour_preserving": "Extracting the construction touched the code path that produced every published arm. The control C0 and the primary arm C1b were therefore RE-RUN on the refactored code and compared with the published files; runs/_p7_refactor_proof.py reports 28/28 PASS: 20/20 byte-identical completions, 20/20 identical generated token id sequences, every per-row metric identical, every summary metric identical, and every metadata field (arm, kind, head set, trigger_k, ckpt_step, max_new, seed, n_prompts, device) unchanged. The ONLY difference between the old and new files is the `wall_s` timing field. The refactor changed no output.",
+      "what_it_does_NOT_change": "every gate (G0-G5), every threshold, the primary metric (copy8), the arms, the seeds, the prompts, the decoder, max_new 200, the statistical method (paired bootstrap, 10,000 resamples, seed 987654), the intervention definition, the head sets, the placebo sets, the trigger (k = 8), the interpretation table, the stopping rule, and the cost estimate. G0's CRITERION is unchanged ('the implementation selftest passes'); what changed is that G0 can now MEASURE that criterion, and can fail when the log is stale.",
+      "the_selftest_count_changed": "29 checks became 32 (T10 adds three). The count is not a threshold, and the change is in the direction of a stricter gate.",
+      "files_changed": [
+        "scripts/p7_run.py (the construction extracted into build_arm_sampler/arm_completion; the arm loop calls them)",
+        "scripts/p7_selftest.py (imports the runner's construction; adds T10; prints the staleness marker; writes its own UTF-8 log)",
+        "scripts/p7_report.py (BOM-aware reader, regex parser, staleness check, the CODE_UNDER_TEST list)",
+        "scripts/p7_report_selftest.py (new: 16 checks proving G0 can fail)",
+        "runs/p7_selftest.log (regenerated: 32 passed, 0 failed, UTF-8, with the staleness marker)",
+        "runs/p7_refactor_check/ (new: the byte-for-byte proof that the refactor changed nothing)"
+      ],
+      "artifact_hash_after_A8": {
+        "scripts/p7_selftest.py": "4dbca9d0ba95d028bb43d7e0afcb6523376499a8c647ad7332909f39f8ecef32",
+        "scripts/p7_run.py": "f2aa64949d027c8ebd3bf07c59d2de95ccaec9c4d9efa6ff6e6ddbde815fc546",
+        "eval/circuit_intervene.py": "6c6dbf7bbd58fb8cc73f33ba601c632b07fa9db4c56fc3abc957aef66b84dbad (UNCHANGED since A2)",
+        "eval/p5_induction.py": "f226d72380094e969b294ee71a55ee8be09319bc3a1831a4c25637c2d80036cb (UNCHANGED since registration)",
+        "eval/fast_sample.py": "130cc344caa1a5e1da7731611087448a78a1611e4e3c9758963f9c9be3cc0a69 (UNCHANGED since registration)",
+        "model/gpt.py": "36ae7f4f3b54e3cc87342d248270c70e309b9ebcaf65a54407cfe767806fc2bb (UNCHANGED since registration)",
+        "note": "scripts/p6_report.py (79744ac7), scripts/p6_eval.py (4c86df16), train/pretrain_ul.py (9e462a7f) are all UNCHANGED since registration."
+      }
     }
   ]
 }

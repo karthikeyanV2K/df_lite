@@ -57,7 +57,7 @@ warmup length. We then ask three questions that are usually answered by assertio
 
 The paper's fifth contribution is methodological and, we argue, the most transferable:
 **a gate that reports success while the thing it guards is wrong is worse than no
-gate.** Sixteen such gates were found and fixed across this project, including one that
+gate.** Seventeen such gates were found and fixed across this project, including one that
 wrote `leak_found: false` into a corpus manifest while a real train/eval leak ran
 through the data, one that passed a Kaggle notebook whose embedded modules could
 not be imported, and one whose "guard" was a tautology that could never be true. We
@@ -102,7 +102,7 @@ Two properties of that setting shaped the science rather than merely constrainin
 | C2 | A white-box read showing the induction circuit is **already present and stronger per-head** at 43.7M — a negative result about emergence | P5, `P5_RESULT.md` |
 | C3 | A measurement showing degenerate repetition is an **argmax attractor** resolved at decoding time, not a representation defect | P6a, `data/curves/DECODE_SWEEP.md` |
 | C4 | A preregistered training-side counterfactual, run and closed: the penalty breaks the loop **by destroying the induction circuit**, costs 0.06–0.14 nats, and is beaten on both axes by the decoding fix | P6, `P6_RESULT.md`, `P6_ANALYSIS.md` |
-| C5 | Sixteen characterized failure modes of automated verification, with the general recipe that fixed them | §7, `CODEBASE_ANALYSIS.md` |
+| C5 | Eighteen characterized failure modes of automated verification, with the general recipe that fixed them | §7, `CODEBASE_ANALYSIS.md` |
 
 ---
 
@@ -563,6 +563,13 @@ the circuit, not a broken experiment. Two implementation bugs were found and
 fixed before the result was read (§7.1c); the second one is the most
 interesting failure in this paper.
 
+Three more faults were found **after** the result was read, while rendering it
+(§7.1d). None of them changed a measurement: they were a reader that could not
+read its own log, a log that had quietly gone stale, and a selftest that was
+still testing a look-alike rather than the runner. The correct statement of
+what happened is therefore: **the science was sound and the record-keeping was
+not, and the record-keeping is what the last two sections are about.**
+
 ### 5.5.2 The result
 
 The control C0 reproduced P6's published craft baseline **byte-for-byte on all 20
@@ -587,15 +594,25 @@ The gates, exactly as they were registered:
 
 | gate | what it asks | result |
 |---|---|---|
-| **G0** | implementation validity | **PASS** — selftest 29/29; the control is byte-identical to P6's published SDPA baseline on 20/20 prompts |
+| **G0** | implementation validity | **PASS** — selftest **32/32** (and the renderer's own selftest, 16/16, proves this gate *can* fail); the log carries a **staleness marker** — the sha256 of every file the selftest exercised — so a log that predates a code change fails G0 instead of certifying it; the control is byte-identical to P6's published SDPA baseline on 20/20 prompts |
 | **G1** | PRIMARY: does the unconditional top-3 ablation break the loop? | **FAIL** — Δ copy8 −0.039, CI [−0.176, +0.092] (direction unresolved) and |Δ| < the 0.20 materiality threshold; the loop rate went **up**, 35% → 60% |
 | **G2** | specificity: does a random 3-head ablation do the same? | **PASS** — the placebo's CI [−0.118, +0.013] includes 0 |
 | **G3** | was the circuit actually removed? | **PASS** — the top-3 set removes the induction gain; the placebo removes almost none |
 | **G4** | does the conditional arm do collateral damage? | **PASS** — identical to the control, token for token, up to the first trigger step on **20/20** prompts for all three conditional arms |
-| **G5** | did the mechanism fire on the model's distribution? | see `P7_RESULT.md` |
+| **G5** | did the mechanism fire on the model's distribution? | **PASS** — the model's mean probability of the true token at the k = 8 copy positions of natural text fell **0.836 → 0.427** (the greedy-is-copy rate 0.942 → 0.628); the registered threshold is ≤ 0.50 |
 
 **Registered interpretation (`G1 FAIL / G3 PASS / G2 PASS`): P6's central claim
 is wrong and must be corrected in public.**
+
+Note what G5 adds, because it is what makes this a *clean* falsification and not
+a shrug. The intervention **did** take effect on the model's distribution: the
+probability the model assigns to the copied token at the k = 8 copy positions of
+natural text fell from **0.836 to 0.427**, and the rate at which the copied token
+was the greedy choice fell from **0.942 to 0.628**. The circuit was gone
+(71.1% of the induction gain, against 1.0% for the placebo). **So this is not
+"the intervention was too weak" — the intervention did exactly what it was
+designed to do, and the loop survived it.** That is the difference between a
+null result about a mechanism and a null result about the hypothesis.
 
 ### 5.5.3 What actually happened — and it is more interesting than the verdict
 
@@ -757,11 +774,18 @@ behaviour is gone", and it is reported in `P7_RESULT.md`.
 This section is not a postscript. On a free tier, with no bill to tell you that
 something broke silently, **the verification infrastructure is the experiment**.
 
-Sixteen failure modes were characterized, each of which shared one shape:
+Eighteen failure modes were characterized, each of which shared one shape:
 
 > **A gate that reports success while the thing it guards is wrong is worse than no
 > gate.** It converts an unknown failure into a confident wrong answer, and it does so
 > at exactly the moment the reader stops looking.
+
+The two most recent are different in *direction* and are labelled as such:
+failure 17 was a **diagnostic** that reported the intent rather than the
+behaviour (a false positive — it certified a wrong arm), and failure 18 was a
+**reader** that could not read its own log (a false negative — it refused to
+certify a correct one). The second is the safer direction to fail in, and it
+still cost a published verdict until it was found.
 
 | # | The gate | What it actually did | How it was found |
 |---|---|---|---|
@@ -782,6 +806,7 @@ Sixteen failure modes were characterized, each of which shared one shape:
 | 15 | G0's copy-position reference | compared a measurement against a **48-window point estimate** whose own 95% CI is wider than the band built around it, so the band excluded the truth | bootstrapped the reference estimator itself: P(a 48-window run gives ≥ the reference) = 0.003 |
 | 16 | the wall-clock guard as a stopping rule | truncated **whichever arm ran first** — and the arm that ran first was the **control** | the launch order in the session log plus the first-step throughput (4,524 vs 17,334 tok/s) |
 | 17 | P7's `n_ablated_steps` **diagnostic** | counted the *intended* `use` flag, not what the attention layer actually did — so the conditional arm reported "ablated at the 125 trigger steps" while the model was in fact ablated at **all 200** | the cross-check: the buggy conditional arm's numbers were arithmetically identical to the unconditional arm's, so the fix predicted that the re-run unconditional arm must reproduce the discarded one exactly |
+| 18 | P7's **gate G0 reader** | the renderer could not read its own log (UTF-16 vs UTF-8), so a selftest that had **passed 29/29** was reported as "no data"; and the log was **stale** relative to the code it was supposed to certify | asking why a passing selftest had no data — the one question that found all three faults at once |
 
 Failures 10–14 are one shape repeated five times: **Kaggle has two namespaces (dataset
 and notebook), a title is a namespace key, a slug is a namespace key, and an upload
@@ -948,8 +973,83 @@ twin). T9 **fails on the pre-fix code**, which is how it is known to work.
 > when the code is wrong.** Negative controls for gates; the runner's own
 > construction, and an arithmetic prediction, for diagnostics.
 
-### 7.1a A target is a contract, and both sides must be in the same unit
+### 7.1d The record failed in three ways at once — and one of them was the lesson we had just written down
 
+The result was read, the verdict was published, and the correction was made in
+public. Then the renderer was run to produce the machine-readable half, and it
+said:
+
+> **INCOMPLETE.** The gates G0 have no data, so no verdict is claimed.
+
+But the selftest had **passed 29/29**. Three independent faults were stacked
+between the passing selftest and the renderer, and finding them is worth more
+than the verdict they delayed.
+
+**Fault 1 — the reader could not read its own log.** `runs/p7_selftest.log` had
+been written by a PowerShell `>` redirection, which writes **UTF-16LE with a
+BOM**. The renderer read it as UTF-8, so every character was separated by a
+NUL byte and the substring `passed,` never appeared. The gate reported *no
+data* about a gate that had passed everything. This is the **same trap** that
+silently swallowed the first chunk of the Kaggle log two months earlier
+(§7.1b): a reader must handle the encoding the artefact *actually* has, not
+the one it wishes it had. The fix is a BOM-detecting reader; the log is now
+also written by the program that produces it, in a known encoding, so the
+shell no longer gets a vote.
+
+**Fault 2 — the log was stale, and nothing knew.** The log was written at
+18:25. `scripts/p7_run.py` was changed at 18:48 (amendments A5 and A6). The
+selftest had therefore **never been run against the code that produced the
+results**, and there was no mechanism anywhere that could have noticed. A gate
+that certifies a *version* must name that version. The selftest now prints the
+**sha256 of every file it exercises** into its log, and the renderer compares
+those hashes with the files on disk now: a changed file makes G0 **FAIL**. A
+log with no marker at all also fails — a log that cannot speak about the code
+cannot certify it.
+
+**Fault 3 — the selftest was still a look-alike.** T9 was titled *"the RUNNER'S
+construction"*. It re-implemented that construction **inline** — and it
+re-implemented the **pre-fix** version (a sampler *carrying* the treatment
+set), while the runner builds a sampler *without* it. After the `_DEFAULT`
+sentinel the two behave identically, so T9 still passed and nothing was
+wrong. But the check written to embody §7.1c's own lesson had not actually
+embodied it: it was a look-alike, and the gap between a look-alike and the
+real thing is where the next bug will live. The construction is now two named
+functions, `build_arm_sampler()` and `arm_completion()`, which the arm loop
+**calls** and which T9 **imports**; they cannot drift apart, because there is
+only one of them.
+
+And because a gate that has never been observed to fail is not known to work,
+the renderer got **its own selftest** (`scripts/p7_report_selftest.py`, 16
+checks, all PASS) which builds synthetic logs from the *real* current hashes
+and proves that G0:
+
+- PASSES a good UTF-8 log, and **PASSES the same log in UTF-16LE with a BOM**
+  (the exact encoding that broke it);
+- FAILS a log with one failed check;
+- FAILS a log with `0 passed, 0 failed` — *a check that cannot fail is not a
+  check*;
+- FAILS a log with no summary line;
+- FAILS a log whose hash does not match the file on disk (**stale**);
+- FAILS a log with no staleness marker;
+- FAILS a log missing one covered file;
+- FAILS a missing log.
+
+The refactor touched the code path that produced every published arm, so the
+control and the primary arm were **re-run** and compared byte-for-byte with the
+published files. The refactor changed no output.
+
+> **Three lessons, and the third is the one to keep.**
+> 1. **A reader is part of the gate.** The measurement was perfect; the thing
+>    that reported it was broken.
+> 2. **A log must name the version it certifies.** "The selftest passed" is not
+>    a statement about anything until you can say *which code* it passed on.
+> 3. **A lesson you write down is not a lesson you have applied.** §7.1c
+>    argued, correctly, that the selftest must exercise the runner's own
+>    construction — and the selftest written to carry that argument was itself
+>    a re-implementation. **The rule has to be applied to the check that was
+>    written to embody it**, because that check is the one nobody re-reads.
+
+### 7.1a A target is a contract, and both sides must be in the same unit
 The deltakeep corpus had a target of 11,500,000 instruction tokens and produced
 6,403,366. The obvious conclusion — *the source is too small* — was **false**. Two
 independent accounting errors were behind it, and both are the kind that hide inside
@@ -1097,7 +1197,10 @@ And one methodological result, which we believe is the most transferable thing h
    cold-cache cost**, and **a truncated control makes a quality gate read the wrong
    way**. P7 added a seventeenth instance with a twist: **a diagnostic can lie too**,
    and **a selftest that exercises a look-alike of the code that will actually run
-   proves nothing** (§7.1c, LESSONS.md §1.12).
+   proves nothing** (§7.1c, LESSONS.md §1.12) — and then an eighteenth, in the
+   opposite direction: **a reader that cannot read its own log reports "no data"
+   about a gate that passed everything**, and **a log must name the version it
+   certifies** (§7.1d).
 
 And one result that is, we think, the most useful thing in this paper for anyone
 doing interpretability work:
@@ -1126,7 +1229,7 @@ science on free compute without being lied to by your own tooling.
 | `P4_PREREG.json` | closed, 4/4 PASS | A1–A6 | 1 craft run (2 sessions) |
 | `P5_PREREG.json` | closed, 6/6 PASS | A1 (parameter count correction) | 0 (CPU reads) |
 | `P6_PREREG.json` | **closed** — G1 PASS, G3 FAIL (G0/G2/G4 FAIL); the *joint* claim is **withdrawn by P7** | A1–A10 (A5–A10 packaging-only) | 4 of 4 (A0 truncated at 1,452 steps) |
-| `P7_PREREG.json` | **closed** — G0/G2/G3/G4 PASS, **G1 FAIL** → P6's central claim corrected in public (§5.5) | A1–A6 | 0 trained (11 CPU arms) |
+| `P7_PREREG.json` | **closed** — G0/G2/G3/G4/G5 PASS, **G1 FAIL** → P6's central claim corrected in public (§5.5) | A1–A8 | 0 trained (11 CPU arms) |
 
 Amendments A5 and A6 to the P6 preregistration are **packaging only**: they fix the
 notebook's import closure and the existence of the datasets the kernel mounts. They
@@ -1145,6 +1248,8 @@ their honesty is the point:
 | A4 | after C0's file existed | **the prediction A2 made was checked and confirmed**: the re-run unconditional arm reproduces the discarded conditional arm **exactly**, 20/20 byte-identical | **no** |
 | A5 | after C0's file existed | a one-line **import fix** in the G5 read, caught by a dry-run before the reads were launched | **no** |
 | A6 | after C0's file existed | a **CLI-dispatch fix**: `--circuit --g5` had also re-run all 11 generation arms | **no** |
+| A7 | after C0's file existed | the **renderer** gained the registered dose-ladder rule and the per-prompt behaviour table | **no** |
+| A8 | after C0's file existed | **gate G0 was strengthened and the look-alike removed**: the renderer could not read its own UTF-16 log; the log was stale relative to the code; T9 re-implemented the runner instead of importing it. Now: a BOM-aware reader, a **staleness marker** (sha256 of every exercised file), T9 imports the runner's construction, a new T10 proves the `_DEFAULT` sentinel is live, and a **16-check renderer selftest proves G0 can fail**. The selftest went from 29 checks to 32 | **no** — the criterion is unchanged; only its ability to *measure* the criterion changed |
 
 Every gate (G0–G5), every threshold, the primary metric (copy8), the arms, the seeds,
 the prompts, the decoder, `max_new 200`, the statistical method, the intervention

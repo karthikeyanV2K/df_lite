@@ -10,7 +10,9 @@ Usage:
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -19,6 +21,112 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 RUNS = ROOT / "runs" / "p7"
 SELFTEST = ROOT / "runs" / "p7_selftest.log"
+
+# The selftest log's summary line: "29 passed, 0 failed".
+G0_SUMMARY = re.compile(r"(\d+)\s+passed\s*,?\s*(\d+)\s+failed", re.IGNORECASE)
+# The staleness marker the selftest writes: "CODEHASH <path> <sha256>".
+CODEHASH = re.compile(r"^CODEHASH\s+(\S+)\s+([0-9a-f]{64})\s*$", re.MULTILINE)
+
+# THE FILES THE SELFTEST EXERCISES. This list is the single source of
+# truth: scripts/p7_selftest.py prints the sha256 of each of them into the
+# log, and read_selftest() compares those hashes with the files on disk.
+# A file that is in this list but NOT in the log makes the log stale.
+CODE_UNDER_TEST = [
+    "scripts/p7_selftest.py",
+    "scripts/p7_run.py",
+    "eval/circuit_intervene.py",
+    "eval/p5_induction.py",
+    "eval/fast_sample.py",
+    "model/gpt.py",
+]
+
+
+def read_text_any(path: Path) -> str:
+    """Read a text file whatever its ENCODING is.
+
+    The selftest log was written by a PowerShell `>` redirection, which
+    writes UTF-16LE with a BOM. A reader that assumes UTF-8 sees NUL bytes
+    between every character and finds nothing at all - which is exactly
+    what happened here: a selftest that had PASSED 29/29 was reported as
+    "the gates G0 have no data". This is the same trap that swallowed the
+    first chunk of the Kaggle log (see runs/_read_kaggle_log.py), and the
+    same lesson: a reader must handle the encoding the artefact ACTUALLY
+    has, not the one it wishes it had.
+    """
+    data = path.read_bytes()
+    if data.startswith(b"\xff\xfe"):
+        return data[2:].decode("utf-16-le")
+    if data.startswith(b"\xfe\xff"):
+        return data[2:].decode("utf-16-be")
+    if data.startswith(b"\xef\xbb\xbf"):
+        return data[3:].decode("utf-8")
+    return data.decode("utf-8", errors="replace")
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(8 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def read_selftest(path: Path) -> dict:
+    """Parse the selftest log and decide gate G0.
+
+    G0 passes when the selftest passed at least one check, failed none,
+    and the log is NOT STALE - that is, every file the selftest exercised
+    still has the sha256 it had when the selftest ran.
+
+    A stale log cannot certify the code that is about to be reported on.
+    "The selftest passed" is a statement about a version, and the version
+    has to be named.
+    """
+    out = {"ok": False, "passed": None, "failed": None, "stale": [],
+           "missing": [], "detail": "selftest log not found",
+           "codes": {}}
+    if not path.exists():
+        return out
+
+    txt = read_text_any(path)
+
+    hits = G0_SUMMARY.findall(txt)
+    if not hits:
+        out["detail"] = ("the selftest log has no 'N passed, M failed' "
+                         "summary line")
+        return out
+    n_pass, n_fail = (int(hits[-1][0]), int(hits[-1][1]))
+    out["passed"], out["failed"] = n_pass, n_fail
+
+    # the staleness marker
+    codes = {rel: h for rel, h in CODEHASH.findall(txt)}
+    out["codes"] = codes
+    for rel, h in codes.items():
+        f = ROOT / rel
+        if not f.exists():
+            out["missing"].append(rel)
+        elif sha256_file(f) != h:
+            out["stale"].append(rel)
+    # a file that is in the covered list but not in the log also makes the
+    # log stale: the log cannot speak about code it never saw.
+    for rel in CODE_UNDER_TEST:
+        if rel not in codes and rel not in out["missing"]:
+            out["missing"].append(rel)
+
+    if out["stale"] or out["missing"]:
+        bad = out["stale"] + out["missing"]
+        out["detail"] = (f"selftest {n_pass} passed, {n_fail} failed, but "
+                         f"the log is STALE: {', '.join(bad)} changed since "
+                         "the selftest ran - re-run scripts/p7_selftest.py")
+        return out
+
+    # "0 passed, 0 failed" is not a pass; a check that cannot fail is not a
+    # check.
+    out["ok"] = bool(n_fail == 0 and n_pass > 0)
+    out["detail"] = f"selftest {n_pass} passed, {n_fail} failed"
+    if codes:
+        out["detail"] += f"; {len(codes)} files hash-matched (not stale)"
+    return out
 
 ARM_ORDER = ["C0", "C1a", "C1b", "C1c", "C2a", "C2b", "C2c",
              "C3a", "C3b", "C3c", "R1"]
@@ -78,18 +186,9 @@ def main() -> None:
     add("|---|---|---|")
 
     # G0
-    g0_ok = False
-    g0_detail = "selftest log not found"
-    if SELFTEST.exists():
-        txt = SELFTEST.read_text(encoding="utf-8", errors="replace")
-        for line in txt.splitlines():
-            if "passed," in line and "failed" in line:
-                try:
-                    p, f = line.replace("=", " ").split()[-3:-1]
-                    g0_ok = int(f) == 0
-                    g0_detail = f"selftest {p} passed, {f} failed"
-                except Exception:
-                    pass
+    g0 = read_selftest(SELFTEST)
+    g0_ok = g0["ok"]
+    g0_detail = g0["detail"]
     # the numerical-path disclosure: is the explicit control byte-identical
     # to P6's published craft baseline, which was read on the SDPA path?
     p6_gen = ROOT / "kaggle" / "out_p6" / "dflite" / "runs" / "p6" / "generation.json"
