@@ -38,18 +38,57 @@ first. The gate that must pass before that upload is in
 checkpoint should be applied to each arm's `ckpt_sha256` as recorded in
 `kaggle/out_p6/dflite/runs/p6/p5_<arm>.json`.
 
-## Duplicates on this disk (safe to delete, but keep the two paths above)
+## The P7 experiment (no new large artefacts)
 
-- `kaggle/upload_p4_ckpts/craft_ckpt.pt` - another copy of the craft
-  checkpoint (same hash).
-- `kaggle/out_p4_s3_v2`, `out_p4_s3_v1`, `out_p4_s1_v3`, `out_p4_s1_v7` -
-  earlier session outputs containing the same checkpoint.
-- `kaggle/out_s1`, `out_s2`, `out_s7`, `out_s2024`, `out_validate`,
-  `out_lm44m_s2_probe` - earlier sessions containing the 44M base checkpoint.
-- `data/observe1_*/` and `kaggle/out_*/dflite/data/observe1_*/` - the same
+P7 **trains nothing**. It reads the canonical craft checkpoint above and
+intervenes on its attention at decode time, so it adds **0 bytes** of weights
+to this disk. Its outputs are all small JSON files under `runs/p7/`, and they
+are in git.
+
+## Duplicates on this disk — VERIFIED BY HASH, 2026-11-29
+
+> **The list below was WRONG before it was measured.** It was written from
+> *directory names* ("earlier session outputs containing the same
+> checkpoint"), and three of the entries it named as duplicates are in fact
+> **unique checkpoints with different hashes**:
+> `kaggle/out_p4_s1_v3/.../probe_1gpu/ckpt.pt` (`2478e608…`),
+> `kaggle/out_p4_s1_v7/.../lm126m_craft/ckpt.pt` (`9b866eda…`) and
+> `kaggle/out_s1/.../lm44m_s1/ckpt.pt` (`1dd3c9ea…`). Deleting them on the
+> strength of the old list would have destroyed irreplaceable artefacts.
+> **A directory name is not a content hash.** The table below is the
+> measured truth; re-derive it with `python runs/_verify_checkpoints.py`.
+
+**Safe to delete — each is byte-identical to a copy that is kept:**
+
+| file | MB | identical to |
+|---|---|---|
+| `kaggle/push_p6_corpus/pretrain_data/train.bin` | 3814.7 | `kaggle/out_data/pretrain_data/train.bin` (`a57430fc…`) |
+| `kaggle/out_p4_s2_v1/dflite/runs/lm126m_craft/ckpt.pt` | 1440.4 | `kaggle/out_p4_s3_v4/…/ckpt.pt` (`e6d9fd60…`) |
+| `kaggle/upload_p4_ckpts/craft_ckpt.pt` | 1440.4 | `kaggle/out_p4_s3_v4/…/ckpt.pt` (`e6d9fd60…`) |
+| `kaggle/out_gen/ckpt.pt` | 500.5 | `kaggle/out_lm44m_s2_probe/…/ckpt.pt` (`55b17556…`) |
+| `kaggle/out_s2/dflite/runs/lm44m_s1/ckpt.pt` | 500.5 | `kaggle/out_lm44m_s2_probe/…/ckpt.pt` (`55b17556…`) |
+| the `out_p2_*` checkpoint groups (3–4 copies each of `2493fb0c…`, `253eb2a3…`, `eb80b8fe…`, `9435c172…`, `7d897c15…`, `96529a54…`, `1e74a1b2…`, `b955de66…`, `d03d69d9…`) | ~1984 | one copy of each group |
+
+**Total reclaimable: 9.47 GB** (9,698.3 MB), verified byte-for-byte.
+
+**KEEP — these are the only copies, or they are the canonical ones:**
+
+- `kaggle/out_p4_s3_v4/…/lm126m_craft/ckpt.pt` — the **canonical craft**
+  checkpoint (`e6d9fd60…`). P7 reads this one.
+- `kaggle/out_lm44m_s2_probe/…/lm44m_s1/ckpt.pt` — the **canonical base**
+  checkpoint (`55b17556…`).
+- `kaggle/out_p6/dflite/runs/p6/{A0,A1,A2,A3}/ckpt.pt` — the four P6 arms,
+  **each the only copy of itself** (5.64 GB). They are not on Kaggle.
+- `kaggle/out_p4_s1_v3/…/probe_1gpu/ckpt.pt` (`2478e608…`),
+  `kaggle/out_p4_s1_v7/…/lm126m_craft/ckpt.pt` (`9b866eda…`),
+  `kaggle/out_s1/…/lm44m_s1/ckpt.pt` (`1dd3c9ea…`),
+  `kaggle/out_validate/…/lm44m_validate/ckpt.pt` (`1dcf77a0…`),
+  and the three `observe1_xfer_*` checkpoints — **each is unique.**
+- `data/observe1_*/` and `kaggle/out_*/dflite/data/observe1_*/` — the same
   tokenized corpus in `.jsonl` and packed `.npy` form, ~60 copies, ~20 GB
   total. **These are the bulk of the disk and all are regenerable from
   `train.bin` plus the tokenizer.**
+
 
 ## How to verify a copy
 

@@ -20,13 +20,14 @@ parameter and every mechanism can be accounted for.
 
 ---
 
-## The three findings
+## The four findings
 
 | # | Question | Answer | Evidence |
 |---|---|---|---|
 | **P4** | Does capacity at a fixed token budget produce a measurable behavioural change? | **Yes, and the gap grows.** −0.2553 nats on a harmonized evaluator; the sign is stable across **44 of 45** common evaluations; the magnitude *widens* across the budget rather than closing | `P4_RESULT.md` |
 | **P5** | Is the induction head an *emergent* property of scale? | **No.** At 43.7M the model already has a dominant induction head whose measured strength **exceeds** the 126M model's best (excess 0.848 vs 0.826). Scale at this budget adds more *weak* heads (19 vs 5), not a stronger one | `P5_RESULT.md` |
 | **P6a** | Is degenerate repetition a training defect to be fixed by a training penalty? | **No — and the fix is free.** Greedy decoding produces a repeated 8-gram in **20/20** completions. Temperature 1.0 + top-k 50 drives the self-copy rate to **~0 at zero training cost**, because the failure is an **argmax attractor**, not a corrupted representation | `PAPER.md` §5, `data/curves/DECODE_SWEEP.md` |
+| **P7** | …and is the induction circuit *what makes* the loop? | **No — and this corrected a published claim of ours.** Removing the induction heads at decode time, with the circuit demonstrably gone and a random-head placebo demonstrably intact, **did not break the loop**: the sentence-level loop rate went **up**, 35% → 60%. The repetition is a **generic argmax attractor**; the induction circuit is one route into it, not the mechanism of it | `P7_RESULT.md`, `PAPER.md` §5.5 |
 
 **P6's training-side counterfactual is closed** — four arms, a control, a paired
 bootstrap with 10,000 resamples, and thresholds fixed before any arm was trained
@@ -38,19 +39,37 @@ induction circuit** (second-copy accuracy 0.674 → 0.040; the top-3-head ablati
 that removes 69.5% of the circuit's gain in the control now removes **nothing**),
 it costs 0.06–0.14 nats of quality, and the smallest dose in the ladder beats
 every larger one on both axes. **The training-side fix buys a worse self-copy rate
-than a temperature, and pays for it with a destroyed capability.** The loop and the
-copy are the same circuit at this scale.
+than a temperature, and pays for it with a destroyed capability.**
 
 See [`P6_RESULT.md`](P6_RESULT.md) (machine half) and
 [`P6_ANALYSIS.md`](P6_ANALYSIS.md) (the honest reading: the G0 diagnosis, the bias
 directions, and what the run cannot support).
+
+### ⚠ P6's *joint* claim is withdrawn (2026-11-29, after P7)
+
+P6's registered verdict ended with *"the loop and the copy are the same circuit at
+this scale"*. **That sentence is withdrawn.** P7 took the decode-time route P6's own
+verdict named, removed the circuit directly from a model that was never trained, and
+the loop did not break — it got worse. What survives from P6 is every **measurement**;
+what does not survive is the **causal inference** that joined two well-measured facts
+into a third claim neither could carry.
+
+**Corrected statement:** *the repetition is a generic argmax attractor and the
+induction circuit is one route into it, not the mechanism of it.* **The decoding fix
+is still the answer** — and more firmly than before: the best circuit intervention
+reaches copy8 −0.193, while four lines of decoder logic (`no_repeat_4gram`) reach
+−0.742 with a 0.0% loop rate.
+
+P7's preregistration said this out loud **before any arm ran**: *"a G1 FAIL with a
+healthy control means P6's central claim is WRONG and must be corrected in public."*
+That sentence is why the correction was made calmly instead of argued about.
 
 ### The fourth finding — the one most worth stealing
 
 > **A gate that reports success while the thing it guards is wrong is worse than
 > no gate.**
 
-**Sixteen** such gates were found and fixed in this project. Including one that
+**Seventeen** such gates were found and fixed in this project. Including one that
 wrote `leak_found: false` into a corpus manifest while a real train/eval leak ran
 through the data; one that passed a Kaggle notebook whose embedded modules could
 not be imported; one whose "guard" was a **tautology** — `(p.parent / 'x').name != 'x'`
@@ -61,10 +80,20 @@ against a **48-window point estimate** whose own error bar was wider than the ba
 built around it; and one whose **wall-clock guard truncated whichever arm ran
 first** — which was the control.
 
+And P7 added a seventeenth with a twist that matters more than the count: **a
+diagnostic can lie too, not only a gate.** The arm's own counter reported the
+behaviour the arm was *supposed* to have — "ablated at the 125 trigger steps" —
+while the model was in fact ablated at all 200. A counter that reports the intent
+is a rubber stamp. The defence is the same one that works for gates: **make the
+checker disagree with the code when the code is wrong.** Here that meant a new
+selftest check that runs the **runner's own construction** of the arm, because the
+original selftest had exercised a *look-alike* of it and passed anyway.
+
 The recipe we converged on: **check the artefact, not the report; prove every fix
 against the real artefact; give every gate a negative control; make staleness
-detectable; make the unknown case a failure; and measure the yardstick before you
-blame the treatment.**
+detectable; make the unknown case a failure; measure the yardstick before you
+blame the treatment; and derive every diagnostic from the executed operation,
+not from the intent.**
 
 See [`PAPER.md`](PAPER.md) §7 — the fullest write-up.
 

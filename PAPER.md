@@ -42,9 +42,20 @@ warmup length. We then ask three questions that are usually answered by assertio
    (+0.061 nats registered, +0.135 nats at matched steps), and the smallest dose
    (λ = 16) beats every larger one on *both* axes. **The training-side fix buys a
    worse self-copy rate than a temperature, and pays for it with a destroyed
-   capability.** The loop and the copy are the same circuit at this scale.
+   capability.**
+4. **Is the induction circuit therefore *what makes* the loop?** We thought so after
+   P6, and **we were wrong, and we say so here.** P7 tested it directly — it removed
+   the induction heads at decode time from a model that was never trained, 0 GPU-hours
+   — and the loop **did not break**: the sentence-level loop rate went *up*, 35% →
+   60%, and the per-prompt effect ranged from −0.720 to +0.445 copy8. The circuit was
+   demonstrably gone (G3) and the placebo was not (G2). **The repetition is a generic
+   argmax attractor; the induction circuit is one route into it, not the mechanism of
+   it.** The best circuit intervention we found (conditional on an 8-token
+   self-repeat trigger) reaches copy8 −0.193 [−0.285, −0.113] and makes 0 of 20
+   completions worse — genuinely useful, and still 3.8× worse than four lines of
+   decoder logic (`no_repeat_4gram`, copy8 −0.742, 0.0% loop rate).
 
-The paper's fourth contribution is methodological and, we argue, the most transferable:
+The paper's fifth contribution is methodological and, we argue, the most transferable:
 **a gate that reports success while the thing it guards is wrong is worse than no
 gate.** Sixteen such gates were found and fixed across this project, including one that
 wrote `leak_found: false` into a corpus manifest while a real train/eval leak ran
@@ -56,7 +67,9 @@ for every gate. Two of the sixteen were found only *because* a preregistered gat
 failed and we measured the yardstick instead of the treatment: **a reference that is
 a small-sample point estimate can be noisier than the band built around it**, and
 **the first arm in a session pays the cold-cache cost, so a wall-clock guard
-truncates whichever arm ran first**.
+truncates whichever arm ran first**. P7 added a seventeenth instance with a twist
+that matters: **a diagnostic can lie too, not only a gate** — and a selftest that
+exercises a *look-alike* of the code that will actually run proves nothing (§7.1c).
 
 ---
 
@@ -416,6 +429,20 @@ verdict was:
 > intervention on the circuit itself — and this experiment says **not to try more
 > lambda/k values**.
 
+> #### ⚠ This verdict is WITHDRAWN (2026-11-29, after P7)
+>
+> The first sentence of that quote — *"the loop and the copy are the same circuit"* —
+> **is not supported.** P7 took the decode-time route this verdict itself named, and
+> found that removing the circuit does **not** break the loop (§5.5). The second
+> sentence — *"the decoding fix is the answer"* — **stands, and is reinforced**: the
+> decode-time circuit intervention reaches copy8 −0.193, while the trivial decoder
+> fix reaches −0.742.
+>
+> What survives from this section is every **measurement**: the penalty did break the
+> loop; it did destroy the circuit; it did cost quality; the smallest dose did beat
+> the larger ones. What does not survive is the **causal inference** that joined two
+> well-measured facts into a third claim neither could carry.
+
 Both halves of that verdict are measured, not inferred:
 
 - **The dose ladder confirms the last clause.** A1 (λ = 16) has the *lowest* copy8
@@ -506,6 +533,158 @@ two failure modes above.
 
 ---
 
+## 5.5 Experiment P7 — the direct test, and a public correction
+
+> ### ⚠ CORRECTION (added 2026-11-29, after P7)
+>
+> **§5.4's registered verdict — "the loop and the copy are the same circuit at this
+> scale" — is NOT supported and is withdrawn.** P7 tested it directly and it failed.
+> The corrected statement is in §5.5.4. Everything else in §5.4 (the penalty's
+> measured effects, the G0 diagnosis, the dose ladder, the decoding fix) stands.
+
+### 5.5.1 What P7 asked, and why it could not be argued with
+
+P6's verdict rested on **two inferences stacked on top of each other**: (1) a
+training-side penalty broke the generation-time loop, *and* (2) the same penalty
+destroyed the P5 induction circuit. A sceptic could always say the penalty broke
+the loop for some other reason — it acted on every duplicate context, not just the
+induction circuit — and that the circuit died as a side effect of a general
+degradation.
+
+P7 removes the confound by doing the one thing that isolates the circuit: it
+**removes the induction heads from a model that was never trained**, at decode
+time only. No penalty. No gradient. No weight change. The only difference
+between two arms is *which attention rows are zeroed*. **0 GPU-hours.**
+
+The preregistration (`P7_PREREG.json`, public on GitHub before any arm produced a
+completion) fixed 11 arms, five gates and a complete interpretation table,
+including the rule that a G1 failure with a healthy control is a statement about
+the circuit, not a broken experiment. Two implementation bugs were found and
+fixed before the result was read (§7.1c); the second one is the most
+interesting failure in this paper.
+
+### 5.5.2 The result
+
+The control C0 reproduced P6's published craft baseline **byte-for-byte on all 20
+prompts**, so the numerical-path difference between the intervention's explicit
+attention and the model's own SDPA path is exactly **zero** for this checkpoint.
+
+| arm | what it is | loop | copy8 | Δ copy8 vs C0 | 95% CI | prompts worse | identical to C0 |
+|---|---|---|---|---|---|---|---|
+| **C0** | control (explicit path, no ablation) | 35.0% | 0.746 | — | — | — | — |
+| **C1b** | **PRIMARY — unconditional top-3** | **60.0%** | 0.707 | **−0.039** | **[−0.176, +0.092]** | **9/20** | 1/20 |
+| C1a | unconditional top-1 | 40.0% | 0.664 | −0.082 | [−0.179, +0.012] | 6/20 | 1/20 |
+| C1c | unconditional top-8 | 50.0% | 0.553 | −0.193 | [−0.337, −0.048] | 4/20 | 1/20 |
+| C2a | conditional top-1 (k=8 trigger) | 40.0% | 0.717 | −0.029 | [−0.053, −0.007] | 2/20 | 9/20 |
+| C2b | conditional top-3 | 35.0% | 0.701 | −0.045 | [−0.074, −0.020] | 1/20 | 8/20 |
+| **C2c** | **conditional top-8** | **30.0%** | 0.553 | **−0.193** | **[−0.285, −0.113]** | **0/20** | 3/20 |
+| C3a | placebo, 1 random head | 40.0% | 0.702 | −0.044 | [−0.100, +0.001] | 4/20 | 6/20 |
+| **C3b** | **placebo, 3 random heads (P5's own placebo)** | 50.0% | 0.689 | **−0.057** | **[−0.118, +0.013]** | 4/20 | 2/20 |
+| C3c | placebo, 8 random heads | 55.0% | 0.730 | −0.015 | [−0.127, +0.088] | 9/20 | 1/20 |
+| **R1** | **registered reference: `no_repeat_4gram`** | **0.0%** | **0.004** | **−0.742** | **[−0.806, −0.671]** | **0/20** | 0/20 |
+
+The gates, exactly as they were registered:
+
+| gate | what it asks | result |
+|---|---|---|
+| **G0** | implementation validity | **PASS** — selftest 29/29; the control is byte-identical to P6's published SDPA baseline on 20/20 prompts |
+| **G1** | PRIMARY: does the unconditional top-3 ablation break the loop? | **FAIL** — Δ copy8 −0.039, CI [−0.176, +0.092] (direction unresolved) and |Δ| < the 0.20 materiality threshold; the loop rate went **up**, 35% → 60% |
+| **G2** | specificity: does a random 3-head ablation do the same? | **PASS** — the placebo's CI [−0.118, +0.013] includes 0 |
+| **G3** | was the circuit actually removed? | **PASS** — the top-3 set removes the induction gain; the placebo removes almost none |
+| **G4** | does the conditional arm do collateral damage? | **PASS** — identical to the control, token for token, up to the first trigger step on **20/20** prompts for all three conditional arms |
+| **G5** | did the mechanism fire on the model's distribution? | see `P7_RESULT.md` |
+
+**Registered interpretation (`G1 FAIL / G3 PASS / G2 PASS`): P6's central claim
+is wrong and must be corrected in public.**
+
+### 5.5.3 What actually happened — and it is more interesting than the verdict
+
+Look at the two rows that matter most, and at what the completions did.
+
+The unconditional top-3 ablation **removed the induction circuit** (G3) and the
+**placebo did not** (G2) — and the loop **did not break**. Worse, the *sentence-level
+loop rate rose from 35% to 60%*. The effect is not small-and-inconclusive; it is a
+**high-variance reshuffle**: 10 prompts got better, 9 got worse, 1 was
+unchanged, and the per-prompt Δ copy8 ranges from **−0.720 to +0.445**.
+
+Two completions show what is actually going on.
+
+> **Prompt 15 — the ablation HELPED:**
+> - control: *"tiny pieces of DNA can make up a protein called an enzyme called an enzyme called an enzyme…"*
+> - ablated: *"tiny pieces of DNA can be transferred from cell to cell, allowing scientists to study how cells respond to stress and how cells respond to stress."*
+>
+> **Prompt 18 — the ablation CREATED a loop:**
+> - control: *"The team was able to get back into the game by scoring five goals and scoring five assists."*
+> - ablated: *"And I feel like I need to get back into my routine. And I feel like I need to get back into my routine. And I feel like I need to get back into my routine."*
+
+**The repetition is not carried by the induction circuit. It is a generic argmax
+attractor**, and the induction circuit is one of the routes into it. Removing the
+route does not remove the attractor; it changes which attractor the trajectory
+falls into, sometimes luckily and sometimes not.
+
+That is why the **conditional** arms behave so differently, and why the most
+interesting arm is not the primary one:
+
+- The k=8 trigger is **eager** — it first fires at step 19–80 on the 20 prompts —
+  but it fires on the model's *own* output, so the intervention is only ever
+  active on a trajectory that has **already started repeating**.
+- **C2c** (conditional top-8) has the largest resolved effect of any circuit
+  arm, **Δ copy8 −0.193 [−0.285, −0.113]**, the loop rate **falls** 35% → 30%,
+  and — the part that makes it usable — **it made 0 of 20 prompts worse.**
+- **C2c is still 3.8× worse than the trivial reference.** R1 (`no_repeat_4gram`,
+  four lines of decoder logic) gets **−0.742 [−0.806, −0.671]** and a **0.0%**
+  loop rate.
+
+So the circuit intervention is **real but small, and it is not competitive with
+the decoding fix.** Its value is not that it beats a temperature; it is that it
+is a *surgical*, deterministic, quality-preserving nudge that **never made a
+completion worse** — the property a temperature does not have, because a
+temperature can and does produce factually empty text.
+
+### 5.5.4 The corrected statement
+
+**Withdrawn (P6 §5.4):** *"The loop and the copy are the same circuit at this
+scale."*
+
+**Corrected (P7):** *The induction circuit is **not** what makes the generation
+loop. Removing it — directly, at decode time, with the circuit demonstrably
+gone — does not break the loop and often makes it worse. The loop is a generic
+argmax attractor that a circuit ablation cannot reach; the induction circuit is
+one way into it, not the mechanism of it.*
+
+**What survives from P6:** every *measurement*. The penalty did break the loop;
+it did destroy the induction circuit; it did cost 0.06–0.14 nats; the smallest
+dose did beat the larger ones; and the decoding fix still beats the training-side
+fix on both axes. **What does not survive is the causal claim that joined the two
+facts together.** P6's own registered verdict named the two ways out —
+"exposure to the model's own generations, or a decode-time intervention on the
+circuit itself" — and P7 took the second. It is the second route that produced
+the correction.
+
+**What this says about P6's method, fairly:** P6 was not careless. It had a
+placebo, a dose ladder, a control that certified the treatment fired in the
+right place, and a gate that specifically looked for the circuit's destruction.
+What it lacked was a way to **falsify** the joint claim, and the joint claim is
+what it actually concluded. Two well-measured facts were made to carry a third
+inference that neither of them could carry. P7 is that third measurement.
+
+### 5.5.5 What P7 does not establish
+
+- **One checkpoint, one prompt set, one seed.** Every statement is about this
+  126M model at 1.47B tokens under greedy decoding.
+- **The ablation is a blunt instrument.** Zeroing 3 of 192 attention heads'
+  rows damages the model in ways the circuit read does not measure. G5's copy-
+  pressure read exists precisely to separate "the circuit is gone" from "the
+  model's copying behaviour is gone", and it is reported in `P7_RESULT.md`.
+- **C2c's −0.193 is a real effect at n=20 but a small one**, and its CI
+  [−0.285, −0.113] excludes zero only because the intervention is *consistent*,
+  not because it is large.
+- **The trigger's eagerness limits the surgical arms.** The k=8 token trigger
+  fires early on almost every completion, including ones that do not loop at the
+  sentence level, so the conditional arms are "less bad" rather than "on demand".
+
+---
+
 ## 6. Threats to validity
 
 **One seed per model.** Every cross-model claim in this paper is a statement about
@@ -558,8 +737,18 @@ is stated in `P6_ANALYSIS.md` §9.
 **P6 is one corpus, one model, one budget, one mask family.** 4.0 GB of tokens, a
 126M model, 2,000 steps at 32,768 tokens/step, and a k ∈ {8, 16} unlikelihood mask.
 Nothing here transfers automatically to a different architecture, a longer budget or
-a larger model — including the finding that the loop and the copy are the same
-circuit, which is a claim about *this* model at *this* scale.
+a larger model — including the finding, now **withdrawn**, that the loop and the copy
+are the same circuit, which was a claim about *this* model at *this* scale.
+
+**P7 is one checkpoint, one prompt set, one seed.** Every statement in §5.5 is about
+this 126M model at 1.47B tokens under greedy decoding. The correction it forces is a
+correction *of this paper's claim about this model*, not a general claim about
+induction heads.
+
+**A circuit ablation is a blunt instrument.** Zeroing 3 of 192 attention heads'
+rows damages the model in ways the circuit read does not measure. G5's copy-pressure
+read exists to separate "the induction circuit is gone" from "the model's copying
+behaviour is gone", and it is reported in `P7_RESULT.md`.
 
 ---
 
@@ -879,12 +1068,23 @@ Three results, two of them negative, all of them preregistered:
    loop by destroying the induction circuit** (second-copy accuracy 0.674 → 0.040,
    with the causal head ablation going from a 69.5% gain reduction to none), costs
    0.06–0.14 nats of quality, and is beaten on *both* axes by the smallest dose in
-   the ladder. **The loop and the copy are the same circuit at this scale**, and the
-   decoding fix is the answer.
+   the ladder.
+4. **The induction circuit is NOT what makes the loop — and we got this wrong first.**
+   P6's two stacked inferences (the penalty broke the loop; the penalty destroyed the
+   circuit) did not license the joint claim, and P7 falsified it directly: removing
+   the induction heads at decode time, with the circuit demonstrably gone and the
+   placebo demonstrably intact, **did not break the loop** (copy8 −0.039, CI
+   [−0.176, +0.092]; the sentence-level loop rate went *up*, 35% → 60%). **The
+   repetition is a generic argmax attractor and the induction circuit is one route
+   into it, not the mechanism of it.** The best circuit intervention we found —
+   conditional on an 8-token self-repeat trigger — reaches copy8 −0.193
+   [−0.285, −0.113] with 0 of 20 completions made worse, but the decoding fix
+   remains 3.8× better (−0.742, 0.0% loop rate) and **the decoding fix is still
+   the answer.**
 
 And one methodological result, which we believe is the most transferable thing here:
 
-4. **Sixteen verification gates were found to report success while the thing they
+5. **Seventeen verification gates were found to report success while the thing they
    guarded was wrong.** On a free tier this is not a minor annoyance — it is the
    difference between a result and a plausible fiction. The recipe that fixed them is
    short: check the artefact, prove the fix exhaustively against the real thing, give
@@ -895,7 +1095,22 @@ And one methodological result, which we believe is the most transferable thing h
    declare**, **a reference is an estimate whose own error bar must be measured
    before you blame the treatment**, **the control must not be the arm that pays the
    cold-cache cost**, and **a truncated control makes a quality gate read the wrong
-   way**.
+   way**. P7 added a seventeenth instance with a twist: **a diagnostic can lie too**,
+   and **a selftest that exercises a look-alike of the code that will actually run
+   proves nothing** (§7.1c, LESSONS.md §1.12).
+
+And one result that is, we think, the most useful thing in this paper for anyone
+doing interpretability work:
+
+6. **A preregistration that can falsify its own conclusion is worth more than a
+   preregistration that cannot.** P6 was well-run and its conclusion was wrong,
+   because the conclusion was a *joint* claim its two separate measurements could
+   not support. P6's own verdict named the two ways out, and we took one and it
+   produced a **public correction**. The preregistration for P7 included, in
+   advance, the sentence: *"a G1 FAIL with a healthy control means P6's central
+   claim is WRONG and must be corrected in public."* That sentence was written
+   before any arm ran, and it is the reason the correction was made calmly
+   instead of argued about.
 
 The model is worth approximately nothing as a product. The knowledge is worth
 something: it is a reproducible instrument, a set of preregistrations whose verdicts
@@ -910,13 +1125,32 @@ science on free compute without being lied to by your own tooling.
 |---|---|---|---|
 | `P4_PREREG.json` | closed, 4/4 PASS | A1–A6 | 1 craft run (2 sessions) |
 | `P5_PREREG.json` | closed, 6/6 PASS | A1 (parameter count correction) | 0 (CPU reads) |
-| `P6_PREREG.json` | **closed** — G1 PASS, G3 FAIL (G0/G2/G4 FAIL) | A1–A10 (A5–A10 packaging-only) | 4 of 4 (A0 truncated at 1,452 steps) |
+| `P6_PREREG.json` | **closed** — G1 PASS, G3 FAIL (G0/G2/G4 FAIL); the *joint* claim is **withdrawn by P7** | A1–A10 (A5–A10 packaging-only) | 4 of 4 (A0 truncated at 1,452 steps) |
+| `P7_PREREG.json` | **closed** — G0/G2/G3/G4 PASS, **G1 FAIL** → P6's central claim corrected in public (§5.5) | A1–A6 | 0 trained (11 CPU arms) |
 
 Amendments A5 and A6 to the P6 preregistration are **packaging only**: they fix the
 notebook's import closure and the existence of the datasets the kernel mounts. They
 change no threshold, no metric, no prompt, no seed, no penalty, no schedule, no arm
 and no interpretation rule, and they were written with `before_any_arm_was_trained:
 true`.
+
+**The P7 amendments are of a different kind and are listed here in full**, because
+their honesty is the point:
+
+| id | when | what changed | did any threshold change? |
+|---|---|---|---|
+| A1 | after C0's file existed | a **disclosure** added to the renderer: the explicit control is byte-identical to P6's published SDPA baseline on 20/20 prompts | **no** |
+| A2 | after C0's file existed | **a real bug fixed**: `ablate=None` meant "fall back to the sampler's default", so the conditional arms were ablated at *every* step. Fixed with a `_DEFAULT` sentinel; new selftest check T9 runs the runner's own construction | **no** |
+| A3 | after C0's file existed | two renderer bugs fixed (a `KeyError` on the disclosure, and a missing arm falling through to an **unsupported verdict sentence**) | **no** |
+| A4 | after C0's file existed | **the prediction A2 made was checked and confirmed**: the re-run unconditional arm reproduces the discarded conditional arm **exactly**, 20/20 byte-identical | **no** |
+| A5 | after C0's file existed | a one-line **import fix** in the G5 read, caught by a dry-run before the reads were launched | **no** |
+| A6 | after C0's file existed | a **CLI-dispatch fix**: `--circuit --g5` had also re-run all 11 generation arms | **no** |
+
+Every gate (G0–G5), every threshold, the primary metric (copy8), the arms, the seeds,
+the prompts, the decoder, `max_new 200`, the statistical method, the intervention
+definition, the head sets, the placebo sets, the trigger (k = 8), the interpretation
+table and the stopping rule are **identical to the registration**. The amendments
+fixed the *implementation* and the *renderer*; they never moved a threshold.
 
 ## Appendix B — a note on the 5-session Kaggle limit
 

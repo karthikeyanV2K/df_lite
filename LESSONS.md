@@ -32,7 +32,7 @@ a hypothesis, it says so.
 **What was built.** Two language models, trained from scratch — our own
 tokenizer, our own weights, random initialisation — on an identical corpus
 for an identical **1,474,560,000 tokens** each, differing only in size
-(43.7M vs 125.9M parameters). Four preregistered experiments. Everything on
+(43.7M vs 125.9M parameters). **Five** preregistered experiments. Everything on
 Kaggle's free tier. **$0 cash**, and not one GPU-hour on the family's laptop.
 
 **What we found.**
@@ -61,17 +61,46 @@ Kaggle's free tier. **$0 cash**, and not one GPU-hour on the family's laptop.
    fix buys a worse copy rate than a temperature and pays for it with a
    destroyed capability.**
 
+4. **And then we checked whether the circuit was really the cause — and it
+   was not.** This one is worth more than the other three together, because
+   it is a **correction of our own published claim**. We had concluded that
+   "the loop and the copy are the same circuit". That conclusion rested on
+   two inferences stacked on top of each other, and two stacked inferences
+   are one inference with extra steps. So we tested it *directly*: remove the
+   induction heads from a model that was never trained, **at decode time only**
+   (no penalty, no gradient, no weight change, 0 GPU-hours), and watch the
+   loop. The circuit went away — 71.1% of the induction gain, exactly as P5
+   measured — the random-head placebo did not — and **the loop did not break.
+   The sentence-level loop rate went *up*, 35% → 60%.** Some completions got
+   much better, some got much worse; it was a reshuffle, not a fix.
+
+   **The corrected statement:** *the repetition is a generic argmax attractor,
+   and the induction circuit is one route into it, not the mechanism of it.*
+   The best circuit intervention we found (conditional on an 8-token
+   self-repeat trigger) reaches copy8 −0.193 and makes **0 of 20** completions
+   worse — genuinely useful, and still 3.8× worse than four lines of decoder
+   logic. **The decoding fix is still the answer.**
+
+   What this teaches: **a joint claim needs a test that can kill it.** Two
+   well-measured facts do not add up to a third claim neither of them can
+   carry. And the correction was calm rather than embarrassing for exactly
+   one reason — the next experiment's preregistration said, *before any arm
+   ran*: "a G1 FAIL with a healthy control means P6's central claim is WRONG
+   and must be corrected in public."
+
 **The most transferable thing we produced is not the model — it is the
-instrumentation.** Sixteen separate verification gates were found to report
-**success while the thing they guarded was wrong.** On a free tier, where
-nothing sends you a bill when something breaks silently, that is the
+instrumentation.** Seventeen separate verification gates were found to report
+**success while the thing they guarded was wrong** — and in P7's case the
+thing that lied was not even a gate, it was a **diagnostic**. On a free tier,
+where nothing sends you a bill when something breaks silently, that is the
 difference between a result and a plausible fiction. §1–§5 are the lessons;
 §7 is the catalogue.
 
 **The model is worth approximately nothing as a product.** The knowledge is
 worth something: a reproducible instrument, preregistrations whose verdicts
-are already final, and a body of hard-won procedural knowledge about running
-science on free compute without being lied to by your own tooling.
+are already final — **including one that withdrew an earlier claim** — and a
+body of hard-won procedural knowledge about running science on free compute
+without being lied to by your own tooling.
 
 ---
 
@@ -734,6 +763,9 @@ The registered interpretation table selected the row **G1 PASS / G3 FAIL**:
 > or a decode-time intervention on the circuit itself — and this experiment
 > says **not to try more lambda/k values**.*
 
+> #### ⚠ The first sentence of that quote is WITHDRAWN by P7 (§6.5). The second
+> ("the decoding fix is the answer") stands, and is reinforced.
+
 Both halves are measured:
 
 - **The dose ladder confirms "not more lambda/k".** A1 (λ = 16) has the
@@ -754,11 +786,61 @@ after a result exists).
 **Cost:** 4 arms, ~4.6 h of training inside a ~14.4 h Kaggle session. Reads:
 0 GPU-h.
 
+### 6.5 P7 — the direct test, and the correction
+
+**0 GPU-h.** No training, no weight change, no penalty. The induction heads'
+attention rows are zeroed **at decode time**, and the loop is measured again.
+11 arms on one checkpoint.
+
+| arm | loop | copy8 | Δ copy8 | 95% CI | worse |
+|---|---|---|---|---|---|
+| C0 control | 35.0% | 0.746 | — | — | — |
+| **C1b unconditional top-3 (PRIMARY)** | **60.0%** | 0.707 | **−0.039** | **[−0.176, +0.092]** | **9/20** |
+| C1c unconditional top-8 | 50.0% | 0.553 | −0.193 | [−0.337, −0.048] | 4/20 |
+| **C2c conditional top-8** | **30.0%** | 0.553 | **−0.193** | **[−0.285, −0.113]** | **0/20** |
+| C3b placebo, 3 random heads | 50.0% | 0.689 | −0.057 | [−0.118, +0.013] | 4/20 |
+| R1 `no_repeat_4gram` | **0.0%** | **0.004** | **−0.742** | **[−0.806, −0.671]** | 0/20 |
+
+**Gates:** G0 **PASS** (selftest 29/29; the control is byte-identical to P6's
+published baseline on 20/20 prompts), G1 **FAIL**, G2 **PASS**, G3 **PASS**,
+G4 **PASS** (identical to the control up to the first trigger step on 20/20
+prompts, for every conditional arm), G5 see `P7_RESULT.md`.
+
+**G3:** the top-3 set removes **71.1%** of the induction gain (exactly P5's
+number); the placebo removes 3.0%.
+
+**The verdict, from the registered interpretation table:** G1 FAIL / G3 PASS /
+G2 PASS → **P6's central claim is WRONG and must be corrected in public.**
+
+**What it means:** the circuit was demonstrably gone, the placebo was
+demonstrably intact, and the loop **did not break** — the sentence-level loop
+rate went *up*. Removing the induction circuit does not remove the attractor;
+it changes which attractor the trajectory falls into. Sometimes luckily
+(prompt 15: *"a protein called an enzyme called an enzyme called an enzyme"*
+became *"…how cells respond to stress and how cells respond to stress"*) and
+sometimes not (prompt 18: *"scoring five goals and scoring five assists"*
+became *"I need to get back into my routine. And I feel like I need to get back
+into my routine. And I feel like I need to get back into my routine."*).
+
+**The correction:** ~~the loop and the copy are the same circuit~~ →
+**the repetition is a generic argmax attractor, and the induction circuit is
+one route into it, not the mechanism of it.**
+
+**The salvage, and it is a real one:** the *conditional* arm — the one that only
+ablates once the model's own output has already repeated 8 tokens — never made
+a completion worse (0/20), brought the loop rate *down*, and reached copy8
+−0.193 [−0.285, −0.113]. It is a surgical, deterministic, quality-preserving
+nudge. It is still 3.8× worse than four lines of decoder logic, so it is not
+the recommendation — **the decoding fix is still the answer** — but it is the
+one to remember.
+
+**Cost:** 11 CPU arms, ~0 GPU-h, ~50 minutes of laptop CPU.
+
 ---
 
 ## 7. The trap catalogue
 
-Thirty-one rules, each earned. This is the quick-reference table; the
+Thirty-nine rules, each earned. This is the quick-reference table; the
 modules above have the stories.
 
 ### Gates and verification
@@ -777,53 +859,69 @@ modules above have the stories.
 11. `COMPLETE` is not `SUCCESS`.
 12. A checkpoint that exists is not a checkpoint that is good — gate the
     *publish* step, not just the train step.
+13. **A diagnostic can lie too** — derive it from the executed operation,
+    not from the intent.
+14. **The selftest must exercise the runner's own construction**, not a
+    look-alike of it.
+15. Make the three states impossible to confuse: *omit the argument*, *pass
+    `None`* and *pass a value* are three things, and an explicit sentinel
+    (`_DEFAULT`) is what stops them merging.
 
 ### Measurement
 
-13. A target is a contract, and both sides must be measured in the same unit.
-14. Know which axis you are indexing.
-15. Broadcasting is not broadcasting.
-16. Keep the graph.
-17. Check mask/target alignment by hand.
-18. Never let evaluation consume the training stream.
-19. A control must run the same code path.
-20. Measure the failure at the granularity it occurs.
-21. Verify that an intervention can fire.
-22. Calibrate against the distribution where the failure lives.
-23. A truncated control makes a quality gate read the wrong direction.
-24. Order your arms so the control is not the one that pays the cold-cache
+16. A target is a contract, and both sides must be measured in the same unit.
+17. Know which axis you are indexing.
+18. Broadcasting is not broadcasting.
+19. Keep the graph.
+20. Check mask/target alignment by hand.
+21. Never let evaluation consume the training stream.
+22. A control must run the same code path.
+23. Measure the failure at the granularity it occurs.
+24. Verify that an intervention can fire.
+25. Calibrate against the distribution where the failure lives.
+26. A truncated control makes a quality gate read the wrong direction.
+27. Order your arms so the control is not the one that pays the cold-cache
     cost.
-25. Build controls that can be compared at the sequence level.
-26. Every reference must carry its own sample size and error bar.
+28. Build controls that can be compared at the sequence level.
+29. Every reference must carry its own sample size and error bar.
 
 ### Names and addresses
 
-27. A slug is a namespace, and Kaggle has two of them.
-28. A name is an address; ask the server what it created.
-29. Show the whole tree when a search fails.
+30. A slug is a namespace, and Kaggle has two of them.
+31. A name is an address; ask the server what it created.
+32. Show the whole tree when a search fails.
 
 ### Secrets and publication
 
-30. A secret that has ever been committed must be treated as published —
+33. A secret that has ever been committed must be treated as published —
     rotate it.
-31. An archive is still part of the repository.
-32. A force-push replaces the ref; it does not remove the objects.
-33. Verify "anonymous" checks are actually anonymous.
+34. An archive is still part of the repository.
+35. A force-push replaces the ref; it does not remove the objects.
+36. Verify "anonymous" checks are actually anonymous.
 
 ### Method (the part that makes results believable)
 
-34. Preregister before compute — including the interpretation table for
+37. Preregister before compute — including the interpretation table for
     **every** possible outcome.
-35. Amend only before data; after an arm exists, thresholds do not move.
-36. One-shot reads. A read is a measurement, not a selection knob.
-37. Intervals, not vibes: paired bootstrap with a fixed seed, exact McNemar
+38. Amend only before data; after an arm exists, thresholds do not move.
+39. One-shot reads. A read is a measurement, not a selection knob.
+40. Intervals, not vibes: paired bootstrap with a fixed seed, exact McNemar
     for paired binary outcomes.
-38. Mechanism gates next to behavioural gates.
-39. Negative results are results — publish them.
-40. Correct the record in writing; do not quietly edit.
-41. Do not modify the files that are the control (`model/gpt.py`,
+41. Mechanism gates next to behavioural gates.
+42. Negative results are results — publish them.
+43. Correct the record in writing; do not quietly edit.
+44. Do not modify the files that are the control (`model/gpt.py`,
     `eval/p5_induction.py`, `scripts/p6_report.py` are sha-pinned for
     exactly this reason).
+45. **A joint claim needs a test that can kill it.** Two well-measured facts
+    do not add up to a third claim neither can carry.
+46. **A directory name is not a content hash.** "This folder holds another
+    copy of the checkpoint" is a guess; three of the six such guesses in this
+    project were wrong and would have destroyed unique artefacts.
+47. **Write the correction down before the result, not after.** The
+    preregistration sentence — *"a G1 FAIL with a healthy control means the
+    earlier claim is WRONG and must be corrected in public"* — is what makes
+    the correction calm instead of embarrassing.
 
 ---
 

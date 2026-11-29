@@ -512,9 +512,14 @@ def main() -> None:
         print("== the copy-pressure read (G5) ==", flush=True)
         run_g5(sets)
     arms = args.arms if args.arms else list(ARM_SPECS)
-    if arms:
+    if args.arms is not None:
+        # an EXPLICIT arm list: run exactly those
+        run_generation_arms(args.arms, sets, args.max_new, args.prompts,
+                            args.seed, args.resume)
+    elif not (args.circuit or args.g5 or args.report):
+        # no mode flag at all: run every arm
         print("== the generation arms ==", flush=True)
-        run_generation_arms(arms, sets, args.max_new, args.prompts,
+        run_generation_arms(list(ARM_SPECS), sets, args.max_new, args.prompts,
                             args.seed, args.resume)
 
 

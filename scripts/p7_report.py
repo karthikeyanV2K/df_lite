@@ -165,6 +165,43 @@ def main() -> None:
         f"**{'PASS' if g5_ok else 'FAIL'}** ({g5_detail}) |")
     add("")
 
+    # ---------------- the dose ladder (a REGISTERED rule) ----------------
+    # The registration's dose_response_rule: "if any of C1a (top-1) or C1c
+    # (top-8) passes G1 while the primary C1b does not, that is reported and
+    # localizes the working point."  And the partial_result_rules for G1:
+    # "if the CI upper bound is below 0 but the point estimate is GREATER than
+    # -0.20, the result is reported as 'the direction is resolved but the
+    # effect is smaller than the registered materiality threshold' - a G1 FAIL
+    # with the magnitude reported."
+    add("## The dose ladder (registered rule)")
+    add("")
+    add("| arm | Δ copy8 | 95% CI | direction resolved? | materiality (−0.20) met? | G1 |")
+    add("|---|---|---|---|---|---|")
+    for name in ("C1a", "C1b", "C1c"):
+        d = comps.get(name, {}).get("copy8_delta")
+        if not d:
+            continue
+        resolved = d["ci_hi"] < 0
+        material = d["delta"] <= -0.20
+        ok = bool(resolved and material)
+        if ok:
+            verdict = "**PASS**"
+        elif resolved:
+            verdict = ("**FAIL** — the direction is resolved but the effect is "
+                       "smaller than the registered materiality threshold")
+        else:
+            verdict = "**FAIL** — the direction is unresolved"
+        add(f"| {name} | {d['delta']:+.3f} | [{d['ci_lo']:+.3f}, "
+            f"{d['ci_hi']:+.3f}] | {'yes' if resolved else 'no'} | "
+            f"{'yes' if material else 'no'} | {verdict} |")
+    add("")
+    add("*The dose-response rule fires only when a ladder arm **passes** G1 "
+        "while the primary does not. A ladder arm whose CI excludes zero but "
+        "whose effect is below the registered materiality threshold is a "
+        "**G1 FAIL with the magnitude reported**, exactly as the "
+        "registration's `partial_result_rules` require.*")
+    add("")
+
     # ---------------- the verdict ----------------
     add("## The verdict")
     add("")
@@ -259,6 +296,44 @@ def main() -> None:
             f"{c['loop_rate_delta']:+.1%} | {c['loop_mcnemar']['p_value']:.4f} | "
             f"{c['n_identical_texts']}/20 |")
     add("")
+
+    # ---------------- per-prompt behaviour ----------------
+    # The MEAN is not the story when the effect is a reshuffle. This section
+    # reports how many prompts each arm made BETTER and how many it made
+    # WORSE, which is the property that decides whether an intervention is a
+    # fix or a coin flip.
+    c0_rows = []
+    c0_file = RUNS / "C0.json"
+    if c0_file.exists():
+        c0_rows = json.loads(c0_file.read_text(encoding="utf-8")).get("rows", [])
+    if c0_rows:
+        add("## Per-prompt behaviour — a fix or a coin flip?")
+        add("")
+        add("| arm | better | worse | unchanged | worst single prompt | best single prompt |")
+        add("|---|---|---|---|---|---|")
+        for name in ARM_ORDER:
+            if name == "C0" or name not in arms:
+                continue
+            p = RUNS / f"{name}.json"
+            if not p.exists():
+                continue
+            rows = json.loads(p.read_text(encoding="utf-8")).get("rows", [])
+            if len(rows) != len(c0_rows):
+                continue
+            ds = [b["copy8"] - a["copy8"] for a, b in zip(c0_rows, rows)]
+            if name == "R1":
+                # R1's rows have no copy8-vs-control pairing issue, but the
+                # reference is greedy no_repeat_4gram; still paired by prompt
+                pass
+            add(f"| {name} | {sum(1 for x in ds if x < 0)} | "
+                f"{sum(1 for x in ds if x > 0)} | "
+                f"{sum(1 for x in ds if x == 0)} | "
+                f"{min(ds):+.3f} | {max(ds):+.3f} |")
+        add("")
+        add("*A treatment that made **0 of 20** prompts worse is a different "
+            "kind of object from one that made 9 worse and 10 better. The "
+            "latter is a reshuffle; the former is a safe nudge.*")
+        add("")
 
     # ---------------- the mechanism reads ----------------
     if circuit:
