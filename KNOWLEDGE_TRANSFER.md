@@ -159,6 +159,22 @@ The highest-value next experiment, in order:
    corpus, the checkpoints, or the code. Verified with no token at all — the
    file lists are readable, `val.bin` downloads, and its sha256 matches the
    hash pinned in `MANIFEST.md`.
+   **The companion project followed, the same day, the same way.**
+   `deltakeep` is **public** at `https://github.com/karthikeyanV2K/deltakeep`
+   under CC0-1.0, and its six `corpus-v3-*` datasets are public on Kaggle.
+   That publication is the one place where the project's own lesson had to be
+   applied twice more:
+   - **the leaked tokens were revoked**, not merely redacted — the two that
+     belonged to other people's accounts are dead, confirmed by a fresh
+     process failing to authenticate. Redaction removes a secret from the
+     code; revocation removes it from the account. Only the second one is
+     actually a fix.
+   - **the remote had to be re-created**, not force-pushed, because a
+     force-push replaces the ref and leaves the objects, and the old blobs
+     stayed fetchable by SHA from a public repository.
+   - and the verification was **an anonymous clone with the git credential
+     helper emptied**, scanning every blob the server actually serves — not
+     a REST call made by a tool that was holding a credential.
 3. **The P6 re-read at a second seed** or at 44M, to see whether the
    circuit/attractor relationship is scale-dependent. Expensive (another
    pretrain), low information per GPU-hour.

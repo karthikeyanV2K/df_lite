@@ -125,6 +125,33 @@ also on this computer (`kaggle/out_data\pretrain_data\train.bin` and
 > The code, the paper and the whole record are **public on GitHub**:
 > **<https://github.com/karthikeyanV2K/df_lite>** — so even a closed Kaggle
 > account and a dead laptop leave a complete, readable project behind.
+>
+> **DONE — 2026-11-29 (evening).** The companion project is public as well:
+>
+> | What | Where |
+> |---|---|
+> | `deltakeep` code, results, preregistrations, analysis | <https://github.com/karthikeyanV2K/deltakeep> |
+> | the same, under a licence | CC0-1.0 (GitHub detects it) |
+> | the six `corpus-v3-*` tokenized datasets | public on Kaggle |
+>
+> It was published with a **publication gate that has a negative control**
+> (`scripts/publish_gate.py --self-test`): the gate must be made to *fail*
+> before its PASS is believed. It was verified from the **outside** — an
+> anonymous clone with the git credential helper emptied, scanning every
+> blob the server serves (74 commits, 831 objects, no credential, no
+> third-party identity, `parked/` in no commit, and the pre-redaction commit
+> not fetchable by SHA).
+>
+> **One security note for the family.** Three Kaggle API tokens were once
+> committed to that repository, in an archived sub-project. They have been
+> **removed from the history and revoked at Kaggle** — verified by a fresh
+> process failing to authenticate. Two of them belonged to accounts owned by
+> other family members, so those two accounts now have **no API token on
+> this computer**. That is the correct state, and nothing in the current
+> pipeline needs them (every corpus build and every training arm runs on the
+> owner's own account). If anyone wants to use them again, a new token must
+> be created at <https://www.kaggle.com/settings/account>. The full record
+> is `SECURITY.md` in the `deltakeep` repository.
 
 ---
 
