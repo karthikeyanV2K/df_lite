@@ -202,6 +202,9 @@ def main() -> None:
                 "scripts/stage_p6_corpus_output_check.py",
                 "scripts/redact_private_identities.py",
                 "scripts/set_dataset_visibility.py",
+                "scripts/verify_all.py",
+                "scripts/p6_withdrawal_banner.py",
+                "P7_PREREG.json", "P7_RESULT.md",
                 "kaggle/push_p6/p6_ul.ipynb",
                 "runs/_validate_mount_discovery.py",
                 "runs/_validate_p6_verify_cell.py"]

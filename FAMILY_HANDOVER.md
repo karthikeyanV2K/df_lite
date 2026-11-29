@@ -239,6 +239,22 @@ and an email attachment to yourself. That single file is the entire project:
 the code, the results, the scientific record, and the instructions for
 finishing the last experiment.
 
+> **One command tells you whether the archive is still good.**
+>
+> ```
+> python scripts\verify_all.py
+> ```
+>
+> It runs every check in the project - the self-tests, the cross-checks
+> between the paper's numbers and the raw results, the "is the result file
+> still the one the code produces" check, and the archive's own checksums -
+> and prints **one table with one verdict**. It changes nothing.
+>
+> It is read-only and takes seconds. If it ever says **FAIL**, the archive
+> should not be trusted until the failing line is understood. (It also has
+> its own proof that it can report a failure:
+> `python scripts\verify_all.py --self-test`.)
+
 > **Send the email as an ATTACHMENT, not as a link.** A link is one dead
 > password away from being lost. The archive's sha256 is in the file
 > `df_lite_handover.zip.sha256`, sitting **next to** the archive — put that
@@ -317,6 +333,11 @@ control groups were set up in advance, and the results that were
 disappointing were published with the same prominence as the ones that
 worked. That is why the conclusions in §2 are worth believing.
 
+**And when the project found that one of its own conclusions was wrong, it
+said so in public rather than quietly editing it away** — and the rule for
+what to do in that case was written down *before* the experiment could
+possibly produce that answer. That is the part worth inheriting.
+
 Everything needed to carry it on is in the files. Nothing in this project
 requires the author to be present.
 
@@ -335,3 +356,5 @@ requires the author to be present.
 | Account forensics | `X:\Ai\df_lite\KAGGLE_ACCOUNTS.md` |
 | The whole project | `X:\Ai\df_lite\` |
 | Ready-to-copy archive | `X:\Ai\df_lite\df_lite_handover.zip` |
+| **Check the whole record in one command** | `python scripts\verify_all.py` |
+| The last experiment, and the correction it produced | `P7_RESULT.md`, `PAPER.md` §5.5 |
