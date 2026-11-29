@@ -592,6 +592,7 @@ Sixteen failure modes were characterized, each of which shared one shape:
 | 14 | upload log printer | printed `out.strip()[-800:]` — the **last** 800 chars, which for a real upload is all progress bar, so the line saying *"creation error"* was never shown | re-read the captured output with the bar reproduced in full |
 | 15 | G0's copy-position reference | compared a measurement against a **48-window point estimate** whose own 95% CI is wider than the band built around it, so the band excluded the truth | bootstrapped the reference estimator itself: P(a 48-window run gives ≥ the reference) = 0.003 |
 | 16 | the wall-clock guard as a stopping rule | truncated **whichever arm ran first** — and the arm that ran first was the **control** | the launch order in the session log plus the first-step throughput (4,524 vs 17,334 tok/s) |
+| 17 | P7's `n_ablated_steps` **diagnostic** | counted the *intended* `use` flag, not what the attention layer actually did — so the conditional arm reported "ablated at the 125 trigger steps" while the model was in fact ablated at **all 200** | the cross-check: the buggy conditional arm's numbers were arithmetically identical to the unconditional arm's, so the fix predicted that the re-run unconditional arm must reproduce the discarded one exactly |
 
 Failures 10–14 are one shape repeated five times: **Kaggle has two namespaces (dataset
 and notebook), a title is a namespace key, a slug is a namespace key, and an upload
@@ -686,6 +687,77 @@ before it was committed, at a cost of ~1% of the eval shard.
     stronger statement than "the log says the mask was built": it proves the
     treatment and the control saw the same positions, in the same order, on the
     same data.
+12. **A diagnostic can lie too — not only a gate.** The arm's own counter
+    (`n_ablated_steps`) was computed from the *intended* `use` flag, so it
+    reported the behaviour the arm was supposed to have rather than the
+    behaviour it had. It was worse than no counter, because a reader who
+    trusted it would conclude the arm was correctly conditional. **Every
+    diagnostic must be derived from the executed operation, not from the
+    intent.**
+13. **The selftest must exercise the runner's own construction.** The
+    implementation bug was a *meaning* of `None` that differed between two
+    call sites: the selftest built its sampler **without** the treatment set
+    (`None` ⇒ no ablation) and the runner built it **with** it (`None` ⇒
+    ablate the treatment heads). Both readings were correct locally, and the
+    selftest passed while the experiment was wrong. A look-alike test proves
+    the look-alike works. **Test the thing that will actually run, or the
+    gap is where the bug will live.**
+14. **Make the three cases impossible to confuse.** `omit the argument`, `pass
+    None` and `pass a dict` are three states, and two of them meant the same
+    thing in one place and different things in another. An explicit sentinel
+    (`_DEFAULT`) for "use the object's default" turns a silent ambiguity into a
+    type error at the call site.
+
+### 7.1c A diagnostic that lies is worse than a gate that lies
+
+Failure 17 deserves its own subsection, because it is the first time in this
+project that the thing that lied was **not a gate**.
+
+A gate's job is to stop a bad thing from being published. It is supposed to be
+adversarial about the thing it guards. A **diagnostic** has no such job: it is
+a readout, and it inherits every assumption of the code that computes it. When
+the diagnostic is computed from the *intent* — from the `use` flag that decides
+whether the ablation should be applied — it cannot report a bug in the
+mechanism that applies it. It reports the plan.
+
+The concrete instance. P7's conditional arms are supposed to ablate the
+induction heads **only** at the steps where the model's own output is
+repeating itself. The implementation's `prefill(idx, ablate=None)` and
+`step(token, ablate=None)` read `None` as *"fall back to the sampler's own
+default"*. The selftest constructed its sampler **without** the treatment set,
+so `None` meant *no ablation* there. The runner constructed its sampler
+**with** it, so `None` meant *ablate the treatment heads* there — at every
+step, including the prefill. The conditional arms were the unconditional arms
+wearing a different name.
+
+Two things had to be true for this to survive until the result was read:
+
+1. **The selftest and the runner did not exercise the same code path.** The
+   selftest's version of the arm was not the runner's version of the arm.
+   Every check it made was true of the wrong object.
+2. **The arm's own diagnostic confirmed the intent rather than the
+   behaviour.** `n_ablated_steps` was 125 for a prompt with 125 trigger steps
+   — exactly the number a correct conditional arm reports — while the model was
+   in fact ablated at all 200 steps. The discarded artefact is therefore
+   *arithmetically identical* to the unconditional arm, and the fix predicted
+   that the re-run unconditional arm must reproduce it **exactly**. It did.
+
+The fix is two lines and one new check: an explicit `_DEFAULT` sentinel so
+that *omit*, *`None`* and *`a dict`* cannot be confused; the runner builds its
+sampler **without** the treatment set and passes the set explicitly at every
+forward call; and the selftest's new check **T9** runs the runner's own
+construction and demands that the arm is genuinely conditional
+(`n_ablated_steps == n_trigger_steps < n_generated`, the first ablated step is
+the first trigger step, and the conditional arm differs from its unconditional
+twin). T9 **fails on the pre-fix code**, which is how it is known to work.
+
+> **A counter that reports the intent is a rubber stamp.** The failure mode
+> this project has now hit twice — once in a gate and once in a diagnostic — is
+> the same one: *the thing that measures the work is written next to the thing
+> that does the work, and inherits its assumptions.* The only defence that has
+> worked in both cases is the same: **make the checker disagree with the code
+> when the code is wrong.** Negative controls for gates; the runner's own
+> construction, and an arithmetic prediction, for diagnostics.
 
 ### 7.1a A target is a contract, and both sides must be in the same unit
 

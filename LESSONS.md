@@ -273,6 +273,65 @@ down** — for a moment the single most informative GPU-hour in that project
 existed only in a Kaggle log that nobody had parsed. Log files are
 evidence; the write-up is the product.
 
+### 1.12 A diagnostic can lie too — and a look-alike test proves nothing
+
+Everything above in this module is about **gates**. This is the first time
+the thing that lied was not a gate.
+
+The experiment had eleven arms. Six of them were supposed to ablate a set of
+attention heads **only** at the steps where the model's own output was
+repeating itself. The implementation's forward pass took an argument
+`ablate=None` and read it as *"fall back to the sampler's own default"*.
+
+- The **selftest** built its sampler **without** the treatment set, so
+  `None` meant *no ablation* there.
+- The **runner** built its sampler **with** the treatment set, so `None`
+  meant *ablate the treatment heads* there — at every step.
+
+The selftest passed, 27 out of 27. The conditional arms were the
+unconditional arms wearing a different name.
+
+Two lessons, and the second is the one people skip.
+
+**Lesson 1 — the selftest must run the runner's own construction.** The
+selftest did not fail because it was weak. It failed because it was testing
+a *different object* from the one that would run. Every check it made was
+true of the wrong sampler. A look-alike test proves the look-alike works.
+
+**Lesson 2 — the arm's own diagnostic was lying, and that is worse than a
+gate lying.** The arm reported `n_ablated_steps = 125` on a prompt with 125
+trigger steps — exactly the number a *correct* conditional arm reports —
+while the model was in fact ablated at all 200 steps. The counter was
+computed from the **intent** (the `use` flag that decides whether the
+ablation *should* be applied), so it could not report a bug in the
+mechanism that *does* the applying. It reported the plan.
+
+A gate is supposed to be adversarial about the thing it guards. A diagnostic
+has no such job — it is a readout, written next to the code it measures, and
+it inherits every assumption of that code.
+
+**THE CHECK:** derive every diagnostic from the **executed operation**, not
+from the intent. And when a diagnostic reports something suspicious (or
+something *too* convenient), make an **arithmetic prediction** that the bug
+implies and check it. Here the bug implied that the broken conditional arm
+was numerically identical to the unconditional arm, so the re-run
+unconditional arm had to reproduce the broken one **exactly**. It did — 20/20
+byte-identical completions. That single check confirmed the diagnosis, and
+without it the fix would have been a guess.
+
+The fix itself is worth copying: an explicit `_DEFAULT` sentinel, so that
+*omit the argument*, *pass `None`* and *pass a dict* are three states that
+cannot be confused. The runner additionally builds its sampler **without**
+the treatment set and passes the set explicitly at every call, so even a
+reintroduction of the fallback could not change a result. And the new
+selftest check runs the runner's construction and **fails on the pre-fix
+code** — a check that has never been observed to fail is not known to work.
+
+> The pattern is now familiar: *the thing that measures the work is written
+> next to the thing that does the work.* It has produced sixteen gates that
+> lied and one diagnostic that lied. The defence is always the same — **make
+> the checker disagree with the code when the code is wrong.**
+
 ---
 
 ## 2. Module 2 — Measurement discipline

@@ -278,6 +278,17 @@
         "scripts/p7_run.py": "feb328a84d9d850bfda51ca2ce75708c36f1316788767c60e9ee9acfe0ea9d56 (UNCHANGED since A2)",
         "note": "eval/p5_induction.py, eval/fast_sample.py, scripts/p6_eval.py, train/pretrain_ul.py and model/gpt.py are all UNCHANGED since registration."
       }
+    },
+    {
+      "id": "A4",
+      "written": "2026-11-29",
+      "after_the_first_arm_output_file_existed": true,
+      "what": "THE PREDICTION MADE IN A2 WAS CHECKED, AND IT WAS CONFIRMED. No gate, threshold, metric, arm, seed, prompt, intervention definition, statistical method or interpretation rule was changed, and no code was changed.",
+      "the_prediction": "A2 recorded the diagnosis and then made a falsifiable prediction: 'with the bug, the conditional arm was arithmetically identical to the UNCONDITIONAL arm of the same head set, so the re-run C1a must reproduce the discarded C2a's numbers EXACTLY. That prediction is checked after the re-run.' If the re-run C1a did NOT match, the diagnosis was wrong and the fix had to be re-examined BEFORE any result was read.",
+      "the_result": "CONFIRMED. runs/_crosscheck_bug.py compares the discarded runs/p7_discarded/C2a_buggy_fallback_semantics.json against the re-run runs/p7/C1a.json: 20/20 completions are byte-identical, and every summary metric matches to the last digit - loop_rate 0.4, copy8 0.6638675433816996, copy12 0.6370561033379861, sent_share 0.4611067193675889, max_rep_phrase 38.85, distinct_2 0.23643721622761724, words 169.25.",
+      "why_this_matters": "This is the project's method working. The bug was not 'noticed' and patched; it was diagnosed, the diagnosis was turned into a number that had to come out a particular way, and the number was then measured. A wrong diagnosis would have produced a mismatch and forced the fix to be re-examined. The post-fix conditional arms are demonstrably DIFFERENT from the unconditional arm (C2a copy8 0.717 against C1a's 0.664), so the fix changed the conditional arms and nothing else.",
+      "the_rule_it_establishes": "A diagnosis is not a fix, and a fix is not a belief. Turn the diagnosis into an arithmetic prediction about an artefact you already have, and check it. That check is what makes 'the bug is fixed' a measurement rather than an assertion.",
+      "files_changed": ["P7_PREREG.json (this amendment only)"]
     }
   ]
 }
