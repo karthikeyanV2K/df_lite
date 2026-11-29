@@ -1,0 +1,224 @@
+{
+  "experiment": "P7 - can a DECODE-TIME intervention on the induction circuit break the generation-time loop? A direct test of P6's central claim.",
+  "written": "2026-11-29",
+  "status": "REGISTERED BEFORE ANY P7 ARM WAS RUN. Every threshold below was fixed before the first arm generated a completion. The measurements in `exposure_before_registration` are implementation-validity and design measurements on the EXISTING craft checkpoint; no P7 arm existed when they were taken.",
+
+  "parent": "P6_PREREG.json (the registered gates, amendments A1-A10 and the interpretation table P7 inherits); P6_ANALYSIS.md (what P7 must NOT inherit); P5_RESULT.md (the induction circuit, C1-C6 PASS); P6_RESULT.md (P6's verdict row G1 PASS / G3 FAIL); LESSONS.md; eval/fast_sample.py (the validated cached sampler); eval/p5_induction.py (the registered circuit read)",
+
+  "question": "P6 concluded that 'the loop and the copy are the same circuit at this scale'. That conclusion rests on TWO inferences stacked on top of each other: (1) a training-side anti-repetition penalty broke the loop, AND (2) the same penalty destroyed the P5 induction circuit. A sceptic can say the penalty broke the loop for some OTHER reason - it acted on every duplicate context, not just the induction circuit - and the circuit died as a side effect of a general degradation. P7 removes that confound directly: REMOVE THE CIRCUIT FROM A MODEL THAT WAS NEVER TRAINED, at decode time only, and ask whether the loop breaks. No training. No weights changed. No penalty. The only difference between two arms is which attention rows are zeroed.",
+
+  "why_this_is_the_second_of_the_two_routes_P6_named": "P6's registered verdict row G1_PASS / G3_FAIL ended with: 'The training-side route would need a different mechanism - exposure to the model's own generations, or a decode-time intervention on the circuit itself - and this experiment says not to try more lambda/k values.' P7 takes the second route. It costs 0 GPU-hours and about 2 CPU-hours, against P6's 4 GPU-hours, and it can FALSIFY P6's headline claim - which no amount of more lambda/k values could do. (The first route, self-generation exposure, is deferred to P8.)",
+
+  "the_tension": "If the loop IS the copy circuit, then removing the circuit must break the loop - and P6's claim is confirmed. If removing the circuit leaves the loop intact, then the loop is NOT the copy circuit: it is a broader argmax attractor that a circuit ablation cannot reach, and P6's registered verdict row is WRONG and must be corrected in public. This is stated in advance so that a FAIL on G1 is an informative result about the circuit, not a broken experiment.",
+
+  "design": {
+    "checkpoint": {
+      "path": "kaggle/out_p4_s3_v4/dflite/runs/lm126m_craft/ckpt.pt",
+      "sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729",
+      "step": 45000, "tokens_seen": 1474560000,
+      "config": {"n_layer": 16, "n_head": 12, "n_embd": 768, "block_size": 1024, "vocab_size": 16384},
+      "params": 125854464,
+      "note": "ONE checkpoint. P7 trains nothing. Every arm reads the same weights, so the comparison is within-model and no training confound exists at all."
+    },
+
+    "the_intervention": {
+      "definition": "For the ablated heads, the attention row is set to ZERO: A[:, head] = 0.0, so the head contributes nothing to the residual stream. It is not a scaling, not a bias, not a logit edit. This is EXACTLY P5's ablation (eval/p5_induction.py forward_capture), so the mechanism read and the decode-time intervention are the same operation.",
+      "why_this_is_the_right_probe": "P6 could not separate 'the penalty broke the loop' from 'the penalty destroyed the copy capability'. Zeroing one head's attention row removes the copy capability at a known location and touches nothing else - no optimizer, no data, no second gradient signal.",
+      "model_gpt_untouched": "model/gpt.py is NOT modified (sha 36ae7f4f..., byte-identical to P4/P5/P6). eval/circuit_intervene.py re-implements the cached forward with an explicit attention path, and scripts/p7_selftest.py proves that path agrees with GPT.forward to 1.3e-05 and produces identical greedy token ids."
+    },
+
+    "the_head_sets": {
+      "source": "P5's excess order on the RANDOM family (the registered primary), read from kaggle/out_p6/dflite/runs/p6/p5_craft.json. The full per-head excess table is in that file's families.random.heads.excess.",
+      "top1": {"L6H6": 0.8257},
+      "top3": {"L6H6": 0.8257, "L10H1": 0.6577, "L8H8": 0.5898},
+      "top8": {"L6H6": 0.8257, "L10H1": 0.6577, "L8H8": 0.5898, "L12H10": 0.5660, "L7H2": 0.5387, "L12H5": 0.4838, "L11H2": 0.3107, "L11H10": 0.2567},
+      "placebo_rule": "P5's EXACT rule: rng = numpy default_rng(base_seed); accept (li, hi) if it is not in the treatment set and no placebo head from that layer has been used yet. P5's own top-3 placebo used base_seed 50506 (its seed+1), so P7's size-3 placebo IS P5's registered placebo and the two experiments share ONE control.",
+      "placebo_seeds": {"1": 50516, "3": 50506, "8": 50518},
+      "placebo_sets": {
+        "1": [[8, 3]],
+        "3": [[6, 1], [3, 6], [14, 7]],
+        "8": [[4, 6], [0, 11], [8, 5], [5, 8], [11, 4], [5, 6], [1, 5], [11, 0]]
+      },
+      "placebo_sets_note": "these concrete sets are registered so that the runner cannot drift from the registration; the runner re-derives them from the same rule and the selftest checks that the re-derived size-3 set equals P5's."
+    },
+
+    "arms": {
+      "C0_control": {
+        "ablate": null, "trigger_k": 0,
+        "role": "THE CONTROL. The explicit attention path, no ablation. Every comparison is arm-vs-C0, never arm-vs-the-craft-checkpoint and never arm-vs-a-different-numerical-path."
+      },
+      "C1a_uncond_top1": {"ablate": "top1", "trigger_k": 0, "role": "dose rung 1 of 3 (exploratory)"},
+      "C1b_uncond_top3": {"ablate": "top3", "trigger_k": 0, "role": "THE PRIMARY ARM. The pure mechanism test: remove the circuit, everywhere, and ask whether the loop breaks."},
+      "C1c_uncond_top8": {"ablate": "top8", "trigger_k": 0, "role": "dose rung 3 of 3 (exploratory)"},
+      "C2a_cond_top1": {"ablate": "top1", "trigger_k": 8, "role": "conditional rung 1 of 3 (exploratory): the ablation is active only at the steps where the generated text is repeating itself."},
+      "C2b_cond_top3": {"ablate": "top3", "trigger_k": 8, "role": "conditional rung 2 of 3 (exploratory): the surgical version - the candidate for a deterministic decode-time fix that costs nothing outside a loop."},
+      "C2c_cond_top8": {"ablate": "top8", "trigger_k": 8, "role": "conditional rung 3 of 3 (exploratory)"},
+      "C3a_placebo1": {"ablate": "placebo1", "trigger_k": 0, "role": "SPECIFICITY CONTROL for C1a: the same size, the same mode, random heads."},
+      "C3b_placebo3": {"ablate": "placebo3", "trigger_k": 0, "role": "SPECIFICITY CONTROL for the primary arm C1b, and the control for gate G2. It is P5's registered placebo."},
+      "C3c_placebo8": {"ablate": "placebo8", "trigger_k": 0, "role": "SPECIFICITY CONTROL for C1c."},
+      "R1_norepeat4gram": {
+        "ablate": null, "trigger_k": 0, "decoder": "no_repeat_4gram greedy, on the model's own SDPA path",
+        "role": "the REGISTERED DETERMINISTIC REFERENCE - the decoding fix P6a already published. It is not a gate; it is the yardstick the circuit intervention has to beat to be worth recommending."
+      }
+    },
+
+    "the_numerical_path_is_held_constant": {
+      "problem": "SDPA cannot zero a single head's attention row, so every ablated arm must use an explicit softmax(QK^T)V path. If the control used SDPA and the treatment used the explicit path, a difference between them would be confounded with the numerical path.",
+      "resolution": "the CONTROL C0 uses the EXPLICIT path too. `explicit` is a separate switch from `ablate` in eval/circuit_intervene.py, and EVERY arm - control, treatment, placebo - uses the explicit path. The only difference between two arms is the set of heads whose attention row is zeroed.",
+      "disclosure": "the explicit-vs-SDPA difference is measured (selftest T3) and reported in G0. It is disclosed, not asserted away."
+    },
+
+    "the_trigger": {
+      "definition": "trigger_fires(hist, k=8): the last k GENERATED tokens exactly match an earlier k-token span of the generated text. Only the generated tokens are examined - the failure lives in the model's own output, not in the prompt.",
+      "k": 8,
+      "why_k_8": "the same order as P5's copy mask and P6's penalty mask, so the whole project speaks about the same k. It is also finer than the 8-WORD copy8 metric (a token is shorter than a word), so turning the intervention on cannot leave an already-repeated word 8-gram behind."
+    },
+
+    "measurement_protocol": {
+      "generation": {
+        "script": "scripts/p7_run.py (new file; its hash is pinned below)",
+        "prompts": "the 20 fixed prompts registered in eval/fast_sample.py (the same set P4 and P6 used)",
+        "decoding": "greedy, max_new = 200, seed 777123 (unused under greedy)",
+        "note": "the control C0 is RE-MEASURED in the same session as the arms. It is not copied from P6's log, so the estimator is identical by construction.",
+        "caveat_on_loop_rate": "the loop rate depends on max_new and on the threshold. P6 published 7/20 for the craft model at 200 tokens under the 0.5 sentence-share criterion. Any comparison states its protocol."
+      },
+      "primary_metric": {
+        "copy8": "the share of generated WORD 8-grams that repeat an earlier 8-gram of the same completion. It is P6's registered primary metric (amendment A2) and P7 inherits it unchanged.",
+        "secondary": "max_rep_phrase, sent_share, copy4, copy12, distinct_2/3, the sentence-level loop rate and the exact McNemar test on the paired loop flags are all reported. They are NOT gates."
+      },
+      "circuit_and_val_loss": {
+        "script": "eval/p5_induction.py, sha256 f226d723... It MUST stay byte-identical for this read, and P7 imports it rather than re-implementing it.",
+        "parameters": "--n_seq 128 --L 64 --seed 50505 --topk 3 --val_bin kaggle/out_data/pretrain_data/val.bin (the same parameters P5 used). The RANDOM family is P5's registered primary.",
+        "gives": "the induction gain, the second-copy accuracy, and the paired per-sequence gain, measured with and without each head set."
+      },
+      "copy_pressure": {
+        "script": "scripts/copy_pressure.py's protocol (6 val windows, seed 20261120, block 1024, k=8) re-measured through the same explicit forward, with and without each head set.",
+        "gives": "p(target), the median, the greedy-is-copy rate and the runner-up probability at the k=8 copy positions of natural text - the same statistic P6's gate G5 used."
+      }
+    }
+  },
+
+  "exposure_before_registration": {
+    "what_was_measured": "The implementation-validity selftest (scripts/p7_selftest.py) and the design measurement m1 below. No P7 arm existed; no P7 outcome existed; no arm's copy8, loop rate or circuit number had been seen.",
+
+    "m1_trigger_eagerness": {
+      "measured": "scripts/p7_selftest.py T7, on the EXISTING craft checkpoint, greedy, 150 tokens: the k=8 token trigger fired in 5/5 of the sentence-looped completions AND 3/3 of the completions that did NOT loop at the sentence level. Over the first 8 prompts it fired in 8/8.",
+      "consequence": "the 'surgical' conditional arm is NOT surgical at k=8: an 8-token repeat is a common event in this model's output. This is a design fact, and it changes the FORM of gate G4 (see G4 below). It is registered here, before any arm ran, so that the change of form cannot be accused of being made after seeing an arm's result.",
+      "what_it_does_NOT_say": "the conditional arm is still a weaker intervention than the unconditional one: the ablation is active only at the trigger steps, not at every step. C2b and C1b are genuinely different arms."
+    },
+
+    "the_selftest": {
+      "script": "scripts/p7_selftest.py (new file). Every check has a NEGATIVE control - the thing that must be rejected is present and must be caught.",
+      "result": "see `selftest_result` below. The selftest is the evidence for gate G0.",
+      "bugs_it_caught_before_any_arm_ran": [
+        "the prefill's causal mask was wrong (it must be is_causal=True for the prefill and False for a cached decode step; the bug showed as a 5.245-nat logit difference)",
+        "int(nxt.item()) passed an int where a tensor was required",
+        "the explicit path was not separated from the ablation, so the control and the treatment would have differed by the NUMERICAL PATH as well as by the ablation - the single most important thing this experiment had to get right",
+        "the trigger counter was the ablation counter, so a control arm reported zero trigger steps even when the trigger had fired",
+        "the size-3 placebo comparison compared int layer indices with the string layer keys in P5's JSON"
+      ]
+    }
+  },
+
+  "registered_predictions": [
+    {
+      "id": "G0_implementation_validity",
+      "threshold": "the selftest passes in full; the SDPA control reproduces the 20 PUBLISHED greedy completions of data/curves/decode_sweep_craft.json byte-for-byte; the explicit-path difference is DISCLOSED (the number of differing prompts and the metric deltas are reported); the top-3 ablation demonstrably changes the logits and at least one completion; the placebo sets are disjoint from the treatment sets and the size-3 placebo equals P5's.",
+      "rationale": "a gate that has never been observed to fail is not known to work. If the explicit path is not equivalent to the model's own forward, or if the ablation is a no-op, every other gate is meaningless."
+    },
+    {
+      "id": "G1_loop_broken_PRIMARY",
+      "threshold": "C1b vs C0, greedy, 20 registered prompts, max_new 200: the paired bootstrap (10,000 resamples over prompts, seed 987654) 95% CI UPPER BOUND of (copy8_C1b - copy8_C0) is BELOW 0 AND the point estimate is <= -0.20",
+      "metric": "copy8 (word-level 8-gram repetition share) - P6's registered primary metric, inherited unchanged.",
+      "partial_result_rules": [
+        "if the point estimate is <= -0.20 but the CI includes 0, the result is reported as 'direction correct, not resolved at n=20 prompts' and is NOT called a PASS",
+        "if the CI upper bound is below 0 but the point estimate is GREATER than -0.20, the result is reported as 'the direction is resolved but the effect is smaller than the registered materiality threshold' - a G1 FAIL with the magnitude reported. The threshold is NOT relaxed after the fact.",
+        "if the CI lower bound is above 0, the intervention made the loop WORSE and that is reported as a FAIL with the magnitude"
+      ],
+      "dose_response_rule": "if any of C1a (top-1) or C1c (top-8) passes G1 while the primary C1b does not, that is reported and localizes the working point. This rule is registered in advance so that it cannot be applied only to the arm that happened to work."
+    },
+    {
+      "id": "G2_specificity",
+      "threshold": "C3b (the placebo, = P5's registered placebo, same size and mode as the primary) vs C0: the paired bootstrap 95% CI of (copy8_C3b - copy8_C0) must INCLUDE 0",
+      "rationale": "removing ANY heads from this model damages it. If a random set of 3 heads also breaks the loop, then the effect is generic damage and not the induction circuit, and G1 would be uninterpretable. This is the control that makes G1 mean something."
+    },
+    {
+      "id": "G3_mechanism_removed",
+      "threshold": "in P5's own circuit read (random family, n_seq 128, L 64, seed 50505), the top-3 set reduces the induction gain by >= 40% relative to the control gain, AND the placebo set reduces it by < 10%",
+      "rationale": "G1 can be null for two very different reasons: the circuit was not actually removed, or it was removed and the loop survived. G3 distinguishes them. It is P5's own C3 threshold (the top-3 ablation removed 71.1% of the gain in P5) and P5's own C6 placebo threshold (1.0%)."
+    },
+    {
+      "id": "G4_no_collateral_damage",
+      "threshold": "G4a (the gate): for EVERY prompt, the conditional arm's first t+1 generated tokens are IDENTICAL to the control's, where t is the first step at which the repetition trigger fired. G4b (reported): on every prompt where the trigger never fired, the completions are byte-identical, and the count of such prompts is reported.",
+      "why_the_prefix_form": "registered before any arm ran, because m1 measured that the k=8 trigger fires in 8/8 of the first 8 prompts: the 'the trigger never fired' case is rare and cannot carry the gate. The prefix property is the property that always holds - nothing may change before the intervention is due.",
+      "rationale": "the conditional arm is the candidate for a deployable fix. A fix that changes the output even when it is not due is not a fix, it is a different model."
+    },
+    {
+      "id": "G5_copy_probability_moved",
+      "threshold": "the model's mean probability of the true token at the k=8 copy positions of natural text (6 val windows, seed 20261120) is <= 0.50 under the top-3 ablation, versus 0.836 in the control",
+      "rationale": "this is P6's registered G5 threshold, reused unchanged. It is the MECHANISM check on the model's distribution: did the intervention do what it was designed to do to the model's conditional distribution? A failure of G5 with a failure of G1 is reported as 'the intervention did not take effect', which is a different conclusion from 'the intervention took effect and did not change the behaviour'."
+    }
+  ],
+
+  "interpretation_rules_registered_in_advance": {
+    "G1_PASS_G3_PASS_G2_PASS": "P6's central claim is CONFIRMED by a direct test. The induction circuit is (at least partly) what drives the generation-time loop. The decode-time intervention is a real, principled fix and it needs no retraining. Recommended: publish the conditional arm as a decoding option alongside the existing no_repeat_4gram fix, and report whichever wins the copy8 comparison.",
+    "G1_FAIL_G3_PASS_G2_PASS": "P6's CENTRAL CLAIM IS WRONG AND MUST BE CORRECTED IN PUBLIC. The circuit was demonstrably removed (G3) and removing it did not break the loop (G1), while removing a random set of heads of the same size did nothing (G2). The loop is therefore NOT the copy circuit; it is a broader argmax attractor. P6's registered verdict row G1_PASS/G3_FAIL ('the loop and the copy are the same circuit at this scale') is NOT supported and must be corrected in PAPER.md, README.md and LESSONS.md. The correction is itself a finding and is reported as one.",
+    "G1_FAIL_G3_PASS_G2_FAIL": "the placebo broke the loop too, so the effect is generic damage rather than the induction circuit. Uninterpretable as a circuit result, and the same public correction as above.",
+    "G1_PASS_G2_FAIL": "the loop broke, but so did the placebo: the effect cannot be attributed to the induction circuit. The loop is broken by damaging the model, which is the same conclusion as G1_FAIL.",
+    "G1_PASS_G3_FAIL": "the loop broke but the circuit was NOT removed (G3 failed). The intervention did something else. Reported as 'the intervention broke the loop by a mechanism other than the induction circuit' and the mechanism is left open.",
+    "G1_FAIL_G3_FAIL": "the ablation did not remove the circuit, so the experiment is uninterpretable. Reported as such, not as evidence about the loop.",
+    "G5_FAIL_with_G1_FAIL": "the intervention did not take effect on the model's distribution - it was too weak or aimed at the wrong heads. This is a different and more actionable conclusion than 'it does not work'.",
+    "dose_response_rule": "if C1a or C1c passes G1 while the primary C1b does not, the working point is localized and reported as the recommendation.",
+    "no_post_hoc_thresholds": "if a gate fails it is reported as FAIL. Thresholds, metrics, prompts, seeds, the intervention definition, the arm list and the interpretation table are not changed after the first arm's output file exists. (The only pre-arm change was the FORM of G4, and it was registered above, with the measurement that motivated it, before any arm ran.)"
+  },
+
+  "statistics": {
+    "primary_test": "paired bootstrap over the 20 prompts, 10,000 resamples, percentile interval, seed 987654 - scripts/p6_eval.py paired_bootstrap, imported unchanged. The prompts are the sampling unit because greedy decoding is deterministic per prompt.",
+    "binary_test": "exact two-sided McNemar on the paired loop flags (discordant pairs only).",
+    "circuit_metrics": "the P5 protocol exactly: paired bootstrap over the per-sequence induction gain for the gain difference.",
+    "multiplicity": "G1-G5 are five registered gates; each is reported individually with its interval. No gate is called 'significant' without its interval, and no multiplicity correction is claimed.",
+    "device": "every arm runs on the SAME CPU, float32, the same code path, the same seeds, in the same process family."
+  },
+
+  "stopping_rule": "One read per arm. The arms are fixed before the first one runs. There is no training, so there is no re-run: a crashed arm is re-run ONLY if the crash was a process failure (the runner writes each arm's output file as soon as the arm finishes, and --resume skips completed arms). No threshold, metric, arm or interpretation rule is changed after the first arm's output file exists.",
+
+  "cost_estimate": {
+    "gpu": "0 GPU-hours. P7 trains nothing.",
+    "cpu": "about 2 hours of laptop CPU at 2 threads for the 11 generation arms (20 prompts x 200 tokens each), plus about 20 minutes for the circuit read and the copy-pressure read.",
+    "cash": "$0",
+    "quota": "0 h of the Kaggle GPU quota (the quota is spent on the deltakeep arms instead).",
+    "why_cpu_is_enough": "the intervention is a decode-time operation on an existing checkpoint. Nothing about it needs a GPU, and running it on the CPU keeps the laptop's GPU free for the 350M scaling run."
+  },
+
+  "seed_ledger": {
+    "generation_seed": 777123,
+    "bootstrap_seed": 987654,
+    "p5_sequence_seed": 50505,
+    "copy_pressure_seed": 20261120,
+    "placebo_seeds": {"1": 50516, "3": 50506, "8": 50518},
+    "trigger_k": 8
+  },
+
+  "artifact_hashes_at_registration": {
+    "eval/circuit_intervene.py": "5085ab888c928b0e4eed357ea6af630dcbdd0ebc86f2482c8eec2bb3103c4d1d (new file: the ablatable cached sampler, the explicit attention path, the k=8 trigger, the P5-rule placebo draw)",
+    "scripts/p7_run.py": "8eaf898a8514fca39aadbfa49d67f854557177c8db1393f3cbdf3fa6d842d3b2 (new file: the arm runner, the circuit read, the copy-pressure read and the assembly)",
+    "scripts/p7_selftest.py": "d2420752ab3c5a6ad16c778e0f3201db7d9652ba93734fd3701a018aa7038ecb (new file: the implementation-validity selftest, 8 checks with negative controls)",
+    "scripts/p7_report.py": "fc99c55dbb8cef20af1e4e0dd802fc91b3776d033dd31c7992aee166be1a60a5 (new file: renders the gate table from the JSONs; it decides nothing)",
+    "eval/p5_induction.py": "f226d72380094e969b294ee71a55ee8be09319bc3a1831a4c25637c2d80036cb (UNCHANGED - the registered circuit read)",
+    "eval/fast_sample.py": "130cc344caa1a5e1da7731611087448a78a1611e4e3c9758963f9c9be3cc0a69 (UNCHANGED)",
+    "scripts/p6_eval.py": "4c86df16f46e4c2a7a2bbf0852f7bbc4376be3e7e1bd9f4d7fc831710c9da73a (UNCHANGED - the metrics and the bootstrap)",
+    "train/pretrain_ul.py": "9e462a7f6ddfdc28aa99e5999c3c56e8b6e0429ce8df301acf893a2a73f56e8e (UNCHANGED - imported for the copy mask only)",
+    "model/gpt.py": "36ae7f4f3b54e3cc87342d248270c70e309b9ebcaf65a54407cfe767806fc2bb (UNMODIFIED since P4)"
+  },
+
+  "deliverables": [
+    "runs/p7/<arm>.json (one per arm: the completions, the per-prompt metrics, the trigger diagnostics)",
+    "runs/p7/circuit.json (the P5 circuit read under each head set)",
+    "runs/p7/g5.json (the copy-pressure read under each head set)",
+    "runs/p7/p7_results.json (the assembled comparisons and the gate inputs)",
+    "P7_RESULT.md (the verdict table, written from the JSONs, unchanged if a gate fails)",
+    "the P7 result folded into PAPER.md, README.md and LESSONS.md - INCLUDING the public correction if G1 fails with a healthy control"
+  ],
+
+  "selftest_result": "27 passed, 0 failed (runs/p7_selftest.log). T1 the explicit path's prefill logits match GPT.forward to 1.335e-05 and 4 cached decode steps to 1.049e-05, with identical argmax; the negative control (a perturbed logit) is detected. T2 all 20 published greedy completions are byte-identical; the negative control (a one-character change) is detected. T3 the explicit-vs-SDPA difference is DISCLOSED: 0 of 5 prompts differ and the mean copy4 is identical to 4 decimal places (0.4686 vs 0.4686). T4 the top-3 ablation changes the logits by 3.358e-01 and changes 5 of 6 completions. T5 all three placebo sets are disjoint from the treatment sets and have the registered sizes, and the size-3 placebo is byte-for-byte P5's registered placebo {(3,6),(6,1),(14,7)}; the negative control (an overlapping set) is detected. T6 the k=8 trigger is exact: an 8-token repeat fires, a 7-token repeat does not, and a repeated 13-token unit fires one period later. T7 the trigger fires in 5/5 of the sentence-looped completions and 3/3 of the others. T8 the conditional arm is identical to the control, token for token, up to the first trigger step on 8/8 prompts, with no violations."
+}
