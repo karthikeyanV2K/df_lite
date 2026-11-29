@@ -1,4 +1,20 @@
 # P6 - training-side anti-repetition penalty: the honest reading
+<!-- P7-WITHDRAWAL-BANNER:BEGIN -->
+
+> #### ⚠ THE CENTRAL VERDICT IN THIS DOCUMENT IS **WITHDRAWN** (2026-11-29, by P7)
+>
+> The sentence **"the loop and the copy are the same circuit at this scale"** — and the numbered item that repeats it in §5 — is **not supported.** P7 took the decode-time route this verdict itself named, and found that removing the copy circuit does **not** break the repetition loop: the circuit was demonstrably gone (top-3 ablation gain **−71.1%**, exactly P5's registered C3; p(target) at copy positions 0.836 → 0.427) and the loop survived (copy8 **−0.039**, 95% CI [−0.176, +0.092]).
+>
+> **Every measurement in this document stands. Only the causal inference drawn from them is withdrawn.** The corrected statement is: *the repetition is a generic argmax attractor, and the induction circuit is one route into it, not the mechanism of it.*
+>
+> **Where the correction is written out:** `P7_RESULT.md` (the verdict), `PAPER.md` §5.5 (the correction), `P7_PREREG.json` (the interpretation table that required it), `LESSONS.md` §0 and §6.5.
+>
+> **What survives:** every measurement, every gate verdict, and the practical answer this document reached — *the decoding fix is the answer* — which P7 **reinforced** (decode-time circuit intervention copy8 −0.193; the trivial `no_repeat_4gram` decoder −0.742).
+>
+> **What was wrong:** the *causal inference*. The penalty broke the loop and destroyed the circuit **together**, and P6 read that conjunction as identity. P7 separated them, and they are not the same thing.
+>
+> This file is hand-written and is otherwise **unchanged**: the diagnosis, the bias directions, and the statements of what the run cannot support all stand. `scripts/p6_withdrawal_banner.py --check` verifies that this banner is the only addition and that the body is unchanged since it was blessed.
+<!-- P7-WITHDRAWAL-BANNER:END -->
 
 **Status: CLOSED.** Companion to the machine-generated `P6_RESULT.md`.
 Pre-registration: `P6_PREREG.json` (written before any arm was trained;
@@ -15,6 +31,11 @@ circuit** (G3 FAIL: acc1 0.674 -> 0.040, top-3-head ablation gain drop
 +0.135 nats at matched steps); the decoding fix gets a *better* copy8 for
 free, so the registered answer stands - the loop and the copy are the same
 circuit at this scale.**
+
+<!-- P7-WITHDRAWAL-INLINE:BEGIN -->
+
+> ⚠ **WITHDRAWN by P7 (2026-11-29).** The last clause — *"the loop and the copy are the same circuit at this scale"* — **is not supported.** Every measurement in this line stands; only that causal inference is withdrawn. See the banner at the top of this file and `P7_RESULT.md`.
+<!-- P7-WITHDRAWAL-INLINE:END -->
 
 Cost: 4 arms, ~4.6 h of training inside a ~14.4 h Kaggle session. Reads: 0
 GPU-h (all circuit and copy-pressure reads are CPU float32, byte-identical
@@ -261,6 +282,11 @@ suppression; it buys more damage.
    a healthy control: acc1 0.674 -> 0.040, and the causal ablation stops
    working (-5.97%). You can have the loop without the copy, but you cannot
    have a cheap fix for the loop that keeps the copy.
+   <!-- P7-WITHDRAWAL-INLINE:BEGIN -->
+
+   > ⚠ **WITHDRAWN by P7 (2026-11-29).** The inference — *"same circuit"* — **is not supported.** The measurements above stand. Removing the circuit at decode time did **not** break the loop (copy8 −0.039, CI [−0.176, +0.092]) while the circuit was demonstrably gone (−71.1% gain reduction). The repetition is a generic argmax attractor; the induction circuit is one route into it, not the mechanism of it. See `P7_RESULT.md`.
+   <!-- P7-WITHDRAWAL-INLINE:END -->
+
 4. **The penalty is not free.** G2 FAIL, and understated at matched steps
    (0.135-0.162 nats, 2.7-3.2x the threshold).
 5. **lambda=16/k=8 is already past the useful setting.** Section 4. More

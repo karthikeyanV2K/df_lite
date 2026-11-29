@@ -1,0 +1,15 @@
+{
+  "written": "2026-11-29",
+  "rule": "the P7 withdrawal banner is the ONLY hand-added content in these two documents; P6_RESULT.md's body must stay byte-identical to what scripts/p6_report.py produces, and P6_ANALYSIS.md's body must match the blessed hash",
+  "files": {
+    "P6_RESULT.md": {
+      "body_sha256": "71db450dadd326724d8bbd10767c21dc92bc3bdc8da1c7130d02222388d79c44",
+      "source": "scripts/p6_report.py",
+      "generator_sha256": "79744ac7d2353392d573f31a4116999f8e560145a09cd7d21018309e89275bc1"
+    },
+    "P6_ANALYSIS.md": {
+      "body_sha256": "0c0490ef3be2840525b75f0a4e741e467201d8b29e78479dad66ff9add55e80b",
+      "source": "hand-written (no generator)"
+    }
+  }
+}

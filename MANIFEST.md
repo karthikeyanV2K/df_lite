@@ -31,6 +31,20 @@ manifest) **is** in git, under `kaggle/out_p6/`, and is enough to re-derive
 every number in `P6_RESULT.md` and `P6_ANALYSIS.md` except the weights
 themselves.
 
+> **Both P6 documents carry the P7 withdrawal banner, and nothing else
+> changed.** They state P6's central verdict ("the loop and the copy are the
+> same circuit at this scale") verbatim; P7 withdrew that verdict's causal
+> inference. A later experiment must not silently rewrite an earlier one, so
+> the correction is put **on** the documents instead: a visible banner at the
+> top of each, plus a marker at the point of the claim. The mechanism is
+> reversible and verified — `scripts/p6_withdrawal_banner.py --check` proves
+> that `P6_RESULT.md`'s body is still **byte-identical** to what the pinned
+> `scripts/p6_report.py` (sha `79744ac7…`) produces today, that
+> `P6_ANALYSIS.md`'s body still matches its blessed hash in
+> `runs/p6_withdrawal_manifest.json`, and that the banner's numbers are read
+> from the P7 artefacts rather than typed in. The generator itself is NOT
+> modified.
+
 If the weights are needed again (e.g. to re-run the P7 self-generation
 experiment from A1's checkpoint), they must be uploaded to a Kaggle dataset
 first. The gate that must pass before that upload is in

@@ -531,6 +531,18 @@ The next registered experiment is **P7**: exposure to the model's own generation
 which must be preregistered before any arm runs and must not inherit either of the
 two failure modes above.
 
+> **Both P6 documents now carry the P7 withdrawal banner.** They state P6's
+> central verdict verbatim, and P7 withdrew that verdict's causal inference.
+> Leaving them unmarked would mean that the record which *survives* is not the
+> record that was corrected — a reader opening either file alone would read a
+> claim the project has withdrawn. So each file carries a visible banner at the
+> top and a marker at the point of the claim, and **nothing else is changed**:
+> `scripts/p6_withdrawal_banner.py --check` verifies that `P6_RESULT.md`'s body
+> is still **byte-identical** to what the pinned `scripts/p6_report.py`
+> produces today, and that `P6_ANALYSIS.md`'s body still matches its blessed
+> hash. The banner's numbers are read from the P7 artefacts, not typed in, so
+> the correction cannot drift away from the evidence.
+
 ---
 
 ## 5.5 Experiment P7 — the direct test, and a public correction

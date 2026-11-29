@@ -16,8 +16,19 @@ working model plus a careful scientific record of what was proven, what was
 disproven, and what is still unknown.
 
 The practical finding that matters: **the model repeated itself when writing
-long text**, and we now know exactly why (it copies its own output), and we
-know the exact setting that stops it. That is a complete, usable answer.
+long text**, and we now know exactly what stops it, and we know the exact
+setting to use. That is a complete, usable answer.
+
+We also found *how* it copies: specific "attention heads" in the network that
+copy text the model has just seen. Turning them off really does stop the
+copying, and costs almost nothing in quality.
+
+**But we then checked whether the copying was the *cause* of the repetition,
+and it was not.** Switching those heads off at the moment of writing removed
+the copying — and the repetition carried on anyway. So the honest explanation
+is: *the repetition is a general "always pick the most likely word" trap, and
+copying is one way into it.* We published that correction rather than quietly
+editing it away, and the method that produced it is the part worth inheriting.
 
 **Since then, the training-side alternative was also tested** — and it turned
 out to be the *wrong* answer: the training fix does stop the repetition, but
@@ -47,7 +58,7 @@ their evidence, in plain files:
 
 - The model was trained from scratch and **works**: it is measurably better
   than a smaller model given the same amount of text.
-- We **found and proved the mechanism** behind the repetition: two specific
+- We **found and proved the mechanism behind the copying**: specific
   "attention heads" in the network that copy previously-seen text. Removing
   them removes the copying behaviour and costs almost nothing in quality.
 - We **found the setting that fixes the repetition** for everyday use
@@ -56,13 +67,23 @@ their evidence, in plain files:
 - The **honest negative results** are recorded too - including the one that
   said "this feature was already present in the smaller model, so the bigger
   model did not add it".
+- **And we corrected one of our own published conclusions.** We had said that
+  the repetition and the copying were the same thing. A direct test showed
+  that was wrong: removing the copying heads at the moment of writing really
+  does stop the copying, and the repetition **carried on regardless** (it
+  even got slightly worse). The correct statement is that *the repetition is
+  a general "always pick the most likely word" trap, and copying is one way
+  into it*. The correction is in `PAPER.md` §5.5 and `LESSONS.md` §0, and
+  the method that caught it is the part worth inheriting: **the check was
+  written down before the result, and it said what to do if the result
+  contradicted us.**
 
 ---
 
 ## 3. What is still running, and what (if anything) you need to do
 
-**The main experiments are finished. Two things are running unattended, and
-neither of them needs you.**
+**The main experiments are finished. One thing is running unattended, and it
+does not need you.**
 
 ### 3a. The deltakeep project's training arms (running, unattended)
 
@@ -82,16 +103,22 @@ value (3e-5) the same model on the same data trains cleanly to 5.88 nats.
 - **If it fails**, the record says so honestly: see
   `X:\Ai\Temp\deltakeep\docs\PRETRAIN_DIVERGENCE.md`.
 
-### 3b. The P7 experiment (running, unattended)
+### 3b. The P7 experiment — FINISHED, and it changed one of our conclusions
 
-P7 is the direct test of the project's most quoted claim — it checks whether
-removing the copying mechanism *at the moment of writing* breaks the
-repetition loop. It trains nothing, costs **0 GPU-hours and no money**, runs
-on the laptop's CPU, and writes every arm's result to disk as it goes.
+P7 was the direct test of the project's most quoted claim: does removing the
+copying mechanism *at the moment of writing* break the repetition loop? It
+trains nothing, costs **0 GPU-hours and no money**, and ran on the laptop's
+CPU.
 
-- **Nothing to do.** If it is interrupted, the results that were finished are
-  already on disk and the rest can be re-run with one command (see
-  `P7_RESULT.md`, "Reproduction").
+**The answer was no, and we said so in public.** Removing the copying heads
+at the moment of writing demonstrably worked (the mechanism was gone) — and
+the repetition loop *did not break*. It got slightly worse. So one of our
+published sentences was **withdrawn and corrected**, in `PAPER.md`,
+`README.md` and `LESSONS.md`. The correction is the most valuable single
+result in the project, because it shows the method catching its own error.
+
+- **Nothing to do.** The full machine-readable result is `P7_RESULT.md`; the
+  plain-English version is `LESSONS.md` §0 and `PAPER.md` §5.5.
 
 ### 3c. The one thing that genuinely needs a human (optional)
 
