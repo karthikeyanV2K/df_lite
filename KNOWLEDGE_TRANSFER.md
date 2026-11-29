@@ -37,7 +37,8 @@ Everything runs on Kaggle's free tier: 30 GPU-hours/week, 2x T4, no cash.
 | P5 | Does a from-scratch 126M have an induction circuit? | **Yes.** second-copy top-1 acc **0.6551**, gain **+9.503 nats**; zero-ablating the top-3 heads removes **71.1%** of the gain for **+2.6%** val loss. Random-init control: 0.0000. Placebo: 1.0%. | `P5_RESULT.md` |
 | P5b | Is the circuit specific to the bigger model? | **No.** the 44M base has the same circuit (base L9H0 excess 0.848 > craft L6H6 0.826); craft has 19 heads >=0.10 excess vs base 5. | `P5_RESULT.md` |
 | P6a | Why does generation repeat, and what stops it? | It is an **argmax attractor**, not a training-data problem. Under greedy the copy is the argmax at **100%** of the model's own copy positions. Sampling fixes it: **temp 1.0 + top-k 50** (or **top-p 0.9**) takes loops 30% -> 0%, copy8 0.660 -> 0.000, distinct-2 0.249 -> 0.985. | `data/curves/DECODE_SWEEP.md`, `data/curves/metric_audit.json` |
-| P6 pre | Can a *training-side* penalty break the loop without erasing induction? | **OPEN.** Preregistered with four arms; the ladder was recalibrated by measurement before any arm ran. | `P6_PREREG.json`, `P6_RUNBOOK.md` |
+| P6 | Can a *training-side* penalty break the loop without erasing induction? | **No — and the penalty is the wrong tool.** It breaks the loop (copy8 **-0.746**, CI [-0.811, -0.680]) **by destroying the induction circuit** (second-copy acc 0.674 -> 0.040; the top-3 ablation removes 69.5% of the control's gain and **nothing** of the treated model's), costs 0.06-0.14 nats, and the smallest dose (λ=16) beats every larger one on **both** axes. **The decoding fix is better and free.** | `P6_RESULT.md`, `P6_ANALYSIS.md` |
+| P7 | Is the induction circuit *what makes* the loop? | **No — this corrected a published claim of ours.** Removing the induction heads at decode time, with the circuit demonstrably gone (G3) and the placebo intact (G2), **did not break the loop**: the sentence-level loop rate went **up**, 35% -> 60%. *The repetition is a generic argmax attractor; the induction circuit is one route into it, not the mechanism of it.* | `P7_RESULT.md`, `PAPER.md` §5.5 |
 
 ### The one-paragraph version
 
@@ -46,9 +47,15 @@ failure. The real cause is an argmax attractor: the model copies its own
 output because at a repeated context it puts **0.95** probability on the
 copied token (natural text: 0.836) and the runner-up is only 0.017. P5 found
 the mechanism - a two-head induction circuit, verified causal by ablation.
-So the generation loop and the model's copy capability are the same circuit at
-this scale, which is why the training-side counterfactual is genuinely
-uncertain and worth running.
+P6 then ran the training-side counterfactual and showed the penalty is the
+**wrong tool**: it breaks the loop by destroying that very circuit, and it
+costs quality. P7 then tested the joint claim directly and **falsified it**:
+removing the circuit at decode time, with the circuit demonstrably gone,
+**did not break the loop**. So the copy capability and the loop are **not**
+the same thing - the loop is the argmax attractor, and induction is one way
+into it. **The decoding fix (temp 1.0 + top-k 50, or top-p 0.9) remains the
+answer**, and the best circuit intervention found reaches copy8 -0.193 with 0
+of 20 completions made worse.
 
 ---
 
@@ -95,44 +102,45 @@ their sha256 hashes so you can tell whether you have the right ones.
 
 ## 4. How to continue
 
-### 4a. The one live experiment (optional, ~4 h of Kaggle quota)
+### 4a. ~~The one live experiment~~ — DONE. Do not re-run it.
 
-```powershell
-cd X:\Ai\df_lite
-python scripts\build_p6_kernel.py      # regenerate the notebook from the sources
-python scripts\p6_notebook_compile_check.py   # every code cell must compile
-python scripts\p6_dataset_check.py     # the inputs must exist on Kaggle
-python scripts\p6_push_check.py --remote      # MUST print PASS
-python scripts\p6_push_check_selftest.py      # MUST print PASS (8 cases)
-kaggle kernels push -p kaggle\push_p6
-kaggle kernels status karthikeyanv2k/p6-anti-repetition-penalty
-kaggle kernels output karthikeyanv2k/p6-anti-repetition-penalty -p kaggle\out_p6
-python scripts\p6_report.py --runs kaggle\out_p6\dflite\runs\p6 --out P6_RESULT.md
-```
-
-> **Use the slug `p6-anti-repetition-penalty`.** Kaggle derives the slug from
-> the kernel TITLE and ignores the `id` field; the id originally said `p6-ul`
-> and the kernel was created under the title-derived slug instead. The declared
-> id is now correct and the push gate fails if the two ever disagree again.
-
-Full detail in `P6_RUNBOOK.md`. The notebook verifies the corpus and
-checkpoint hashes before it spends anything, runs the trainer's selftest, and
-trains the four arms in the registered order (A0 control first, then A1, so
-the confirmatory pair finishes after ~2 h).
-
-**What it will tell you** (all four outcomes are pre-registered):
-
-| G1 (loop broken) | G3 (circuit survives) | Conclusion |
-|---|---|---|
-| PASS | PASS | the training-side route works; train this way AND keep the decoding fix |
-| PASS | FAIL | the loop and the copy are the same circuit at every dose that can break the loop; use decoding, do not try more lambda |
-| FAIL | PASS | the penalty is safe but does not move the greedy attractor; use decoding |
-| FAIL | FAIL | dead end at this budget; the next route is training on the model's own generations |
-
-**Pre-registered expectation:** A1 (lambda=16) will FAIL G1 - the exact local
-flip simulation says lambda=16 can flip the argmax at only 20.2% of the
-loop's copy positions. The informative cell is A2/A3 (lambda=64). So a
-failure at A1 is a measurement, not a puzzle.
+> **The P6 experiment is CLOSED** (four arms, a control, a paired bootstrap with
+> 10,000 resamples, thresholds fixed before any arm was trained). Its verdict
+> was **G1 PASS / G3 FAIL**, and P7 has since falsified the joint claim its
+> verdict implied. **Do not re-run P6.** The commands below are kept only so
+> that a reader can see exactly what was run; running them again would spend
+> ~4 h of Kaggle quota to reproduce a result that is already final.
+>
+> The command sequence that was run:
+>
+> ```powershell
+> cd X:\Ai\df_lite
+> python scripts\build_p6_kernel.py      # regenerate the notebook from the sources
+> python scripts\p6_notebook_compile_check.py   # every code cell must compile
+> python scripts\p6_dataset_check.py     # the inputs must exist on Kaggle
+> python scripts\p6_push_check.py --remote      # MUST print PASS
+> python scripts\p6_push_check_selftest.py      # MUST print PASS (8 cases)
+> kaggle kernels push -p kaggle\push_p6
+> kaggle kernels status karthikeyanv2k/p6-anti-repetition-penalty
+> kaggle kernels output karthikeyanv2k/p6-anti-repetition-penalty -p kaggle\out_p6
+> python scripts\p6_report.py --runs kaggle\out_p6\dflite\runs\p6 --out P6_RESULT.md
+> ```
+>
+> The **registered interpretation table**, for the record:
+>
+> | G1 (loop broken) | G3 (circuit survives) | Registered conclusion | What actually happened |
+> |---|---|---|---|
+> | PASS | PASS | the training-side route works; train this way AND keep the decoding fix | — |
+> | PASS | FAIL | the training-side route breaks the loop by destroying the circuit; use decoding, do not try more lambda | **THIS CELL.** G1 PASS, G3 FAIL. |
+> | FAIL | PASS | the penalty is safe but does not move the greedy attractor; use decoding | — |
+> | FAIL | FAIL | dead end at this budget; the next route is training on the model's own generations | — |
+>
+> **And then P7 corrected the row's implied inference.** The registered
+> conclusion for the G1-PASS/G3-FAIL cell said *"the loop and the copy are the
+> same circuit at every dose that can break the loop"*. That was a **joint
+> claim**, and P7 falsified it directly: removing the induction heads at decode
+> time, with the circuit demonstrably gone, **did not break the loop**. The
+> measurement stands; the inference does not. See `PAPER.md` §5.5.
 
 ### 4b. If you have less time
 
@@ -141,8 +149,14 @@ failure at A1 is a measurement, not a puzzle.
   and its verdicts without running anything.
 - **1 hour**: `python scripts\p6_report_selftest.py` and
   `python scripts\p6_push_check.py` - the two gates that protect the results.
-- **2 hours**: run the P6 push (4 h) or skip it. **The science does not
-  depend on it** - P4, P5 and P6a are closed and stand on their own.
+- **2 hours**: `python scripts\verify_all.py` - the one command that checks the
+  whole record (self-tests, the paper's numbers against the artefacts, the
+  archive's checksums, and whether the repository is really public). It
+  changes nothing and prints one verdict.
+- **Nothing needs 4 hours of quota.** The science does not depend on any
+  further GPU run: P4, P5, P6, P6a and P7 are all closed, and their verdicts
+  are final. The remaining GPU-free work (finishing and publishing the paper)
+  is worth more than another pretrain.
 
 ### 4c. If you want to do something new instead
 
@@ -152,6 +166,10 @@ The highest-value next experiment, in order:
    measurement points to). The loop lives in the model's own output
    distribution; the penalty only ever saw natural text. Needs generation at
    scale on the GPU -> a separate, separately registered experiment.
+   **Note:** P7 has since superseded the route's motivation — the loop is the
+   argmax attractor, not the induction circuit, so "train on your own
+   generations to fix the induction circuit" is no longer the obvious
+   intervention. It is still the most interesting *untried* question.
 2. **~~Make the two Kaggle datasets public.~~ DONE — 2026-11-29.** All five of
    the project's Kaggle datasets are now **public**, and the whole repository is
    **public on GitHub** (`https://github.com/karthikeyanV2K/df_lite`). The
@@ -178,6 +196,11 @@ The highest-value next experiment, in order:
 3. **The P6 re-read at a second seed** or at 44M, to see whether the
    circuit/attractor relationship is scale-dependent. Expensive (another
    pretrain), low information per GPU-hour.
+4. **Finish and publish the paper.** This costs **no GPU quota at all** and it
+   is the highest-value item on this list for the reason that matters: the
+   knowledge is the deliverable, and the model is worth approximately nothing
+   as a product. A third closed experiment (P7) and the withdrawal of a
+   published claim are already written up; what is missing is a venue.
 
 ### 4d. The last instruction that was given, and what it produced
 
@@ -186,10 +209,17 @@ a hard deadline. It produced, in order:
 
 | Step | Outcome |
 |---|---|
-| The paper | `PAPER.md` — 14 characterised gate failures, the recipe that fixed them, three closed experiments and one running |
-| The handover | `FAMILY_HANDOVER.md` + `FAMILY_LETTER.md` + a byte-reproducible 7.8 MB archive with a sidecar hash |
+| The paper | `PAPER.md` — 18 characterised gate failures plus a second-project confirmation (§7.1e), the recipe that fixed them, three closed experiments and one withdrawn claim |
+| The handover | `FAMILY_HANDOVER.md` + `FAMILY_LETTER.md` + a byte-reproducible ~8 MB archive with a sidecar hash |
 | **The publication** | the repository is **public on GitHub**, the datasets are **public on Kaggle**, and three third-party identities are **redacted** from both the tree and the history |
 | The audit trail | `REDACTIONS.md` (public), `_private/REDACTIONS.unredacted.md` (owner only) |
+
+> **The archive's size and member count change on every rebuild.** Read the
+> hash from `df_lite_handover.zip.sha256` and the member list from the
+> archive's own `CHECKSUMS.txt` — never from a document that quotes them. (The
+> numbers above were stale by one rebuild before they were checked; that is
+> the same failure shape as `PAPER.md` §7.1e, and it is recorded rather than
+> quietly fixed.)
 
 The publication step found one more instance of the project's own lesson, and
 this time it caught **me**: the first "anonymous" verification of the public
@@ -265,6 +295,50 @@ the code**. Each is a rule, not a story.
     (loss/logit equality against the model's own forward, mask hand-checks),
     the report has an 8-scenario selftest, and the push has a checker. All
     three exist because the read path is where hours are wasted.
+13. **A cheap measurement is not a weaker version of an expensive one — it is
+    a different measurement.** A 36-minute probe appeared to prove that a
+    divergent pretraining run trains stably at a 10x smaller learning rate.
+    The full 5,444-step run at that same learning rate **diverged anyway**:
+    the probe was **~1.9x too short** to reach the failure it was meant to
+    exclude, and it ended **+0.289 nats above its own running minimum**
+    without ever coming back down. Its job is to *earn* the expensive run,
+    not to replace its verdict. **Judge a probe by its SHAPE, not only its
+    endpoint**: a probe that ends "not diverged yet" has measured nothing
+    about stability unless it also ends **at or below its own running
+    minimum**, and its length must be justified by the failure's timescale.
+14. **A caveat on the page does not neutralise a conclusion that ignores
+    it.** That document already said *"800 steps is not 5,444 — the re-runs
+    are therefore the real test"*, one section before answering the question
+    the probe could not answer. **When a document holds a caveat and a
+    conclusion that disagree, the document is inconsistent and must not carry
+    a verdict.**
+15. **Your local copy of a published artefact can drift from the published
+    one.** Three tokenizers existed on one machine. A probe fed the model
+    *local* token ids instead of the *published* ones and reported a uniform
+    10.07-nat loss with NaNs and degenerate text. It was caught by arithmetic
+    that could not be fudged: the measured per-source losses could not
+    average to the checkpoint's own embedded loss (solving for the missing
+    source gave **-28 nats**). **Point a diagnostic at the artefact the
+    experiment actually consumed**, and make it validate itself against a
+    number the artefact already contains.
+16. **A gate's scope must cover the conditions in which the failure occurs.**
+    A gate asserting a state-norm bound of **200** passed on every machine
+    while the trajectory's largest value was **19.5**, because it measured a
+    **random-init model on random noise** while the failure needed a
+    **trained model on real data**. A gate that measures the wrong thing is
+    worse than no gate, because it is trusted.
+17. **A slow drift in which every individual step still improves the loss is
+    a flat direction, not a catastrophe.** One real optimizer step from each
+    of three checkpoints improved held-out loss (-0.039, -0.053, -0.063) and
+    the `lr=0` control moved exactly 0.0000, while the held-out loss rose
+    7.53 -> 8.23 across the same trajectory. That rules out a bad step, a bad
+    step size and a bad optimiser, and points at the **geometry**. **Look for
+    the geometry before you buy more gradient steps.**
+18. **Do not quote a number that belongs to an artefact that changes.** This
+    file, `PAPER.md` and `FAMILY_LETTER.md` all quoted the handover
+    archive's size and member count, and all three were stale by one rebuild.
+    Read the hash from the sidecar and the member list from the archive's own
+    `CHECKSUMS.txt`.
 
 ---
 
@@ -340,3 +414,18 @@ result documents - a few MB. Back those up first; the rest is recoverable.
   threads.
 - **Do not use the other three Kaggle accounts without their owners'
   explicit agreement.**
+- **Do not re-run P6.** It is closed, its verdict is final, and P7 has already
+  falsified the joint claim its verdict implied. Re-running it would spend
+  ~4 h of quota to reproduce a result that exists.
+- **Do not launch another deltakeep GPU run until the mechanism is known.**
+  The learning rate has been ruled out as the amplifier (the Adam update ratio
+  is bounded and shrinking, and one real optimizer step still improves
+  held-out loss), the corpus has been independently verified, and the state
+  explosion has been measured and closed. Another learning-rate sweep would be
+  guessing at a symptom — and the two-point extrapolation that suggested 3e-6
+  would work is **explicitly untrusted** in
+  `X:\Ai\Temp\deltakeep\docs\PRETRAIN_DIVERGENCE.md` §3.2.
+- **Do not trust the local `data/v3` corpus for any diagnostic.** It was
+  rebuilt with a different tokenizer after publication and is void. Use
+  `runs/corpus_real/` (or the published Kaggle datasets) and validate against
+  the checkpoint's own embedded loss first.
