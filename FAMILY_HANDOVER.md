@@ -122,16 +122,33 @@ result in the project, because it shows the method catching its own error.
 
 ### 3c. The one thing that genuinely needs a human (optional)
 
-**Rotating the owner's own Kaggle API token** is a 2-minute job in a browser
-and is recommended for safety, because that token has been used from this
-machine many times:
+**Rotating the owner's own Kaggle API token** is a 5-minute job, one step of
+which is in a browser. It is recommended, because that token was once
+committed to git and is therefore, by this project's own rule, *published*.
+It is still live.
 
-1. Open <https://www.kaggle.com/settings/account> and create a **new** token.
-2. Write it to `C:\Users\karth\.kaggle\access_token` (one line, no quotes).
-3. Check it: `python -m kaggle config view`.
+**The order matters.** Install the new token **first**, then revoke the old
+one from a saved copy — otherwise the old token can no longer be found and
+the leaked credential stays live forever. The commands below do it in that
+order, and the revoke tool refuses to touch anything that is not a
+*recorded* leaked credential, so it cannot revoke the wrong thing.
 
-The old token can then be revoked from the same page. **Nothing breaks if
-this is never done** — it is hygiene, not a blocker.
+```
+:: 1. browser: https://www.kaggle.com/settings/account  -> create a NEW token
+:: 2. keep a copy of the OLD one, and install the NEW one
+copy "$env:USERPROFILE\.kaggle\access_token" "$env:USERPROFILE\.kaggle\access_token.old"
+notepad "$env:USERPROFILE\.kaggle\access_token"      :: paste the NEW token, one line, no quotes
+:: 3. revoke the OLD one (it is still a recorded leaked credential)
+cd /d X:\Ai\Temp\deltakeep
+python runs\_revoke_leaked_token.py --alias main --include-main --token-file "$env:USERPROFILE\.kaggle\access_token.old"
+:: 4. confirm the NEW token works, then delete the saved copy
+python runs\_fresh_check_token.py "$env:USERPROFILE\.kaggle\access_token"
+del "$env:USERPROFILE\.kaggle\access_token.old"
+```
+
+**Nothing breaks if this is never done** — it is hygiene, not a blocker.
+The two other accounts (`family-acc3`, `family-acc4`) are already revoked
+and need nothing.
 
 
 
