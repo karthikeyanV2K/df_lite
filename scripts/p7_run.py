@@ -207,7 +207,14 @@ def run_generation_arms(arms: list[str], sets: dict, max_new: int,
                                no_repeat_ngram=4, seed=seed + i, sampler=smp)
                 rows.append(row_metrics(txt))
         else:
-            smp = AblatableSampler(model, ablate=ablate, explicit=True)
+            # The sampler is built WITHOUT the ablation set, and the set is
+            # passed EXPLICITLY to every forward call. That is belt and
+            # braces: `AblatableSampler.prefill/step` treat an omitted
+            # `ablate` as "use my default", so a sampler that CARRIES the
+            # treatment set is one refactor away from ablating the
+            # conditional arms at every step - which is exactly the bug
+            # that was found and fixed here (P7 amendment A2).
+            smp = AblatableSampler(model, ablate=None, explicit=True)
             for i, p in enumerate(prompts):
                 txt, diag = generate_intervened(
                     model, codec, p, max_new, ablate=ablate,

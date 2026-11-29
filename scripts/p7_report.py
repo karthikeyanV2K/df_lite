@@ -93,12 +93,16 @@ def main() -> None:
     # the numerical-path disclosure: is the explicit control byte-identical
     # to P6's published craft baseline, which was read on the SDPA path?
     p6_gen = ROOT / "kaggle" / "out_p6" / "dflite" / "runs" / "p6" / "generation.json"
+    c0_rows = []
+    c0_file = RUNS / "C0.json"
+    if c0_file.exists():
+        c0_rows = json.loads(c0_file.read_text(encoding="utf-8")).get("rows", [])
     n_same = None
-    if p6_gen.exists() and "C0" in arms:
+    if p6_gen.exists() and c0_rows:
         p6 = json.loads(p6_gen.read_text(encoding="utf-8"))
         craft = p6["models"]["craft"]["rows"]
         n_same = sum(a["text"] == b["text"]
-                     for a, b in zip(arms["C0"]["rows"], craft))
+                     for a, b in zip(c0_rows, craft))
         g0_detail += (f"; the explicit control is byte-identical to P6's "
                       f"published SDPA baseline on {n_same}/20 prompts")
     add(f"| G0 | implementation validity | **{'PASS' if g0_ok else 'FAIL'}** "
@@ -164,7 +168,24 @@ def main() -> None:
     # ---------------- the verdict ----------------
     add("## The verdict")
     add("")
-    if g1_ok and g3_ok and g2_ok:
+    missing = []
+    if not g0_ok:
+        missing.append("G0")
+    if g1 is None:
+        missing.append("G1")
+    if g2 is None:
+        missing.append("G2")
+    if circuit is None:
+        missing.append("G3")
+    if not g4_row:
+        missing.append("G4")
+    if g5 is None:
+        missing.append("G5")
+    if missing:
+        verdict = (f"**INCOMPLETE.** The gates {', '.join(missing)} have no "
+                   "data, so no verdict is claimed. This file is regenerated "
+                   "when the run is complete.")
+    elif g1_ok and g3_ok and g2_ok:
         verdict = ("**P6's central claim is CONFIRMED by a direct test.** "
                    "Removing the induction circuit at decode time, with no "
                    "training and no weight change, breaks the loop. The loop "

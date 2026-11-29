@@ -236,6 +236,31 @@
         "scripts/p7_report.py": "481f5b7a048e7949355707bb03f4cab591364b10c549b329c2cb61234928425c",
         "note": "scripts/p7_run.py, scripts/p7_selftest.py, eval/circuit_intervene.py, eval/p5_induction.py, eval/fast_sample.py, scripts/p6_eval.py, train/pretrain_ul.py and model/gpt.py are all UNCHANGED since registration."
       }
+    },
+    {
+      "id": "A2",
+      "written": "2026-11-29",
+      "after_the_first_arm_output_file_existed": true,
+      "what": "A BUG FIX IN THE IMPLEMENTATION'S PLUMBING, a new selftest check, and one line of defence in depth in the runner. NO threshold, metric, arm, seed, prompt, intervention definition, statistical method or interpretation rule was changed.",
+      "the_bug": "eval/circuit_intervene.py's `prefill(idx, ablate=None)` and `step(token, ablate=None)` read `None` as 'fall back to the sampler's own default'. The SELFTEST built its sampler WITHOUT the treatment set, so `None` meant 'no ablation' there. The RUNNER built its sampler WITH the treatment set, so `None` meant 'ablate the treatment heads' there. The CONDITIONAL arms - whose entire registered purpose is to ablate ONLY at the steps where the repetition trigger fires - were therefore ablated at EVERY step, including the prefill. They were the unconditional arms wearing a conditional arm's name.",
+      "why_it_escaped_the_selftest": "TWO reasons, and both are this project's recurring lesson. (1) The selftest and the runner did not exercise the SAME code path: the selftest constructed the sampler differently, so the two readings of `None` agreed there and disagreed in the runner. (2) WORSE: the arm's own diagnostic counter was LYING. `n_ablated_steps` was computed from the INTENDED `use` flag, not from what the attention layer actually did, so it reported 'ablated only at the 125 trigger steps' while the model was in fact ablated at all 200. A gate that reports success while the thing it guards is wrong is worse than no gate - and this one was not a gate, it was a diagnostic, which is worse still.",
+      "the_evidence": "The discarded C2a (kept at runs/p7_discarded/C2a_buggy_fallback_semantics.json) reports n_ablated_steps == n_trigger_steps for every prompt - e.g. 125/125, 167/167, 175/175 - which is what a correct conditional arm looks like, and is precisely what the bug could not produce. The confirmation that the diagnosis is right is a prediction: with the bug, the conditional arm was arithmetically identical to the UNCONDITIONAL arm of the same head set, so the re-run C1a must reproduce the discarded C2a's numbers EXACTLY. That prediction is checked after the re-run.",
+      "the_fix": "An explicit `_DEFAULT` sentinel. `omit the argument` means 'use the sampler's default'; `pass None` means 'explicitly no ablation'; `pass a dict` means 'ablate exactly those heads'. The three cases can no longer be confused. The runner additionally builds its sampler WITHOUT the treatment set and passes the set explicitly at every forward call, so even a reintroduction of the fallback could not change a result.",
+      "the_new_check": "selftest T9 runs the RUNNER'S OWN construction of the conditional arm and demands that it is genuinely conditional: n_ablated_steps == n_trigger_steps < n_generated on every prompt, the first ablated step IS the first trigger step, and the conditional arm differs from its unconditional twin. T9 FAILS on the pre-fix code.",
+      "the_affected_output": "The C2a arm produced before the fix was DISCARDED (moved to runs/p7_discarded/, not deleted) and re-run after the fix. The control C0 was also re-run, so that every arm in the final record comes from the same version of the code.",
+      "what_it_does_NOT_change": "every gate (G0-G5), every threshold, the primary metric (copy8), the arms, the seeds, the prompts, the decoder, max_new 200, the statistical method (paired bootstrap, 10,000 resamples, seed 987654), the intervention definition (A[:, head] = 0.0), the head sets, the placebo sets, the trigger (k = 8), the interpretation table, the stopping rule, and the cost estimate.",
+      "files_changed": [
+        "eval/circuit_intervene.py (the _DEFAULT sentinel and the explicit passing of the ablation set)",
+        "scripts/p7_selftest.py (the new check T9)",
+        "scripts/p7_run.py (the sampler is built without the treatment set - one line)"
+      ],
+      "artifact_hash_after_A2": {
+        "eval/circuit_intervene.py": "6c6dbf7bbd58fb8cc73f33ba601c632b07fa9db4c56fc3abc957aef66b84dbad",
+        "scripts/p7_selftest.py": "9b220201617138a4e8dfc26a094fba421674a11c2b4a82a6edef09b0d8c89e2b",
+        "scripts/p7_run.py": "feb328a84d9d850bfda51ca2ce75708c36f1316788767c60e9ee9acfe0ea9d56",
+        "scripts/p7_report.py": "481f5b7a048e7949355707bb03f4cab591364b10c549b329c2cb61234928425c (UNCHANGED since A1)",
+        "note": "eval/p5_induction.py, eval/fast_sample.py, scripts/p6_eval.py, train/pretrain_ul.py and model/gpt.py are all UNCHANGED since registration."
+      }
     }
   ]
 }

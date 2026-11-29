@@ -93,6 +93,23 @@ __all__ = [
     "head_set", "make_placebo", "TRIGGER_K",
 ]
 
+# The "use the sampler's own default" sentinel.
+#
+# IT EXISTS BECAUSE OF A REAL BUG. `prefill(idx, ablate=None)` used to mean
+# "no ablation", while the implementation read it as "fall back to
+# self.ablate". The selftest built its sampler WITHOUT the ablation set, so
+# the two meanings agreed there; the RUNNER built its sampler WITH the
+# ablation set, so `None` meant "fall back to the treatment set" there - and
+# the conditional arms, whose whole point is to ablate ONLY when the trigger
+# fires, were in fact ablated at EVERY step. The selftest passed and the
+# experiment would have been wrong.
+#
+# With this sentinel the three cases are unambiguous:
+#     omit the argument -> use the sampler's default
+#     pass None         -> explicitly NO ablation
+#     pass a dict       -> ablate exactly those heads
+_DEFAULT = object()
+
 # The trigger's order. k = 8 is the SAME order as P5's copy mask and P6's
 # penalty mask, so the whole project speaks about the same k.
 TRIGGER_K = 8
@@ -219,13 +236,13 @@ class AblatableSampler(CachedSampler):
 
     @torch.no_grad()
     def prefill(self, idx: torch.Tensor,
-                ablate: dict[int, list[int]] | None = None,
+                ablate: dict[int, list[int]] | None = _DEFAULT,
                 explicit: bool | None = None) -> torch.Tensor:
         self.kv = []
         self.pos = 0
         x = self.model.tok_emb(idx)
         T = idx.size(1)
-        abl = ablate if ablate is not None else self.ablate
+        abl = self.ablate if ablate is _DEFAULT else ablate
         exp = self.explicit if explicit is None else bool(explicit)
         for i, block in enumerate(self.model.blocks):
             q, k, v = self._qkv(block, x)
@@ -243,11 +260,11 @@ class AblatableSampler(CachedSampler):
 
     @torch.no_grad()
     def step(self, token: torch.Tensor,
-             ablate: dict[int, list[int]] | None = None,
+             ablate: dict[int, list[int]] | None = _DEFAULT,
              explicit: bool | None = None) -> torch.Tensor:
         x = self.model.tok_emb(token)
         T = token.size(1)
-        abl = ablate if ablate is not None else self.ablate
+        abl = self.ablate if ablate is _DEFAULT else ablate
         exp = self.explicit if explicit is None else bool(explicit)
         for i, block in enumerate(self.model.blocks):
             q, k, v = self._qkv(block, x)
@@ -295,14 +312,19 @@ def generate_intervened(model, codec, prompt: str, max_new: int,
     ids = codec.encode_ids(prompt)
     device = next(model.parameters()).device
     x = torch.tensor([ids], dtype=torch.long, device=device)
-    sampler = sampler or AblatableSampler(model, ablate=ablate, explicit=explicit)
+    sampler = sampler or AblatableSampler(model, ablate=None, explicit=explicit)
 
     unconditional = trigger_k <= 0
+    # The ablation is passed EXPLICITLY at every call - never omitted, never
+    # left to the sampler's default. `None` means "no ablation" and `{}`
+    # means "no ablation" as well, but the explicit form leaves no room for
+    # the two to be confused. (See the _DEFAULT sentinel's note: they were.)
+    abl_arg = ablate if ablate else None
     # For the unconditional mode the prefill is ablated too: the head's
     # output enters the residual stream and therefore changes every
     # downstream layer's keys and values, so ablating only the decode
     # steps would leave a half-intervened model.
-    logits = sampler.prefill(x, ablate=(ablate if unconditional else None),
+    logits = sampler.prefill(x, ablate=(abl_arg if unconditional else None),
                               explicit=explicit)
 
     out_ids: list[int] = []
@@ -313,12 +335,12 @@ def generate_intervened(model, codec, prompt: str, max_new: int,
         tid = int(nxt.item())
         out_ids.append(tid)
         fired = (not unconditional) and trigger_fires(out_ids, trigger_k)
-        use = bool(ablate) and (unconditional or fired)
+        use = bool(abl_arg) and (unconditional or fired)
         if fired:
             trigger_steps.append(t)
         if use:
             ablated_steps.append(t)
-        logits = sampler.step(nxt, ablate=(ablate if use else None),
+        logits = sampler.step(nxt, ablate=(abl_arg if use else None),
                                explicit=explicit)
 
     return codec.decode(out_ids), {

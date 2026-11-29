@@ -32,6 +32,12 @@ T7  the trigger fires inside real greedy loops and not inside the
     non-looping completions.
 T8  the CONDITIONAL arm is byte-identical to the control on every prompt
     where the trigger did not fire (the no-collateral-damage mechanism).
+T9  the RUNNER'S OWN construction of the conditional arm is genuinely
+    conditional - it is ablated ONLY at the trigger steps, and it differs
+    from the unconditional arm. (This is the check that catches the
+    "None means fall back to the sampler's default" bug, which made the
+    conditional arms the unconditional arms in disguise while the original
+    selftest still passed.)
 
 Exit code 0 = all cases pass.
 """
@@ -306,6 +312,9 @@ def main() -> int:
     # The property that always holds is the PREFIX one: the conditional arm
     # must be identical to the control up to the first step at which the
     # trigger fires. Nothing may change before the intervention is due.
+    #
+    # T9 (below) runs the SAME construction the RUNNER uses - a sampler built
+    # WITH the ablation set - because that is where the bug lived.
     prefix_ok = 0
     prefix_checked = 0
     never_fired = 0
@@ -340,6 +349,70 @@ def main() -> int:
           f"violations {violations}")
     check("every prompt on which the trigger never fired is byte-identical",
           never_fired == never_identical, f"{never_identical}/{never_fired}")
+
+    # ------------------------------------------------------------------
+    print()
+    print("=" * 76)
+    print("T9  the RUNNER'S construction of the conditional arm")
+    print("=" * 76)
+    # THE BUG THIS CATCHES
+    # ====================
+    # `prefill(idx, ablate=None)` used to mean "fall back to the sampler's
+    # own ablation set". The selftest above built its sampler WITHOUT the
+    # set, so `None` meant "no ablation" there; the RUNNER builds its
+    # sampler WITH the set, so `None` meant "ablate the treatment heads"
+    # there. The conditional arms - whose entire point is to ablate ONLY
+    # when the trigger fires - were therefore ablated at EVERY step, i.e.
+    # they were the unconditional arms wearing a different name.
+    #
+    # The selftest passed and the experiment would have been wrong. This
+    # check runs the runner's construction and demands that the arm is
+    # genuinely conditional.
+    runner_style_ok = 0
+    runner_style_checked = 0
+    runner_style_bad = []
+    for i, p in enumerate(PROMPTS[:8]):
+        # EXACTLY how scripts/p7_run.py builds it
+        smp_c = AblatableSampler(model, ablate=None, explicit=True)
+        t_ctl, d_ctl = generate_intervened(
+            model, codec, p, 150, ablate=None, trigger_k=8,
+            sampler=smp_c, explicit=True)
+        smp_t = AblatableSampler(model, ablate=top3, explicit=True)
+        t_cond, d_cond = generate_intervened(
+            model, codec, p, 150, ablate=top3, trigger_k=8,
+            sampler=smp_t, explicit=True)
+        runner_style_checked += 1
+        # (a) the arm must NOT be ablated at every step
+        n_gen = d_cond["n_generated"]
+        n_abl = d_cond["n_active_steps"]
+        n_trig = d_cond["n_trigger_steps"]
+        if n_abl == n_trig and n_abl < n_gen:
+            runner_style_ok += 1
+        else:
+            runner_style_bad.append((i, n_abl, n_trig, n_gen))
+        # (b) the ablation must start at the first trigger step
+        if d_cond["trigger_steps"] and d_cond["active_steps"]:
+            t0 = d_cond["trigger_steps"][0]
+            if d_cond["active_steps"][0] != t0:
+                runner_style_bad.append((i, "first ablated step != first "
+                                           "trigger step"))
+    print(f"  runner-style construction checked on {runner_style_checked} "
+          f"prompts: {runner_style_ok} genuinely conditional")
+    check("the runner's conditional arm is ablated ONLY at the trigger steps",
+          runner_style_ok == runner_style_checked,
+          f"bad {runner_style_bad}")
+
+    # a conditional arm must DIFFER from its unconditional twin
+    smp_u = AblatableSampler(model, ablate=top3, explicit=True)
+    t_uncond, _d = generate_intervened(model, codec, PROMPTS[0], 150,
+                                        ablate=top3, trigger_k=0,
+                                        sampler=smp_u, explicit=True)
+    smp_c2 = AblatableSampler(model, ablate=top3, explicit=True)
+    t_cond2, _d2 = generate_intervened(model, codec, PROMPTS[0], 150,
+                                        ablate=top3, trigger_k=8,
+                                        sampler=smp_c2, explicit=True)
+    check("the conditional arm differs from the unconditional arm",
+          t_uncond != t_cond2)
 
     print()
     print("=" * 76)

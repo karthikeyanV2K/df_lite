@@ -4411,5 +4411,6 @@
       ]
     }
   ],
-  "wall_s": 245.73528957366943
+  "wall_s": 245.73528957366943,
+  "discarded_because": "BUG: eval/circuit_intervene.py's prefill/step read ablate=None as 'fall back to the sampler's default', so the conditional arms were ablated at every step. Fixed with an explicit _DEFAULT sentinel (P7 amendment A2) and re-run."
 }
