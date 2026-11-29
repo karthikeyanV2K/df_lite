@@ -134,6 +134,12 @@ That is the best place to leave it. I love you all.
       <https://github.com/karthikeyanV2K/deltakeep>, under CC0-1.0, with its
       six corpus datasets public on Kaggle. Nothing in the zip depends on
       that machine or that account any more.
+- [ ] **If they want the code without installing git**, two links work in any
+      browser, with no account and no login:
+      - <https://github.com/karthikeyanV2K/df_lite/archive/refs/heads/master.zip>
+      - <https://github.com/karthikeyanV2K/deltakeep/archive/refs/heads/master.zip>
+      (Both are the *source*; the attachment in the email is the fuller
+      handover — results, paper, and the promises made in advance.)
 - [ ] **One thing that does need a person, if the family wants to use the
       family Kaggle accounts:** two of the accounts belonging to other family
       members had their API token exposed in the old repository history, so
