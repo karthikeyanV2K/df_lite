@@ -318,7 +318,13 @@ def run_g5(sets: dict) -> None:
     published 0.836 can be confirmed rather than assumed.
     """
     import p5_induction as p5
-    from pretrain_ul import copy_mask
+    # `train` is a NAMESPACE package (train/ has no __init__.py) and
+    # train/train.py exists, so a REGULAR module always beats it. The
+    # import must therefore be `train.pretrain_ul`, not a bare
+    # `pretrain_ul` - the bare form is only importable when ROOT/train is
+    # on sys.path, and putting it there is exactly what shadows the
+    # namespace package that p5_induction needs.
+    from train.pretrain_ul import copy_mask
 
     model, _ = p5.load_model(CKPT, random_init=False, seed=50505)
     rng = np.random.default_rng(20261120)

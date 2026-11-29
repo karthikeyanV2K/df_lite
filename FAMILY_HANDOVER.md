@@ -61,35 +61,52 @@ their evidence, in plain files:
 
 ## 3. What is still running, and what (if anything) you need to do
 
-**One optional experiment is left.** It tests whether the repetition can be
-fixed *inside the model itself* (by retraining) rather than at the moment of
-writing. It is completely prepared, checked, and waiting for someone with a
-Kaggle account to press one button.
+**The main experiments are finished. Two things are running unattended, and
+neither of them needs you.**
 
-- It needs **about 4 hours** of a free Kaggle GPU session (one week has
-  30 free GPU-hours; roughly 9 were left unused from the last one).
-- It costs **no money**.
-- **If you never run it, nothing is lost.** The findings in §2 stand on their
-  own and the project is complete without it.
-- It is run by someone who has a Kaggle account and its API token. The exact
-  commands are in `P6_RUNBOOK.md`, section 1. The important part:
+### 3a. The deltakeep project's training arms (running, unattended)
 
-```powershell
-cd X:\Ai\df_lite
-python scripts\build_p6_kernel.py      # prepares the experiment
-python scripts\p6_push_check.py        # must print PASS - it proves the
-                                       # experiment is the one that was
-                                       # designed and checked
-kaggle kernels push -p kaggle\push_p6
-```
+The *other* project (`deltakeep`, a different model architecture) had three
+training runs that all **diverged** — each reported "finished" while its loss
+was climbing to 25–51 nats. A 36-minute probe found the cause and the fix:
+the learning rate was 10× too high for that architecture. At the measured
+value (3e-5) the same model on the same data trains cleanly to 5.88 nats.
 
-If the Kaggle CLI is not installed: `pip install kaggle`, then place the API
-token at `C:\Users\karth\.kaggle\kaggle.json` (or set `KAGGLE_API_TOKEN`).
-After it finishes, the results are read with one more command, also in
-`P6_RUNBOOK.md`.
+- The three arms are re-running at that learning rate, **one at a time**, so a
+  failure is discovered after ~1.5 hours instead of after ~4.5.
+- A watcher (`runs/_watch_and_advance.py`) polls the first arm and **only**
+  advances the pipeline if that arm proved itself — that it did not diverge and
+  that its checkpoint was uploaded and verified byte-for-byte.
+- **Nothing to do.** It runs on the owner's own Kaggle account, costs no
+  money, and stops by itself with a clear message either way.
+- **If it fails**, the record says so honestly: see
+  `X:\Ai\Temp\deltakeep\docs\PRETRAIN_DIVERGENCE.md`.
 
-**There is no deadline on this.** The experiment is registered and will not
-change whether it is run in 2026 or 2030.
+### 3b. The P7 experiment (running, unattended)
+
+P7 is the direct test of the project's most quoted claim — it checks whether
+removing the copying mechanism *at the moment of writing* breaks the
+repetition loop. It trains nothing, costs **0 GPU-hours and no money**, runs
+on the laptop's CPU, and writes every arm's result to disk as it goes.
+
+- **Nothing to do.** If it is interrupted, the results that were finished are
+  already on disk and the rest can be re-run with one command (see
+  `P7_RESULT.md`, "Reproduction").
+
+### 3c. The one thing that genuinely needs a human (optional)
+
+**Rotating the owner's own Kaggle API token** is a 2-minute job in a browser
+and is recommended for safety, because that token has been used from this
+machine many times:
+
+1. Open <https://www.kaggle.com/settings/account> and create a **new** token.
+2. Write it to `C:\Users\karth\.kaggle\access_token` (one line, no quotes).
+3. Check it: `python -m kaggle config view`.
+
+The old token can then be revoked from the same page. **Nothing breaks if
+this is never done** — it is hygiene, not a blocker.
+
+
 
 ---
 
