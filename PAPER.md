@@ -71,6 +71,28 @@ truncates whichever arm ran first**. P7 added a seventeenth instance with a twis
 that matters: **a diagnostic can lie too, not only a gate** — and a selftest that
 exercises a *look-alike* of the code that will actually run proves nothing (§7.1c).
 
+A **sixth** contribution follows from an independent second project with a
+different architecture, a different corpus and a different failure (§7.1e):
+**a cheap measurement is not a weaker version of an expensive one — it is a
+different measurement, and it can be wrong in ways the expensive one never is.** A
+36-minute probe appeared to prove that a divergent pretraining run trains stably at
+a 10× smaller learning rate; the full 5,444-step run at that same learning rate
+**diverged anyway**, because the probe had been ~1.9× too short to reach the
+failure it was meant to exclude and had ended +0.289 nats above its own running
+minimum without ever coming back down. Two more instances followed: a probe fed
+**local token ids instead of the published ones** (three different tokenizers on one
+machine) reported a uniform 10.07-nat loss with NaNs and degenerate text, caught only
+by an arithmetic reconciliation that could not be fudged; and a gate asserting a
+state-norm bound of **200** while the trajectory's largest value was **19.5**,
+because it measured a random-init model on random noise while the failure needed a
+trained model on real data. The transferable rules: **a probe's length must be
+justified by the failure's timescale and its result judged by its shape, not only its
+endpoint**; **a caveat on the page does not neutralise a conclusion that ignores
+it**; **your local copy of a published artefact can drift from the published one**;
+and **a gate's scope must cover the conditions in which the failure occurs**. A slow
+drift in which every individual optimizer step still improves the loss is a **flat
+direction, not a catastrophe**.
+
 ---
 
 ## 1. Introduction
@@ -103,6 +125,7 @@ Two properties of that setting shaped the science rather than merely constrainin
 | C3 | A measurement showing degenerate repetition is an **argmax attractor** resolved at decoding time, not a representation defect | P6a, `data/curves/DECODE_SWEEP.md` |
 | C4 | A preregistered training-side counterfactual, run and closed: the penalty breaks the loop **by destroying the induction circuit**, costs 0.06–0.14 nats, and is beaten on both axes by the decoding fix | P6, `P6_RESULT.md`, `P6_ANALYSIS.md` |
 | C5 | Eighteen characterized failure modes of automated verification, with the general recipe that fixed them | §7, `CODEBASE_ANALYSIS.md` |
+| C6 | A **second, independent project** confirming the failure shapes in a new disguise: a cheap probe too short to see the failure it excluded, a probe fed the wrong token ids, and a gate whose scope did not cover the failure — yielding **a cheap measurement is not a weaker version of an expensive one** | §7.1e, `LESSONS.md` §1.14–1.16 |
 
 ---
 
@@ -779,6 +802,27 @@ rows damages the model in ways the circuit read does not measure. G5's copy-pres
 read exists to separate "the induction circuit is gone" from "the model's copying
 behaviour is gone", and it is reported in `P7_RESULT.md`.
 
+**The methodological claims are stronger than the experimental ones, and that
+asymmetry is deliberate.** §7 and §7.1e's findings are *procedural* — about
+what a gate, a probe or a diagnostic is allowed to certify — and they are
+supported by the artefacts in this repository. They are **not** claims about
+language models, and they should not be read as such. In particular, the
+second project's divergence (§7.1e) is an **open mechanism** in *that* project:
+the unbounded-state hypothesis was measured and falsified, the optimiser's
+step size was measured and ruled out, the corpus was measured and exonerated,
+and the geometry is the live hypothesis — but the mechanism is **not
+established**, and this paper does not claim it is. What the second project
+contributes here is a *negative* result and three *procedural* lessons, and
+that is all it contributes.
+
+**A procedural finding is only as general as the diversity of the cases that
+produced it.** Every failure mode catalogued in §7 was found by *looking for
+it* in one project, with one team's habits and one set of tools. §7.1e is a
+second project, with a different architecture, a different corpus and a
+different failure, and it is the reason we believe the shapes generalize — but
+two projects is two, not a survey. A reader should treat the *catalogue* as
+reliable and the *completeness* of the catalogue as unreliable.
+
 ---
 
 ## 7. The methodological finding: gates that lie
@@ -1061,6 +1105,133 @@ published files. The refactor changed no output.
 >    a re-implementation. **The rule has to be applied to the check that was
 >    written to embody it**, because that check is the one nobody re-reads.
 
+### 7.1e An independent confirmation from a second project: cheap measurements lie differently
+
+Everything above was learned in this project. It is worth recording that a
+**separate** pretraining run — a different architecture (a gated
+linear-attention state), a different corpus, a different scale (94.9M
+parameters) — reproduced the *same* failure shapes, in a different disguise,
+and that the discipline written here predicted them.
+
+The second project's story in one paragraph. Three pretraining arms at
+learning rate 3e-4 diverged. A **36-minute probe** at 3e-5 appeared to fix
+it: the loss descended to 5.88 nats and *held*. The write-up said so, in
+bold, and cited the probe as evidence the architecture trained stably. The
+full **5,444-step** run at that same learning rate then **diverged anyway**.
+
+The five archived traces, side by side:
+
+| run | LR | steps | minimum | @step | at the end | end − best |
+|---|---|---|---|---|---|---|
+| arm 1 | 3e-4 | 5,444 | 6.1209 | 130 | 25.8262 | +19.7053 |
+| arm 2 | 3e-4 | 5,444 | 6.1961 | 140 | 50.9155 | +44.7194 |
+| arm 3 | 3e-4 | 5,444 | 6.2562 | 140 | 31.6450 | +25.3888 |
+| **probe** | **3e-5** | **800** | **5.8814** | **570** | **6.1708** | **+0.2894** |
+| **re-run** | **3e-5** | **5,444** | **5.8233** | **570** | **6.8958** | **+1.0725** |
+
+The probe and the re-run are the **same architecture, the same six datasets,
+the same mix, the same seed, the same learning rate**. They have the **same
+minimum, at the same step — 570**. The probe then **stopped**, sitting
+**+0.289 nats above its own running minimum**, oscillating in a band, and it
+**never came back down**. The re-run continued from exactly there and climbed:
++0.5 at step 1,070, +1.0 at step 1,480, guard fired at 1,530.
+
+> **The probe was ~1.9× too short to reach the failure it was meant to exclude,
+> and the band it stopped in was the precursor to the climb.**
+
+This is §1.7 and §1.11 turned against us, and it adds three rules the first
+project did not need.
+
+**Rule 1 — a cheap probe can settle a question it is too short to settle.**
+§7.1's recipe says *prove the cheap thing before the expensive thing*, and it
+is right about the *ordering*. It says nothing about the *length*. The probe's
+length was chosen because it finished in 36 minutes; the failure it was meant
+to exclude took 1,530 steps to show itself. And the probe's **endpoint** was
+checked while its **shape** was not: the endpoint said "6.1708, not
+diverged", but the probe's own minimum was 5.8814 — the endpoint was **+0.289
+above its own running minimum** and had never come back. A probe that ends
+"not diverged yet" has measured nothing about stability unless it also ends
+**at or below its own running minimum**.
+
+**Rule 2 — a caveat on the page does not neutralise a conclusion that ignores
+it.** The document already said, in its own words, *"800 steps is not 5,444 …
+the re-runs are therefore the real test"* — and then, one section later,
+answered the question the probe could not answer and listed the probe as a
+control for stability. **When a document contains a caveat and a conclusion
+that disagree, the document is inconsistent, and an inconsistent document must
+not carry a verdict.** This is §7.1d's third lesson in a new place: the
+lesson is written down and the conclusion does not read it.
+
+**Rule 3 — your local copy of a published artefact can drift from the
+published one.** The corpus had been built by a Kaggle kernel and published to
+six public datasets, each shipping its own `tokenizer-32k-digit.json`. Later
+the same corpus was rebuilt **locally**, with a **different tokenizer**. Three
+tokenizers existed on one machine:
+
+| artefact | sha256 | size |
+|---|---|---|
+| **published** `corpus-v3-*-data/tokenizer-32k-digit.json` | `73472b5c…` | 2,251,219 B |
+| **local** `data/v3/tokenizer-32k-digit.json` | `80dcf7e3…` | 2,256,279 B |
+| **local** `tokenizer-32k.json` | `f88ac0a9…` | 2,260,713 B |
+
+The published shards were also **different files**, and the published `python`
+shard **did not exist locally at all**. A probe fed the local token ids to a
+model that had learned the published id space, and reported a uniform **~10.07
+nats** on four of five sources, **NaN** on three slices, and a degenerate
+generation (`' c c c c…'`). Read at face value, that says the model had
+degenerated — and it pointed the next expensive run straight at the
+architecture, which is exactly where the previous wrong answer had pointed.
+
+What caught it was arithmetic that could not be fudged. The checkpoint carried
+its **own embedded training loss** (6.1354 nats); the kernel log carried the
+**mix weights** (fineweb 0.4555, python 0.1139, wikipedia 0.1139,
+instructions 0.0621, stories 0.1139, drills 0.1408). The measured per-source
+losses **could not average to 6.14** — solving for the missing `python` source
+gives **−28 nats**. A loss cannot be negative, so one of the two numbers was
+wrong and the probe had no way to say which. After re-pointing at the published
+shards, the same model measured **7.33** on fineweb instead of 10.07, the NaNs
+vanished, and the mix-weighted probe loss landed on the checkpoint's own loss
+to within **+0.29 / +0.02 / +0.13 nats**.
+
+> **A cheap measurement is not a weaker version of an expensive one. It is a
+> different measurement, and it can be wrong in ways the expensive one never
+> is. Its job is to *earn* the expensive run, not to replace its verdict.**
+
+**And the fourth instance — a gate whose scope did not cover the failure.**
+The second project had a gate asserting a retention-state norm bound of
+**200**. It passed, always, on every machine. The divergence it was meant to
+catch happened anyway. Read the gate's own method: it replayed 10,000
+recurrent steps through **one layer** of a **randomly initialised** model,
+driven by **random noise**. Two mismatches, both fatal — the wrong model state
+(untrained) and the wrong input distribution (noise). Varying the scope one
+factor at a time:
+
+| condition | max\|S\| | gate verdict |
+|---|---|---|
+| random-init + random noise (**the gate's scope**) | 4.776 | PASS |
+| trained + random noise | 4.806 | PASS |
+| trained + real activations | 8.476 | PASS |
+| random-init + real activations | 11.150 | PASS |
+
+All four pass — and the largest value anywhere in that investigation was
+**19.5**, against a bound of 200. The gate was not merely measuring the wrong
+thing; **the quantity it bounds was never near the bound.**
+
+> **A gate that measures the wrong thing is worse than no gate, because it is
+> trusted.** A failing gate stops the work; a passing gate that guards the
+> wrong condition is *silence*, and silence is read as safety.
+
+Together these four make a single claim, and it is the claim the second
+project's own divergence document now rests on: **a slow drift in which every
+individual optimizer step still improves the loss is a flat direction, not a
+catastrophe.** One real step from each of three checkpoints improved held-out
+loss (−0.039, −0.053, −0.063 nats) and the `lr=0` control moved exactly
+0.0000, while the held-out loss rose 7.53 → 8.23 across the same trajectory.
+That combination rules out a bad step, a bad step size and a bad optimiser,
+and points at the **geometry**: the model slides along a valley the gradient
+cannot push it out of. **Look for the geometry before you buy more gradient
+steps.**
+
 ### 7.1a A target is a contract, and both sides must be in the same unit
 The deltakeep corpus had a target of 11,500,000 instruction tokens and produced
 6,403,366. The obvious conclusion — *the source is too small* — was **false**. Two
@@ -1226,6 +1397,32 @@ doing interpretability work:
    claim is WRONG and must be corrected in public."* That sentence was written
    before any arm ran, and it is the reason the correction was made calmly
    instead of argued about.
+
+And a final methodological result, from a **second, independent project** with a
+different architecture, a different corpus and a different failure (§7.1e):
+
+7. **A cheap measurement is not a weaker version of an expensive one — it is a
+   different measurement, and it can be wrong in ways the expensive one never
+   is.** A 36-minute probe appeared to prove that a divergent pretraining run
+   trains stably at a 10× smaller learning rate. The full 5,444-step run at
+   that same learning rate **diverged anyway**: the probe had been **~1.9× too
+   short** to reach the failure it was meant to exclude, and it had ended
+   **+0.289 nats above its own running minimum** without ever coming back
+   down. Two more instances followed in the same project: a probe that fed the
+   model **local token ids instead of the published ones** (three different
+   tokenizers on one machine) reported a uniform 10.07-nat loss with NaNs and
+   degenerate text, caught only by an arithmetic reconciliation that could not
+   be fudged; and a gate asserting a state-norm bound of **200** while the
+   trajectory's largest value was **19.5**, because it measured a
+   **random-init model on random noise** while the failure needed a **trained
+   model on real data**. The transferable rules: **a probe's length must be
+   justified by the failure's timescale and its result judged by its shape, not
+   only its endpoint**; **a caveat on the page does not neutralise a conclusion
+   that ignores it**; **your local copy of a published artefact can drift from
+   the published one**; and **a gate's scope must cover the conditions in which
+   the failure occurs**. A slow drift in which every individual optimizer step
+   still improves the loss is a **flat direction, not a catastrophe** — look
+   for the geometry before you buy more gradient steps.
 
 The model is worth approximately nothing as a product. The knowledge is worth
 something: it is a reproducible instrument, a set of preregistrations whose verdicts

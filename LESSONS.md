@@ -99,6 +99,24 @@ supposed to certify. On a free tier, where nothing sends you a bill when
 something breaks silently, that is the difference between a result and a
 plausible fiction. §1–§5 are the lessons; §7 is the catalogue.
 
+**And then a second project taught us the same lesson in a new disguise.** A
+separate pretraining run diverged, and a **36-minute probe** appeared to fix
+it — until the full run at the same learning rate diverged too. The probe had
+been **~1.9× too short** to reach the failure it was meant to exclude, and it
+had ended **+0.289 nats above its own running minimum** without ever coming
+back down. Then two more failures in the same project: a probe that fed the
+model **local token ids instead of the published ones** (three different
+tokenizers on one machine) reported a uniform 10.07-nat loss with NaNs and
+degenerate text — and it was caught by an arithmetic check that could not be
+fudged; and a gate that asserted a state-norm bound of **200** while the
+trajectory's largest value was **19.5**, because it measured a
+**random-init model on random noise** while the failure needed a **trained
+model on real data**. §1.14–§1.16 are those three lessons.
+
+> **A cheap measurement is not a weaker version of an expensive one. It is a
+> different measurement, and it can be wrong in ways the expensive one never
+> is. Its job is to *earn* the expensive run, not to replace its verdict.**
+
 **The model is worth approximately nothing as a product.** The knowledge is
 worth something: a reproducible instrument, preregistrations whose verdicts
 are already final — **including one that withdrew an earlier claim** — and a
@@ -423,6 +441,169 @@ both UTF-8 and UTF-16LE.
 data is missing. The question "why did a passing selftest have no data?" found
 all three faults at once. And when a log is the evidence, make it carry the
 **version** it is evidence about — the hash of what it actually exercised.
+
+### 1.14 A cheap probe can settle a question it is too short to settle
+
+This one was learned the expensive way, in a **second** project, and it is the
+companion to §1.7 and §1.11.
+
+A separate pretraining run (94.9M parameters, a gated-linear-attention state)
+diverged. A **800-step** probe at a 10× smaller learning rate looked like a
+fix: the loss descended to 5.88 nats and *held*. The document said so, in
+bold, and cited the probe as evidence that the architecture trained stably.
+
+Then the real **5,444-step** run was launched at that same learning rate and
+**diverged anyway** — the guard fired at step 1530, and no checkpoint was
+published.
+
+The five archived traces, side by side, tell the whole story:
+
+| run | LR | steps | minimum | @step | at the end | end − best |
+|---|---|---|---|---|---|---|
+| arm 1 | 3e-4 | 5,444 | 6.1209 | 130 | 25.8262 | +19.7053 |
+| arm 2 | 3e-4 | 5,444 | 6.1961 | 140 | 50.9155 | +44.7194 |
+| arm 3 | 3e-4 | 5,444 | 6.2562 | 140 | 31.6450 | +25.3888 |
+| **probe** | **3e-5** | **800** | **5.8814** | **570** | **6.1708** | **+0.2894** |
+| **re-run** | **3e-5** | **5,444** | **5.8233** | **570** | **6.8958** | **+1.0725** |
+
+The probe and the re-run are the **same architecture, the same six datasets,
+the same mix, the same seed, the same learning rate**. They have the **same
+minimum, at the same step — 570**. And then the probe **stopped**, sitting
+**+0.289 nats above its own minimum**, oscillating in a band, and it **never
+came back down**. The re-run continued from exactly there and climbed: +0.5 at
+step 1,070, +1.0 at step 1,480, guard fired at 1,530.
+
+> **The probe was ~1.9× too short to reach the failure it was meant to exclude,
+> and the oscillating band it stopped in was the precursor to the climb.**
+
+**THE THREE COMPOUND FAILURES**
+
+1. **The probe's length was justified by convenience, not by the failure's
+   timescale.** 800 steps was chosen because it finished in 36 minutes. The
+   failure it was meant to exclude took 1,530 steps to show itself. Nothing in
+   the design said "run long enough to see the thing you are excluding."
+2. **The probe's endpoint was checked; its SHAPE was not.** The endpoint said
+   "6.1708, not diverged." But the probe's own minimum was 5.8814 — the
+   endpoint was **+0.289 above its own running minimum** and had never come
+   back. *A probe that ends "not diverged yet" has measured nothing about
+   stability unless it also ends **at or below its own running minimum**.*
+3. **The caveat was on the page and the conclusion ignored it.** The document
+   already said, in its own words, *"800 steps is not 5,444 … the re-runs are
+   therefore the real test"* — and then, one section later, answered the
+   question the probe could not answer and listed the probe as a control for
+   stability. **When a document contains a caveat and a conclusion that
+   disagree, the document is inconsistent, and an inconsistent document must
+   not carry a verdict.**
+
+**THE CHECK:** a probe's length is justified by the failure's timescale, and
+its result is judged by its **shape**, not only its endpoint. Ask of every
+probe: *does this end at or below its own running minimum?* and *how long did
+the thing I am excluding actually take?* And when a document contains both a
+caveat and a conclusion, **the conclusion waits for the test the caveat
+names**.
+
+**THE GENERALISATION — this is the part that transfers.** The failure was not
+"a short probe". It was **a cheap thing that was trusted past what it could
+support**. A cheap probe is a *sampling* of the expensive thing, and a sample
+of a rare event is usually uninformative about it. The same pattern appeared
+twice more in the same project: a **diagnostic** fed the wrong token ids and
+reported a uniform 10.07-nat loss with NaNs (it was measuring a different
+function), and a **gate** measured a random-init model on random noise and
+certified a bound of 200 that the real trajectory never came within 20 of.
+Both were cheap, both were confident, both were wrong, and both were believed.
+
+> **A cheap measurement is not a weaker version of an expensive one. It is a
+> different measurement, and it can be wrong in ways the expensive one never
+> is. Its job is to *earn* the expensive run, not to replace its verdict.**
+
+### 1.15 Your local copy of a published artefact can drift from the published one
+
+The cheapest experiment in this project produced the most confidently wrong
+result, and it was wrong because of a **tokenizer**.
+
+The corpus had been built by a Kaggle kernel and published to six public
+datasets. Each dataset ships its own `tokenizer-32k-digit.json`. Later, the
+same corpus was rebuilt **locally** — and the rebuild used a **different
+tokenizer**. Three tokenizers existed on one machine:
+
+| artefact | sha256 | size |
+|---|---|---|
+| **published** `corpus-v3-*-data/tokenizer-32k-digit.json` | `73472b5c…` | 2,251,219 B |
+| **local** `data/v3/tokenizer-32k-digit.json` | `80dcf7e3…` | 2,256,279 B |
+| **local** `tokenizer-32k.json` | `f88ac0a9…` | 2,260,713 B |
+
+The published shards were also **different files** from the local ones, and the
+published `python` shard **did not exist locally at all**.
+
+A probe fed the local token ids to a model that had learned the published id
+space, and reported: a uniform **~10.07 nats** on four of five sources, **NaN**
+on three slices, and a degenerate generation (`' c c c c…'`). Read at face
+value, that says the model had degenerated — and it pointed the next expensive
+run straight at the architecture, which is exactly where the previous wrong
+answer had pointed.
+
+**What caught it was arithmetic that could not be fudged.** The checkpoint
+carried its **own embedded training loss** (6.1354 nats) and the kernel log
+carried the **mix weights** (fineweb 0.4555, python 0.1139, wikipedia 0.1139,
+instructions 0.0621, stories 0.1139, drills 0.1408). The measured per-source
+losses **could not average to 6.14** — solving for the missing `python` source
+gives **−28 nats**. A loss cannot be negative. So one of the two numbers was
+wrong, and the probe had no way to say which.
+
+After re-pointing at the published shards, the same model measured **7.33** on
+fineweb instead of 10.07, the NaNs vanished, and the mix-weighted probe loss
+landed on the checkpoint's own loss to **+0.29 / +0.02 / +0.13 nats**.
+
+> **A directory name is not a content hash. A local rebuild is not the
+> published artefact. A `meta.json` that says "v3" is not evidence of
+> identity.**
+
+**THE CHECK:** point a diagnostic at **the artefact the experiment actually
+consumed**, and make the diagnostic **validate itself against a number the
+artefact already contains** before its output is allowed to mean anything. The
+checkpoint's embedded loss did exactly that, and it is the only reason the
+drift was caught before it cost a GPU run. This is §1.1 (*check the artefact,
+not the report*) with the accent on **which** artefact: "the real one" is not
+a single thing.
+
+### 1.16 A gate's scope must cover the conditions in which the failure occurs
+
+The project had a gate that asserted the retention state's norm stays below
+**200**. It passed, always, on every machine, on every run. The divergence it
+was supposed to catch happened anyway.
+
+Read the gate's own method: it replayed **10,000 recurrent steps** through
+**one retention layer** of a **randomly initialised** model, driven by
+**random noise**. Two mismatches, both fatal:
+
+- **the model** was untrained, so it never had the trained model's gates and
+  write magnitudes;
+- **the input** was noise, so the state's growth was measured under a
+  distribution where growth does not happen.
+
+The measured scope was then varied, one factor at a time:
+
+| condition | max\|S\| | gate verdict |
+|---|---|---|
+| random-init + random noise (**the gate's scope**) | 4.776 | PASS |
+| trained + random noise | 4.806 | PASS |
+| trained + real activations | 8.476 | PASS |
+| random-init + real activations | 11.150 | PASS |
+
+All four pass — and the largest value anywhere in the investigation was
+**19.5**, against a bound of 200. The gate was not merely measuring the wrong
+thing. **The quantity it bounds was never near the bound.**
+
+> **A gate that measures the wrong thing is worse than no gate, because it is
+> trusted.** A failing gate stops the work; a passing gate that guards the
+> wrong condition is *silence*, and silence is read as safety.
+
+**THE CHECK:** for every gate, write down its **scope** — the model state, the
+input distribution, and the scale — and then check that the scope covers the
+conditions in which the failure actually occurs. When a failure slips past a
+gate that "should have caught it", the question is not "why did the gate not
+fire" but **"what was the gate actually measuring?"** And put the scope on the
+gate itself, so the next reader cannot mistake it for more than it is.
 
 ---
 
@@ -914,7 +1095,7 @@ one to remember.
 
 ## 7. The trap catalogue
 
-Fifty-two rules, each earned. This is the quick-reference table; the
+Fifty-eight rules, each earned. This is the quick-reference table; the
 modules above have the stories.
 
 ### Gates and verification
@@ -1007,6 +1188,29 @@ modules above have the stories.
     a re-implementation of it.
 52. **When a gate says "no data", ask why before assuming the data is
     missing.** One question found three stacked faults.
+
+### Cheap measurements (2026-11-30, the second project)
+
+53. **A cheap probe can settle a question it is too short to settle.** Its
+    length must be justified by the failure's timescale, and its result must
+    be judged by its **shape**: a probe that ends "not diverged yet" has
+    measured nothing about stability unless it also ends **at or below its
+    own running minimum**.
+54. **A caveat on the page does not neutralise a conclusion that ignores
+    it.** When a document holds a caveat and a conclusion that disagree, the
+    document is inconsistent and must not carry a verdict.
+55. **Your local copy of a published artefact can drift from the published
+    one.** Three tokenizers, different shard files, a missing shard — and a
+    probe that reported a uniform 10.07-nat loss with NaNs because it was
+    measuring a different function.
+56. **A diagnostic that cannot be reconciled with the artefact is not a
+    finding.** Make it validate itself against a number the artefact already
+    contains before its output is allowed to mean anything.
+57. **A gate's scope must cover the conditions in which the failure occurs.**
+    A bound of 200 that never saw a value above 19.5, asserted by a gate
+    that measured a random-init model on random noise.
+58. **A slow drift with downhill individual steps is a flat direction, not a
+    catastrophe.** Look for the geometry before you buy more gradient steps.
 
 ---
 

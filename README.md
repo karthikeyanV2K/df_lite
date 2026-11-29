@@ -106,6 +106,64 @@ not from the intent; and make the reader as robust as the gate.**
 
 See [`PAPER.md`](PAPER.md) §7 — the fullest write-up.
 
+### The fifth finding — a cheap measurement is a *different* measurement
+
+> **A cheap measurement is not a weaker version of an expensive one. It is a
+> different measurement, and it can be wrong in ways the expensive one never
+> is. Its job is to *earn* the expensive run, not to replace its verdict.**
+
+This one is not from this project. It comes from a **second, independent**
+pretraining run — different architecture, different corpus, different failure —
+and it is here because it **confirmed the shapes above in a new disguise**, and
+because the rules it produces are the ones a reader of this repository is most
+likely to need.
+
+A **36-minute probe** appeared to prove that a divergent pretraining run trains
+stably at a 10× smaller learning rate: the loss descended to 5.88 nats and
+*held*, and the write-up said so in bold. The full **5,444-step** run at that
+same learning rate then **diverged anyway**.
+
+The two traces are the same architecture, the same six datasets, the same mix,
+the same seed, the same learning rate — and they have the **same minimum, at
+the same step (570)**. The probe then **stopped**, sitting **+0.289 nats above
+its own running minimum**, oscillating in a band, and it **never came back
+down**. The re-run continued from exactly there and climbed: +0.5 at step
+1,070, +1.0 at step 1,480, guard fired at 1,530. **The probe was ~1.9× too
+short to reach the failure it was meant to exclude.**
+
+Three rules, each from a different failure:
+
+1. **A cheap probe can settle a question it is too short to settle.** Its
+   length must be justified by the failure's timescale, and its result judged
+   by its **shape**, not only its endpoint: a probe that ends "not diverged
+   yet" has measured nothing about stability unless it also ends **at or below
+   its own running minimum**. And a caveat on the page does not neutralise a
+   conclusion that ignores it — that document already said *"800 steps is not
+   5,444 — the re-runs are therefore the real test"*, one section before
+   answering the question the probe could not answer.
+2. **Your local copy of a published artefact can drift from the published
+   one.** Three tokenizers existed on one machine. A probe fed the model
+   *local* token ids instead of the *published* ones and reported a uniform
+   10.07-nat loss with NaNs and degenerate text — and was caught only by an
+   arithmetic reconciliation that could not be fudged: the measured per-source
+   losses could not average to the checkpoint's own embedded loss (solving for
+   the missing source gave **−28 nats**).
+3. **A gate's scope must cover the conditions in which the failure occurs.** A
+   gate asserting a state-norm bound of **200** passed on every machine while
+   the trajectory's largest value was **19.5** — because it measured a
+   **random-init model on random noise** while the failure needed a **trained
+   model on real data**.
+
+And the shape of the failure itself: **a slow drift in which every individual
+optimizer step still improves the loss is a flat direction, not a
+catastrophe.** One real step from each of three checkpoints improved held-out
+loss (−0.039, −0.053, −0.063 nats) and the `lr=0` control moved exactly
+0.0000, while the held-out loss rose 7.53 → 8.23 across the same trajectory.
+That rules out a bad step, a bad step size and a bad optimiser, and points at
+the **geometry**. Look for the geometry before you buy more gradient steps.
+
+See [`PAPER.md`](PAPER.md) §7.1e and [`LESSONS.md`](LESSONS.md) §1.14–1.16.
+
 ---
 
 ## Start here
