@@ -5,6 +5,35 @@ Written 2026-11-21 by the person who started the project.
 
 ---
 
+> ## ⚠ DO THIS FIRST - it takes five minutes and it is the only irreplaceable part
+>
+> Everything in this project lives on one computer's disk. Disks fail.
+> This one file is the whole project - the code, every result, the scientific
+> record, and the instructions for finishing the last experiment:
+>
+> ```
+> X:\Ai\df_lite\df_lite_handover.zip
+> ```
+>
+> **Copy it to TWO places:** a cloud drive (Google Drive / OneDrive /
+> Dropbox) **and** an email attachment to yourself. Send the email as an
+> **attachment**, not a link.
+>
+> The file next to it, `df_lite_handover.zip.sha256`, is the archive's
+> fingerprint. Put that hash in the email too, so they can check they
+> received the right file:
+>
+> ```
+> certutil -hashfile df_lite_handover.zip SHA256      # Windows
+> shasum -a 256 df_lite_handover.zip                  # Linux / macOS
+> ```
+>
+> Section 5 has the full details. **Do that part before anything else in
+> this document** - the rest is worth reading, but only this part cannot be
+> redone.
+
+---
+
 ## 1. What this is, in one paragraph
 
 A computer program was taught to write English from scratch - no internet text
