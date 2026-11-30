@@ -51,21 +51,50 @@ own tooling.
    completely, for free. I can now state that with measurements behind it, and
    I have predicted, *before running the test*, what the expensive "fix" people
    usually try will do to the model. If I am wrong, the prediction is on record.
+4. And then I **published a claim of mine and then corrected it in public**,
+   which I think is the strongest thing in the letter. I had concluded that the
+   copying mechanism and the repetition were the same thing. I ran the test
+   that could kill that claim — I removed the copying mechanism at the moment
+   of writing and watched the repetition carry on anyway — and it killed it. The
+   honest sentence is now: *the repetition is a general "always pick the most
+   likely word" trap, and copying is one way into it.* The write-up of the
+   original claim is still in the archive next to the correction, because a
+   corrected record is worth more than a tidy one.
+5. From a second, separate project: a paradox where the loss was *rising* even
+   though every individual step made it *fall*. No amount of reasoning could
+   reconcile those two numbers. What reconciled them was **replaying what
+   actually happened** — the training script's data was seeded and
+   deterministic, so its exact next batch could be replayed and the real step
+   recomputed. The answer was that the *data was innocent*: the rise was an
+   accumulation effect, and the optimiser's stored momentum was carrying the
+   model in a direction its current gradient did not support. It cost **no GPU
+   time at all**. The general lesson, which I think applies well beyond
+   machines: **when two facts cannot be reconciled, find the thing that would
+   make them addable.**
 
 **What it cost.** Nothing in money. Every GPU-hour came from a free tier. I
 never used the family laptop's GPU. The one thing it did cost was my attention
 on evenings and weekends, and I am sorry about that.
 
-**What I got wrong.** This matters as much as the findings. I found nine
-separate places where my own verification scripts were reporting *"all good"*
-while the thing they were checking was actually broken — including one that
-wrote "no leak detected" into a data file while a real data leak ran through
-the corpus. I fixed all nine, and I have written down the recipe so that
-nobody else has to rediscover it the expensive way: *check the artefact, not
-the report; prove every fix against the real thing; and require every check to
-be able to fail.* I am including that recipe in the handover because I think it
-is the part of this work most likely to be useful to you, even though it is the
-least impressive-sounding part.
+**What I got wrong.** This matters as much as the findings. I found
+**seventeen** separate places where my own verification scripts were reporting
+*"all good"* while the thing they were checking was actually broken —
+including one that wrote "no leak detected" into a data file while a real data
+leak ran through the corpus. I fixed all of them, and I have written down the
+recipe so that nobody else has to rediscover it the expensive way: *check the
+artefact, not the report; prove every fix against the real thing; and require
+every check to be able to fail.* I am including that recipe in the handover
+because I think it is the part of this work most likely to be useful to you,
+even though it is the least impressive-sounding part.
+
+The sharpest instance is worth one more sentence, because it is the kind of
+mistake everyone makes and nobody notices. My own second project produced a
+result that failed its own cross-check — and the cause was that two of my
+measurement arms were secretly **sharing** a piece of state, so each one
+quietly changed the other's input. Every check *inside* the measurement agreed
+with itself; only checking it against an *independent* measurement caught it.
+That is worth remembering outside machine learning too: **a check that only
+agrees with itself is not a check.**
 
 **Where everything is.**
 
@@ -120,6 +149,13 @@ That is the best place to leave it. I love you all.
 - [ ] You have read `FAMILY_HANDOVER.md` yourself — it is the one page that
       tells them what they are holding.
 - [ ] The Kaggle account access is written down somewhere they can find it.
+- [ ] **Rotate your own Kaggle token** — the author's own token was present in
+      the *old* repository history and is therefore treated as published. The
+      family accounts' tokens were already revoked; the author's own must be
+      replaced in the browser at
+      <https://www.kaggle.com/settings/account>. Exact commands:
+      `FAMILY_HANDOVER.md` §3c. It takes five minutes and it is the last
+      open item in the security story.
 - [ ] ~~decide whether the two datasets stay private~~ — **done, 2026-11-29:
       they are PUBLIC.** All five of the project's Kaggle datasets
       (`p6-lm44m-pretrain-data`, `p4-craft-ckpts`, `p3-common`,
@@ -156,8 +192,10 @@ Send the zip and write these three sentences in the email body:
 
 > I built a small language model from scratch and ran controlled experiments on
 > it. The findings are in the attached paper — the honest result is that two of
-> my three main hypotheses were wrong, and I can prove it. The archive contains
-> everything: the code, every result, and the promises I made in advance about
-> what would count as success. Please keep it somewhere safe.
+> my three main hypotheses were wrong, and I can prove it. I also published a
+> claim of mine and then corrected it in public, which I think says more about
+> the work than the findings do. The archive contains everything: the code,
+> every result, and the promises I made in advance about what would count as
+> success. Please keep it somewhere safe.
 
 That is enough. The rest is detail, and the detail is in the zip.
