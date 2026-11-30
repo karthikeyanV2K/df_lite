@@ -67,10 +67,13 @@ own tooling.
    deterministic, so its exact next batch could be replayed and the real step
    recomputed. The answer was that the *data was innocent*: the rise was an
    accumulation effect, and the optimiser's stored momentum was carrying the
-   model in a direction its current gradient did not support. It cost **no GPU
-   time at all**. The general lesson, which I think applies well beyond
-   machines: **when two facts cannot be reconciled, find the thing that would
-   make them addable.**
+   model in a direction its current gradient did not support. I then took the
+   saved momentum apart, piece by piece, and found that the worst of it came
+   from the model's "memory" block — the part that stores what it has read.
+   *Why* that happens is still open, and I have said so rather than guessing.
+   It cost **no GPU time at all**. The general lesson, which I think applies
+   well beyond machines: **when two facts cannot be reconciled, find the thing
+   that would make them addable.**
 
 **What it cost.** Nothing in money. Every GPU-hour came from a free tier. I
 never used the family laptop's GPU. The one thing it did cost was my attention
