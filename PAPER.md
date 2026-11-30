@@ -90,8 +90,38 @@ justified by the failure's timescale and its result judged by its shape, not onl
 endpoint**; **a caveat on the page does not neutralise a conclusion that ignores
 it**; **your local copy of a published artefact can drift from the published one**;
 and **a gate's scope must cover the conditions in which the failure occurs**. A slow
-drift in which every individual optimizer step still improves the loss is a **flat
-direction, not a catastrophe**.
+drift in which every individual optimizer step still improves the loss is **not a
+catastrophe** — and the geometry probe that followed showed it is **not a flat
+direction either**, but a **curved** one.
+
+A **seventh** contribution follows from the same second project, and it is the
+one we would most like a reader to take (§7.1f): **a mechanism hypothesis needs a
+control cell, and a control cell is only as good as the measurement it controls.**
+The "flat direction" hypothesis for that project's slow drift was preregistered
+with a **random direction of the same length** as a *mandatory* control. The
+first version of the probe did not run it — it measured a curve that rose and
+called it "flat". When the control finally ran, the hypothesis **died**: the
+drift direction raises the loss **several times more** than random directions of
+the same length. Getting to a control that could be believed took **six
+defects** — five in the measurement and one in the record — each found by a
+*check* rather than by reading, none of which raised an exception: a **tied
+parameter** that silently voided an entire group of the experiment (the group
+moved nothing and reported exactly **+0.0000**, which was read as a finding); a
+**double-counted tensor** that put every length and every cosine — *and the
+control cell itself* — in the wrong space; a consistency check that compared two
+**different objectives**; a **sign-flipped central difference** whose magnitudes
+were right and whose signs were exactly inverted, which manufactured a
+spectacular "~200% physical inconsistency" where the two numbers actually agreed
+to **better than 1%**; a reconciliation table that **mixed its own objectives** —
+the exact mistake it was written to expose; and an artefact that carried a
+**field it never filled** while the write-up quoted three checkpoints. The
+transferable rules: **a mechanism hypothesis needs a control cell**; **a zero in
+a decomposition probe is more often a broken probe than an inert group**; **"the
+corrected probe" is not a state a project reaches once**, and a gate that has
+never been seen to fail is a gate nobody has tested; **name the objective of
+every number**, including the ones inside your own reconciliation table; **an
+artefact must name the code that produced it**; and **a record that cannot be
+checked with one command is not a record, it is a folder**.
 
 ---
 
@@ -126,6 +156,7 @@ Two properties of that setting shaped the science rather than merely constrainin
 | C4 | A preregistered training-side counterfactual, run and closed: the penalty breaks the loop **by destroying the induction circuit**, costs 0.06–0.14 nats, and is beaten on both axes by the decoding fix | P6, `P6_RESULT.md`, `P6_ANALYSIS.md` |
 | C5 | Eighteen characterized failure modes of automated verification, with the general recipe that fixed them | §7, `CODEBASE_ANALYSIS.md` |
 | C6 | A **second, independent project** confirming the failure shapes in a new disguise: a cheap probe too short to see the failure it excluded, a probe fed the wrong token ids, and a gate whose scope did not cover the failure — yielding **a cheap measurement is not a weaker version of an expensive one** | §7.1e, `LESSONS.md` §1.14–1.16 |
+| C7 | The same second project's **mechanism hypothesis killed by its own control cell** — the drift direction is several times steeper than random directions of the same length, not flatter — after **six defects** were found by checks rather than by reading: a tied parameter that voided a whole group, a double-counted tensor that put the control itself in the wrong space, a consistency check that compared two different objectives, a sign-flipped central difference that manufactured a 200% "inconsistency" where the two numbers agreed to better than 1%, a reconciliation table that mixed its own objectives, and an artefact that carried a field it never filled | §7.1f, `LESSONS.md` §7 rules 59–69 |
 
 ---
 
@@ -815,6 +846,17 @@ established**, and this paper does not claim it is. What the second project
 contributes here is a *negative* result and three *procedural* lessons, and
 that is all it contributes.
 
+**§7.1f's contribution is also procedural, and it is narrower than it looks.**
+The control cell killed a hypothesis about the second project's drift; it did
+**not** establish the mechanism behind that drift. What it establishes is a
+statement about *measurement*: a mechanism hypothesis needs a control cell, and
+a control cell is only as good as the measurement it controls. The three
+defects it required were found in **one** probe, in **one** model, with **one**
+kind of aliasing (a tied parameter). The general form of the rule — *a zero in
+a decomposition probe is more often a broken probe than an inert group* — is
+supported by **one** instance here and by the seventeen other failure modes in
+§7, and its **completeness** should not be read as established.
+
 **A procedural finding is only as general as the diversity of the cases that
 produced it.** Every failure mode catalogued in §7 was found by *looking for
 it* in one project, with one team's habits and one set of tools. §7.1e is a
@@ -1232,6 +1274,186 @@ and points at the **geometry**: the model slides along a valley the gradient
 cannot push it out of. **Look for the geometry before you buy more gradient
 steps.**
 
+> #### ⚠ The "flat direction" claim is WITHDRAWN (2026-11-30, after the corrected geometry test)
+>
+> The sentence above that calls the slow drift a **flat direction** is **not
+> supported**, and the final imperative — *"look for the geometry before you buy
+> more gradient steps"* — was addressed with a geometry probe that **falsified
+> the hypothesis it set out to test.**
+>
+> The probe measured the loss along the optimiser's own drift direction and
+> compared it with **random directions of the same length**. The drift direction
+> raises the loss **several times more** than a random direction of identical
+> norm.
+> The surface is not flat along it: the quadratic fit beats the linear fit by a wide
+> margin, with positive curvature. The drift is along a
+> **curved** direction, not a flat one.
+>
+> **What survives:** every measurement in the paragraph above. The one-step
+> result (−0.039 / −0.053 / −0.063) is real and was reproduced; the `lr = 0`
+> control really did move 0.0000; the trajectory really did rise 7.53 → 8.23;
+> the corpus really was exonerated. **What does not survive is the inference**
+> that those facts add up to "a flat direction".
+>
+> **The general lesson is the important part, and it is now much sharper:** a
+> mechanism hypothesis needs a **control cell**, because a measurement with no
+> control cannot distinguish *"this direction is special"* from *"every direction
+> is like this."* The "flat direction" reading was available from the very first
+> geometry run — the curve rose, it was just never compared with anything. §7.1f
+> records what the control changed, and what it took to get the control right.
+
+### 7.1f The control cell that killed the hypothesis — and the five defects that had to be fixed before the control could be believed
+
+The second project's divergence looked like a **flat direction**: a slow drift in
+which every individual optimizer step still improved the loss. The obvious
+reading is that the model is sliding along a nearly-flat valley that curves
+upward, and that therefore no learning rate, no optimizer and no corpus will
+fix it — the fix must be architectural. The geometry test in §7.1e was
+preregistered for exactly this, and it listed its control cells as
+**mandatory**, including *"a random direction of the same length, scanned the
+same way, must be run — because without it, 'flat direction' is an assertion
+rather than a measurement."*
+
+**The first version of the probe did not run the control.** It measured the
+loss along the optimiser's own drift direction, found a curve that rose, and
+read that as "flat direction". The curve rose because the model was past the
+bottom along that motion. But it would also have risen along *any* direction
+on a surface with any curvature at all, and nothing in that first run could
+tell the two apart.
+
+Before the control could be run and believed, **measurement defects had to be
+found and fixed — three in the first probe, and then two more in the probe
+that was supposed to be the corrected one.** Every one of them was found by a
+*check*, not by reading the code, and **none of them raised an exception or
+printed a warning**:
+
+| # | the defect | how it failed *silently* | what it produced |
+|---|---|---|---|
+| 1 | **A tied parameter voided a whole group.** The output head and the embedding were **one tensor** (`self.head.weight = self.embed.weight`), but the checkpoint carried **both** keys. `load_state_dict` wrote the perturbed key and then wrote the *unchanged* second key over the same parameter. | the group it belonged to **moved nothing at all** | a rise of exactly **+0.0000**, read as *"this group carries none of the effect"* |
+| 2 | **The tied tensor was counted twice.** `named_parameters()` yields **121** unique tensors; the checkpoint carries **129** keys. Every length, every cosine and the random-direction control were computed in a space where one tensor was counted twice. | the control itself was voided — the random values drawn for the two aliases disagreed, and only one survived the load | `\|d\|` wrong by 13%, and a **control cell that did not control what it claimed to** |
+| 3 | **The consistency check compared two different objectives.** It compared a gradient computed on one corpus source against the linear coefficient of a *mix-weighted* curve. | neither number was wrong; they were answers to different questions | a **"FAILED"** check that was really an **objective mismatch** |
+| 4 | **The central difference was sign-flipped.** The helper that read the curve's local slope collected the `+h` index into a variable named `lo` and the `−h` index into one named `hi`, then returned `(L(−h) − L(+h)) / (2h)` — the **negative** of the central difference. | the **magnitudes were right** and the signs were exactly inverted; nothing about the output looked wrong | a **~200% disagreement on every source**, where the two numbers actually agreed to **better than 1%** — a spectacular "physical inconsistency" that was one sign |
+| 5 | **The reconciliation table mixed its own objectives.** The three arms of the table whose job was to reconcile two measurements were read on **two different functions**: two on one corpus source, one on the mix-weighted loss. They coincided in the probe's short mode because the only source *was* that source; the full run has three, and they diverge. | every arm's number was individually correct and the table was still meaningless | a table about mixing objectives, quietly mixing them — the exact mistake it was written to expose, inside the write-up of the mistake |
+
+A **sixth**, of a different kind, was then found by the second project's own
+record verifier rather than by the measurement gates: the artefact carried a
+`"checkpoints": {}` field that was **initialised and never filled**, so it
+read as *"no checkpoints were used"* while the write-up quoted three.
+Nothing read it, so nothing complained.
+
+The first defect is the one worth dwelling on. A group that moved nothing
+reported **exactly zero** — a number that looks like a clean, believable,
+*negative* result. It survived an entire run. The general lesson is not about
+tied parameters:
+
+> **A zero in a decomposition probe is more often a broken probe than an inert
+> group.** When a contribution comes out as exactly zero, test the probe
+> before you believe the group.
+
+Defects 4 and 5 carry a different lesson, and it is the one we would most want
+a reader to take:
+
+> **"The corrected probe" is not a state a project reaches once.** The probe
+> that fixed the first three defects had **two more of its own**, both found
+> only when it was run **in full** rather than in its short mode — a mode that
+> is convenient for iteration and that can *hide a defect*. Every probe needs
+> **its own gate**, and the gate must be exercised against the probe **as it
+> will actually be run**. And a gate that has **never been seen to fail** is a
+> gate nobody has tested: the sign check here was verified by **reintroducing
+> the bug**, at which point the self-test reported four failures and exited
+> non-zero.
+
+Defect 5 adds one more, and it is embarrassingly simple:
+
+> **Name the objective of every number, including the ones inside your own
+> reconciliation table.** If two numbers are to be subtracted, they must be the
+> same function — and that has to be checked, not assumed.
+
+And defect 6 is the one that generalises furthest, because it is not about
+measurement at all — it is about the **record**:
+
+> **A field you write is not a field you filled, and an artefact must name the
+> code that produced it.** The second project's artefact now records the
+> sha256 of the probe that wrote it, so that "this artefact was produced by
+> the final version of the probe" is a checkable statement rather than an
+> assumption. The same rule already applied to logs in this project — *a log
+> must name the version it certifies* — and it applies just as much to the
+> artefacts that the numbers are read out of.
+
+**And there is one command for the whole record.** The second project's
+divergence write-up is checked by a single read-only script that runs the
+probe's gates, checks that the write-up still matches its artefact, checks
+**every quoted number** against the artefact using its own independent
+formatting, checks that the artefact is a **full** run rather than the
+probe's short mode, and prints **one table with one verdict**. It has its
+own proof that it can report a failure.
+
+> **A record that cannot be checked with one command is not a record; it is a
+> folder.** A family member — or a successor picking this up cold — must be
+> able to check the whole thing without being told which of sixty scripts to
+> run, and must not have to guess.
+
+**And then the control ran.** With the defects fixed, the drift direction was
+compared against **random directions of the same length**, scanned the same
+way:
+
+| | |
+|---|---|
+| the drift direction, at α = 1 | rises **several times more** than a random direction of identical norm |
+| the surface along it | **curved**, not flat — the quadratic fit beats the linear fit by a wide margin, with positive curvature |
+
+**The "flat direction" hypothesis is dead.** The drift is along a *curved*
+direction, and it is several times steeper than chance. The preregistered
+verdict on the five predictions:
+
+| | prediction | verdict |
+|---|---|---|
+| **P1** | the drift direction is an **ascent** direction — the model is already past the bottom along its own recent motion | **PASS** |
+| **P2** | the surface along it is **curved** (positive quadratic curvature), not merely tilted | **PASS** |
+| **P3** | the optimiser does **not** systematically push along that direction (\|cos\| < 0.5) | **FAIL** — it points **+0.55 → +0.78** along it |
+| **P4** | the gradient is **noise-dominated** (mean pairwise cosine < 0.3) | **FAIL** — the cosine is **+0.53 → +0.60**, and the signal fraction **0.76 → 0.80**. The gradient is *consistent*, not noisy |
+| **P5** | the ascent is **not** carried by one parameter group (no group exceeds 90% of the full rise) | **FAIL** — the MLP carries **96.5%**, and the tied embedding/head **84.7%** |
+
+**The reconciliation.** Two of those measurements looked like they could not
+both be true. The earlier census said that one real AdamW step from each
+checkpoint *lowers* the held-out loss (0.039 / 0.053 / 0.063 nats), while the
+optimiser's own stored momentum update, at the same scale, *raises* it. If
+every step really lowered the loss by ~0.05 nats, 250 steps would lower it by
+~12 nats — instead it rose by 0.35. **That contradiction was resolved by a third
+measurement, not by argument:** the census's step included a **fresh gradient**
+(it back-propagated a training batch and called `opt.step()`), while the other
+measurement isolates the **stored momentum alone**. Re-running the census's step
+inside the corrected probe reproduced it *exactly*, and a third arm with the
+stored momentum wiped and the same fresh gradient applied came out strongly
+downhill. The two measurements were never in conflict: **the fresh gradient
+points downhill, the momentum points uphill, and the observed drift is their
+near-cancellation.**
+
+> **A mechanism hypothesis needs a control cell, because a measurement with no
+> control cannot tell "this direction is special" from "every direction is like
+> this."** And a control cell is only as good as the measurement it controls —
+> here the control had to survive two of the five defects above before it could
+> be believed at all.
+
+**Where the exact figures live.** The tables above are summarised from the
+second project's own write-up, where **every number is generated from the
+artefact** rather than typed: `docs/PRETRAIN_DIVERGENCE.md` §3.5 is written by
+`runs/_render_drift2_table.py` from `runs/dk_drift2.json`, and the renderer has
+a `--check` mode that reports whether the document still matches the artefact.
+That arrangement exists because of a failure in this very line of work — a
+quick run's ratio and a first run's R² values were once quoted side by side,
+both true, from different runs. **We quote no number here that the artefact
+does not produce**, and where a figure may move with a re-run, the second
+project's rendered table is the authority.
+
+**What remains open** is stated plainly rather than dressed up: the MLP's
+parameter drift creating a curved valley; the retention write gate opening
+while the decay gate closes, so the state accumulates mass the read no longer
+uses; and the momentum-versus-gradient direction gap, which is the most direct
+description of what the optimiser is doing — its own update follows the drift
+while its current gradient is essentially **orthogonal** to it. **No GPU run
+is warranted until one of those is isolated.**
+
 ### 7.1a A target is a contract, and both sides must be in the same unit
 The deltakeep corpus had a target of 11,500,000 instruction tokens and produced
 6,403,366. The obvious conclusion — *the source is too small* — was **false**. Two
@@ -1428,6 +1650,45 @@ different architecture, a different corpus and a different failure (§7.1e):
    the failure occurs**. A slow drift in which every individual optimizer step
    still improves the loss is a **flat direction, not a catastrophe** — look
    for the geometry before you buy more gradient steps.
+   > **⚠ WITHDRAWN IN PART (2026-11-30).** The measurements stand; the
+   > **"flat direction"** inference does not. The drift direction is **several
+   > times steeper** than a random direction of the same length and the surface
+   > along it is **curved**. See §7.1e
+   > for the withdrawal and §7.1f for what replaced it.
+
+And the last methodological result, from the same second project — the one that
+turned a hypothesis into a measurement:
+
+8. **A mechanism hypothesis needs a control cell, and a control cell is only as
+   good as the measurement it controls.** The "flat direction" hypothesis for
+   that project's slow drift was preregistered with a **random direction of the
+   same length** as a *mandatory* control. The first version of the probe did
+   not run it; it measured a curve that rose and called it "flat". When the
+   control finally ran, the hypothesis **died** — the drift direction raises
+   the loss **several times more** than random directions of the same length,
+   and the surface along it is **curved**. Getting to a control that could be
+   believed took **six defects** — five in the measurement, one in the record —
+   each found by a *check* rather than by reading, none of which raised an
+   exception: a **tied parameter** that silently voided an entire group of the
+   experiment (the group moved nothing and reported exactly **+0.0000**, which
+   was read as a finding); a **double-counted tensor** that put every length and
+   every cosine — *and the control cell itself* — in the wrong space; a
+   consistency check that compared two **different objectives**; a **sign-flipped
+   central difference** whose magnitudes were right and whose signs were exactly
+   inverted, which manufactured a spectacular "~200% physical inconsistency"
+   where the two numbers actually agreed to **better than 1%**; a reconciliation
+   table that **mixed its own objectives** — the exact mistake it was written to
+   expose; and an artefact that carried a **field it never filled** while the
+   write-up quoted three checkpoints. The transferable rules: **a mechanism
+   hypothesis needs a control cell**, because a measurement with no control
+   cannot tell *"this direction is special"* from *"every direction is like
+   this"*; **a zero in a decomposition probe is more often a broken probe than
+   an inert group**; **"the corrected probe" is not a state a project reaches
+   once**, and a gate that has never been seen to fail is a gate nobody has
+   tested; **name the objective of every number**, including the ones inside
+   your own reconciliation table; **an artefact must name the code that produced
+   it**; and **a record that cannot be checked with one command is not a
+   record, it is a folder** (§7.1f).
 
 The model is worth approximately nothing as a product. The knowledge is worth
 something: it is a reproducible instrument, a set of preregistrations whose verdicts

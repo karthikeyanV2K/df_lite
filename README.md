@@ -20,7 +20,7 @@ parameter and every mechanism can be accounted for.
 
 ---
 
-## The four findings
+## The four experimental findings
 
 | # | Question | Answer | Evidence |
 |---|---|---|---|
@@ -162,7 +162,84 @@ loss (−0.039, −0.053, −0.063 nats) and the `lr=0` control moved exactly
 That rules out a bad step, a bad step size and a bad optimiser, and points at
 the **geometry**. Look for the geometry before you buy more gradient steps.
 
-See [`PAPER.md`](PAPER.md) §7.1e and [`LESSONS.md`](LESSONS.md) §1.14–1.16.
+> **⚠ WITHDRAWN IN PART (2026-11-30).** Every measurement above stands. The
+> **"flat direction"** inference does not: the geometry probe was run, and the
+> drift direction raises the loss **several times more** than a random direction
+> of the same length, with a **curved** surface along it. The hypothesis was
+> killed by its own control cell. The replacement
+> rule — **a mechanism hypothesis needs a control cell** — is in `PAPER.md`
+> §7.1f.
+
+See [`PAPER.md`](PAPER.md) §7.1e–§7.1f and [`LESSONS.md`](LESSONS.md)
+§1.14–1.16 and §7 rules 59–62.
+
+### The sixth finding — a hypothesis without a control cell is a belief
+
+> **A measurement with no control cannot tell "this thing is special" from
+> "everything behaves like this." A control cell is what turns a story into a
+> test — and a control cell is only as good as the measurement it controls.**
+
+The fifth finding ended with a hypothesis: the slow drift looks like a **flat
+direction**. The geometry probe was preregistered to test it, with a **random
+direction of the same length** listed as a *mandatory* control.
+
+**The first version of the probe did not run the control.** It measured the
+loss along the optimiser's own drift direction, found a curve that rose, and
+read that as "flat direction". But the curve would have risen along *any*
+direction on a surface with any curvature at all, and nothing in that run
+could tell the two apart.
+
+When the control finally ran, the hypothesis died: **the drift direction
+raises the loss several times more than random directions of the same
+length.** The surface along it is **curved**, not flat. The prediction is
+withdrawn in place in every document that carried it.
+
+And getting to a control you can believe took **six defects** — five in the
+measurement and one in the record — each found by a *check* rather than by
+reading, none of which raised an error:
+
+- A **tied parameter** (the output head and the embedding were one tensor)
+  silently voided an entire group of the experiment. The group moved
+  **nothing** and reported exactly **+0.0000** — a number that looks like a
+  clean negative result and survived a whole run.
+- The same tie made the checkpoint's key count **129** while the model has
+  **121** unique tensors, so every length and every cosine was computed in a
+  space where one tensor was counted twice — **including the control cell
+  itself**.
+- A consistency check compared a gradient computed on **one** corpus source
+  against a curve averaged over **several**. It "failed" because they answer
+  different questions.
+- The helper that read the curve's **local slope** returned the *negative* of
+  the central difference. The magnitudes were right and the signs were exactly
+  inverted, which manufactured a spectacular "**~200% physical
+  inconsistency**" where the two numbers actually agreed to **better than
+  1%**.
+- The reconciliation table — the one whose whole job was to stop two
+  measurements being mixed — was read on **two different objectives**, because
+  two of its arms used one corpus source and the third used the mix. They
+  coincided in the probe's short mode and diverged in the full run.
+- The artefact carried a **`"checkpoints": {}`** field that was initialised
+  and never filled, so it read as *"no checkpoints were used"* while the
+  write-up quoted three. Nothing read it, so nothing complained.
+
+> **A zero in a decomposition probe is more often a broken probe than an inert
+> group. "The corrected probe" is not a state a project reaches once. A gate
+> that has never been seen to fail is a gate nobody has tested. If two
+> numbers are to be subtracted, they must be the same function — name the
+> objective of every number, including the ones inside your own reconciliation
+> table. A field you write is not a field you filled, and an artefact must
+> name the code that produced it.**
+
+And the whole second project's record is now checked by **one** read-only
+command that prints **one table with one verdict** — with its own proof that
+it can report a failure:
+
+```
+python runs\verify_all.py
+```
+
+See [`PAPER.md`](PAPER.md) §7.1f and [`LESSONS.md`](LESSONS.md) §7 rules
+59–69.
 
 ---
 

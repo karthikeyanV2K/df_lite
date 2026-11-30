@@ -1209,8 +1209,86 @@ modules above have the stories.
 57. **A gate's scope must cover the conditions in which the failure occurs.**
     A bound of 200 that never saw a value above 19.5, asserted by a gate
     that measured a random-init model on random noise.
-58. **A slow drift with downhill individual steps is a flat direction, not a
-    catastrophe.** Look for the geometry before you buy more gradient steps.
+58. **A slow drift with downhill individual steps is not a catastrophe.** Look
+    for the geometry before you buy more gradient steps.
+    > **⚠ WITHDRAWN IN PART (2026-11-30).** The first half stands and the
+    > imperative stands. The word **"flat"** does not: the geometry probe was
+    > run and the drift direction raises the loss **several times more** than a
+    > random direction of the same length, with a **curved** surface along it.
+    > It is a curved direction, not a flat one. The hypothesis was killed by its own control cell — see rule
+    > 63, which is the rule that replaces it.
+59. **A tied parameter can silently void a perturbation.** The output head and
+    the embedding were *one tensor*. The checkpoint still carried both keys, and
+    `load_state_dict` wrote the unchanged second key over the perturbed first
+    one — so the group moved **nothing** and reported a rise of exactly
+    `+0.0000`. The probe read that `+0.0000` as a scientific finding ("this
+    group carries none of the effect") for a whole run before a check caught it.
+    *A zero result in a group-decomposition probe is more often a broken
+    probe than an inert group.*
+60. **Count parameters the way the model does, not the way the checkpoint
+    does.** `named_parameters()` returned **121** tensors; `state_dict()`
+    returned **129** keys. The direction's length, every cosine and the
+    random-direction control were all computed in a space where one tensor
+    was counted twice — and the control was voided as well, because the random
+    values drawn for the two aliases disagreed and only one survived the load.
+61. **Compare like with like: a gradient on one source against a curve on
+    another source is not a Taylor check.** The consistency check failed
+    because it compared a fineweb gradient with a *mix-weighted* curve — two
+    different functions. On a like-for-like basis the two agreed to **4%**. A
+    "FAILED" consistency check is sometimes an **objective mismatch**, not a
+    real inconsistency, and the two demand opposite responses.
+62. **A measurement in the wrong regime is not a weak measurement — it is a
+    different measurement.** "The loss along the optimiser's update direction"
+    was first taken at `alpha = 1` on a *unit-normalised* vector: a step of
+    norm ~10, about **10,000×** the real one. At the real scale the same
+    quantity changed sign and changed meaning. *State the regime of every
+    measurement in the same units the system actually operates in.*
+63. **A mechanism hypothesis needs a control cell, because a measurement with
+    no control cannot tell "this direction is special" from "every direction
+    is like this."** The "flat direction" hypothesis was falsified by the
+    control it never had: the drift direction raises the loss **several times
+    more** than random directions of the same length. The control was worth more than
+    the hypothesis — it is what turned a plausible story into a wrong one, and
+    therefore into a *correctable* one. **A hypothesis without a control is a
+    belief; a hypothesis with one is a test.**
+64. **"The corrected probe" is not a state a project reaches once.** The probe
+    that had just fixed three defects had **two more of its own**, both found
+    only when it was run **in full** rather than in its short mode — a mode
+    that is convenient for iteration and that can *hide a defect*. Every probe
+    needs **its own gate**, and the gate must be exercised against the probe
+    **as it will actually be run**.
+65. **A gate that has never been seen to fail is a gate nobody has tested.**
+    The sign check was verified by **reintroducing the bug**: at which point
+    the self-test reported four failures and exited non-zero. *A check that
+    cannot fail is not a check; a check that has never failed is unchecked.*
+66. **Name the objective of every number, including the ones inside your own
+    reconciliation table.** Three arms of the table whose job was to reconcile
+    two measurements were read on **two different functions**. They coincided
+    in the probe's short mode because the only source *was* that source; the
+    full run has three, and they diverge. The table about mixing objectives
+    was mixing them — inside the write-up of the mistake. *If two numbers are
+    to be subtracted, they must be the same function, and that has to be
+    checked, not assumed.*
+67. **Do not type a number that an artefact can produce.** Every table in the
+    second project's geometry write-up is **rendered** from its JSON by a
+    script, with a `--check` mode that reports whether the document still
+    matches. A quick run's ratio and a first run's R² values were once
+    quoted side by side — both true, from different runs.
+68. **A field you write is not a field you filled.** The second project's
+    artefact carried a `"checkpoints": {}` entry that was **initialised and
+    never populated**, so it read as *"no checkpoints were used"* while the
+    write-up quoted three. Nothing read it, so nothing complained. *An empty
+    field in an artefact is a trap for the next reader, and the next reader
+    is the person who has to decide whether to trust it.*
+69. **An artefact must name the code that produced it, and a record must have
+    one front door.** The artefact now records the sha256 of the probe that
+    wrote it, so that "this artefact was produced by the final version of the
+    probe" is a checkable statement rather than an assumption — the same
+    rule this project already applies to logs (*a log must name the version
+    it certifies*). And the whole divergence record is checked by **one**
+    read-only command that prints **one table with one verdict**, with its
+    own proof that it can report a failure. *A record that cannot be checked
+    with one command is not a record; it is a folder.*
 
 ---
 
@@ -1253,13 +1331,19 @@ Everything is at **$0** and on the public repositories:
 
 ## 9. What comes next, in the order we decided
 
+*Updated 2026-11-30. P7 is **closed** and superseded; the deltakeep LR
+hypothesis is **falsified**; the "800-step probe is running" line below was
+already out of date when it was written.*
+
 | # | next step | cost | why |
 |---|---|---|---|
-| 1 | **P7: exposure to the model's own generations** | 4–6 GPU-h | The registered P6 verdict names it as the remaining route. Must be **preregistered before any arm runs**, must measure the copy-position reference over **≥1,000 windows** (not 48), must **step-match** the arms, and must hold the self-generation exposure **constant across arms**. |
-| 2 | A 350M scaling point | ~55–65 GPU-h, 2–3 weeks | The third point on the 44M → 126M → 350M curve at the same 1.47B-token budget. The corpus (2B tokens) is the ceiling, not the quota. |
-| 3 | Fix the deltakeep retention architecture | ~4 GPU-h per attempt | The pretrain arms **diverged**. The leading hypothesis is an LR sensitivity of the retention layer (a gated linear-attention state with no subtraction term, read through a scale-invariant `RMSNorm`, which creates an unbounded direction in parameter space). A 800-step probe at LR 3e-5 is running. |
-| 4 | Rotate the author's own Kaggle token | 5 minutes, in a browser | The only outstanding human step in the security story. `https://www.kaggle.com/settings/account` → generate a new token → write it to `C:\Users\karth\.kaggle\access_token` **and** `access_token.acc2` → verify with `python -m kaggle config view` → run `python runs\_revoke_leaked_token.py --alias main --include-main`. |
-| 5 | Optionally delete the two pre-redaction repositories | 2 minutes | `gh auth refresh -h github.com -s delete_repo`, then `gh repo delete karthikeyanV2K/df_lite_pre_redaction --yes` and the same for `deltakeep_pre_redaction`. Both are already private and unreachable anonymously; this only tidies up. |
+| 1 | **Copy `df_lite_handover.zip` to two places** (cloud drive + an email attachment) | 5 minutes | **The single irreplaceable action.** It carries the whole project, the corrected record, and `CHECKSUMS.txt`. The hash changes on every rebuild, so read it from the `.sha256` sidecar next to the archive. |
+| 2 | **Rotate the author's own Kaggle token** | 5 minutes, in a browser | The only outstanding human step in the security story, and the only one the API cannot do for us. `https://www.kaggle.com/settings/account` → generate a new token → copy the old `access_token` to `access_token.old` → paste the new one into `access_token` → `python runs\_revoke_leaked_token.py --alias main --include-main --token-file "$env:USERPROFILE\.kaggle\access_token.old"` → `python runs\_fresh_check_token.py "$env:USERPROFILE\.kaggle\access_token"` → delete the `.old` copy. Full text in `FAMILY_HANDOVER.md` §3c. |
+| 3 | **Finish and publish the paper** | days, $0 | The paper is a draft; §7.1e and C6 now carry the second project's confirmation. This is the highest-value GPU-free item left. |
+| 4 | **deltakeep: one more mechanism probe** (the momentum-vs-gradient gap) | 0 GPU-h, ~1 CPU-h | The corrected geometry test leaves a measured, unexploited gap: the optimiser's own Adam update points **+0.55 → +0.78** along the drift chord while the current gradient points **+0.003**. The live candidates are the MLP drift, the retention write/decay gate imbalance, and that gap. **Do not launch a GPU run** until one of them is isolated. |
+| 5 | A 350M scaling point | ~55–65 GPU-h, 2–3 weeks | The third point on the 44M → 126M → 350M curve at the same 1.47B-token budget. The corpus (2B tokens) is the ceiling, not the quota. |
+| 6 | Optionally delete the two pre-redaction repositories | 2 minutes | `gh auth refresh -h github.com -s delete_repo`, then `gh repo delete karthikeyanV2K/df_lite_pre_redaction --yes` and the same for `deltakeep_pre_redaction`. Both are already private and unreachable anonymously; this only tidies up. |
+
 
 ---
 

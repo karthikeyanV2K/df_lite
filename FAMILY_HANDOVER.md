@@ -108,21 +108,73 @@ later, answered the question the probe could not answer anyway.
 - The cause is **still open**, and it is being worked on with **zero-GPU**
   experiments (analysing the checkpoints that were already downloaded), because
   a free GPU-hour is better spent after the answer is known than before.
-- Three things have been **ruled out** by measurement, not by argument: the
-  training data (independently verified), the optimiser's step size, and a
-  single catastrophic step. What remains points at the *shape* of the
-  landscape rather than at any one component.
+- Seven things have been **ruled out** by measurement, not by argument: the
+  training data (independently verified), the optimiser's step size, a single
+  catastrophic step, the retention state's explosion, the "flat direction"
+  hypothesis, the "one group carries it" hypothesis, and the "the gradient is
+  just noise" hypothesis. What remains points at the *shape* of the landscape
+  and at the **gap between the optimiser's momentum and its current gradient**
+  — the optimiser's own stored update points strongly along the direction the
+  model has been drifting, while the current gradient is essentially
+  **orthogonal** to it.
 - **If it fails**, the record says so honestly: see
-  `X:\Ai\Temp\deltakeep\docs\PRETRAIN_DIVERGENCE.md`, which carries the
-  original claim, the measurement that falsified it, and the correction, side
-  by side.
+  `X:\Ai\Temp\deltakeep\docs\PRETRAIN_DIVERGENCE.md` — or, if that path is
+  gone, the **public** copy at
+  <https://github.com/karthikeyanV2K/deltakeep/blob/master/docs/PRETRAIN_DIVERGENCE.md>.
+  Either way it carries the original claim, the measurement that falsified
+  it, and the correction, side by side.
 
 **Why this is in a family handover at all:** because *how* the wrong answer
 was found and corrected is the most useful thing in this whole project. A
 cheap, fast measurement looked like it settled an expensive question. It did
 not — and the way that was caught is a recipe a family member can use in
 ordinary life, not just in machine learning. It is written up in
-`PAPER.md` §7.1e and `LESSONS.md` §1.14–1.16.
+`PAPER.md` §7.1e–§7.1f and `LESSONS.md` §1.14–1.16 and §7 rules 59–67.
+
+**And the second wrong answer, which is the better lesson.** When the
+geometry probe was finally run, its first version had **three measurement
+defects** — including one where a tied parameter silently voided an entire
+group of the experiment, so the group reported "no effect" and that was read
+as a finding. All three were found by **checks**, not by reading the code, and
+none of them produced an error message. The one that matters beyond
+machine learning: **a measurement with no control cell cannot tell "this
+thing is special" from "everything behaves like this"**, and the hypothesis
+that had been quietly assumed was killed the moment its control was finally
+run.
+
+**And then the "fixed" probe turned out to have two more defects of its own**
+— found only when it was run in full rather than in its short mode. One was a
+**sign error** that made two numbers which agreed to better than 1% look like
+they disagreed by 200%. The other was the reconciliation table quietly
+comparing **two different measurements** — the exact mistake the table existed
+to prevent. And then the record's own verifier found a **sixth**, of a
+different kind: the saved artefact carried a field that had been created but
+never filled, so it read "no checkpoints were used" while the write-up quoted
+three. The general lesson, which is worth more than any of the specifics:
+
+> **"The corrected version" is not a state a project reaches once. Every
+> measurement needs its own check, run against the measurement **as it will
+> actually be run**. And a check that has never been seen to fail is a check
+> nobody has tested.**
+
+If you take one thing from this entire project, take that one. It applies to a
+spreadsheet, a medical result, and a bank statement as much as to a neural
+network.
+
+**And one command checks the whole thing.** The second project's record — the
+corrected write-up, the probe, the artefact — is verified by a single
+read-only script that runs the probe's own gates, checks that the write-up
+still matches the artefact, checks **every quoted number** against the
+artefact with its own independent formatting, and prints **one table with one
+verdict**:
+
+```
+python runs\verify_all.py
+```
+
+It is in the second project's repository. It has its own proof that it can
+report a failure. **A record that cannot be checked with one command is not a
+record; it is a folder** — and this one can.
 
 ### 3b. The P7 experiment — FINISHED, and it changed one of our conclusions
 
@@ -342,6 +394,18 @@ those two hold the only disk copies of the corpus and the trained model.
 No single failure takes the project down, and **none of the three depends on
 the author's account being alive** — the GitHub repository and the Kaggle
 datasets are public and do not.
+
+**The second project's record is public too.** The `deltakeep` divergence
+write-up — the corrected one, with every measurement, every falsified
+hypothesis and every measurement defect in place — is at
+
+```
+https://github.com/karthikeyanV2K/deltakeep/blob/master/docs/PRETRAIN_DIVERGENCE.md
+```
+
+It is a **public repository**, so it survives the laptop, the disk and the
+author's account. If the local path `X:\Ai\Temp\deltakeep\...` ever stops
+existing, that URL still works.
 
 ---
 

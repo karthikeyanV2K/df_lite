@@ -334,11 +334,80 @@ the code**. Each is a rule, not a story.
     7.53 -> 8.23 across the same trajectory. That rules out a bad step, a bad
     step size and a bad optimiser, and points at the **geometry**. **Look for
     the geometry before you buy more gradient steps.**
+    > **⚠ WITHDRAWN IN PART (2026-11-30).** Every *measurement* in this rule
+    > stands. The **inference** does not: the geometry probe was run, and the
+    > drift direction raises the loss **several times more** than a random
+    > direction of the same length, with a positive quadratic curvature. It is a
+    > **curved** direction, not a flat one. The hypothesis was
+    > falsified by its own control cell. The rule that replaces it is in
+    > `PAPER.md` §7.1f: **a mechanism hypothesis needs a control cell**, because
+    > a measurement with no control cannot tell "this direction is special"
+    > from "every direction is like this".
 18. **Do not quote a number that belongs to an artefact that changes.** This
     file, `PAPER.md` and `FAMILY_LETTER.md` all quoted the handover
     archive's size and member count, and all three were stale by one rebuild.
     Read the hash from the sidecar and the member list from the archive's own
     `CHECKSUMS.txt`.
+19. **A tied parameter can silently void a perturbation.** The output head and
+    the embedding were *one tensor*. The checkpoint still carried both keys, and
+    `load_state_dict` wrote the unchanged second key over the perturbed first
+    one — so the group moved **nothing** and reported a rise of exactly
+    `+0.0000`. The probe read that `+0.0000` as a scientific finding for a
+    whole run. *A zero in a group-decomposition probe is more often a broken
+    probe than an inert group.*
+20. **Count parameters the way the model does, not the way the checkpoint
+    does.** `named_parameters()` gave **121** tensors; `state_dict()` gave
+    **129** keys. Every length, every cosine and the random-direction control
+    were computed in a space where one tensor was counted twice — and the
+    control was voided as well, because the random values drawn for the two
+    aliases disagreed and only one survived the load.
+21. **Compare like with like.** A gradient on one source compared against a
+    curve on *another* source is not a Taylor check. The check "failed" only
+    because it compared a fineweb gradient with a mix-weighted curve; on a
+    like-for-like basis the two agreed to **4%**. *A "FAILED" consistency
+    check is sometimes an objective mismatch, and the two demand opposite
+    responses.*
+22. **A mechanism hypothesis needs a control cell.** A measurement with no
+    control cannot tell *"this direction is special"* from *"every direction is
+    like this"*. The "flat direction" hypothesis for the slow drift was killed
+    by the random-direction control it never had: the drift direction raises
+    the loss several times more than random directions of the same length. The
+    control was worth more than the hypothesis.
+23. **State the regime of a measurement in the units the system operates in.**
+    "The loss along the optimiser's update direction" was first taken at
+    `alpha = 1` on a *unit-normalised* vector — a step of norm ~10, about
+    **10,000×** the real one. At the real scale the same quantity changed sign
+    and changed meaning.
+24. **"The corrected probe" is not a state a project reaches once.** The probe
+    that had just fixed three defects had **two more of its own**, both found
+    only when it was run **in full** rather than in its short mode — a mode
+    that is convenient for iteration and that can *hide a defect*. Every probe
+    needs **its own gate**, and the gate must be exercised against the probe
+    **as it will actually be run**.
+25. **A gate that has never been seen to fail is a gate nobody has tested.**
+    The sign check was verified by **reintroducing the bug**, at which point
+    the self-test reported four failures and exited non-zero.
+26. **Name the objective of every number, including the ones inside your own
+    reconciliation table.** Three arms of the table whose job was to reconcile
+    two measurements were read on **two different functions**. They coincided
+    in the probe's short mode because the only source *was* that source; the
+    full run has three, and they diverge.
+27. **Do not type a number that an artefact can produce.** Every table in the
+    second project's geometry write-up is **rendered** from its JSON by a
+    script, with a `--check` mode that reports whether the document still
+    matches. A quick run's ratio and a first run's R² values were once
+    quoted side by side — both true, from different runs.
+28. **A field you write is not a field you filled.** The second project's
+    artefact carried a `"checkpoints": {}` entry that was **initialised and
+    never populated**, so it read as *"no checkpoints were used"* while the
+    write-up quoted three. Nothing read it, so nothing complained.
+29. **An artefact must name the code that produced it, and a record must have
+    one front door.** The artefact records the sha256 of the probe that wrote
+    it, so "this artefact was produced by the final version of the probe" is
+    checkable rather than assumed. And the whole divergence record is checked
+    by **one** read-only command that prints **one table with one verdict**,
+    with its own proof that it can report a failure. *A record that cannot be
+    checked with one command is not a record; it is a folder.*
 
 ---
 
