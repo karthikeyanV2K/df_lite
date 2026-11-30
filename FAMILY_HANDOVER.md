@@ -389,7 +389,7 @@ those two hold the only disk copies of the corpus and the trained model.
 |---|---|---|
 | **GitHub** (public) | the whole code + paper + record, browsable | the code is still in the zip |
 | **Kaggle** (public datasets) | the corpus + checkpoints + read sets | the corpus is still on the disk |
-| **The zip** (cloud + email) | one file with everything, 7.8 MB | still on the disk, and still on GitHub |
+| **The zip** (cloud + email) | one file with everything (about 8 MB) | still on the disk, and still on GitHub |
 
 No single failure takes the project down, and **none of the three depends on
 the author's account being alive** — the GitHub repository and the Kaggle
