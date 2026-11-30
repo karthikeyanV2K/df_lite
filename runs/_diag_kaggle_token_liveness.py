@@ -37,8 +37,9 @@ import urllib.error
 import urllib.request
 
 KD = pathlib.Path.home() / ".kaggle"
-FILES = [("main", "access_token"), ("acc1", "access_token.acc1"),
-         ("acc3", "access_token.acc3"), ("acc4", "access_token.acc4")]
+FILES = [("main", "access_token"), ("acc2", "access_token.acc2"),
+         ("acc1", "access_token.acc1"), ("acc3", "access_token.acc3"),
+         ("acc4", "access_token.acc4")]
 UA = {"User-Agent": "kaggle-api/2.2.5", "X-Kaggle-ApiVersion": "2.2.5"}
 
 

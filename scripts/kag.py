@@ -94,6 +94,7 @@ KD = HOME / ".kaggle"
 ACCOUNTS: dict[str, tuple[str, str, str]] = {
     "main": ("access_token", "karthikeyanv2k", "the author (project owner)"),
     "karthikeyanv2k": ("access_token", "karthikeyanv2k", "the author (project owner)"),
+    "acc2": ("access_token.acc2", "karthikeyanv2k", "the author (project owner)"),
     "acc1": ("access_token.acc1", "family-acc1", "a family member"),
     "family-acc1": ("access_token.acc1", "family-acc1", "a family member"),
     "acc3": ("access_token.acc3", "family-acc3", "a family member"),
@@ -250,7 +251,7 @@ def main() -> None:
         print(f"{'alias':7s} {'file':24s} {'HTTP':>5s}  {'username the SERVER says':30s} scope")
         print("-" * 100)
         ok = True
-        for a in DISTINCT:
+        for a in DISTINCT + ["acc2"]:
             file, _user, _owner = ACCOUNTS[a]
             code, user, scope = introspect(a)
             mark = "" if (code == 200 and user) else "   <-- PROBLEM"
