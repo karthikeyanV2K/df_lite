@@ -137,15 +137,22 @@ later, answered the question the probe could not answer anyway.
 - The cause is **still open**, and it is being worked on with **zero-GPU**
   experiments (analysing the checkpoints that were already downloaded), because
   a free GPU-hour is better spent after the answer is known than before.
-- Seven things have been **ruled out** by measurement, not by argument: the
+- **Ten** things have been **ruled out** by measurement, not by argument: the
   training data (independently verified), the optimiser's step size, a single
   catastrophic step, the retention state's explosion, the "flat direction"
-  hypothesis, the "one group carries it" hypothesis, and the "the gradient is
-  just noise" hypothesis. What remains points at the *shape* of the landscape
-  and at the **gap between the optimiser's momentum and its current gradient**
-  — the optimiser's own stored update points strongly along the direction the
-  model has been drifting, while the current gradient is essentially
-  **orthogonal** to it.
+  hypothesis, the "one group carries it" hypothesis, the "the gradient is
+  just noise" hypothesis, the "it replayed a batch it had already trained on"
+  hypothesis, and — as of 2026-11-30 — **the data policy itself**, which was
+  exonerated by *replaying the trainer's exact next batch* and recomputing the
+  real step (0 GPU-hours): the trainer's own next step is **downhill at every
+  checkpoint**, exactly like a fixed comparison batch, so the rise is the
+  **accumulation**, not the data. The best evidence is a control arm:
+  **wiping the stored momentum made the step more downhill at 3 of 3
+  checkpoints**, which identifies the **gap between the optimiser's momentum
+  and its current gradient** as the *coupling* that turns a locally-good step
+  into a globally-rising trajectory. What remains open is the **carrier**:
+  the *shape* of the landscape (the MLP's parameter drift creating a curved
+  valley) and the retention's write/decay gate imbalance.
 - **If it fails**, the record says so honestly: see
   `X:\Ai\Temp\deltakeep\docs\PRETRAIN_DIVERGENCE.md` — or, if that path is
   gone, the **public** copy at
@@ -158,7 +165,7 @@ was found and corrected is the most useful thing in this whole project. A
 cheap, fast measurement looked like it settled an expensive question. It did
 not — and the way that was caught is a recipe a family member can use in
 ordinary life, not just in machine learning. It is written up in
-`PAPER.md` §7.1e–§7.1f and `LESSONS.md` §1.14–1.16 and §7 rules 59–67.
+`PAPER.md` §7.1e–§7.1f and `LESSONS.md` §1.14–1.16 and §7 rules 59–76.
 
 **And the second wrong answer, which is the better lesson.** When the
 geometry probe was finally run, its first version had **three measurement
@@ -189,6 +196,35 @@ three. The general lesson, which is worth more than any of the specifics:
 If you take one thing from this entire project, take that one. It applies to a
 spreadsheet, a medical result, and a bank statement as much as to a neural
 network.
+
+**And one more, from the day the paradox was finally solved (2026-11-30).**
+The second project's loss was *rising* while a single optimiser step *lowered*
+it, and no amount of reasoning could reconcile the two numbers. What reconciled
+them was **replay**: the trainer's data policy was seeded and deterministic, so
+its **exact** next batch could be replayed rather than approximated, the real
+step recomputed, and the loss measured before and after. The answer was that
+**the data was innocent** — the trainer's own next step was downhill at every
+checkpoint — and that the rise came from the **accumulation**, with the
+optimiser's stored momentum carrying the trajectory in a direction the current
+gradient did not endorse.
+
+And it nearly went wrong. The probe's **first** run **failed its own
+cross-check** at all three checkpoints, because PyTorch's optimiser keeps the
+saved momentum tensors **by reference** and updates them **in place** — so
+every arm that loaded the same checkpoint's state was secretly sharing one
+momentum. Every check *inside* the probe agreed with itself; only the check
+against an **independent** measurement could see that both were wrong in the
+same way.
+
+> **An internal consistency check is not a correctness check.** And a control
+> that fires is worth more than a run that passes: the gate had been written
+> down before the experiment and was allowed to say no, so the defect was
+> caught for the price of an hour of CPU instead of being shipped into a
+> published number.
+
+The failed run's own record is **kept**, not deleted — with its status and the
+diagnosis — because a failed run that is deleted teaches nothing and can be
+repeated by the next person.
 
 **And one command checks the whole thing.** The second project's record — the
 corrected write-up, the probe, the artefact — is verified by a single

@@ -29,6 +29,19 @@ parameter and every mechanism can be accounted for.
 | **P6a** | Is degenerate repetition a training defect to be fixed by a training penalty? | **No — and the fix is free.** Greedy decoding produces a repeated 8-gram in **20/20** completions. Temperature 1.0 + top-k 50 drives the self-copy rate to **~0 at zero training cost**, because the failure is an **argmax attractor**, not a corrupted representation | `PAPER.md` §5, `data/curves/DECODE_SWEEP.md` |
 | **P7** | …and is the induction circuit *what makes* the loop? | **No — and this corrected a published claim of ours.** Removing the induction heads at decode time, with the circuit demonstrably gone and a random-head placebo demonstrably intact, **did not break the loop**: the sentence-level loop rate went **up**, 35% → 60%. The repetition is a **generic argmax attractor**; the induction circuit is one route into it, not the mechanism of it | `P7_RESULT.md`, `PAPER.md` §5.5 |
 
+## And one methodological finding from a second project
+
+| Question | Answer | Evidence |
+|---|---|---|
+| A trajectory's loss **rises** while a single optimiser step **lowers** it — how do you settle that? | **By reconstructing what actually happened, not by argument.** The trainer's data policy was seeded and deterministic, so its **exact** next batch could be *replayed* rather than approximated, the real step recomputed with the checkpoint's own optimiser state, and the held-out loss measured before and after — **0 GPU-hours**. The answer: **the data is exonerated** (the trainer's own step is downhill at every checkpoint), so the rise is the **accumulation**. The control arm is the best evidence — **wiping the stored momentum made the step more downhill at 3 of 3 checkpoints** | `PAPER.md` §7.1f, `LESSONS.md` §6.6, and the other repo's `docs/PRETRAIN_DIVERGENCE.md` §3.6 |
+
+The probe's **first** run **failed its own cross-artefact gate**, because
+PyTorch's `Optimizer.load_state_dict` keeps the saved state tensors **by
+reference** and `opt.step()` mutates them **in place** — so every arm shared
+one momentum. Every check inside each probe agreed with itself; only the check
+against an **independent** measurement could see it.
+**An internal consistency check is not a correctness check.**
+
 **P6's training-side counterfactual is closed** — four arms, a control, a paired
 bootstrap with 10,000 resamples, and thresholds fixed before any arm was trained
 (`P6_PREREG.json`, amendments A1–A10, all filed before the first step).
