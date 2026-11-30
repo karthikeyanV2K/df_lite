@@ -74,3 +74,38 @@ Scripts:
   Amendment **A5** (added 2026-11-18, after the read) corrects the factual
   note only; no criterion, threshold, seed, row set, dose or verdict changes.
 - `P2_RESULT.md` §2 and the A4 row in §10 are corrected to point here.
+
+## 2026-11-30 — the CLI's own method above no longer works, and the accounts are re-verified
+
+The "Correct method" above reads identity from `kaggle config view`, i.e. from
+the CLI's `introspect_token`. **That path is broken now**: the introspection
+response no longer carries the `active` field the client requires, and the
+client's response type defaults a missing field to `False`
+(`kagglesdk/security/types/oauth_service.py:379`), so
+`kaggle/api/kaggle_api_extended.py:1610` treats every OAuth-issued token as
+expired and the CLI prints *"Authentication required"* for every command
+(PAPER.md §7.1g).
+
+**The account separation still holds** — it was re-verified today against the
+server, not against the CLI, with
+`runs/_diag_kaggle_token_liveness.py`:
+
+| token file | account the server says | `datasets/list` | distinct? |
+|---|---|---|---|
+| `access_token` | the author's own account | HTTP 200 | — |
+| `access_token.acc1` | a family member's account | HTTP 200 | yes |
+| `access_token.acc3` | a family member's account | HTTP 200 | yes |
+| `access_token.acc4` | a family member's account | HTTP 200 | yes |
+
+(The real account names are deliberately not written here — the placeholder
+names above are used throughout the project, and this file goes into an
+archive that gets copied around. The diagnostic prints the real names.)
+
+**Two consequences:**
+
+1. `scripts/kaggle_token_identity.py` and the two scripts below it should be
+   re-run through the repaired `scripts/kag.py --verify`, which asks the
+   **server** for the username rather than asking the CLI.
+2. **All four tokens are live**, including the three that were believed to be
+   revoked. See `FAMILY_HANDOVER.md` §3c and `SECURITY.md` in the deltakeep
+   repository.

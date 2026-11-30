@@ -485,6 +485,29 @@ the code**. Each is a rule, not a story.
 39. **Preserve the artefact of a failed run.** The failed run's JSON and log
     are kept, with their STATUS and the diagnosis. *A failed run that is
     deleted teaches nothing and can be repeated by the next person.*
+40. **A tool that prints a credential error is not evidence about the
+    credential.** The Kaggle CLI refused every command by calling a **live**
+    token "expired" — the introspection response omitted the `active` field
+    the client required, and the client's type **defaults a missing field to
+    `False`**. The sibling endpoint answered HTTP 200 with the same token and
+    the same headers; the kernels endpoint answered 401 for every auth shape.
+    *Calibrate a diagnostic against a known-good signal on the same host
+    before believing it, and never tell someone to rotate a credential until
+    a control call has shown the credential is what is broken.*
+41. **A verifier must be able to report ALIVE.** "Is this credential dead?"
+    is only answerable by a check that can also say "no, it is working". The
+    project's own token — live, known — is the calibration: a checker that
+    calls it dead is void. *The family-token revocation was "verified" by a
+    checker that reported the owner's known-live token as dead.*
+42. **A tool that dies before the write has not written.** The revocation run
+    exited at `KaggleApi().authenticate()` — an exception, not a failed HTTP
+    call — and nothing in the output said the request was never sent. *Print
+    the thing that proves the request left.*
+43. **A tool and its check can be broken in the same direction, and then they
+    agree with each other.** That is what happened: the tool could not
+    authenticate, and the check could not authenticate, and both pointed at
+    "the credential is dead". *A check that only agrees with itself is not a
+    check — and the tool that makes the check's world is part of the check.*
 
 ---
 
@@ -522,14 +545,25 @@ the code**. Each is a rule, not a story.
 
 | token file | account | owner | quota in the current window |
 |---|---|---|---|
-| `access_token`, `access_token.acc2` | `karthikeyanv2k` | the author | ~9 h left after P4 (30 h/week, 20.94 h spent) |
-| `access_token.acc1` | `family-acc1` | someone else | 30 h unused |
-| `access_token.acc3` | `family-acc3` | someone else | 30 h unused |
-| `access_token.acc4` | `family-acc4` | someone else | 30 h unused |
+| `access_token`, `access_token.acc2` | the author's own account | the author | ~13.9 h left (30 h/week, 16.11 h spent) |
+| `access_token.acc1` | a family member's account | someone else | 30 h unused |
+| `access_token.acc3` | a family member's account | someone else | 30 h unused |
+| `access_token.acc4` | a family member's account | someone else | 30 h unused |
+
+> The placeholder names above are **not** the real account names — the real
+> ones are what `runs/_diag_kaggle_token_liveness.py` prints, measured from the
+> server. They are deliberately not written here, because this file goes into
+> an archive that gets copied around.
 
 Tokens live in `C:\Users\karth\.kaggle\access_token*`. **Three of the four
 accounts belong to other people** - their quota and their data are theirs, and
 using them for this project is their owners' decision, not the author's.
+
+> **All four tokens are LIVE (measured 2026-11-30).** The family tokens were
+> believed to be revoked and are not — see §4's note and `SECURITY.md` in the
+> deltakeep repository. The API refuses to revoke them from this machine
+> (HTTP 401); each account's owner has to delete their token at
+> <https://www.kaggle.com/settings/account>.
 
 **The fragile part:** the corpus and the craft checkpoint are **private
 datasets on the author's account**. If that account is closed or lapses, the
