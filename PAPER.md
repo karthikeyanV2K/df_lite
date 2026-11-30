@@ -123,6 +123,39 @@ every number**, including the ones inside your own reconciliation table; **an
 artefact must name the code that produced it**; and **a record that cannot be
 checked with one command is not a record, it is a folder**.
 
+An **eighth** contribution closes the loop that the seventh opened, and it is
+the one we would most want a reader to steal: **a paradox is not settled by an
+argument — it is settled by reconstructing the thing that actually happened.**
+That project's trajectory's loss *rises* while a single optimiser step *lowers*
+it, and no amount of reasoning about the two numbers could reconcile them. What
+did reconcile them was **replay**: the trainer's data policy was seeded and
+deterministic, so its **exact** next batch could be replayed rather than
+approximated, the real step recomputed with the checkpoint's own optimiser
+state, and the held-out loss measured before and after — **0 GPU-hours**. The
+answer was **the data is exonerated**: the trainer's own next step is downhill
+at every checkpoint, exactly like a fixed comparison batch, so the rise is the
+**accumulation**. The best evidence was a control arm — **wiping the stored
+momentum made the step more downhill at 3 of 3 checkpoints** — which identifies
+the momentum-versus-gradient gap as the *coupling* that turns a locally-good
+step into a globally-rising trajectory.
+
+It did not come out cleanly, and that is the point. The probe's **first** full
+run **failed its own cross-artefact gate** at all three checkpoints, because
+PyTorch's `Optimizer.load_state_dict` keeps the saved state **tensors by
+reference** and `opt.step()` mutates them **in place** — so every arm that
+loaded the same checkpoint's optimiser state advanced a **shared** momentum,
+and the arm that zeroed the momentum destroyed it for the arm after it. Every
+check *inside* each probe agreed with itself; only the check against an
+**independent** measurement could see that both were wrong in the same way.
+**An internal consistency check is not a correctness check.** The failed
+artefact is preserved, the four-way interpretation was **registered before the
+arms ran** and is computed by code from the artefact, and the rules are: **a
+control that fires is worth more than a run that passes**; **copy a saved state
+before you load it into something that will mutate it**; **a gradient must be
+computed at the state it claims to describe**; **preserve the artefact of a
+failed run**; and **register the interpretation before the experiment, and
+compute it**.
+
 ---
 
 ## 1. Introduction
@@ -157,6 +190,7 @@ Two properties of that setting shaped the science rather than merely constrainin
 | C5 | Eighteen characterized failure modes of automated verification, with the general recipe that fixed them | §7, `CODEBASE_ANALYSIS.md` |
 | C6 | A **second, independent project** confirming the failure shapes in a new disguise: a cheap probe too short to see the failure it excluded, a probe fed the wrong token ids, and a gate whose scope did not cover the failure — yielding **a cheap measurement is not a weaker version of an expensive one** | §7.1e, `LESSONS.md` §1.14–1.16 |
 | C7 | The same second project's **mechanism hypothesis killed by its own control cell** — the drift direction is several times steeper than random directions of the same length, not flatter — after **six defects** were found by checks rather than by reading: a tied parameter that voided a whole group, a double-counted tensor that put the control itself in the wrong space, a consistency check that compared two different objectives, a sign-flipped central difference that manufactured a 200% "inconsistency" where the two numbers agreed to better than 1%, a reconciliation table that mixed its own objectives, and an artefact that carried a field it never filled | §7.1f, `LESSONS.md` §7 rules 59–69 |
+| C8 | A **paradox resolved by reconstruction rather than argument**: the second project's trajectory rises while a single step lowers it. Replaying the trainer's *exact* next batch (its data policy is seeded and deterministic) and recomputing the real step exonerates the **data policy** — the trainer's own step is downhill at every checkpoint — and identifies the momentum-versus-gradient gap as the coupling. Its **first** run failed its own cross-artefact gate because `Optimizer.load_state_dict` aliases the saved state tensors and `opt.step()` mutates them in place, so every arm shared one momentum: **an internal consistency check is not a correctness check** | §7.1f, §7 rules 70–76, `deltakeep/docs/PRETRAIN_DIVERGENCE.md` §3.6 |
 
 ---
 
@@ -841,7 +875,8 @@ language models, and they should not be read as such. In particular, the
 second project's divergence (§7.1e) is an **open mechanism** in *that* project:
 the unbounded-state hypothesis was measured and falsified, the optimiser's
 step size was measured and ruled out, the corpus was measured and exonerated,
-and the geometry is the live hypothesis — but the mechanism is **not
+the geometry is the live hypothesis, and the **data policy** was exonerated by
+replaying the trainer's exact next step — but the mechanism is **not
 established**, and this paper does not claim it is. What the second project
 contributes here is a *negative* result and three *procedural* lessons, and
 that is all it contributes.
@@ -1446,13 +1481,43 @@ both true, from different runs. **We quote no number here that the artefact
 does not produce**, and where a figure may move with a re-run, the second
 project's rendered table is the authority.
 
-**What remains open** is stated plainly rather than dressed up: the MLP's
-parameter drift creating a curved valley; the retention write gate opening
-while the decay gate closes, so the state accumulates mass the read no longer
-uses; and the momentum-versus-gradient direction gap, which is the most direct
-description of what the optimiser is doing — its own update follows the drift
-while its current gradient is essentially **orthogonal** to it. **No GPU run
-is warranted until one of those is isolated.**
+**What remains open** is stated plainly rather than dressed up. The momentum-versus-gradient direction gap, which is the most direct description of what the optimiser is doing — its own update follows the drift while its current gradient is essentially **orthogonal** to it — is now known to be the **coupling** that turns a locally-good step into a globally-rising trajectory (see below). What remains open is the **carrier**: the MLP's parameter drift creating a curved valley, and the retention write gate opening while the decay gate closes, so the state accumulates mass the read no longer uses. **No GPU run is warranted until one of those is isolated.**
+
+**And the data is now exonerated, by reconstruction.** The contradiction above —
+the trajectory's loss *rises* while a single step *lowers* it — was resolved by
+a fourth measurement: the trainer's data policy is **seeded and deterministic**,
+so its **exact** next batch can be *replayed* rather than approximated, the real
+step recomputed with the checkpoint's own optimiser state, its own schedule and
+its own clipping, and the held-out loss measured before and after. **0 GPU-h.**
+
+| checkpoint | the trainer's **own** next step | the momentum **wiped** | the census's fixed batch |
+|---|---|---|---|
+| step 1000 | −0.0394 | −0.0514 | −0.0388 |
+| step 1250 | −0.0477 | −0.0621 | −0.0527 |
+| step 1500 | −0.0688 | −0.0790 | −0.0632 |
+
+*(the change in the held-out fineweb loss caused by one optimiser step; negative
+means the step LOWERS the loss.)*
+
+The trainer's own step is **downhill at every checkpoint**, exactly like the
+census's fixed batch — so **the data policy is exonerated**, and the rise comes
+from the **accumulation**. The strongest supporting evidence is the middle
+column: **wiping the stored momentum makes the step more downhill at 3 of 3
+checkpoints.** That is the momentum-versus-gradient gap seen as a *consequence* —
+the momentum carries the trajectory in a direction the current gradient does not
+endorse, and that carry-over is what turns a locally-good step into a
+globally-rising trajectory.
+
+This did **not** come out cleanly. The probe's **first** full run *failed its own
+cross-artefact gate* at all three checkpoints, because `Optimizer.load_state_dict`
+keeps the saved state **tensors by reference** and `opt.step()` mutates them **in
+place** — so every arm that loaded the same checkpoint's optimiser state advanced
+a **shared** momentum. Every check *inside* each probe agreed with itself; only
+the check against an **independent** measurement could see that both were wrong
+in the same way. The failed artefact is **preserved**, and the four-way
+interpretation was **registered before the arms ran** and is computed by code
+from the artefact, so the verdict cannot be edited into a conclusion afterwards.
+**An internal consistency check is not a correctness check.**
 
 ### 7.1a A target is a contract, and both sides must be in the same unit
 The deltakeep corpus had a target of 11,500,000 instruction tokens and produced

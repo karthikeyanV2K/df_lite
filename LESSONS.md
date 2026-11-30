@@ -1093,9 +1093,74 @@ one to remember.
 
 ---
 
+### 6.6 The second project — a paradox resolved by reconstruction, not by argument
+
+This one is worth a module of its own because the **method** transfers, even
+though the model does not. It is in the other repository
+(`deltakeep`, `docs/PRETRAIN_DIVERGENCE.md` §3.5–§3.6); the short version:
+
+A 94.9M-parameter model trained from scratch on a 807M-token corpus
+**diverged**: its held-out loss *rose* from step 1000 to step 1500. Ten
+candidate causes were ruled out by measurement, one at a time — the corpus
+(independently verified: 12/12 shards byte-identical, 40 leak probes), the
+hardware, the seed, the learning rate, the step size, any single destructive
+step, the retention state, the "flat direction" hypothesis, the
+"noise-dominated gradient" hypothesis, and the "replayed batch" explanation.
+
+Then a contradiction appeared that no amount of argument could settle:
+
+- the **trajectory's loss rises**;
+- but one real AdamW step from each checkpoint, on a fixed batch, **lowers**
+  the held-out loss by ~0.05 nats.
+
+If every step really lowered the loss by that much, 250 steps would lower it
+by ~12 nats. It cannot rise. So the trajectory's real steps are **not** the
+steps that were measured.
+
+**The resolution was reconstruction, not argument.** The trainer's data
+policy was seeded and deterministic, so the trainer's **exact** next batch
+could be *replayed* rather than approximated — the real step recomputed with
+the checkpoint's own optimiser state, its own schedule and its own clipping,
+and the held-out loss measured before and after. **0 GPU-hours.**
+
+The answer was **Case A**, chosen by code from four cases **registered before
+the arms ran**: the trainer's own next step is **downhill at every
+checkpoint**, exactly like the fixed batch. **The data policy is
+exonerated**; the rise comes from the *accumulation*.
+
+And the best evidence was the control arm: **wiping the stored momentum made
+the step more downhill at 3 of 3 checkpoints.** That is the
+momentum-versus-gradient direction gap seen as a *consequence* — the momentum
+carries the trajectory in a direction the current gradient does not endorse,
+and that carry-over is what turns a locally-good step into a globally-rising
+trajectory.
+
+**Three things to carry away:**
+
+1. **A paradox is not settled by an argument. Settle it by reconstructing the
+   thing that actually happened.** Replay the real input, recompute the real
+   step, and measure. The contradiction had been sitting in plain sight for
+   days, and no amount of reasoning about it would have found it.
+2. **Register the interpretation before the arms run, and compute it.** The
+   four cases were written down first and implemented as code; the verdict is
+   read out of the artefact, so it cannot be edited into a conclusion
+   afterwards.
+3. **The probe's first run failed its own gate — and that failure was the
+   most valuable result in the project.** PyTorch's
+   `Optimizer.load_state_dict` keeps the saved state **tensors by
+   reference**, and `opt.step()` mutates them **in place**, so every arm that
+   loaded the same checkpoint's optimiser state advanced a **shared**
+   momentum; the arm that zeroed the momentum destroyed it for the arm after
+   it. Every check *inside* each probe agreed with itself. Only the check
+   against an **independent** measurement could see that both probes were
+   wrong in the same way. *An internal consistency check is not a correctness
+   check.*
+
+---
+
 ## 7. The trap catalogue
 
-Fifty-eight rules, each earned. This is the quick-reference table; the
+Seventy-six rules, each earned. This is the quick-reference table; the
 modules above have the stories.
 
 ### Gates and verification
@@ -1289,6 +1354,51 @@ modules above have the stories.
     read-only command that prints **one table with one verdict**, with its
     own proof that it can report a failure. *A record that cannot be checked
     with one command is not a record; it is a folder.*
+70. **A defect shared by two probes cannot be found by either probe's own
+    arithmetic.** PyTorch's `Optimizer.load_state_dict` keeps the saved state
+    **tensors by reference** when no dtype/device conversion is needed, and
+    `opt.step()` updates `exp_avg`/`exp_avg_sq` **in place**. So every arm
+    that loaded the same checkpoint's optimiser state advanced a **shared**
+    momentum — and the arm that zeroed the momentum destroyed it for the arm
+    after it. The symptom was a consistent ~2× discrepancy against an
+    independent probe. **Every check inside each probe agreed with itself**;
+    only the check that compared the two probes could see that both were
+    wrong in the same way. *An internal consistency check is not a correctness
+    check.*
+71. **A control that fires is worth more than a run that passes.** The gate
+    that caught the defect above had been registered **before** the arms ran,
+    and it was allowed to say no. It cost about an hour of CPU and it was
+    free. Had the two probes agreed, the same defect would have shipped into
+    a published number. *Register the gate before the experiment, and let it
+    say no.*
+72. **Copy a saved state before you load it into something that will mutate
+    it.** `copy.deepcopy` the checkpoint's optimiser state before every
+    `load_state_dict`. A saved state is not a constant: loading it twice and
+    stepping twice gives two different optimisers, and the second starts from
+    the first one's momentum.
+73. **A gradient must be computed at the state it claims to describe.** In the
+    same probe, one arm's gradient was computed after another arm had stepped
+    the model — so it was the gradient at the *stepped* weights. Reload the
+    base state before every gradient.
+74. **Preserve the artefact of a failed run.** The failed run's JSON and log
+    are kept, with their STATUS and the diagnosis. *A failed run that is
+    deleted teaches nothing and can be repeated by the next person.*
+75. **A paradox is not settled by an argument — settle it by reconstructing
+    the thing that actually happened.** The second project's trajectory's
+    loss *rose* while a single step *lowered* it, and no amount of reasoning
+    about the contradiction could reconcile them. What reconciled them was
+    replaying the trainer's **exact** next batch (the data policy was seeded
+    and deterministic), recomputing the real step with the checkpoint's own
+    optimiser state, and measuring before and after — **0 GPU-hours**. *When
+    two facts cannot be added, find the thing that would make them
+    addable.*
+76. **Register the interpretation before the arms run, and compute it.** The
+    second project's probe had four possible outcomes, written down **before**
+    any arm produced a number, and the classification was implemented as
+    **code** that reads the artefact. The verdict therefore cannot be edited
+    into a conclusion after the fact — and a renderer that quotes the numbers
+    of a **failed** run must refuse to print them, which is why the
+    fail-safe guard is itself covered by a selftest.
 
 ---
 
@@ -1342,7 +1452,7 @@ already out of date when it was written.*
 | 1 | **Copy `df_lite_handover.zip` to two places** (cloud drive + an email attachment) | 5 minutes | **The single irreplaceable action.** It carries the whole project, the corrected record, and `CHECKSUMS.txt`. The hash changes on every rebuild, so read it from the `.sha256` sidecar next to the archive. |
 | 2 | **Rotate the author's own Kaggle token** | 5 minutes, in a browser | The only outstanding human step in the security story, and the only one the API cannot do for us. `https://www.kaggle.com/settings/account` → generate a new token → copy the old `access_token` to `access_token.old` → paste the new one into `access_token` → `python runs\_revoke_leaked_token.py --alias main --include-main --token-file "$env:USERPROFILE\.kaggle\access_token.old"` → `python runs\_fresh_check_token.py "$env:USERPROFILE\.kaggle\access_token"` → delete the `.old` copy. Full text in `FAMILY_HANDOVER.md` §3c. |
 | 3 | **Finish and publish the paper** | days, $0 | The paper is a draft; §7.1e and C6 now carry the second project's confirmation. This is the highest-value GPU-free item left. |
-| 4 | **deltakeep: one more mechanism probe** (the momentum-vs-gradient gap) | 0 GPU-h, ~1 CPU-h | The corrected geometry test leaves a measured, unexploited gap: the optimiser's own Adam update points **+0.55 → +0.78** along the drift chord while the current gradient points **+0.003**. The live candidates are the MLP drift, the retention write/decay gate imbalance, and that gap. **Do not launch a GPU run** until one of them is isolated. |
+| 4 | **deltakeep: one more mechanism probe** (the retention write/decay gate imbalance) | 0 GPU-h, ~1 CPU-h | **PARTLY DONE (2026-11-30).** The next-step probe **exonerated the data policy** (Case A): the trainer's own exact next step is downhill at every checkpoint, replayed from the published shards. The rise is the **accumulation**, and the momentum-wiped arm makes the step **more downhill** at 3/3 checkpoints — so the momentum-vs-gradient gap is the **coupling**. The remaining candidates are the **MLP's parameter drift** (a curved valley) and the **retention write/decay gate imbalance** (mean_b 0.503→0.549, mean_a 0.463→0.295). **Do not launch a GPU run** until one of them is isolated. |
 | 5 | A 350M scaling point | ~55–65 GPU-h, 2–3 weeks | The third point on the 44M → 126M → 350M curve at the same 1.47B-token budget. The corpus (2B tokens) is the ceiling, not the quota. |
 | 6 | Optionally delete the two pre-redaction repositories | 2 minutes | `gh auth refresh -h github.com -s delete_repo`, then `gh repo delete karthikeyanV2K/df_lite_pre_redaction --yes` and the same for `deltakeep_pre_redaction`. Both are already private and unreachable anonymously; this only tidies up. |
 
