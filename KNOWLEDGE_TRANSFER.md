@@ -408,6 +408,40 @@ the code**. Each is a rule, not a story.
     by **one** read-only command that prints **one table with one verdict**,
     with its own proof that it can report a failure. *A record that cannot be
     checked with one command is not a record; it is a folder.*
+30. **Two heavy jobs will kill each other, and the symptom will not name the
+    cause.** On 2026-11-30 two CPU probes died within 13 seconds of each other,
+    both with `0xc0000005` in `VCRUNTIME140.dll` — the *same* fault offset in
+    both, which is the evidence that the fault was in the machine and not in
+    either probe. The cause was in the **Windows event log**
+    (`Microsoft-Windows-Resource-Exhaustion-Detector`, event 2004), not in
+    anything the probes wrote: the second probe had been launched while the
+    first was still running, because nothing in the workflow could *see* that
+    the first was still alive.
+31. **A process's working set and its commit charge are different numbers, and
+    the failure mode of the second one is an access violation, not an
+    exception.** Measured on the same machine: one 8-sequence forward+backward
+    had a working set of 7.8 GB and a **commit charge of 18.0 GB**. Windows
+    commits the second happily and refuses to back it with RAM — and when it
+    runs out of room the allocator faults inside the C runtime instead of
+    raising `MemoryError`. A probe that raises a *clean* exception when it is
+    out of memory is lucky, not typical.
+32. **A probe's memory footprint is part of its cost — measure it before you
+    schedule it, not after it crashes.** Chunking that forward to one sequence
+    at a time cut the peak commit charge by **5.3×** (18.0 GB → 3.4 GB) and
+    made it about **2% faster**, because smaller GEMMs are marginally more
+    efficient. The mathematics was unchanged: a mean over equal-length
+    sequences is the mean of the per-sequence means. The benchmark that found
+    this cost **31 seconds of CPU** — it was the difference between a probe
+    that runs and a probe that takes the machine down with it. A benchmark
+    that refuses to run without headroom is worth ten that always run.
+33. **A 0-byte log is a crash symptom, not "no output".** Python block-buffers
+    stdout when it is redirected, so a crashed probe left an empty log file
+    that read as *"it printed nothing"*. Run probes with `python -u`.
+34. **A probe must not be able to erase an hour of work by being interrupted.**
+    The artefact is now written **after every checkpoint**, and the probe
+    writes to it by **merging** rather than overwriting — so a partial run
+    cannot destroy a previous measurement. *An artefact must not lose
+    information when it is re-run.*
 
 ---
 
