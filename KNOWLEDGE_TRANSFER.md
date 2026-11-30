@@ -442,6 +442,35 @@ the code**. Each is a rule, not a story.
     writes to it by **merging** rather than overwriting — so a partial run
     cannot destroy a previous measurement. *An artefact must not lose
     information when it is re-run.*
+35. **A defect shared by two probes cannot be found by either probe's own
+    arithmetic.** PyTorch's `Optimizer.load_state_dict` keeps the saved state
+    **tensors by reference** when no dtype/device conversion is needed, and
+    `opt.step()` updates `exp_avg`/`exp_avg_sq` **in place**. So every arm
+    that loaded the same checkpoint's optimiser state advanced a **shared**
+    momentum — and the arm that zeroed the momentum destroyed it for the arm
+    after it. The symptom was a consistent ~2× discrepancy against an
+    independent probe. **Every check inside each probe agreed with itself**;
+    only the check that compared the two probes could see that both were
+    wrong in the same way. *An internal consistency check is not a correctness
+    check.*
+36. **A control that fires is worth more than a run that passes.** The gate
+    that caught the defect above had been registered **before** the arms ran,
+    and it was allowed to say no. It cost about an hour of CPU and it was
+    free. Had the two probes agreed, the same defect would have shipped into
+    a published number. *Register the gate before the experiment, and let it
+    say no.*
+37. **Copy a saved state before you load it into something that will mutate
+    it.** `copy.deepcopy` the checkpoint's optimiser state before every
+    `load_state_dict`. A saved state is not a constant: loading it twice and
+    stepping twice gives two different optimisers, and the second starts from
+    the first one's momentum.
+38. **A gradient must be computed at the state it claims to describe.** In the
+    same probe, one arm's gradient was computed after another arm had stepped
+    the model — so it was the gradient at the *stepped* weights. Reload the
+    base state before every gradient.
+39. **Preserve the artefact of a failed run.** The failed run's JSON and log
+    are kept, with their STATUS and the diagnosis. *A failed run that is
+    deleted teaches nothing and can be repeated by the next person.*
 
 ---
 
