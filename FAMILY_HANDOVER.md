@@ -150,9 +150,22 @@ later, answered the question the probe could not answer anyway.
   **wiping the stored momentum made the step more downhill at 3 of 3
   checkpoints**, which identifies the **gap between the optimiser's momentum
   and its current gradient** as the *coupling* that turns a locally-good step
-  into a globally-rising trajectory. What remains open is the **carrier**:
-  the *shape* of the landscape (the MLP's parameter drift creating a curved
-  valley) and the retention's write/decay gate imbalance.
+  into a globally-rising trajectory.
+- **And the "carrier" has been measured too.** The second decomposition asked
+  a different question from the first — not *where did the parameters move?*
+  but *which parameters' saved momentum is pointing the wrong way?* — and it
+  decomposed the checkpoint's **own** saved optimiser state into separate
+  pieces, one per kind of parameter, and measured the loss after each piece
+  on its own. The answer: the **retention** part leads **at every checkpoint**
+  (43.1%, 48.4%, 60.6% of the wrong-way effect), and its share is **growing**.
+  The registered 60% mark is reached at only one of the three checkpoints, so
+  the honest label is "**spread out, with a clear leader**" rather than "one
+  culprit". What is still open is *why* that saved momentum points the wrong
+  way — the leading candidate is the retention block's write/dead-gate
+  imbalance — and the two earlier decompositions disagree, which is itself
+  informative: they were measuring **different things** (where the weights
+  moved, versus which saved momentum is harmful). **No further training run
+  is warranted until the mechanism is isolated.**
 - **If it fails**, the record says so honestly: see
   `X:\Ai\Temp\deltakeep\docs\PRETRAIN_DIVERGENCE.md` — or, if that path is
   gone, the **public** copy at

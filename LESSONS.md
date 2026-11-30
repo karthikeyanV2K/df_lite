@@ -1156,11 +1156,40 @@ trajectory.
    wrong in the same way. *An internal consistency check is not a correctness
    check.*
 
+**And a fourth probe answered the question the third one had missed.**
+
+The decomposition that killed the "flat direction" hypothesis had measured
+where the parameters **move** — the drift chord, whose largest carrier is the
+MLP at 96.5%. But the chord is not what moves the model; the **momentum** is.
+So the next probe took the checkpoint's **own** stored optimiser state
+(`m`, `v`), formed the displacement one optimiser step would actually make,
+and split it into **disjoint per-group pieces** — embedding, retention,
+attention, MLP, norms — and measured the held-out loss after each piece
+alone.
+
+**`retention` led at every checkpoint** (43.1%, 48.4%, 60.6% of the
+momentum's *uphill* effect), with its absolute contribution growing. The
+registered 60% threshold was met at only one of three checkpoints, so the
+classification was **`DIFFUSE`** — spread, with a clear leader. All four
+gates passed at all three checkpoints, including the cross-artefact gate
+(|diff| **0.000000**). 0 GPU-hours.
+
+**And the two decompositions disagreed — which turned out to be the
+teaching, not a contradiction.** They are *different measurements*: the
+chord moves the full 250-step displacement on the mix-weighted loss at one
+base point and its per-group rows are **counterfactuals that do not sum to
+100%**; the carrier moves one step's momentum on the fineweb-EVAL loss at
+three base points and its rows are a **partition** of disjoint coordinate
+sets. A group's parameters can carry most of the beneficial, gradient-driven
+*movement* while a different group's *momentum* carries the harmful part.
+Putting them in one table without saying so would have manufactured a fake
+conflict.
+
 ---
 
 ## 7. The trap catalogue
 
-Seventy-six rules, each earned. This is the quick-reference table; the
+Seventy-nine rules, each earned. This is the quick-reference table; the
 modules above have the stories.
 
 ### Gates and verification
@@ -1399,6 +1428,34 @@ modules above have the stories.
     into a conclusion after the fact — and a renderer that quotes the numbers
     of a **failed** run must refuse to print them, which is why the
     fail-safe guard is itself covered by a selftest.
+77. **A decomposition of the wrong thing looks exactly like a finding.** The
+    second project's first per-parameter breakdown measured where the
+    parameters **move** (the drift chord — the MLP at 96.5%), and it was
+    read as "the MLP carries the divergence". But the chord is not what
+    moves the model; the **momentum** is. When the momentum was decomposed
+    instead, the **retention** group led at every checkpoint (43.1% / 48.4%
+    / 60.6%). *Before decomposing, ask what the decomposition is a
+    decomposition **of** — and whether the thing being decomposed is the
+    thing that moves the model.*
+78. **Two decompositions that disagree are not necessarily a contradiction —
+    they may be two different questions.** The chord decomposition and the
+    momentum decomposition used different displacements (a 250-step chord
+    vs one step), different base points, different objectives, and
+    different semantics (a counterfactual whose rows do **not** sum to
+    100%, versus a partition of disjoint coordinate sets). Printed side by
+    side without that statement, they manufacture a fake conflict; printed
+    side by side **with** it, they are complementary. *When two
+    decompositions disagree, enumerate every way they could be measuring
+    different things before concluding that one of them is wrong.*
+79. **Disclose an ambiguity in your own preregistration instead of quietly
+    picking the convenient reading.** The carrier rule said "some group
+    reaches 60%" without saying **at which checkpoints** — and one group
+    reached it at one of three. The arms had already run when that was
+    noticed, so the **stricter** reading was applied and the amendment was
+    published, with a note that the ambiguity did not change the practical
+    conclusion. *A preregistration is a promise about how you will read
+    your own data; breaking it quietly is worse than a gap in it that you
+    admit.*
 
 ---
 
@@ -1452,7 +1509,7 @@ already out of date when it was written.*
 | 1 | **Copy `df_lite_handover.zip` to two places** (cloud drive + an email attachment) | 5 minutes | **The single irreplaceable action.** It carries the whole project, the corrected record, and `CHECKSUMS.txt`. The hash changes on every rebuild, so read it from the `.sha256` sidecar next to the archive. |
 | 2 | **Rotate the author's own Kaggle token** | 5 minutes, in a browser | The only outstanding human step in the security story, and the only one the API cannot do for us. `https://www.kaggle.com/settings/account` → generate a new token → copy the old `access_token` to `access_token.old` → paste the new one into `access_token` → `python runs\_revoke_leaked_token.py --alias main --include-main --token-file "$env:USERPROFILE\.kaggle\access_token.old"` → `python runs\_fresh_check_token.py "$env:USERPROFILE\.kaggle\access_token"` → delete the `.old` copy. Full text in `FAMILY_HANDOVER.md` §3c. |
 | 3 | **Finish and publish the paper** | days, $0 | The paper is a draft; §7.1e and C6 now carry the second project's confirmation. This is the highest-value GPU-free item left. |
-| 4 | **deltakeep: one more mechanism probe** (the retention write/decay gate imbalance) | 0 GPU-h, ~1 CPU-h | **PARTLY DONE (2026-11-30).** The next-step probe **exonerated the data policy** (Case A): the trainer's own exact next step is downhill at every checkpoint, replayed from the published shards. The rise is the **accumulation**, and the momentum-wiped arm makes the step **more downhill** at 3/3 checkpoints — so the momentum-vs-gradient gap is the **coupling**. The remaining candidates are the **MLP's parameter drift** (a curved valley) and the **retention write/decay gate imbalance** (mean_b 0.503→0.549, mean_a 0.463→0.295). **Do not launch a GPU run** until one of them is isolated. |
+| 4 | **deltakeep: one more mechanism probe** (the retention write/decay gate imbalance) | 0 GPU-h, ~1 CPU-h | **PARTLY DONE (2026-11-30).** The next-step probe **exonerated the data policy** (Case A): the trainer's own exact next step is downhill at every checkpoint, replayed from the published shards. The rise is the **accumulation**, and the momentum-wiped arm makes the step **more downhill** at 3/3 checkpoints — so the momentum-vs-gradient gap is the **coupling**. The **carrier** is then measured too: decomposing the checkpoint's *own* stored momentum into disjoint per-group pieces, **`retention` leads at every checkpoint** (43.1% / 48.4% / 60.6% of the uphill effect), classified `DIFFUSE`. What remains open is *why* that momentum points uphill — the leading candidate is the retention write/decay gate imbalance (mean_b 0.503→0.549, mean_a 0.463→0.295). **Do not launch a GPU run** until it is isolated. |
 | 5 | A 350M scaling point | ~55–65 GPU-h, 2–3 weeks | The third point on the 44M → 126M → 350M curve at the same 1.47B-token budget. The corpus (2B tokens) is the ceiling, not the quota. |
 | 6 | Optionally delete the two pre-redaction repositories | 2 minutes | `gh auth refresh -h github.com -s delete_repo`, then `gh repo delete karthikeyanV2K/df_lite_pre_redaction --yes` and the same for `deltakeep_pre_redaction`. Both are already private and unreachable anonymously; this only tidies up. |
 

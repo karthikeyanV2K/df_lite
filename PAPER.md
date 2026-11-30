@@ -1481,7 +1481,7 @@ both true, from different runs. **We quote no number here that the artefact
 does not produce**, and where a figure may move with a re-run, the second
 project's rendered table is the authority.
 
-**What remains open** is stated plainly rather than dressed up. The momentum-versus-gradient direction gap, which is the most direct description of what the optimiser is doing — its own update follows the drift while its current gradient is essentially **orthogonal** to it — is now known to be the **coupling** that turns a locally-good step into a globally-rising trajectory (see below). What remains open is the **carrier**: the MLP's parameter drift creating a curved valley, and the retention write gate opening while the decay gate closes, so the state accumulates mass the read no longer uses. **No GPU run is warranted until one of those is isolated.**
+**What remains open** is stated plainly rather than dressed up. The momentum-versus-gradient direction gap, which is the most direct description of what the optimiser is doing — its own update follows the drift while its current gradient is essentially **orthogonal** to it — is now known to be the **coupling** that turns a locally-good step into a globally-rising trajectory (see below). The **carrier** has since been measured too: decomposing the checkpoint's *own* stored optimiser state into disjoint per-group displacements at the real one-step scale shows the **retention** group leading at **every** checkpoint (**43.1% / 48.4% / 60.6%** of the momentum's uphill effect), with its absolute contribution growing. The registered 60% threshold is met at only one of three checkpoints, so the classification is **`DIFFUSE`** — spread, with a clear leader. What remains open is therefore *why* that momentum points uphill: the retention write gate opening while the decay gate closes, so the state accumulates mass the read no longer uses. **No GPU run is warranted until that is isolated.**
 
 **And the data is now exonerated, by reconstruction.** The contradiction above —
 the trajectory's loss *rises* while a single step *lowers* it — was resolved by
@@ -1518,6 +1518,45 @@ in the same way. The failed artefact is **preserved**, and the four-way
 interpretation was **registered before the arms ran** and is computed by code
 from the artefact, so the verdict cannot be edited into a conclusion afterwards.
 **An internal consistency check is not a correctness check.**
+
+**And the carrier was then measured, which closed one more branch.** §7.1f's
+control cell had measured where the parameters *move* — the drift chord, whose
+largest carrier is the MLP at 96.5%. But the chord is not what moves the model;
+the **momentum** is. So the next probe decomposed the checkpoint's **own** stored
+optimiser state into **disjoint per-group displacements** at the **real one-step
+scale**, and measured the held-out loss under each:
+
+| checkpoint | `retention` | `mlp` | `attn` | `embed` (tied) | `norms` | total |
+|---|---|---|---|---|---|---|
+| step 1000 | **43.1%** | 20.8% | 5.6% | 7.6% | 0.1% | +0.014155 |
+| step 1250 | **48.4%** | 26.4% | 10.6% | 5.5% | 0.2% | +0.021737 |
+| step 1500 | **60.6%** | 15.9% | 8.5% | 6.4% | 0.2% | +0.017999 |
+
+*(the group's momentum rise in the held-out fineweb loss, at the real step
+scale; positive means the momentum points **uphill**.)*
+
+**`retention` leads at every checkpoint**, and its absolute contribution grows
+(+0.006106 → +0.010513 → +0.010900). The registered 60% threshold is met at
+only **one** of three checkpoints, so the classification is **`DIFFUSE`** — the
+effect is spread, with a clear leader. All four gates pass at all three
+checkpoints, including the **cross-artefact gate** (|diff| **0.000000** against
+the other probe's census arm). **0 GPU-h.**
+
+**The two decompositions disagree, and that is a finding rather than a
+contradiction.** They are *different measurements*: the chord moves the full
+250-step displacement on the mix-weighted loss at one base point, and its
+per-group rows are **counterfactuals that do not sum to 100%**; the carrier
+moves one step's momentum on the fineweb-EVAL loss at three base points, and
+its rows are a **partition** of disjoint coordinate sets. A group's parameters
+can carry most of the beneficial, gradient-driven *movement* while a different
+group's *momentum* carries the part that points uphill — and since the
+divergence is a property of the momentum-versus-gradient gap, the momentum
+decomposition is the one that speaks to it.
+
+**What is still open is therefore narrower:** *why* the retention group's
+momentum points uphill. The leading candidate is the retention write gate
+opening while the decay gate closes. The mechanism is **narrowed, not known** —
+and this paper does not claim it is.
 
 ### 7.1a A target is a contract, and both sides must be in the same unit
 The deltakeep corpus had a target of 11,500,000 instruction tokens and produced
