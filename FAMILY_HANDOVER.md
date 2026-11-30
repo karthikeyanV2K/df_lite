@@ -322,12 +322,17 @@ Measured now, against the server rather than against the CLI:
 
 | token file | account it really belongs to | still authorises requests? |
 |---|---|---|
-| `access_token` | `karthikeyanv2k` (the owner) | **YES** |
-| `access_token.acc1` | `vvkarthikeyan` | **YES** |
-| `access_token.acc3` | `dharnikavijayakumar` | **YES** |
-| `access_token.acc4` | `vijayakumar45643` | **YES** |
+| `access_token` | the owner's own account | **YES** |
+| `access_token.acc1` | a family member's account | **YES** |
+| `access_token.acc3` | a family member's account | **YES** |
+| `access_token.acc4` | a family member's account | **YES** |
 
-(Read them with `python runs\_diag_kaggle_token_liveness.py`.)
+(Read them with `python runs\_diag_kaggle_token_liveness.py` — it prints the
+account each token really belongs to. The placeholders used elsewhere in this
+project — "family-acc1", "family-acc3", "family-acc4" — are **not** the real
+account names; the real ones are what the diagnostic prints, and the owner
+should keep them written down somewhere safe. They are deliberately not
+written here, because this file goes into an archive that gets copied around.)
 
 **The API cannot fix this.** `POST /api/v1/tokens/revoke` answers **HTTP 401
 "Unauthorized access"** from this computer, with the owner's own credential
@@ -339,9 +344,7 @@ and with the family member's credential alike. The only way is the web page:
 
 This is not a reason to panic — the tokens only grant Kaggle API access, they
 cannot touch anything else on the computer — but it **is** a reason to do the
-three minutes. It also means the family accounts' *real* usernames are
-`vvkarthikeyan`, `dharnikavijayakumar` and `vijayakumar45643`, which is worth
-knowing when someone needs to log in.
+three minutes.
 
 **What rotating will NOT fix (measured, so you do not spend the 5 minutes
 expecting it to).** The Kaggle command line on this computer currently
