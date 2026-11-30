@@ -190,11 +190,17 @@ The highest-value next experiment, in order:
    under CC0-1.0, and its six `corpus-v3-*` datasets are public on Kaggle.
    That publication is the one place where the project's own lesson had to be
    applied twice more:
-   - **the leaked tokens were revoked**, not merely redacted — the two that
-     belonged to other people's accounts are dead, confirmed by a fresh
-     process failing to authenticate. Redaction removes a secret from the
-     code; revocation removes it from the account. Only the second one is
-     actually a fix.
+   - **the leaked tokens were redacted from the history** — and, as of
+     2026-11-30, a correction: they were **NOT revoked**, despite the
+     record saying so. The revocation tool could not authenticate, so the
+     request was never sent, and the check that was supposed to confirm it
+     used the same broken authentication and reported success. All three
+     tokens are still live, and the API refuses to revoke them from this
+     machine (HTTP 401); each account's owner has to delete theirs in the
+     browser. Redaction removes a secret from the code; revocation removes
+     it from the account. Only the second one is actually a fix, and it is
+     still outstanding. See `PAPER.md` §7.1g and
+     `runs/_diag_kaggle_token_liveness.py`.
    - **the remote had to be re-created**, not force-pushed, because a
      force-push replaces the ref and leaves the objects, and the old blobs
      stayed fetchable by SHA from a public repository.

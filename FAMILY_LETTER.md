@@ -80,7 +80,7 @@ never used the family laptop's GPU. The one thing it did cost was my attention
 on evenings and weekends, and I am sorry about that.
 
 **What I got wrong.** This matters as much as the findings. I found
-**seventeen** separate places where my own verification scripts were reporting
+**nineteen** separate places where my own verification scripts were reporting
 *"all good"* while the thing they were checking was actually broken —
 including one that wrote "no leak detected" into a data file while a real data
 leak ran through the corpus. I fixed all of them, and I have written down the
@@ -153,9 +153,8 @@ That is the best place to leave it. I love you all.
       tells them what they are holding.
 - [ ] The Kaggle account access is written down somewhere they can find it.
 - [ ] **Rotate your own Kaggle token** — the author's own token was present in
-      the *old* repository history and is therefore treated as published. The
-      family accounts' tokens were already revoked; the author's own must be
-      replaced in the browser at
+      the *old* repository history and is therefore treated as published. It
+      must be replaced in the browser at
       <https://www.kaggle.com/settings/account>. Exact commands:
       `FAMILY_HANDOVER.md` §3c. It takes five minutes and it is the last
       open item in the security story.
@@ -180,14 +179,20 @@ That is the best place to leave it. I love you all.
       (Both are the *source*; the attachment in the email is the fuller
       handover — results, paper, and the promises made in advance.)
 - [ ] **One thing that does need a person, if the family wants to use the
-      family Kaggle accounts:** two of the accounts belonging to other family
-      members had their API token exposed in the old repository history, so
-      those tokens were **revoked**. The accounts still exist and still work;
-      they just have no token on this computer any more. Creating a new one
-      takes a minute at <https://www.kaggle.com/settings/account>. **Nothing
-      in the current work needs them** — every build and every training run
-      uses the author's own account. The full record is `SECURITY.md` in the
-      deltakeep repository.
+      family Kaggle accounts — and a correction.** Two of the accounts
+      belonging to other family members had their API token exposed in the
+      old repository history. The tokens were taken out of the history, but
+      this letter used to say they had also been **revoked**, and that was
+      **wrong**: they are still live. The tool that was supposed to revoke
+      them could not log in, so the request never went out, and the check
+      that was supposed to confirm it used the same broken login and so
+      agreed with itself. Each account's owner should open
+      <https://www.kaggle.com/settings/account> and delete the old token —
+      one minute each, and only their own account. **Nothing in the current
+      work needs them** — every build and every training run uses the
+      author's own account. The full record is `SECURITY.md` in the
+      deltakeep repository, and the correction is in `FAMILY_HANDOVER.md`
+      §3c.
 
 ## If you only have time for one thing
 

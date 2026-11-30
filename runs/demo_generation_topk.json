@@ -1,0 +1,26 @@
+{
+  "ckpt": "X:\\Ai\\df_lite\\kaggle\\out_p4_s1_v7\\dflite\\runs\\lm126m_craft\\ckpt.pt",
+  "step": 24168,
+  "max_new": 140,
+  "seed": 777123,
+  "rows": [
+    {
+      "arm": "TEMP 1.0 + TOP-K 50  (RECOMMENDED)",
+      "prompt": "The history of the Roman Empire begins",
+      "text": ": The Romans; the Ransom family in the Nineteenth centuries: the Italian Empire of Italy, 1454-1399; the Roman Empire of Spain (1549-1610), 1607-04; Croesus’ life in the Americas in 1626-73; Hercules’s death in 1535; and the Romans entered the Roman Empire: Constantius, Nicula, Vespasian (1575-1682 ); the Italian Emperor Augustine (1541-1651), an ardent Roman emperor; Thutmose IV, Emperor of the Hapsburgs; Thaddeus IV, Emperor of the ",
+      "copy8": 0.0
+    },
+    {
+      "arm": "TEMP 1.0 + TOP-K 50  (RECOMMENDED)",
+      "prompt": "In a small village by the sea,",
+      "text": "’ said Browne, who would rent his land after a busy ranch, and ‘never get married by a tenni or a bale.’ But, she asked them if they could rebuild the home and built a house in a quiet village.\n‘It’s not so much that anybody builds houses there, it’s just building houses too,’ he said. ‘You’re going to be able to do it anywhere in the world,’ he said.’\nSometimes, a man walks aboard a ship on a traffic, and is forced to stay around in a tent near a hookah, he recalls, ‘traffic-traverse,’ ‘the way they would run along the shore, and you ",
+      "copy8": 0.0
+    },
+    {
+      "arm": "TEMP 1.0 + TOP-K 50  (RECOMMENDED)",
+      "prompt": "The scientist looked at the data and said,",
+      "text": "“In the future, it could be extended to other regions without significant impacts on climate turpentinos.”\nLuckily enough, trapping heat in the atmosphere at various levels also helps in controlling the climate effects by lowering the temperatures at different points. With carbon storage, a warmer climate will have more spotting carbon in the atmosphere, providing greater insulation at higher latitudes.\nDensified carbon has been found in Earth’s atmosphere, so scientists have found a way by which the planet’s atmosphere absorbs carbon in layers, leading to a cycle that can last longer than other carbon sources due to its large carbon content and greater insulation on climate warming.\nThe scientists from the ETH Zurich and the University of California, San Diego ",
+      "copy8": 0.0
+    }
+  ]
+}

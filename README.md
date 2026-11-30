@@ -82,7 +82,9 @@ That sentence is why the correction was made calmly instead of argued about.
 > **A gate that reports success while the thing it guards is wrong is worse than
 > no gate.**
 
-**Seventeen** such gates were found and fixed in this project. Including one that
+**Sixteen** such gates were found and fixed in this project — nineteen
+characterized failure modes in all, once the diagnostics and readers are
+counted. Including one that
 wrote `leak_found: false` into a corpus manifest while a real train/eval leak ran
 through the data; one that passed a Kaggle notebook whose embedded modules could
 not be imported; one whose "guard" was a **tautology** — `(p.parent / 'x').name != 'x'`
@@ -111,11 +113,21 @@ The fixes: a BOM-aware reader, a **staleness marker** (the sha256 of every file
 the selftest exercises, compared against the files on disk now, so a changed file
 *fails* G0), and a **16-check renderer selftest** proving the gate can fail.
 
+And a nineteenth, in the direction everyone eventually meets: **a tool that
+prints a credential error is not evidence about the credential.** The Kaggle CLI
+refused every command with *"Authentication required"*, and logged *"Ignoring
+invalid/expired access token"* — about a token that was **live**: the same token
+listed datasets with HTTP 200 on the same host in the same minute. The CLI's
+introspection required a response field (`active`) that the server **omits**, and
+the client's type defaults a missing field to `False`. The fix was not a new
+token; it was a **control call to a sibling endpoint**. (PAPER.md §7.1g)
+
 The recipe we converged on: **check the artefact, not the report; prove every fix
 against the real artefact; give every gate a negative control; make staleness
 detectable; make the unknown case a failure; measure the yardstick before you
 blame the treatment; derive every diagnostic from the executed operation,
-not from the intent; and make the reader as robust as the gate.**
+not from the intent; make the reader as robust as the gate; and calibrate a
+diagnostic against a known-good signal before believing it.**
 
 See [`PAPER.md`](PAPER.md) §7 — the fullest write-up.
 

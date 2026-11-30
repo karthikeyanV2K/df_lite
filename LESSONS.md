@@ -89,15 +89,16 @@ Kaggle's free tier. **$0 cash**, and not one GPU-hour on the family's laptop.
    and must be corrected in public."
 
 **The most transferable thing we produced is not the model — it is the
-instrumentation.** Seventeen separate verification gates were found to report
-**success while the thing they guarded was wrong** — and in P7's case the
-thing that lied was not even a gate, it was a **diagnostic**. Then, after the
-verdict was published, the *reader* turned out to be broken too: it could not
-read its own log and reported "no data" about a gate that had passed 29/29,
-and the log it could not read was **stale** — it predated the code it was
-supposed to certify. On a free tier, where nothing sends you a bill when
-something breaks silently, that is the difference between a result and a
-plausible fiction. §1–§5 are the lessons; §7 is the catalogue.
+instrumentation.** Nineteen characterized failure modes of automated
+verification were found, **sixteen of them gates that reported success while the
+thing they guarded was wrong** — and in P7's case the thing that lied was not
+even a gate, it was a **diagnostic**. Then, after the verdict was published, the
+*reader* turned out to be broken too: it could not read its own log and reported
+"no data" about a gate that had passed 29/29, and the log it could not read was
+**stale** — it predated the code it was supposed to certify. On a free tier,
+where nothing sends you a bill when something breaks silently, that is the
+difference between a result and a plausible fiction. §1–§5 are the lessons; §7
+is the catalogue.
 
 **And then a second project taught us the same lesson in a new disguise.** A
 separate pretraining run diverged, and a **36-minute probe** appeared to fix
@@ -605,6 +606,58 @@ gate that "should have caught it", the question is not "why did the gate not
 fire" but **"what was the gate actually measuring?"** And put the scope on the
 gate itself, so the next reader cannot mistake it for more than it is.
 
+### 1.17 A tool that prints a credential error is not evidence about the credential
+
+The Kaggle CLI refused **every** command with *"Authentication required to call
+the Kaggle API"*, and its debug log said *"Ignoring invalid/expired access
+token"*. The obvious conclusion — *the token is dead, mint a new one* — was
+**wrong**. The token was live:
+
+```
+POST /api/v1/oauth2/introspect   ->  HTTP 200
+{"username":"karthikeyanv2k", ..., "scope":"resources.admin:*"}
+```
+
+The response **omits the `active` field**, and the client's own code reads
+
+```python
+# kaggle/api/kaggle_api_extended.py:1610
+if not response.active or not response.username:
+    return None
+```
+
+`IntrospectTokenResponse.__init__` sets `self._active = False`
+(`kagglesdk/security/types/oauth_service.py:379`), so **a missing field is
+indistinguishable from an inactive token**.
+
+Two measurements settled it, and neither was about the token:
+
+- **a sibling endpoint accepted the same credential with the same headers** —
+  `GET /api/v1/datasets/list` → **HTTP 200**, same token, same
+  `Authorization: Bearer`, same host, same minute;
+- **the banner is ambiguous by construction** — `kaggle/cli.py:88-90` prints the
+  *same* "Authentication required" help text when `authenticate()` gives up
+  **and** when a request comes back 401.
+
+The second half of the fault was independent of the credential altogether:
+`GET /api/v1/kernels/list` returns **401** for `Bearer`, `X-Kaggle-Authorization`,
+HTTP Basic, and both together, while `/api/v1/datasets/list` returns **200** for
+all four. The internal services say so plainly — `GetKernel` → **403
+`Permission 'kernels.get' was denied`**, `GetKernelStatus` → **403
+`Permission 'kernelSessions.get' was denied`**.
+
+> **A tool that prints a credential error is not evidence about the credential.**
+> Calibrate a diagnostic against a known-good signal on the same host, with the
+> same credential and the same headers, before believing it. And when one endpoint
+> family refuses you, ask whether the refusal is about *you* or about *that
+> family*.
+
+**THE CHECK:** before telling anyone to rotate a credential, run **one** request
+that the credential should be *known* to satisfy, and print the **real status
+code** — not the tool's paraphrase of it. And record what you can then honestly
+say: "kernel status cannot be read from this machine" is a fact; "nothing is
+running" is a different fact that this tool cannot establish.
+
 ---
 
 ## 2. Module 2 — Measurement discipline
@@ -789,7 +842,17 @@ Three live Kaggle API tokens were found committed in the deltakeep
 repository, inside `parked/` — a directory that was "not part of the
 project". Deleting the line is not a fix; **rotating the credential** is.
 
-The tokens were revoked programmatically:
+**⚠ CORRECTION (2026-11-30): they were redacted from the history, but they
+were never revoked. All three are still live.** The revocation tool could not
+authenticate (the CLI bug in §1.17), so **the revoke request was never
+sent**; and the verification used the same broken authentication, so it
+reported "revoked" — including for the owner's own token, which is known to
+be live. A check that agrees only with itself is not a check. The
+revocation route itself now answers **HTTP 401 "Unauthorized access"** from
+this machine, with either credential, so the only way left is the browser:
+<https://www.kaggle.com/settings/account>.
+
+The endpoint that *was* found, and the shape it wants:
 
 ```
 POST https://www.kaggle.com/api/v1/tokens/revoke
@@ -800,10 +863,19 @@ Verified by a **fresh process** failing to authenticate. (The SDK's
 `expire_api_token` uses the wrong, service-style URL and 404s; there is **no
 endpoint for minting** a token — that requires a browser.)
 
-**THE CHECK:** rotate, then verify with a **brand-new process**. A reused
-`requests.Session` is not a trustworthy oracle for "did my write take
-effect" — an in-process read-back after revoking a token wrongly reported
-"STILL WORKS".
+**THE CHECK:** rotate, then verify with a **brand-new process** — and make
+sure the checker's oracle is one that can also report **alive**. A fresh
+process is necessary but not sufficient: if the checker asks a *broken* client
+whether the credential works, it reports "revoked" for everything, including
+credentials that are working perfectly. The oracle here is
+`GET /api/v1/datasets/list` with the token as a bearer — the same call that
+proves a live token. See `runs/_diag_kaggle_token_liveness.py`.
+
+**THE SECOND CHECK:** before believing that a remediation ran, confirm that the
+request was actually **sent**. The revocation script exited at
+`KaggleApi().authenticate()` — an exception, not a failed HTTP call — and
+nothing in the output said so. A tool that dies before the write has not
+written.
 
 ### 4.2 An archive is still part of the repository
 
@@ -851,8 +923,9 @@ The author's own Kaggle token was committed before the incident and **was
 deliberately not revoked**, because the running pipeline authenticates with
 it on every poll and no replacement can be minted without the web UI. It is
 the single outstanding human step, recorded in `SECURITY.md` §4c and in the
-family letter. The two family tokens **were** revoked and are dead; they
-are not needed for anything.
+family letter. The two family tokens were believed to be revoked and are
+**not** — they are live, and each owner must delete theirs in the browser
+(the API refuses the revoke from here). None of them is needed for anything.
 
 ---
 
@@ -1456,6 +1529,15 @@ modules above have the stories.
     conclusion. *A preregistration is a promise about how you will read
     your own data; breaking it quietly is worse than a gap in it that you
     admit.*
+80. **A tool that prints a credential error is not evidence about the
+    credential.** The Kaggle CLI refused every command by calling a **live**
+    token "expired" — the introspection response omitted the `active` field
+    the client required, and the client's type **defaults a missing field to
+    `False`**. The sibling endpoint answered HTTP 200 with the same token and
+    the same headers; the kernels endpoint answered 401 for every auth shape.
+    *Calibrate a diagnostic against a known-good signal on the same host
+    before believing it, and never tell someone to rotate a credential until
+    a control call has shown the credential is what is broken.*
 
 ---
 

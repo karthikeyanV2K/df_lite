@@ -90,6 +90,8 @@ their evidence, in plain files:
 - We **found and proved the mechanism behind the copying**: specific
   "attention heads" in the network that copy previously-seen text. Removing
   them removes the copying behaviour and costs almost nothing in quality.
+  (This is about *copying* — the last bullet below is about *repetition*, and
+  the two are not the same thing. We got that wrong once and corrected it.)
 - We **found the setting that fixes the repetition** for everyday use
   (sampling instead of always picking the most likely next word). It was
   measured on both models over 20 test prompts.
@@ -111,8 +113,10 @@ their evidence, in plain files:
 
 ## 3. What is still running, and what (if anything) you need to do
 
-**The main experiments are finished. One thing is running unattended, and it
-does not need you.**
+**The main experiments are finished, and nothing is running unattended.** Every
+result below was produced on the laptop's CPU or on Kaggle's free GPU tier, and
+no job is in flight. The only thing that genuinely needs a human is optional
+and is in §3c.
 
 ### 3a. The deltakeep project's training arms — FAILED, and we corrected the record
 
@@ -298,10 +302,70 @@ del "$env:USERPROFILE\.kaggle\access_token.old"
 ```
 
 **Nothing breaks if this is never done** — it is hygiene, not a blocker.
-The two other accounts (`family-acc3`, `family-acc4`) are already revoked
-and need nothing.
 
+**⚠ CORRECTION (2026-11-30): the family tokens are NOT revoked. We were wrong,
+and the correction is in this file because the family needs the truth.**
 
+This file previously said the two family tokens (`family-acc3`,
+`family-acc4`) "are already revoked and need nothing". **They are still
+live.** What actually happened is worth reading, because it is the same
+failure the whole project is about:
+
+- the tool meant to revoke them **could not authenticate**, because of the
+  CLI bug described below, so **the revoke request was never sent**;
+- the check meant to confirm the revocation **used the same broken
+  authentication**, so it reported "revoked" — and it reported "revoked" for
+  the owner's own token, which is **known to be live**. A check that agrees
+  only with itself is not a check.
+
+Measured now, against the server rather than against the CLI:
+
+| token file | account it really belongs to | still authorises requests? |
+|---|---|---|
+| `access_token` | `karthikeyanv2k` (the owner) | **YES** |
+| `access_token.acc1` | `vvkarthikeyan` | **YES** |
+| `access_token.acc3` | `dharnikavijayakumar` | **YES** |
+| `access_token.acc4` | `vijayakumar45643` | **YES** |
+
+(Read them with `python runs\_diag_kaggle_token_liveness.py`.)
+
+**The API cannot fix this.** `POST /api/v1/tokens/revoke` answers **HTTP 401
+"Unauthorized access"** from this computer, with the owner's own credential
+and with the family member's credential alike. The only way is the web page:
+
+> **Each account's owner should open <https://www.kaggle.com/settings/account>
+> and delete the old token.** That takes a minute each. Until then, those
+> three tokens are published and working.
+
+This is not a reason to panic — the tokens only grant Kaggle API access, they
+cannot touch anything else on the computer — but it **is** a reason to do the
+three minutes. It also means the family accounts' *real* usernames are
+`vvkarthikeyan`, `dharnikavijayakumar` and `vijayakumar45643`, which is worth
+knowing when someone needs to log in.
+
+**What rotating will NOT fix (measured, so you do not spend the 5 minutes
+expecting it to).** The Kaggle command line on this computer currently
+refuses every command with *"Authentication required"*, and it logs *"Ignoring
+invalid/expired access token"*. The token is **not** expired: the server
+answers HTTP 200 with the right account name, and the same token lists
+datasets successfully. The CLI requires a response field (`active`) that the
+server does not send, and its own code treats a **missing** field as
+`False` — so it calls a working token "expired". Separately, the
+**kernel endpoints answer 401/403 to everybody** on this account; that part
+is not about the token at all, and no amount of rotating will change it.
+
+**So, after rotating, the dataset commands should work and the kernel
+commands will probably still not.** That is expected, and it is not a reason
+to rotate twice. If you want the kernel side to work, Kaggle has to grant the
+`kernels.get` permission to this token — that is Kaggle's side, not ours, and
+there is nothing in the command line we can do about it.
+
+**Also worth knowing:** because kernel status cannot be read from this
+computer, we **cannot check from here whether a Kaggle job is running**. The
+honest answer to "is anything running?" is *"this tool cannot see it"*. You
+can check on the Kaggle website under **Code → Your Work**. As of the last
+measurement, nothing was running: every experiment on this project was run on
+the laptop's **CPU**, using **0 GPU-hours**.
 
 ---
 
@@ -373,16 +437,20 @@ also on this computer (`kaggle/out_data\pretrain_data\train.bin` and
 > third-party identity, `parked/` in no commit, and the pre-redaction commit
 > not fetchable by SHA).
 >
-> **One security note for the family.** Three Kaggle API tokens were once
-> committed to that repository, in an archived sub-project. They have been
-> **removed from the history and revoked at Kaggle** — verified by a fresh
-> process failing to authenticate. Two of them belonged to accounts owned by
-> other family members, so those two accounts now have **no API token on
-> this computer**. That is the correct state, and nothing in the current
+> **One security note for the family — and a correction.** Three Kaggle API
+> tokens were once committed to that repository, in an archived sub-project.
+> They have been **removed from the history**, but they were **NOT revoked**,
+> and this file previously said they were. The revocation tool could not
+> authenticate (the Kaggle CLI bug, see §3c), and the verification used the
+> same broken authentication — so it reported success for a request that was
+> never sent. **All three tokens are still live** and each account's owner
+> should delete it at <https://www.kaggle.com/settings/account>. Two of them
+> belong to accounts owned by other family members, so those two accounts
+> still have a working token on this computer. Nothing in the current
 > pipeline needs them (every corpus build and every training arm runs on the
-> owner's own account). If anyone wants to use them again, a new token must
-> be created at <https://www.kaggle.com/settings/account>. The full record
-> is `SECURITY.md` in the `deltakeep` repository.
+> owner's own account), so they can simply be left alone until their owners
+> have a minute. The full record is `SECURITY.md` in the `deltakeep`
+> repository.
 
 ---
 
@@ -494,14 +562,70 @@ Here is a version they can follow without any background:
 > A small language model - about the size of a few dictionary definitions of
 > parameters - was taught English from raw text, using only free computers
 > rented from Kaggle. It can write fluent-sounding paragraphs, and it has a
-> documented habit of repeating itself when it writes too long. We proved
-> *why*: the model has learned a "copying" mechanism, two specific attention
-> heads that recognise text it has already written and reproduce it. That is
-> the same mechanism that lets it copy names and facts correctly, which is
-> why fixing the repetition by retraining is a genuine trade-off rather than
-> an obvious win. The practical fix - letting the model occasionally choose
-> a less likely next word - was measured and removes the repetition
-> completely.
+> documented habit of repeating itself when it writes too long.
+>
+> We first thought we knew *why*: the model has learned a "copying"
+> mechanism - two specific attention heads that recognise text it has already
+> written and reproduce it. **A direct test showed that was wrong**, and we
+> published the correction: the repetition is a general "always pick the most
+> likely next word" trap, and copying is **one way into it, not the mechanism
+> of it**. Turn the copying heads off and the copying stops - and the
+> repetition carries on anyway, sometimes getting worse.
+>
+> The practical fix is free and was measured on both models over 20 test
+> prompts: **let the model occasionally choose a less likely next word**
+> (temperature 1.0 with top-k 50). That removes the repetition completely, at
+> zero training cost. The expensive fix - retraining the model with a
+> repetition penalty - is measurably **worse** on the repetition itself and
+> costs real quality, so we are not recommending it.
+
+### 6a. What it actually writes, right now
+
+This is real output from the real trained checkpoint (16 layers, 12 heads,
+768 dimensions, 1.47 billion tokens of training, the "craft" model), copied
+straight out of `runs/demo_generation.json`. **The weights are identical in
+all three rows. Only the decoder changed.**
+
+**GREEDY (what a program does by default) - it loops:**
+
+> The history of the Roman Empire begins
+>
+> 1. The Roman Empire was founded in 55 B.C.E., and was ruled by Emperor Constantine II.
+> 2. The Roman Empire was founded in 55 B.C.E., and was ruled by Emperor Constantine II.
+> 3. The Roman Empire was founded in 55 B.C.E., and was ruled by Emperor Constantine II.
+> 4. The Roman Empire was founded in 55 B.C.E., and was ruled by Emperor Constantine II.
+
+> In a small village by the sea,
+>
+> ... they took a boat and drove it across the sea. They stopped and took a boat and drove it across the sea. They stopped and took a boat and drove it across the sea. They stopped and took a boat and drove it across the sea. ...
+
+**TEMPERATURE 1.0 + TOP-K 50 (the recommended setting) - it does not:**
+
+> The scientist looked at the data and said,
+>
+> "In the future, it could be extended to other regions without significant
+> impacts on climate turpentinos."
+>
+> Luckily enough, trapping heat in the atmosphere at various levels also
+> helps in controlling the climate effects by lowering the temperatures at
+> different points. With carbon storage, a warmer climate will have more
+> spotting carbon in the atmosphere, providing greater insulation at higher
+> latitudes.
+
+Measured on the project's own metric (`copy8` = the share of repeated
+8-word phrases), over 3 prompts:
+
+| decoder | copy8 |
+|---|---|
+| GREEDY (the default) | **0.813** |
+| TEMPERATURE 1.0 | 0.000 |
+| TEMPERATURE 1.0 + TOP-K 50 | **0.000** |
+
+**Be honest about what this is.** The text is grammatical and occasionally
+interesting, and it is **factually wrong** (a 126M-parameter model knows the
+*shape* of a Roman-history sentence, not the history). It is a research
+instrument, not a product. The valuable part is the method that produced it
+and the correction it forced us to publish.
 
 ---
 

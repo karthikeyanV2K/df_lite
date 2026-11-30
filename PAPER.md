@@ -60,7 +60,11 @@ The paper's fifth contribution is methodological and, we argue, the most transfe
 gate.** Seventeen such gates were found and fixed across this project, including one that
 wrote `leak_found: false` into a corpus manifest while a real train/eval leak ran
 through the data, one that passed a Kaggle notebook whose embedded modules could
-not be imported, and one whose "guard" was a tautology that could never be true. We
+not be imported, and one whose "guard" was a tautology that could never be true. A
+nineteenth fault, found later, is the one every researcher meets eventually: **a
+tool that prints a credential error is not evidence about the credential** — our
+Kaggle CLI refused every command by calling a live token "expired", while a sibling
+endpoint answered HTTP 200 with the same token and the same headers (§7.1g). We
 give the general recipe we converged on: check the artefact, not
 the report; prove every fix against the real artefact; and require a negative control
 for every gate. Two of the sixteen were found only *because* a preregistered gate
@@ -187,7 +191,7 @@ Two properties of that setting shaped the science rather than merely constrainin
 | C2 | A white-box read showing the induction circuit is **already present and stronger per-head** at 43.7M — a negative result about emergence | P5, `P5_RESULT.md` |
 | C3 | A measurement showing degenerate repetition is an **argmax attractor** resolved at decoding time, not a representation defect | P6a, `data/curves/DECODE_SWEEP.md` |
 | C4 | A preregistered training-side counterfactual, run and closed: the penalty breaks the loop **by destroying the induction circuit**, costs 0.06–0.14 nats, and is beaten on both axes by the decoding fix | P6, `P6_RESULT.md`, `P6_ANALYSIS.md` |
-| C5 | Eighteen characterized failure modes of automated verification, with the general recipe that fixed them | §7, `CODEBASE_ANALYSIS.md` |
+| C5 | Nineteen characterized failure modes of automated verification, with the general recipe that fixed them | §7, `CODEBASE_ANALYSIS.md` |
 | C6 | A **second, independent project** confirming the failure shapes in a new disguise: a cheap probe too short to see the failure it excluded, a probe fed the wrong token ids, and a gate whose scope did not cover the failure — yielding **a cheap measurement is not a weaker version of an expensive one** | §7.1e, `LESSONS.md` §1.14–1.16 |
 | C7 | The same second project's **mechanism hypothesis killed by its own control cell** — the drift direction is several times steeper than random directions of the same length, not flatter — after **six defects** were found by checks rather than by reading: a tied parameter that voided a whole group, a double-counted tensor that put the control itself in the wrong space, a consistency check that compared two different objectives, a sign-flipped central difference that manufactured a 200% "inconsistency" where the two numbers agreed to better than 1%, a reconciliation table that mixed its own objectives, and an artefact that carried a field it never filled | §7.1f, `LESSONS.md` §7 rules 59–69 |
 | C8 | A **paradox resolved by reconstruction rather than argument**: the second project's trajectory rises while a single step lowers it. Replaying the trainer's *exact* next batch (its data policy is seeded and deterministic) and recomputing the real step exonerates the **data policy** — the trainer's own step is downhill at every checkpoint — and identifies the momentum-versus-gradient gap as the coupling. Its **first** run failed its own cross-artefact gate because `Optimizer.load_state_dict` aliases the saved state tensors and `opt.step()` mutates them in place, so every arm shared one momentum: **an internal consistency check is not a correctness check** | §7.1f, §7 rules 70–76, `deltakeep/docs/PRETRAIN_DIVERGENCE.md` §3.6 |
@@ -907,7 +911,7 @@ reliable and the *completeness* of the catalogue as unreliable.
 This section is not a postscript. On a free tier, with no bill to tell you that
 something broke silently, **the verification infrastructure is the experiment**.
 
-Eighteen failure modes were characterized, each of which shared one shape:
+Nineteen failure modes were characterized, each of which shared one shape:
 
 > **A gate that reports success while the thing it guards is wrong is worse than no
 > gate.** It converts an unknown failure into a confident wrong answer, and it does so
@@ -940,6 +944,7 @@ still cost a published verdict until it was found.
 | 16 | the wall-clock guard as a stopping rule | truncated **whichever arm ran first** — and the arm that ran first was the **control** | the launch order in the session log plus the first-step throughput (4,524 vs 17,334 tok/s) |
 | 17 | P7's `n_ablated_steps` **diagnostic** | counted the *intended* `use` flag, not what the attention layer actually did — so the conditional arm reported "ablated at the 125 trigger steps" while the model was in fact ablated at **all 200** | the cross-check: the buggy conditional arm's numbers were arithmetically identical to the unconditional arm's, so the fix predicted that the re-run unconditional arm must reproduce the discarded one exactly |
 | 18 | P7's **gate G0 reader** | the renderer could not read its own log (UTF-16 vs UTF-8), so a selftest that had **passed 29/29** was reported as "no data"; and the log was **stale** relative to the code it was supposed to certify | asking why a passing selftest had no data — the one question that found all three faults at once |
+| 19 | the **Kaggle CLI's own authentication check** | declared a **live** token invalid — *"Ignoring invalid/expired access token"* — because the introspect response omits the `active` field and the client's type **defaults it to `False`**; every command then printed *"Authentication required"* | one control call to a **sibling endpoint** with the **same token and the same headers** returned HTTP 200 |
 
 Failures 10–14 are one shape repeated five times: **Kaggle has two namespaces (dataset
 and notebook), a title is a namespace key, a slug is a namespace key, and an upload
@@ -1604,6 +1609,70 @@ The two lessons that generalise:
 > to tell *why*. The fixed cell prints every file under the mount root with its size,
 > so the next failure of this kind is diagnosable from the log alone.
 
+### 7.1g A tool that prints a credential error is not evidence about the credential
+
+On 2026-11-30 the Kaggle CLI (2.2.5) refused **every** command with the banner
+*"Authentication required to call the Kaggle API."* The token file existed, held a
+`KGAT_` token, and the obvious conclusion — *the credential is dead; go mint a new
+one* — was **wrong**.
+
+The credential was live. `POST /api/v1/oauth2/introspect` returned **HTTP 200**
+with `{"username":"karthikeyanv2k", ..., "scope":"resources.admin:*"}`. The CLI
+still refused, because the response **omits the `active` field** and the client's
+own code reads
+
+```python
+# kaggle/api/kaggle_api_extended.py:1610
+if not response.active or not response.username:
+    return None
+```
+
+`IntrospectTokenResponse.__init__` sets `self._active = False`
+(`kagglesdk/security/types/oauth_service.py:379`), so **a missing field is
+indistinguishable from an inactive token**. The CLI logs *"Ignoring
+invalid/expired access token"* and gives up.
+
+Two facts made the diagnosis possible, and **neither is about the token**:
+
+- **A sibling endpoint accepted the same credential with the same headers.**
+  `GET /api/v1/datasets/list` → **HTTP 200**. Same token, same
+  `Authorization: Bearer`, same `User-Agent`, same host, same minute. A credential
+  that works on one route and not on another is not a credential that does not work.
+- **The banner is ambiguous by construction.** `kaggle/cli.py:88-90` prints the
+  *same* "Authentication required" help text when `authenticate()` gives up **and**
+  when a request comes back 401. The banner cannot distinguish *"no credential"*
+  from *"this endpoint refused you"*.
+
+And the second half of the fault was **independent of the credential altogether**.
+`GET /api/v1/kernels/list` returns **HTTP 401 "Unauthenticated"** for *every* auth
+shape tried — `Authorization: Bearer`, `X-Kaggle-Authorization`, HTTP Basic
+`user:token`, and both together — while `/api/v1/datasets/list` returns 200 for all
+four. The internal services answer the same way with a clearer message:
+`GetKernel` → **403 `Permission 'kernels.get' was denied`**,
+`GetKernelStatus` → **403 `Permission 'kernelSessions.get' was denied`**. The only
+route that answers 200 is the web app's own `ListKernels`, which **ignores owner
+filters** and returns other users' public kernels (`group: "MY"` → HTTP 400).
+
+The consequences are worth stating plainly, because two of them are decisions and
+one is a fact:
+
+- **Rotating the token will not restore the CLI** and will not make kernel status
+  readable. Rotation is still correct hygiene — this token was once committed, so
+  by the project's own rule it is published — but it is **not a fix for this
+  symptom**. Telling a family member to rotate a token "to make Kaggle work
+  again" would have been a confident wrong answer.
+- **Kernel status cannot be read from this machine.** The honest statement is
+  therefore *"this tool cannot see it"*, not *"nothing is running"*. (Separately:
+  nothing was running. Every experiment on this day was CPU-only on local
+  checkpoints — **0 GPU-hours**.)
+- **The datasets endpoints still work**, which is the part the corpus publish and
+  verify path needs.
+
+> **A tool that prints a credential error is not evidence about the credential.**
+> Calibrate a diagnostic against a known-good signal on the same host, with the same
+> credential and the same headers, before believing it. And when one endpoint family
+> refuses you, ask whether the refusal is about *you* or about *that family*.
+
 ### 7.2 The transferable statement
 
 The first lesson is a warning about automation. The second is a warning about
@@ -1698,23 +1767,29 @@ Three results, two of them negative, all of them preregistered:
 
 And one methodological result, which we believe is the most transferable thing here:
 
-5. **Seventeen verification gates were found to report success while the thing they
-   guarded was wrong.** On a free tier this is not a minor annoyance — it is the
-   difference between a result and a plausible fiction. The recipe that fixed them is
-   short: check the artefact, prove the fix exhaustively against the real thing, give
-   every gate a negative control, and make staleness detectable. Three further rules
-   came out of the same work and are stated in §7.1a–7.1b and §7.1 rules 8–11:
+5. **Nineteen characterized failure modes of automated verification were found — sixteen
+   of them gates that reported success while the thing they guarded was wrong.** On a
+   free tier this is not a minor annoyance — it is the difference between a result and
+   a plausible fiction. The recipe that fixed them is short: check the artefact, prove
+   the fix exhaustively against the real thing, give every gate a negative control, and
+   make staleness detectable. Four further rules came out of the same work and are
+   stated in §7.1a–7.1b, §7.1g and §7.1 rules 8–11:
    **a target is a contract whose two sides must be measured in the same unit**, **a
    slug is a namespace address that the server may derive differently than you
    declare**, **a reference is an estimate whose own error bar must be measured
    before you blame the treatment**, **the control must not be the arm that pays the
-   cold-cache cost**, and **a truncated control makes a quality gate read the wrong
-   way**. P7 added a seventeenth instance with a twist: **a diagnostic can lie too**,
-   and **a selftest that exercises a look-alike of the code that will actually run
-   proves nothing** (§7.1c, LESSONS.md §1.12) — and then an eighteenth, in the
+   cold-cache cost**, **a truncated control makes a quality gate read the wrong
+   way**, and **a tool that prints a credential error is not evidence about the
+   credential**. P7 added a seventeenth instance with a twist: **a diagnostic can lie
+   too**, and **a selftest that exercises a look-alike of the code that will actually
+   run proves nothing** (§7.1c, LESSONS.md §1.12) — and then an eighteenth, in the
    opposite direction: **a reader that cannot read its own log reports "no data"
    about a gate that passed everything**, and **a log must name the version it
-   certifies** (§7.1d).
+   certifies** (§7.1d). The nineteenth was found while checking whether anything was
+   running on Kaggle: **the CLI's own authentication check called a live token
+   "expired"**, because a response field it required was *absent* and its type
+   defaults that field to `False` — and a sibling endpoint answered HTTP 200 with
+   the same token and the same headers (§7.1g).
 
 And one result that is, we think, the most useful thing in this paper for anyone
 doing interpretability work:
