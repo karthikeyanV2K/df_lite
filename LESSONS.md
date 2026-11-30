@@ -1314,7 +1314,9 @@ python runs\_verify_p6_claims.py
 
 ```powershell
 cd X:\ai\Temp\deltakeep
-python runs\_validate_pretrain_kernel_fixes.py   # 34/34
+python runs\verify_all.py            # the ONE-COMMAND check of the whole divergence record
+python runs\verify_all.py --self-test  # prove it can report a failure
+python runs\validate_pretrain_kernel_fixes.py   # 34/34
 python scripts\publish_gate.py --self-test       # negative control
 python scripts\publish_gate.py --remote          # credential-free remote check
 ```

@@ -153,6 +153,14 @@ their sha256 hashes so you can tell whether you have the right ones.
   whole record (self-tests, the paper's numbers against the artefacts, the
   archive's checksums, and whether the repository is really public). It
   changes nothing and prints one verdict.
+- **30 minutes**: in the *second* project (`deltakeep`),
+  `python runs\verify_all.py` - the same idea applied to the pretrain
+  divergence record, which is where the hard measurement lessons came from.
+  It runs the probes' own gates, checks that every quoted number is in its
+  artefact, checks that the artefacts were produced by *this* version of
+  the code that wrote them, and refuses to print a failed run's numbers.
+  `--self-test` proves it can report a failure; `--deep` re-hashes the
+  published corpus; `--git` checks the tree is clean and pushed.
 - **Nothing needs 4 hours of quota.** The science does not depend on any
   further GPU run: P4, P5, P6, P6a and P7 are all closed, and their verdicts
   are final. The remaining GPU-free work (finishing and publishing the paper)
