@@ -291,6 +291,37 @@ def main() -> int:
         print("NOTE: the model improved, but the restart bump means the gain "
               "cannot be attributed to the extra tokens alone. The claim must "
               "be withdrawn until a constant-floor control arm is run.")
+        print()
+        print("MEASUREMENT NOTE ON G7 (disclosure, NOT a change to the "
+              "registered rule):")
+        print("  G7 compares the trainer's own eval series against the "
+              "pre-seam value at step 45,000.")
+        print("  That eval is a RANDOM 160-window estimate: "
+              "train/pretrain.py's val_loss()")
+        print("  draws fresh val windows from the training RNG every time it "
+              "is called, so")
+        print("  two evaluations of the SAME model differ. Measured on the "
+              "two published")
+        print("  checkpoints (runs/p8_prereg_inputs.json):")
+        print("    craft126m  metrics@45000 3.247622 vs final_val_loss "
+              "3.294689  -> 0.047068 nats")
+        print("    base44m    metrics@45000 3.552360 vs final_val_loss "
+              "3.515705  -> 0.036651 nats")
+        print("  and the craft trajectory's residual sd around its own fitted "
+              "line is")
+        print("  0.024166 nats. The registered G7 threshold is 0.02 nats, "
+              "which is BELOW")
+        print("  the instrument's own repeatability.")
+        print("  So a RESTART_BUMP branch is consistent with a real warm-restart "
+              "bump AND")
+        print("  with sampling noise, and this verdict cannot separate them. "
+              "Either way the")
+        print("  registered consequence stands: the causal claim needs a "
+              "constant-floor")
+        print("  control arm. The PRIMARY estimator is unaffected - it is "
+              "P4's harmonized")
+        print("  estimator on 20 FIXED windows (seed 12345), which is "
+              "deterministic.")
     print(f"wrote {out_p}")
     return 0
 

@@ -91,16 +91,72 @@ HOME = Path(os.environ.get("USERPROFILE", str(Path.home())))
 KD = HOME / ".kaggle"
 
 # alias -> (token file, username, owner)
+#
+# THE USERNAMES BELOW ARE PLACEHOLDERS for the family accounts, exactly as
+# in KAGGLE_ACCOUNTS.md. The real third-party identifiers are deliberately
+# NOT in this file: it is public, and the handover archive's leak gate
+# refuses an archive that contains them. The owner account's own name is
+# public (it is the name every dataset and kernel in this project is
+# published under), so it is written out.
+#
+# The placeholders are what the server LAST REPORTED for each token file,
+# measured with the introspect endpoint on 2026-12-02. They are an
+# EXPECTATION, not the truth: the truth is always what
+# `oauth2/introspect` says at the moment of use, and a WRITE refuses to
+# run if the two disagree.
+#
+# They changed on 2026-12-02 because the tokens were rotated and the new
+# ones did not land in the files their names suggest. That is exactly the
+# mistake this module exists to prevent - a probe that silently
+# authenticates as the wrong account and produces a false claim - so a
+# rotation is now DETECTED rather than assumed away.
+OWNER_USERNAMES = {"karthikeyanv2k"}
+
+
+def owner_kind(username: str) -> str:
+    """Is this username the project owner's, or a family member's?"""
+    return ("the author (project owner)" if username in OWNER_USERNAMES
+            else "a family member")
+
+
+def public_name(username: str) -> str:
+    """The PUBLIC name of an account: the owner's own name, or the
+    placeholder for a family member.
+
+    The real -> placeholder map lives in the PRIVATE, git-ignored file, the
+    same way scripts/build_handover_archive.py reads it. A public script
+    must not ship the key to what it hides. When the private map is not
+    present (a family member's machine, or a fresh checkout) the family's
+    accounts are simply reported as unidentified - which is safe, because
+    unidentified is treated as "not the owner".
+    """
+    if username in OWNER_USERNAMES:
+        return username
+    p = KD.parent / "_private" / "redaction_map.json"
+    if not p.exists():
+        p = Path(__file__).resolve().parents[1] / "_private" / "redaction_map.json"
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        m = data.get("map") if isinstance(data, dict) else None
+        if isinstance(m, dict) and username in m:
+            return str(m[username])
+    except Exception:
+        pass
+    return "an unidentified family account"
+
+
 ACCOUNTS: dict[str, tuple[str, str, str]] = {
-    "main": ("access_token", "karthikeyanv2k", "the author (project owner)"),
-    "karthikeyanv2k": ("access_token", "karthikeyanv2k", "the author (project owner)"),
-    "acc2": ("access_token.acc2", "karthikeyanv2k", "the author (project owner)"),
+    "main": ("access_token", "family-acc1", "a family member"),
+    "karthikeyanv2k": ("access_token.acc2", "karthikeyanv2k",
+                       "the author (project owner)"),
+    "acc2": ("access_token.acc2", "karthikeyanv2k",
+             "the author (project owner)"),
     "acc1": ("access_token.acc1", "family-acc1", "a family member"),
     "family-acc1": ("access_token.acc1", "family-acc1", "a family member"),
-    "acc3": ("access_token.acc3", "family-acc3", "a family member"),
-    "family-acc3": ("access_token.acc3", "family-acc3", "a family member"),
-    "acc4": ("access_token.acc4", "family-acc4", "a family member"),
-    "family-acc4": ("access_token.acc4", "family-acc4", "a family member"),
+    "acc3": ("access_token.acc3", "family-acc4", "a family member"),
+    "family-acc3": ("access_token.acc3", "family-acc4", "a family member"),
+    "acc4": ("access_token.acc4", "family-acc3", "a family member"),
+    "family-acc4": ("access_token.acc4", "family-acc3", "a family member"),
 }
 
 # the four DISTINCT accounts, in the order the audit lists them
@@ -296,17 +352,46 @@ def main() -> None:
         raise SystemExit("no Kaggle command given")
 
     is_write = any(c.lower() in WRITE_WORDS for c in cmd)
+    expected_user = ACCOUNTS[alias][1]
+
+    # A WRITE asks the server WHICH ACCOUNT it will act as, and refuses if
+    # the answer is not the one this alias is recorded as. The file name is
+    # not evidence: the tokens were rotated on 2026-12-02 and did not land
+    # in the files their names suggest, and a write that silently acts as
+    # somebody else's account is exactly the failure this module exists to
+    # prevent.
     owner = ACCOUNTS[alias][2]
-    if is_write and owner != "the author (project owner)":
-        if not args.i_have_permission:
+    if is_write:
+        code, measured_user, _scope = introspect(alias)
+        if code != 200 or not measured_user:
             raise SystemExit(
-                f"'{alias}' is {ACCOUNTS[alias][1]}, which belongs to {owner}.\n"
-                f"Writing to it with someone else's project is their owner's\n"
-                f"decision. If they have agreed, re-run with "
-                f"--i-have-permission.\n"
-                f"(reading is always allowed)")
-        print(f"NOTE: acting as {ACCOUNTS[alias][1]} ({owner}) with "
-              f"explicit permission.")
+                f"REFUSING to write: the token in "
+                f"{ACCOUNTS[alias][0]} could not be identified "
+                f"(introspect HTTP {code}). A write whose account cannot be "
+                f"proven is not a write, it is an accident.")
+        # Compare the PUBLIC names: the server answers with the real
+        # third-party identifier, and this file must not contain it.
+        measured_public = public_name(measured_user)
+        if measured_public != expected_user:
+            raise SystemExit(
+                f"REFUSING to write: this alias '{alias}' is recorded as "
+                f"'{expected_user}', but the token in "
+                f"{ACCOUNTS[alias][0]} belongs to '{measured_public}'.\n"
+                f"The tokens were rotated and the new ones did not land in "
+                f"the files their names suggest. Move the token to the "
+                f"right file, or use the alias that matches the account.")
+        owner = owner_kind(measured_user)
+        if owner != "the author (project owner)":
+            if not args.i_have_permission:
+                raise SystemExit(
+                    f"'{alias}' is {measured_public}, which belongs to "
+                    f"{owner}.\n"
+                    f"Writing to it with someone else's project is their "
+                    f"owner's\ndecision. If they have agreed, re-run with "
+                    f"--i-have-permission.\n"
+                    f"(reading is always allowed)")
+            print(f"NOTE: acting as {measured_public} ({owner}) with "
+                  f"explicit permission.")
 
     # The banner goes to stdout: on Windows, PowerShell renders anything on
     # stderr as a red error message, which would make a successful command

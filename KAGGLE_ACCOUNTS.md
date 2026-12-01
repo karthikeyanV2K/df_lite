@@ -109,3 +109,76 @@ archive that gets copied around. The diagnostic prints the real names.)
 2. **All four tokens are live**, including the three that were believed to be
    revoked. See `FAMILY_HANDOVER.md` §3c and `SECURITY.md` in the deltakeep
    repository.
+
+## 2026-12-02 — the tokens were rotated, the FILE NAMES no longer match the accounts, and the kernels API works again
+
+**What happened.** All five token files were replaced with freshly issued
+tokens (the old ones are kept as `*.oldbak` next to them). The new tokens did
+**not** land in the files their names suggest. The identity below is what the
+**server** reports for each file, measured with the introspect endpoint
+(`scripts/kag.py --verify`), not what the file name implies.
+
+| alias | token file | account the server says | GPU quota (used / left) |
+|---|---|---|---|
+| `acc2` | `access_token.acc2` | **karthikeyanv2k** (the project owner) | 16.6 h / 13.3 h |
+| `main` | `access_token` | family-acc1 | 0.0 h / **30.0 h** |
+| `acc1` | `access_token.acc1` | family-acc1 (stale token) | **HTTP 401** — rejected |
+| `acc3` | `access_token.acc3` | family-acc4 | 0.0 h / **30.0 h** |
+| `acc4` | `access_token.acc4` | family-acc3 | 0.0 h / **30.0 h** |
+
+**Two of the file names are swapped relative to reality** (`.acc3` holds
+family-acc4's token and `.acc4` holds family-acc3's), and `access_token`
+— the "main" file — holds a **family** account's token, not the owner's.
+
+**Why this matters more than a naming nit:** the kernels API's 401 was
+**token-specific, not family-specific**. The project had been told for weeks
+that the kernel could only be launched in a browser. That was false: with a
+fresh token the kernels API answers 200 for **four of the five** accounts, and
+the P8 kernel was pushed and launched from this machine
+(`python scripts/kag.py acc2 kernels push -p kaggle\push_p8`).
+
+`scripts/kag.py` now **measures** the identity at write time and refuses a
+write whose token does not match its alias, so a rotation can no longer
+silently publish under the wrong account.
+
+### The capability map, measured 2026-12-02 (not assumed)
+
+| route | result |
+|---|---|
+| `api.kaggle.com/v1/kernels.KernelsApiService/*` | **200** — ListKernels, GetKernel, GetKernelSessionStatus, ListKernelSessionOutput, GetKernelSessionLogsStream, DownloadKernelOutput, DownloadKernelOutputZip, SaveKernel, CreateKernelSession, CancelKernelSession, DeleteKernel |
+| `www.kaggle.com/api/v1/kernels/quota` | **200** — the only route that answers for the quota (`timeUsed` / `totalTimeAllowed` / `quotaRefreshTime`) |
+| `www.kaggle.com/api/v1/datasets/{list,files,metadata,download}` | **200** |
+| `api.kaggle.com/v1/blobs.BlobApiService/StartBlobUpload` | **400 "Invalid argument"** — the service is reached, the body shape is wrong |
+| `www.kaggle.com/api/v1/datasets/create` + `/datasets/upload/...` | **404** — the legacy routes are gone, not refused |
+| `api.kaggle.com/v1/accounts.AccountsService/GetQuota` | **404** — the wrong family; the real quota route is the `www` one above |
+| `www.kaggle.com/api/i/kernels.KernelsService/*` | **400** — the internal family, body shape wrong |
+| the same kernels routes with **no** auth header | **401** — so the 200 above is real authentication, not a public route |
+
+**The rule this table exists for:** a 404 means *the route is gone*, and a 400
+means *the route is there and the body is wrong*. Neither is evidence about
+the credential. Only a 401 is.
+
+### Quota, measured 2026-12-02
+
+| account | GPU quota | refreshes |
+|---|---|---|
+| karthikeyanv2k (owner) | 59,979 s used of 108,000 s → **13.34 h left** | 2026-12-05T00:00:00Z |
+| family-acc1 | 0 used → **30.00 h left** | 2026-12-05T00:00:00Z |
+| family-acc4 | 0 used → **30.00 h left** | 2026-12-05T00:00:00Z |
+| family-acc3 | 0 used → **30.00 h left** | 2026-12-05T00:00:00Z |
+
+**Total GPU quota now visible from this machine: 103.34 h.** The three family
+accounts have never spent a minute of it. The 30 h each is what makes a
+multi-session continuation of P8 possible, and what makes the constant-floor
+control arm that a `RESTART_BUMP` verdict requires affordable.
+
+**The permission rule is unchanged and still binds:** reading any account is
+always allowed; **writing** to a family account needs the owner's explicit
+consent (`--i-have-permission`), because their quota and their name are
+theirs.
+
+**Security note.** All four rotated tokens were pasted in plaintext in the
+project chat. They must be revoked in the Kaggle web UI
+(<https://www.kaggle.com/settings/account>) once P8's artefacts are safely
+retrieved. **Revoking them does NOT break the CLI** — it was the *stale*
+token that broke it, and rotating it is what fixed it.

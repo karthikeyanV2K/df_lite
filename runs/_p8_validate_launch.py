@@ -34,6 +34,7 @@ import ast
 import hashlib
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -61,6 +62,25 @@ def load_cells() -> list[str]:
     src = (BUNDLE / "cells.py").read_text(encoding="utf-8")
     exec(compile(src, "cells.py", "exec"), ns)
     return list(ns["CELLS"])
+
+
+def load_notebook_cells() -> list[str]:
+    """The NOTEBOOK's cells - which are NOT the bundle's cells.
+
+    The bundle copies its source files with shutil, so its paths are always
+    absolute and always fine. The notebook writes them with %%writefile, and
+    a relative destination there is fatal. Both launch paths must be
+    checked, and they are different files.
+    """
+    nb = json.loads((ROOT / "kaggle" / "push_p8" / "p8_continue.ipynb")
+                    .read_text(encoding="utf-8"))
+    out: list[str] = []
+    for c in nb.get("cells", []):
+        src = c.get("source", "")
+        if isinstance(src, list):
+            src = "".join(src)
+        out.append(src)
+    return out
 
 
 def list_strings(node: ast.AST) -> list[str]:
@@ -169,6 +189,92 @@ def main() -> int:
         for script, flags in cmds.items():
             all_commands.setdefault(script, set()).update(flags)
 
+    # 2b. every %%writefile destination must be ABSOLUTE and under BASE.
+    # A notebook cell runs with the working directory set to /kaggle/working,
+    # so a relative destination dies with FileNotFoundError. This is not
+    # hypothetical: P8's first launch failed exactly this way, 9 seconds in.
+    BASE = "/kaggle/working/dflite"
+    nb_cells = load_notebook_cells()
+    # the setup cell creates its directories RELATIVE to BASE, so the
+    # check has to look at the tuple it loops over, not at BASE-prefixed
+    # literals.
+    setup = nb_cells[1]
+    m = re.search(r"for d in \(([^)]*)\)", setup)
+    created = set(re.findall(r"'([^']+)'", m.group(1))) if m else set()
+    check(bool(created), "the setup cell has a directory-creation loop")
+    n_writefile = 0
+    for i, c in enumerate(nb_cells):
+        for m2 in re.finditer(r"%%writefile\s+(\S+)", c):
+            n_writefile += 1
+            dest = m2.group(1)
+            check(dest.startswith("/"),
+                  f"notebook cell {i}: %%writefile destination is absolute "
+                  f"({dest})")
+            check(dest.startswith(BASE + "/"),
+                  f"notebook cell {i}: %%writefile destination is under BASE "
+                  f"({dest})")
+            rel = dest[len(BASE) + 1:]
+            parent = rel.rsplit("/", 1)[0] if "/" in rel else ""
+            check(parent in created or parent.split("/")[0] in created,
+                  f"notebook cell {i}: the setup cell creates '{parent}' "
+                  f"(it creates {sorted(created)})")
+    check(n_writefile == 7,
+          f"the notebook writes all 7 source files (found {n_writefile})")
+    check(not any("%%writefile" in c for c in cells),
+          "the bundle's cells contain no %%writefile (it copies files "
+          "directly, so its paths are absolute by construction)")
+
+    # 2c. THE READ MUST BE TIED TO THE TARGET STEP.
+    # A session that stops short (the free GPU session is capped) holds an
+    # INTERMEDIATE checkpoint. Reading it would produce a number that is not
+    # P8's result and would publish it under P8's name. So the read cell
+    # must be conditional on the final step, and the two read commands must
+    # be INSIDE that conditional.
+    read_src = cells[3]
+    # the cells are SUBSTITUTED, so the target step appears as the number
+    check(re.search(r"if final_step != \d+:", read_src) is not None,
+          "the read cell skips the read when the session missed the target")
+    check("READ_PHASE_DONE" in read_src,
+          "the read cell records whether the read ran")
+    tree = ast.parse(read_src)
+    guarded = False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.If):
+            src = ast.unparse(node.test)
+            if "READ_PHASE_DONE" in src or "final_step" in src:
+                body = ast.unparse(node.body)
+                if "p8_read.py" in body and "p3_eval.py" in body:
+                    guarded = True
+    check(guarded,
+          "both read commands are inside the target-step conditional")
+
+    # 2d. A CONTINUATION session must resume from the published checkpoint
+    # with BOTH RNG states, and the file names must map to the trainer's
+    # own names (the dataset export prefixes them).
+    inp_src, train_src = cells[1], cells[2]
+    check("craft61k_ckpt.pt" in inp_src,
+          "the input cell accepts a continuation checkpoint")
+    check("RESUME_IS_CONTINUATION" in inp_src,
+          "the input cell distinguishes a continuation from the registered "
+          "start")
+    check(re.search(r"45000 < resume_meta\['step'\] < \d+", train_src)
+          is not None,
+          "a continuation must be strictly between the start and the target")
+    check("def trainer_name(" in train_src,
+          "the resume copy maps the exported names to the trainer's names")
+    for n in ("craft61k_rng_rank0.pt", "craft61k_rng_rank1.pt"):
+        check(n in inp_src, f"the input cell accepts {n}")
+
+    # 2e. THE PUBLISHED SLUG MUST FOLLOW THE AMBIENT ACCOUNT. A session
+    # that runs on a family account cannot create a dataset under the
+    # owner's slug, and a hard-coded slug would make the publish fail (or,
+    # worse, publish under the wrong owner).
+    pub_src = cells[5]
+    check("ambient_account()" in pub_src,
+          "the publish cell derives the account it is publishing as")
+    check("'id': f'{ACCT}/{SLUG}'" in pub_src,
+          "the published dataset id is built from the ambient account")
+
     known = {
         "train/pretrain.py": ROOT / "train" / "pretrain.py",
         "scripts/p8_read.py": ROOT / "scripts" / "p8_read.py",
@@ -246,6 +352,12 @@ def main() -> int:
     opts = script_options("scripts/p8_read.py")
     check("--not_a_real_flag" not in opts,
           "a flag the script does not accept is caught")
+
+    # and the self-test for the path bug that actually happened
+    relative = "%%writefile model/gpt.py\nx = 1\n"
+    found = re.search(r"%%writefile\s+(\S+)", relative)
+    check(bool(found) and not found.group(1).startswith("/"),
+          "a relative %%writefile destination is detected")
 
     print()
     print(f"{PASSED} passed, {FAILED} failed")

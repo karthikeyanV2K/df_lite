@@ -12,11 +12,30 @@ embeds the repo's files BY REFERENCE (it reads them at build time) and
 records their sha256, so a drift is visible in the diff and the `--check`
 mode fails loudly.
 
-The notebook cannot be pushed from this machine: every
-`kernels.KernelsApiService/*` route answers 401 with the project's token
-(measured 2026-12-01, including with no auth header at all), while the
-DATASETS api answers 200. So the notebook is uploaded by hand in the Kaggle
-browser - see P8_RUNBOOK.md.
+The notebook IS pushed from this machine, by the CLI:
+
+    python scripts/kag.py acc2 kernels push -p kaggle/push_p8
+
+That was not true on 2026-12-01, when every
+`kernels.KernelsApiService/*` route answered 401 with the project's token
+(measured, including with no auth header at all), while the DATASETS api
+answered 200. The 401 was TOKEN-SPECIFIC, not family-specific: after the
+tokens were rotated on 2026-12-02 the kernels API answered 200 for four of
+the five accounts and the kernel could be pushed and launched from here.
+The browser path in P8_RUNBOOK.md remains as a fallback.
+
+Two launches happened from this machine, and the first one is why the
+`%%writefile` destinations are absolute:
+
+    launch #1  version 2  FAILED in 9 s, no GPU time spent
+                      FileNotFoundError: [Errno 2] No such file or
+                      directory: 'model/gpt.py'
+                      cause: the notebook cell's working directory is
+                      /kaggle/working, so a relative %%writefile
+                      destination names a directory that does not exist
+    launch #2  version 3  the fix: every destination is
+                      /kaggle/working/dflite/<path>, and
+                      runs/_p8_validate_launch.py checks it
 
 WHAT THE NOTEBOOK DOES
 -----------------------
@@ -56,6 +75,14 @@ CORPUS_DATASET = "karthikeyanv2k/p6-lm44m-pretrain-data"
 CKPT_DATASET = "karthikeyanv2k/p4-craft-ckpts"
 READSET_DATASET = "karthikeyanv2k/p3-common"
 
+# A CONTINUATION session attaches the dataset that the previous session
+# published, and the kernel then resumes from THAT checkpoint instead of
+# the registered 45,000-step start. Both are set from the command line
+# (--extra_dataset / --resume_sha); with neither, the notebook is the
+# registered first session.
+EXTRA_DATASETS: list[str] = []
+CONT_SHA = ""
+
 CRAFT_CKPT_SHA = ("e6d9fd6077297de572ba0982356838a7"
                   "82082dd115d12cb7d4730e38accd6729")
 TOK_SHA = ("26b1f9c67e08378096c166eab1628a34"
@@ -87,7 +114,22 @@ def md_cell(src: str) -> dict:
 
 
 def writefile_cell(dest: str, rel: str) -> dict:
-    return code_cell(f"%%writefile {dest}\n"
+    """The %%writefile cell for one source file.
+
+    THE DESTINATION MUST BE ABSOLUTE. A notebook's cells run with the
+    working directory set to /kaggle/working, NOT to /kaggle/working/dflite,
+    so a relative `%%writefile model/gpt.py` writes to
+    /kaggle/working/model/gpt.py - whose parent directory does not exist -
+    and the cell dies with
+
+        FileNotFoundError: [Errno 2] No such file or directory: 'model/gpt.py'
+
+    That is not hypothetical: it is exactly how P8's first launch failed,
+    9 seconds in, before any GPU time was spent. The P4 notebook used the
+    absolute path and this builder did not; the launch-validation gate
+    (runs/_p8_validate_launch.py) now checks it.
+    """
+    return code_cell(f"%%writefile {BASE}/{dest}\n"
                      + (ROOT / rel).read_text(encoding="utf-8"))
 
 
@@ -206,24 +248,46 @@ assert TRAIN_BIN.stat().st_size == __TRAIN_BYTES__, (
 TOK_SHA = sha256_file(TOK)
 assert TOK_SHA == '__TOK_SHA__', f'tokenizer sha mismatch: {TOK_SHA}'
 
-# THE RESUME CHECKPOINT IS THE 45,000-STEP FINAL, not the 24,168-step
-# snapshot. Its published bytes hash to the registered value.
-ck_hits = (sorted(ROOT_IN.glob('**/craft_ckpt.pt'))
-           or sorted(ROOT_IN.glob('**/lm126m_craft/ckpt.pt')))
-assert ck_hits, ('craft checkpoint not mounted - expected craft_ckpt.pt. '
-                 'Mount tree printed above')
-CRAFT_DIR = ck_hits[0].parent
-CRAFT_CKPT = ck_hits[0]
+# THE RESUME CHECKPOINT. There are two possible sources and the notebook
+# must accept BOTH without changing a single byte of the experiment:
+#
+#   (a) the registered start: the P4 craft dataset's craft_ckpt.pt, which is
+#       the 45,000-step FINAL (not the 24,168-step snapshot). Its published
+#       bytes hash to the registered value.
+#   (b) a CONTINUATION: the checkpoint an earlier session of THIS run
+#       published, named craft61k_ckpt.pt. Kaggle's free GPU sessions are
+#       capped at ~12 h, so a run that does not fit in one session is
+#       continued in the next one - exactly as P4's craft run was continued
+#       across its own sessions. The continuation carries BOTH ranks' RNG
+#       states, so the data stream does not restart (control C2).
+#
+# (b) is preferred when it is mounted. It is NOT a different experiment:
+# same model, same corpus, same schedule, same seed, same RNG stream.
+cont_hits = sorted(ROOT_IN.glob('**/craft61k_ckpt.pt'))
+reg_hits = (sorted(ROOT_IN.glob('**/craft_ckpt.pt'))
+            or sorted(ROOT_IN.glob('**/lm126m_craft/ckpt.pt')))
+assert reg_hits or cont_hits, ('no resume checkpoint mounted - expected '
+                              'craft_ckpt.pt (the registered 45,000-step '
+                              'start) or craft61k_ckpt.pt (a continuation). '
+                              'Mount tree printed above')
+RESUME_IS_CONTINUATION = bool(cont_hits)
+CRAFT_CKPT = cont_hits[0] if cont_hits else reg_hits[0]
+CRAFT_DIR = CRAFT_CKPT.parent
 CRAFT_SHA = sha256_file(CRAFT_CKPT)
-assert CRAFT_SHA == '__CRAFT_SHA__', (
-    f'craft checkpoint sha mismatch: {CRAFT_SHA} != __CRAFT_SHA__')
+if RESUME_IS_CONTINUATION:
+    assert '__CONT_SHA__' and CRAFT_SHA == '__CONT_SHA__', (
+        f'continuation checkpoint sha mismatch: {CRAFT_SHA} != __CONT_SHA__')
+else:
+    assert CRAFT_SHA == '__CRAFT_SHA__', (
+        f'craft checkpoint sha mismatch: {CRAFT_SHA} != __CRAFT_SHA__')
 
 # Both per-rank RNG states must be mounted: without them the data stream
 # would RESTART and P8 would be a different experiment (control C2).
 RNG_FILES = []
 for n in ('craft_rng_rank0.pt', 'craft_rng_rank1.pt',
+          'craft61k_rng_rank0.pt', 'craft61k_rng_rank1.pt',
           'rng_rank0.pt', 'rng_rank1.pt'):
-    if (CRAFT_DIR / n).exists():
+    if (CRAFT_DIR / n).exists() and n not in RNG_FILES:
         RNG_FILES.append(CRAFT_DIR / n)
 assert len(RNG_FILES) == 2, (
     f'expected BOTH per-rank RNG files, found {RNG_FILES}. Without them the '
@@ -231,7 +295,8 @@ assert len(RNG_FILES) == 2, (
 
 print('corpus     ', CORPUS, '(layout', CORPUS_LAYOUT + ')')
 print('tokenizer  ', TOK_SHA)
-print('craft ckpt ', CRAFT_CKPT, CRAFT_SHA)
+print('resume ckpt', CRAFT_CKPT, CRAFT_SHA,
+      '(CONTINUATION)' if RESUME_IS_CONTINUATION else '(registered start)')
 print('rng files  ', [str(p) for p in RNG_FILES])
 print('INPUTS VERIFIED')
 """
@@ -243,10 +308,17 @@ RUN = ROOT / 'runs/p8/craft'
 RUN.mkdir(parents=True, exist_ok=True)
 
 # Copy the resume inputs into the run dir with the TRAINER'S OWN names.
-# The dataset export prefixes them with 'craft_' because the Kaggle CLI
-# skips subfolders; the trainer looks for ckpt.pt / rng_rankN.pt.
+# The dataset export prefixes them ('craft_' for the P4 dataset,
+# 'craft61k_' for a continuation) because the Kaggle CLI skips subfolders;
+# the trainer looks for ckpt.pt / rng_rankN.pt.
+def trainer_name(n):
+    for pre in ('craft61k_', 'craft_'):
+        if n.startswith(pre):
+            return n[len(pre):]
+    return n
+
 for src in [CRAFT_CKPT] + RNG_FILES:
-    shutil.copy2(src, RUN / src.name.replace('craft_', ''))
+    shutil.copy2(src, RUN / trainer_name(src.name))
 prev = torch.load(RUN / 'ckpt.pt', map_location='cpu', weights_only=False)
 resume_meta = {
     'from': str(CRAFT_DIR), 'step': int(prev.get('step', 0)),
@@ -254,13 +326,24 @@ resume_meta = {
     'bytes': (RUN / 'ckpt.pt').stat().st_size,
     'sha256': sha256_file(RUN / 'ckpt.pt'),
     'tokenizer_sha256': (prev.get('tokenizer') or {}).get('sha256'),
+    'is_continuation': bool(RESUME_IS_CONTINUATION),
 }
 del prev
-assert resume_meta['step'] == 45000, (
-    f'resume checkpoint is at step {resume_meta["step"]}, expected 45000')
-assert resume_meta['sha256'] == '__CRAFT_SHA__', (
-    'the copied resume checkpoint is not the registered bytes '
-    f'(got {resume_meta["sha256"]})')
+if RESUME_IS_CONTINUATION:
+    # A continuation must be strictly BETWEEN the registered start and the
+    # target: it is the same trajectory, resumed.
+    assert 45000 < resume_meta['step'] < __TARGET_STEP__, (
+        f'continuation checkpoint is at step {resume_meta["step"]}, which is '
+        f'not between 45,000 and {__TARGET_STEP__}')
+    assert resume_meta['sha256'] == '__CONT_SHA__', (
+        'the copied continuation checkpoint is not the registered bytes '
+        f'(got {resume_meta["sha256"]})')
+else:
+    assert resume_meta['step'] == 45000, (
+        f'resume checkpoint is at step {resume_meta["step"]}, expected 45000')
+    assert resume_meta['sha256'] == '__CRAFT_SHA__', (
+        'the copied resume checkpoint is not the registered bytes '
+        f'(got {resume_meta["sha256"]})')
 assert resume_meta['tokenizer_sha256'] == TOK_SHA, (
     f'resume checkpoint was trained with tokenizer '
     f'{resume_meta["tokenizer_sha256"]}, expected {TOK_SHA}')
@@ -365,6 +448,28 @@ OUT.mkdir(parents=True, exist_ok=True)
 NEW_CKPT = ROOT / 'runs/p8/craft/ckpt.pt'
 OLD_CKPT = CRAFT_CKPT          # the mounted 45,000-step checkpoint
 
+# THE REGISTERED READ IS DEFINED AT THE TARGET STEP AND ONLY THERE.
+# If a session stopped short (Kaggle's free GPU session is capped at about
+# 12 h, and this project's quota is smaller than that), the checkpoint in
+# hand is an INTERMEDIATE point on the trajectory, not the registered
+# endpoint. Reading it would produce a number that is NOT P8's result and
+# would publish it under the name of P8's result. So the read is skipped,
+# loudly, and the checkpoint is published for the next session instead.
+if final_step != __TARGET_STEP__:
+    print(f'READ PHASE SKIPPED: this session ended at step {final_step}, '
+          f'not {__TARGET_STEP__}.', flush=True)
+    print('The registered read (P4\\'s harmonized estimator on both '
+          'checkpoints, the 200-window paired bootstrap, the generation read '
+          'and the frozen reversal read) is DEFINED at the target step. '
+          'Reading an intermediate checkpoint would produce a number that is '
+          'not P8\\'s result.', flush=True)
+    print('The checkpoint is published so the NEXT session can continue from '
+          'it. The final artefacts are produced by the session that reaches '
+          f'step {__TARGET_STEP__}.', flush=True)
+    READ_PHASE_DONE = False
+else:
+    READ_PHASE_DONE = True
+
 def call(cmd, log):
     t0 = time.time()
     print('+', ' '.join(str(c) for c in cmd), flush=True)
@@ -377,25 +482,28 @@ def call(cmd, log):
     assert p.returncode == 0, f'command failed rc={p.returncode}: {cmd}'
     return p.returncode
 
-# 4a. THE P8 READ. The harmonized estimator (P4's), the 200-window paired
-# bootstrap, and the generation read under greedy AND temperature 1.0 +
-# top-k 50 - for BOTH checkpoints, in this session, on this device.
-call([sys.executable, 'scripts/p8_read.py',
-      '--ckpt-old', str(OLD_CKPT), '--ckpt-new', str(NEW_CKPT),
-      '--tokenizer', str(TOK), '--val_bin', str(CORPUS / 'val.bin'),
-      '--out', str(OUT / 'read.json'), '--device', 'cuda',
-      '--max_new', '200', '--prompts', '20', '--seed', '777123',
-      '--wide_windows', '200'], OUT / 'read.log')
+if READ_PHASE_DONE:
+    # 4a. THE P8 READ. The harmonized estimator (P4's), the 200-window paired
+    # bootstrap, and the generation read under greedy AND temperature 1.0 +
+    # top-k 50 - for BOTH checkpoints, in this session, on this device.
+    call([sys.executable, 'scripts/p8_read.py',
+          '--ckpt-old', str(OLD_CKPT), '--ckpt-new', str(NEW_CKPT),
+          '--tokenizer', str(TOK), '--val_bin', str(CORPUS / 'val.bin'),
+          '--out', str(OUT / 'read.json'), '--device', 'cuda',
+          '--max_new', '200', '--prompts', '20', '--seed', '777123',
+          '--wide_windows', '200'], OUT / 'read.log')
 
-# 4b. THE FROZEN REVERSAL READ, both checkpoints, same read set, same
-# settings - so a behavioural regression cannot hide behind a better loss.
-call([sys.executable, 'eval/p3_eval.py',
-      '--ckpts', f'old={OLD_CKPT}', f'new={NEW_CKPT}',
-      '--data', 'data/p3_common', '--tokenizer', str(TOK),
-      '--limit', '100', '--batch_size', '16', '--max_new', '40',
-      '--stop_all_newlines', '--device', 'cuda',
-      '--out', str(OUT / 'reversal_read.json')], OUT / 'reversal.log')
-print('READ PHASE DONE', flush=True)
+    # 4b. THE FROZEN REVERSAL READ, both checkpoints, same read set, same
+    # settings - so a behavioural regression cannot hide behind a better loss.
+    call([sys.executable, 'eval/p3_eval.py',
+          '--ckpts', f'old={OLD_CKPT}', f'new={NEW_CKPT}',
+          '--data', 'data/p3_common', '--tokenizer', str(TOK),
+          '--limit', '100', '--batch_size', '16', '--max_new', '40',
+          '--stop_all_newlines', '--device', 'cuda',
+          '--out', str(OUT / 'reversal_read.json')], OUT / 'reversal.log')
+    print('READ PHASE DONE', flush=True)
+else:
+    print('READ PHASE NOT RUN (see above)', flush=True)
 """
 
 STATE_CELL = """import json, pathlib, re, time
@@ -475,10 +583,16 @@ STAGE.mkdir(parents=True, exist_ok=True)
 # WHY PUBLISH FROM INSIDE THE KERNEL
 # ----------------------------------
 # The DATASETS api answers 200 from the owner's machine and the KERNELS api
-# answers 401, so the project can PUBLISH and DOWNLOAD but not LAUNCH from
-# there (measured 2026-12-01). Publishing the result as a dataset from
-# inside the kernel closes the loop: the artefacts come back to the owner's
-# machine over the route that works, with no manual file carrying.
+# answered 401 there on 2026-12-01, so the project could PUBLISH and
+# DOWNLOAD but not LAUNCH. That was true on 2026-12-01 and it is FALSE now:
+# the 401 was token-specific, and after the tokens were rotated on
+# 2026-12-02 the kernels API answers 200 and this kernel was pushed and
+# launched from the owner's own machine (launch #2 = version 3).
+#
+# Publishing the result as a dataset from inside the kernel still closes the
+# loop: the artefacts come back over a route that needs no manual file
+# carrying, and the 1.5 GB checkpoint is retrievable as a dataset rather
+# than as a notebook output bundle.
 #
 # This cell is BEST-EFFORT by design: if the publication fails, the run is
 # still a valid run and the artefacts are still in the notebook's Output
@@ -502,9 +616,37 @@ for n in ('rng_rank0.pt', 'rng_rank1.pt'):
         copied.append('craft61k_' + n)
 print('staged for publication:', copied, flush=True)
 
+# WHICH ACCOUNT IS THIS KERNEL RUNNING AS? The dataset slug is namespaced by
+# account, and a session that runs on a family account CANNOT create a
+# dataset under the owner's slug. So the slug is derived from the ambient
+# account, not hard-coded - and it is printed, so the record says which
+# account published the bytes.
+def ambient_account():
+    for var in ('KAGGLE_USERNAME', 'KAGGLE_USER', 'KAGGLE_ACCOUNT'):
+        v = os.environ.get(var)
+        if v:
+            return v.strip()
+    try:
+        out = subprocess.run(['kaggle', 'config', 'view'], capture_output=True,
+                             text=True, timeout=60)
+        import re as _re
+        m = _re.search(r'username\\s*=\\s*(\\S+)',
+                       (out.stdout or '') + (out.stderr or ''))
+        if m:
+            return m.group(1).strip()
+    except Exception:
+        pass
+    return 'karthikeyanv2k'
+
+ACCT = ambient_account()
+OWNER_ACCT = 'karthikeyanv2k'
+SLUG = 'p8-craft-61k' if ACCT == OWNER_ACCT else f'p8-craft-61k-{ACCT}'
+TITLE = 'P8 craft 61k' if ACCT == OWNER_ACCT else f'P8 craft 61k ({ACCT})'
+print('publishing as account', ACCT, '->', f'{ACCT}/{SLUG}', flush=True)
+
 meta = {
-    'title': 'P8 craft 61k',
-    'id': 'karthikeyanv2k/p8-craft-61k',
+    'title': TITLE,
+    'id': f'{ACCT}/{SLUG}',
     'licenses': [{'name': 'CC0-1.0'}],
 }
 (STAGE / 'dataset-metadata.json').write_text(json.dumps(meta, indent=1),
@@ -522,7 +664,8 @@ except Exception:
     '(P4\\'s harmonized estimator on both checkpoints, a 200-window paired '
     'bootstrap, the generation read and the frozen reversal read).\\n'
     'Registered in P8_PREREG.json before the run. The verdict is computed '
-    'by runs/_p8_verdict.py, not by narrative.\\n', encoding='utf-8')
+    'by runs/_p8_verdict.py, not by narrative.\\n'
+    f'Published by account {ACCT}.\\n', encoding='utf-8')
 
 # The Kaggle CLI's `python -m kaggle` form is broken on the Kaggle image
 # (it resolves to the interpreter binary), so the console script is tried
@@ -549,7 +692,7 @@ for argv in (['kaggle', 'datasets', 'create', '-p', str(STAGE),
         break
 
 if publish_rc == 0:
-    print('PUBLISHED: karthikeyanv2k/p8-craft-61k', flush=True)
+    print(f'PUBLISHED: {ACCT}/{SLUG}', flush=True)
 else:
     print('PUBLICATION DID NOT HAPPEN (this is not a training failure).',
           flush=True)
@@ -593,11 +736,15 @@ def build() -> dict:
     cells.append(md_cell(
         "## 5. Publish the result\\n\\n"
         "The datasets api answers 200 from the owner's machine and the "
-        "kernels api answers 401, so the project can PUBLISH and DOWNLOAD "
-        "but not LAUNCH from there. Publishing the artefacts as a dataset "
-        "from inside this kernel closes the loop. This step is best-effort: "
-        "if it fails, the run is still valid and the artefacts are still in "
-        "the Output tab."))
+        "kernels api answered 401 there on 2026-12-01, so the project could "
+        "PUBLISH and DOWNLOAD but not LAUNCH. That was token-specific, not "
+        "family-specific: after the tokens were rotated on 2026-12-02 the "
+        "kernels api answers 200 and this kernel was pushed and launched "
+        "from the owner's own machine (launch #2 = version 3). Publishing "
+        "the artefacts as a dataset from inside this kernel closes the loop "
+        "for the 1.5 GB checkpoint. This step is best-effort: if it fails, "
+        "the run is still valid and the artefacts are still in the Output "
+        "tab."))
     cells.append(code_cell(plain[5]))
 
     return {"cells": cells,
@@ -621,7 +768,8 @@ def metadata() -> dict:
         "enable_internet": True,
         "machine_shape": "NvidiaTeslaT4",
         "kernel_sources": [],
-        "dataset_sources": [CORPUS_DATASET, CKPT_DATASET, READSET_DATASET],
+        "dataset_sources": [CORPUS_DATASET, CKPT_DATASET, READSET_DATASET]
+                           + list(EXTRA_DATASETS),
         "notes": ("P8 (P8_PREREG.json): continue the 126M craft checkpoint "
                   f"from step 45,000 to {TARGET_STEP:,} "
                   "(1,999,994,880 tokens = 99.9997% of the 2B-token corpus), "
@@ -637,20 +785,25 @@ def metadata() -> dict:
 # THE DATASET BUNDLE: the same cells, but packaged so the user can start
 # the run from the browser with ONE line.
 # --------------------------------------------------------------------------
-# The kernels API refuses every request from this machine (measured
-# 2026-12-01: api.kaggle.com/v1/kernels.KernelsApiService/* answers 401
-# even with no auth header), while the DATASETS api answers 200. So the
-# notebook cannot be pushed from here and cannot be pasted into the browser
-# by hand (it is 142 KB of source).
+# The kernels API refused every request from this machine on 2026-12-01
+# (measured: api.kaggle.com/v1/kernels.KernelsApiService/* answered 401 even
+# with no auth header), while the DATASETS api answered 200. That is why
+# this bundle exists: it made the browser path a ONE-LINE paste.
 #
-# The bundle solves that: the same cell sources, written into a PUBLIC
-# dataset, plus a driver that materialises the sources and runs the cells.
-# The user creates a notebook, attaches four datasets, and runs one line:
-#
-#     !python /kaggle/input/p8-source/p8_run.py
+# It is now the FALLBACK, not the only way. The 401 was token-specific, and
+# after the tokens were rotated on 2026-12-02 the kernels API answers 200 and
+# the notebook is pushed and launched by the CLI
+# (python scripts/kag.py acc2 kernels push -p kaggle/push_p8).
 #
 # The bundle and the notebook are built from the SAME strings here, so the
 # two paths cannot drift.
+#
+# The browser path, if it is ever needed again:
+#
+#     !python /kaggle/input/p8-source/p8_run.py
+#
+# in a notebook with the corpus, checkpoint, read-set and bundle datasets
+# attached.
 BUNDLE_SLUG = "p8-source"
 BUNDLE_TITLE = "P8 source bundle"
 
@@ -746,6 +899,7 @@ def plain_cells() -> list[str]:
         "__KERNEL__": KERNEL_ID,
         "__CORPUS_SLUG__": CORPUS_DATASET.split("/")[-1],
         "__CRAFT_SHA__": CRAFT_CKPT_SHA,
+        "__CONT_SHA__": CONT_SHA or "NO-CONTINUATION-IS-REGISTERED",
         "__TOK_SHA__": TOK_SHA,
         "__TRAIN_BYTES__": str(TRAIN_BIN_BYTES),
         "__TARGET_STEP__": str(TARGET_STEP),
@@ -819,12 +973,23 @@ def write_bundle(out_dir: pathlib.Path) -> pathlib.Path:
 
 
 def main() -> None:
+    global EXTRA_DATASETS, CONT_SHA
     ap = argparse.ArgumentParser()
     ap.add_argument("--out_dir", default="kaggle/push_p8")
     ap.add_argument("--bundle_dir", default="kaggle/push_p8_bundle")
     ap.add_argument("--check", action="store_true",
                     help="rebuild and compare with the files on disk")
+    ap.add_argument("--extra_dataset", action="append", default=[],
+                    help="a dataset to attach in addition to the three "
+                         "registered ones (used by a CONTINUATION session: "
+                         "the dataset the previous session published)")
+    ap.add_argument("--resume_sha", default="",
+                    help="the sha256 of the continuation checkpoint the "
+                         "session must resume from; empty means the "
+                         "registered 45,000-step start")
     args = ap.parse_args()
+    EXTRA_DATASETS = list(args.extra_dataset)
+    CONT_SHA = args.resume_sha.strip()
 
     out = ROOT / args.out_dir
     nb_path = out / "p8_continue.ipynb"

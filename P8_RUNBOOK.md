@@ -6,23 +6,33 @@ descending. P8 resumes that exact checkpoint and trains it to step
 **61,035** = 1,999,994,880 tokens = **99.9997%** of the corpus, then measures
 whether it got better, by how much, and why.
 
-- Cost: **~6.85 GPU-h**, **$0** cash, one free Kaggle session.
+- Cost: **~6.85 GPU-h** at P4's measured throughput, **$0** cash, one free
+  Kaggle session.
 - Registered in `P8_PREREG.json` **before** any GPU time was spent.
 - The verdict is computed by code (`runs/_p8_verdict.py`), never by narrative.
 
-> **The only thing this machine cannot do is LAUNCH the run.** Measured
-> 2026-12-01: every `kernels.KernelsApiService/*` route answers **401**,
-> while the **datasets** api answers **200** (publish, list, files, metadata,
-> download). So: *you* start the run in the Kaggle browser, and the result
-> comes back over the route that works — the kernel publishes it as a
-> dataset and this machine downloads it.
+> ## STATUS: THE RUN IS LAUNCHED
 >
-> Two consequences worth knowing before you read a failure as a credential
-> problem: the legacy dataset-upload routes now answer **404** (they are
-> gone, not refused), and the **quota** endpoint answers **404** too — so
-> `kaggle quota` prints "Authentication required" for a route that no longer
-> exists, while a dataset download with the same token works fine. A tool
-> that prints a credential error is not evidence about the credential.
+> It was launched from **this machine**, by the CLI:
+>
+> ```powershell
+> cd X:\Ai\df_lite
+> python scripts\kag.py acc2 kernels push -p kaggle\push_p8
+> ```
+>
+> kernel `karthikeyanv2k/p8-craft-continuation`, **version 3**, on the
+> owner's own account, 2× T4. Live status: `python scripts\p8_monitor.py`.
+> The live account, quota and measurement notes are in **`P8_STATUS.md`**.
+>
+> **This was not true on 2026-12-01**, when every
+> `kernels.KernelsApiService/*` route answered **401** from this machine and
+> the browser was the only way in. **The 401 was token-specific, not
+> family-specific**: after the tokens were rotated on 2026-12-02 the kernels
+> API answers 200 for four of the five accounts. The measured capability map
+> is in `KAGGLE_ACCOUNTS.md`.
+>
+> The browser path below is kept as a **fallback** — it still works, and it
+> still needs no permission from anyone.
 
 ---
 
@@ -42,7 +52,7 @@ whether it got better, by how much, and why.
 
 ---
 
-## OPTION A — the browser path (2 cells, ~15 minutes of your time)
+## OPTION A — the browser path (the fallback; 2 cells, ~15 minutes of your time)
 
 ### Step 1 — create the notebook
 
@@ -75,9 +85,9 @@ whether it got better, by how much, and why.
 Press **Run All** (or run cell 2 after cell 1). Then **save a version** so
 the output is kept.
 
-**Wall time:** the GPU part is ~6.85 h. Add the queue wait — Kaggle's free
-GPU queue has been 3–4 h. Start it when you are willing to leave the tab
-open.
+**Wall time:** the GPU part is ~6.85 h at P4's throughput, longer if the
+instance is slow (measure it: the log prints `tok/s` every 50 steps). Add the
+queue wait — Kaggle's free GPU queue has been between 4 minutes and 4 hours.
 
 ### Step 5 — (optional) name it
 
@@ -89,29 +99,23 @@ any gate.)
 
 ---
 
-## OPTION B — push from the command line (needs one thing from the browser)
-
-The kernels API answers 401 with the project's OAuth token. If you create a
-**legacy API key** at <https://www.kaggle.com/settings/api> and save it as
-`%USERPROFILE%\.kaggle\kaggle.json`:
-
-```json
-{"username": "karthikeyanv2k", "key": "<the key you generated>"}
-```
-
-then this works from the owner's machine:
+## OPTION B — push from the command line (the path that is actually used now)
 
 ```powershell
 cd X:\Ai\df_lite
-python scripts\kag.py main kernels push -p kaggle\push_p8
+python scripts\kag.py acc2 kernels push -p kaggle\push_p8
 ```
 
-`kaggle/push_p8/` holds the full notebook (149.6 KB) and its
+`kaggle/push_p8/` holds the full notebook (156 KB) and its
 `kernel-metadata.json`; `--check` on the builder proves the notebook on disk
 is built from the repo's current source.
 
-> Rotating the OAuth token will **not** restore the CLI. The refusal is a
-> property of the token family, not of the token's age.
+`scripts/kag.py` measures which account the token really belongs to **at
+write time** and refuses a write whose token does not match its alias, so a
+rotated token can never silently publish under the wrong account.
+
+> Rotating the OAuth token does **not** break the CLI. It was a *stale*
+> token that broke it. Rotation is what restored it.
 
 ---
 
@@ -218,10 +222,11 @@ computes that branch by code, not by eye.
 
 | | |
 |---|---|
-| GPU time | ~6.85 h (16,035 steps at the measured 21,270 tok/s) |
+| GPU time | ~6.85 h at P4's measured 20,328 tok/s; **longer on a slow instance** — this session measured 6,478 tok/s at the start and 12,114 tok/s an hour later, still climbing (see `P8_STATUS.md`) |
 | Cash | $0 |
-| Quota | the `karthikeyanv2k` account had **13.89 h** left of 30, refreshing **2026-12-05T00:00:00+00:00** — **last measured 2026-12-01, and it cannot be re-measured from this machine** (the quota endpoint now answers 404 while the datasets endpoints still answer 200 with the same token). **Check it in the browser before you start.** ~7.04 h would remain after this run. |
-| Session limit | the notebook stops cleanly at 600 minutes and checkpoints; re-run a new version to continue |
+| Quota | the `karthikeyanv2k` account had **13.89 h** left of 30 before this run, refreshing **2026-12-05T00:00:00+00:00** — re-measurable now with `python runs\_quota_all.py` (the quota route is `www.kaggle.com/api/v1/kernels/quota`; `kaggle quota` still prints "Authentication required" for a route it cannot reach) |
+| Session limit | the notebook stops cleanly at 600 minutes and checkpoints. If it stops before step 61,035 the run is **continued in the next session**: the notebook resumes from the published continuation checkpoint, and the registered read is **skipped** unless the session reaches the target step |
+| Other accounts | the three family accounts have **30 h each, unused**, and can run the same kernel (all three inputs are public). Writing to one needs the owner's explicit consent (`--i-have-permission`) |
 | A fresh 61,035-step run from scratch | ≈ 26.2 GPU-h — **not** this experiment, and it does not fit the current quota |
 
 ---
@@ -259,6 +264,17 @@ computes that branch by code, not by eye.
 - `runs/_p8_verify_prereg.py` — re-derives every registered number from the
   checkpoints (44 checks)
 - `runs/_p8_validate_launch.py` — proves the launch path before you spend
-  the GPU hours: every cell compiles, and every flag the kernel passes is
-  accepted by the script it calls (122 checks). It has a self-test that
-  proves it catches a broken cell and a bogus flag.
+  the GPU hours: every cell compiles, every flag the kernel passes is
+  accepted by the script it calls, every `%%writefile` destination is
+  absolute and under the base directory, the registered read is tied to the
+  target step, a continuation checkpoint is accepted only between the start
+  and the target, and the published slug follows the ambient account
+  (**158 checks**). It has a self-test that proves it catches a broken cell
+  and a bogus flag — and it caught a real escaping bug in the read cell
+  before it could waste a session.
+- `scripts/p8_monitor.py` — one command: status, version, quota-relevant
+  metadata, the result dataset, the output file list and the log tail
+- `runs/_p8_log.py` — the log stream with session timestamps (`--times`),
+  which is how the throughput was measured
+- `runs/_quota_all.py` — every account's GPU quota, measured
+- `P8_STATUS.md` — the live state of the run, with the measurements
