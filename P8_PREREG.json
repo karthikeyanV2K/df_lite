@@ -1,0 +1,267 @@
+{
+  "id": "P8",
+  "title": "Extend the 126M craft model from 73.73% to 100% of the corpus",
+  "registered": "2026-12-01",
+  "registered_before_any_gpu_time": true,
+  "gpu_hours_spent_before_this_registration": 0.0,
+  "one_line": "Resume the P4 craft checkpoint at step 45,000 and train it to step 61,035 (2.0B tokens = the whole 2B-token corpus) on the same corpus, then read whether the model got better, by how much, and why.",
+
+  "why_this_is_the_next_thing": {
+    "question_asked_by_the_owner": "make this model better",
+    "the_only_lever_that_changes_the_weights": "more training tokens",
+    "why_not_a_bigger_model": "a 350M run needs ~55-65 GPU-h; the account has 13.89 h left before the 2026-12-05 quota refresh. Blocked on cost, not on science.",
+    "why_not_more_data": "the corpus is 2,000,000,000 tokens and 1,474,560,000 of them have already been consumed (73.73%). The continuation consumes the remaining 525,434,880. There is no further corpus to build; the ceiling is the corpus itself.",
+    "why_this_is_cheap": "~6.85 GPU-h at the measured 21,270 tok/s, inside one free session on the existing account.",
+    "what_is_not_being_claimed": "this is a continuation of an existing model, not a new model. The tokenizer, architecture, corpus, optimiser and data pipeline are unchanged."
+  },
+
+  "inputs": {
+    "resume_checkpoint": {
+      "dataset": "karthikeyanv2k/p4-craft-ckpts",
+      "file": "craft_ckpt.pt",
+      "sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729",
+      "bytes": 1510374085,
+      "step": 45000,
+      "params": 125854464,
+      "tokens_seen": 1474560000,
+      "final_val_loss_trainer_estimator": 3.294689345359802,
+      "rng_files": ["craft_rng_rank0.pt", "craft_rng_rank1.pt"],
+      "verified": "the published bytes hash to the same value as the local kaggle/out_p4_s3_v4/dflite/runs/lm126m_craft/ckpt.pt; this is the 45,000-step FINAL, not the 24,168-step snapshot in out_p4_s1_v7"
+    },
+    "corpus": {
+      "dataset": "karthikeyanv2k/p6-lm44m-pretrain-data",
+      "layout": "flat (train.bin, val.bin, tokenizer.json, meta.json at the dataset root)",
+      "train_bin_sha256": "a57430fcd7dea76b58c0c1b464d319ed39fac3eefc810ad58f6defde92e4e2d3",
+      "train_bin_bytes": 4000000000,
+      "train_tokens": 2000000000,
+      "val_bin_sha256": "85f414dda723777c1c7782ea442ae195c3880ed61770637897fde2b607f25170",
+      "val_tokens": 5000000,
+      "tokenizer_sha256": "26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727",
+      "sampling": "uniform random contiguous windows, WITH replacement (train/pretrain.py PackedCorpus.batch). 2.0B tokens consumed from a 2.0B-token corpus is therefore ONE CORPUS-WORTH OF DRAWS, not a strict single epoch: under Poisson sampling about 26% of tokens are drawn twice and about 26% are never drawn. This is the standard nanoGPT regime and is stated here so the claim is not overstated."
+    },
+    "read_set": {
+      "dataset": "karthikeyanv2k/p3-common",
+      "frozen": true,
+      "sha_verified_in_kernel": "17/17 files must hash identically, or the kernel stops"
+    }
+  },
+
+  "arm": {
+    "id": "A1",
+    "role": "primary",
+    "resume_from_step": 45000,
+    "target_step": 61035,
+    "steps": 16035,
+    "tokens_per_step": 32768,
+    "tokens_added": 525434880,
+    "tokens_total": 1999994880,
+    "fraction_of_corpus": 0.9999974,
+    "model": {"n_layer": 16, "n_head": 12, "n_embd": 768, "block_size": 1024, "vocab_size": 16384, "params": 125854464},
+    "optimiser": {"base_lr": 0.0006, "warmup": 1000, "schedule": "train/pretrain.py get_lr: base*(0.1+0.9*0.5*(1+cos(pi*p))), p=(step-warmup)/(total-warmup)", "weight_decay": 0.1, "grad_clip": 1.0, "z_loss": 0.0001, "betas": [0.9, 0.95]},
+    "batch": {"batch_size_per_gpu": 8, "accum": 2, "world": 2, "block_size": 1024, "tokens_per_step": 32768},
+    "seed": 424243,
+    "rng": "restored from craft_rng_rank0.pt / craft_rng_rank1.pt, so the data stream CONTINUES rather than restarting",
+    "hardware": "2x T4 DDP, launched as two processes with explicit RANK/WORLD_SIZE/MASTER_ADDR/MASTER_PORT/CUDA_VISIBLE_DEVICES (never torchrun)",
+    "estimated_gpu_hours": 6.85,
+    "estimated_wall_hours": 6.85,
+    "max_minutes_per_session": 600,
+    "save_every": 1000
+  },
+
+  "arms_not_run": {
+    "A2_base44m_continuation": {
+      "status": "NOT RUN - registered as a FUTURE arm (P9), not a P8 gate",
+      "why_not_now": "the 44M base checkpoint has NO rng_rank*.pt files, so its data stream would restart from the seed instead of continuing; and its tail slope is poorly determined (R2 0.1388), so it would be a weak arm for 3.5 h of quota",
+      "why_it_matters_later": "the craft tail slope is 2.44x the base tail slope at the same token budget, so the capacity gap is predicted to WIDEN; P9 will test that at 2.0B tokens"
+    }
+  },
+
+  "predictions": {
+    "source": "runs/_p8_derive.py -> runs/p8_prereg_inputs.json (derived from the checkpoints' own metrics; no number here is typed by hand)",
+    "craft_tail_slope_nats_per_1k": -0.0100,
+    "craft_tail_slope_se_nats_per_1k": 0.0023,
+    "craft_tail_r2": 0.6774,
+    "craft_projected_val_loss_trainer_estimator_at_target": 3.1065,
+    "craft_projected_2se_band_trainer_estimator": [3.0326, 3.1804],
+    "craft_projected_improvement_nats": 0.1881,
+    "craft_projected_harmonized_val_loss_at_target": 3.0906,
+    "craft_projected_harmonized_2se_band": [3.0166, 3.1644],
+    "harmonized_estimator": "train.cpt_bpe.english_val_loss: 20 single 1024-token val.bin windows, seed 12345, CE only, no z-loss. The SAME estimator and the SAME seed as P4's read, so the numbers are directly comparable to craft 3.2787 / base 3.5340.",
+    "seam_learning_rate": {
+      "lr_at_step_45000": 0.0001496044,
+      "lr_at_step_45001": 0.0001495939,
+      "lr_at_step_61035": 0.00006,
+      "floor_of_a_finished_45000_step_cosine": 0.00006,
+      "seam_restart_ratio": 2.493,
+      "why": "a 61,035-step cosine has not finished at step 45,000, so resuming with --steps 61035 RESTARTS the LR at 2.493x the floor and then anneals it back to the floor by step 61,035. This is the SGDR-style second cycle. The alternative (a constant-floor continuation) would need a trainer change and is registered as the control for the event that G7 reports a restart bump."
+    }
+  },
+
+  "controls": {
+    "C0_same_session_old_checkpoint": "the 45,000-step checkpoint is mounted AND scored in the same session, with the same code, the same GPU and the same seeds, as the new checkpoint. The comparison is never made against a number copied from another session.",
+    "C1_estimator_calibration": "the same-session score of the OLD checkpoint must land within 0.02 nats of P4's 3.2787, which proves the estimator did not drift since P4.",
+    "C2_rng_restored": "the trainer's own log must say 'rng restored: True'. If it says False the data stream restarted and the arm is a different experiment.",
+    "C3_wide_held_out_set": "the 20-window harmonized estimator is re-run on 200 fixed windows for BOTH checkpoints and compared with a paired bootstrap, so the headline gain is not an artefact of 20 windows.",
+    "C4_decoder_control": "the generation read runs greedy, temperature 1.0 and temperature 1.0 + top-k 50 on BOTH checkpoints. A better model must not be a differently-behaving decoder.",
+    "C5_reversal_read": "the frozen 16-cell reversal read is re-run on both checkpoints; the P4 newline gate (0/3200) must still hold."
+  },
+
+  "gates": [
+    {
+      "id": "G0",
+      "name": "estimator calibration",
+      "type": "control",
+      "threshold": "|old_harmonized_val_loss - 3.2787| <= 0.02",
+      "why": "if the estimator has drifted, every other gate is meaningless"
+    },
+    {
+      "id": "G1",
+      "name": "the extra tokens helped",
+      "type": "must_pass",
+      "metric": "old_harmonized_val_loss - new_harmonized_val_loss (nats)",
+      "threshold": ">= 0.050",
+      "why": "the point prediction is 0.188 nats; 0.050 is roughly four times smaller, so this gate fires only if the continuation was harmful or broken"
+    },
+    {
+      "id": "G2",
+      "name": "the gain has the predicted size",
+      "type": "prediction_match",
+      "metric": "improvement in nats",
+      "threshold": "0.100 <= improvement <= 0.300",
+      "why": "the 2SE projection band is 0.153..0.223 nats; a result outside 0.100..0.300 means the curve did not predict the run and the mechanism claim must be withdrawn"
+    },
+    {
+      "id": "G3",
+      "name": "the gain generalises off the 20 fixed windows",
+      "type": "statistical",
+      "metric": "paired bootstrap 95% CI of (new - old) per-window CE over 200 fixed val.bin windows",
+      "threshold": "ci_hi < 0",
+      "why": "the 20-window estimator is deterministic but narrow; the wide paired test is what says the improvement is real held-out text, not 20 lucky windows"
+    },
+    {
+      "id": "G4",
+      "name": "generation does not regress",
+      "type": "must_pass",
+      "metric": "copy8 under the registered GREEDY decoder (scripts/p6_eval.py score_model, 20 prompts, max_new 200, seed 777123 - this is the P6/P7 registered metric), plus copy8 under temperature 1.0 and under temperature 1.0 + top-k 50",
+      "threshold": "copy8_new(greedy) <= copy8_old(greedy) + 0.02 AND copy8_new(top-k 50) <= 0.02",
+      "why": "a model with a better loss can still degenerate into loops; the decoder control must not be the thing that changed"
+    },
+    {
+      "id": "G5",
+      "name": "the frozen behavioural read does not regress",
+      "type": "must_pass",
+      "metric": "reversal read: newline_rate over the 16 cells, and the mean accuracy over the 14 task cells",
+      "threshold": "newline_rate <= 0.01 AND task_accuracy_new >= task_accuracy_old - 0.02",
+      "why": "P4's V4 gate was 0/3200 newlines (0.000%); a model that starts emitting stray newlines is worse even if its loss is better"
+    },
+    {
+      "id": "G6",
+      "name": "run integrity",
+      "type": "must_pass",
+      "metric": "final step, finiteness of every logged val_loss, tokenizer sha, rng restoration, tokens consumed, checkpoint sha256 recorded",
+      "threshold": "final_step == 61035 AND all val_loss finite AND tokenizer_sha == 26b1f9c6... AND rng_restored == True AND tokens == 1999994880",
+      "why": "a checkpoint that exists is not a checkpoint that is good"
+    },
+    {
+      "id": "G7",
+      "name": "seam diagnostic (registered interpretation, computed by code)",
+      "type": "diagnostic_with_registered_branch",
+      "metric": "the trainer's own metrics: the post-seam val_loss trajectory (steps 46,000..61,000) against the PRE-SEAM value from the SAME estimator (the metrics entry at step 45,000, 3.2476216554641724), and the logged lr against get_lr(step, 61035, 6e-4, 1000)",
+      "branches": {
+        "NO_BUMP": "max post-seam val_loss <= 3.2476216554641724 -> the improvement is consistent with a pure token effect; no schedule artefact is visible",
+        "MILD_BUMP": "3.2476216554641724 < max post-seam val_loss <= 3.2676216554641724 -> mixed; both readings are reported and no mechanism is claimed",
+        "RESTART_BUMP": "max post-seam val_loss > 3.2676216554641724 -> the gain is a SCHEDULE effect (the 2.493x LR restart plus the re-anneal), and the claim 'more tokens helped' is WITHDRAWN until a constant-floor control arm is run"
+      },
+      "why_this_reference": "the pre-seam value must come from the SAME estimator as the post-seam points. The checkpoint's final_val_loss field (3.294689345359802) is a DIFFERENT measurement - a fresh evaluation at the end of the 45,000-step run - and it sits 0.0471 nats above the metrics' value at the same step. Comparing the post-seam trajectory against it would have manufactured a 'bump' that is only an estimator difference.",
+      "also_checked": "the logged lr at each post-seam eval must equal get_lr(step, 61035, 6e-4, 1000) to within 1e-9 relative; a mismatch means the schedule is not the registered one"
+    },
+    {
+      "id": "G8",
+      "name": "capacity gap at 2.0B tokens",
+      "type": "not_run_by_design",
+      "status": "NOT RUN in P8 - the base continuation is registered as P9 (see arms_not_run). No verdict is claimed for the capacity gap at 2.0B tokens, and the 1.47B-token gap (0.2553 nats) remains the only measured one."
+    }
+  ],
+
+  "interpretation_rules": {
+    "computed_by": "runs/_p8_verdict.py, reading runs/p8/read.json and the new checkpoint's metrics. The verdict is code, not narrative.",
+    "if_G1_fails": "the continuation did not help. Record it, keep the 45,000-step checkpoint as the model, and do not try to explain it away. The next candidate is a constant-floor continuation (a one-line trainer change) or a data-mix change.",
+    "if_G1_passes_and_G2_fails": "the model got better but not by the predicted amount. Report the size honestly; the curve's predictive power is the thing that failed, not the run.",
+    "if_G3_fails": "the 20-window gain does not generalise. The headline claim is withdrawn and only the narrow measurement is reported.",
+    "if_G7_is_RESTART_BUMP": "the causal claim 'more tokens made the model better' is withdrawn in place, in every document that carries it, exactly as P6's claim was withdrawn by P7.",
+    "if_G4_or_G5_fails": "the model is not better in the way that matters; the loss improved but the behaviour regressed. Say so."
+  },
+
+  "known_caveats": {
+    "the_schedule_changes_at_the_seam": "P8 is not 'the same run, longer'. It is a 61,035-step cosine schedule executed as a continuation: the LR restarts at 2.493x the floor at step 45,000 and anneals back down. G7 is the registered instrument for telling tokens and schedule apart.",
+    "the_data_is_resampled_not_sequential": "the corpus is sampled uniformly at random with replacement, so the continuation is not a strict second pass over the unseen 26.27%.",
+    "cross_session_numbers": "the only number P8 compares against from another session is P4's 3.2787, and it is used as a CALIBRATION target (G0), never as the baseline of the primary comparison.",
+    "no_control_arm_in_this_run": "there is no constant-LR continuation arm in P8. If G7 says RESTART_BUMP, that arm becomes mandatory before any causal claim."
+  },
+
+  "amendments": [
+    {
+      "id": "A1",
+      "date": "2026-12-01",
+      "when": "BEFORE any P8 arm ran (0 GPU-h spent on P8)",
+      "what": "G4 named 'the registered temperature-1.0 decoder (scripts/p6_eval.py)'. The audit of scripts/p6_eval.py showed that score_model generates with strategy='greedy'; the registered P6/P7 copy8 metric is the GREEDY one. The gate was corrected to name greedy, and temperature 1.0 was added as a third decoder arm so the control set matches control C4.",
+      "why_disclosed": "a pre-run factual error in the registration, found by reading the code the gate depends on. No threshold, metric, arm, seed or interpretation rule changed.",
+      "also": "the read instrument was CALIBRATED before the run, on BOTH arms, from a DIFFERENT session: scripts/p8_read.py on the 44M base checkpoint returned a harmonized val loss of 3.533967 (P4's registered 3.5340) and on the 126M craft checkpoint returned 3.278685 (P4's registered 3.2787, a drift of 0.000015 nats - 1300x inside gate G0's 0.02 tolerance). With the same file used as both arms, the instrument returned an improvement of exactly +0.000000 with a bootstrap CI of [0.000000, 0.000000] in every case. The craft arm's pre-run baseline is also recorded in runs/p8/read_baseline_craft.json: greedy copy8 0.746, loop rate 35.0% (7 of 20 prompts), temperature-1.0 copy8 0.000, top-k-50 copy8 0.000."
+    }
+  ],
+
+  "machine": {
+    "_comment": "the numeric thresholds the verdict computer uses. The prose above is the human-readable registration; these numbers are the contract, and runs/_p8_verify_prereg.py re-derives every one of them from the checkpoints.",
+    "target_step": 61035,
+    "tokens_total": 1999994880,
+    "old_harmonized_calibration": 3.2787,
+    "old_harmonized_tolerance": 0.02,
+    "improvement_min": 0.05,
+    "improvement_band": [0.1, 0.3],
+    "wide_ci_hi_max": 0.0,
+    "copy8_regression_max": 0.02,
+    "copy8_topk_max": 0.02,
+    "newline_rate_max": 0.01,
+    "task_accuracy_drop_max": 0.02,
+    "pre_seam_metric_val_loss": 3.2476216554641724,
+    "seam_bump_threshold": 0.02,
+    "predicted_improvement": 0.1881,
+    "predicted_harmonized_new": 3.0906,
+    "lr_rel_tol": 1e-09,
+    "tokenizer_sha256": "26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727",
+    "craft_ckpt_sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729",
+    "lr_base": 0.0006,
+    "lr_warmup": 1000,
+    "lr_floor_factor": 0.1
+  },
+
+  "cost": {
+    "gpu_hours": 6.85,
+    "cash": 0,
+    "quota_before": "13.89 h remaining on karthikeyanv2k, refresh 2026-12-05T00:00:00+00:00",
+    "quota_after_if_it_fits": "7.04 h remaining"
+  },
+
+  "retrieval": {
+    "why_this_is_registered": "the run can only be LAUNCHED from the Kaggle browser, because every kernels.KernelsApiService/* route answers 401 from the owner's machine (measured 2026-12-01, including with no auth header). The DATASETS api answers 200, so the result must come back over that route.",
+    "in_kernel_step": "the last cell publishes the artefacts as the PUBLIC dataset karthikeyanv2k/p8-craft-61k (the continued checkpoint, both RNG states, read.json, reversal_read.json, ckpt_summary.json, the artefact manifest and the session state).",
+    "on_the_owners_machine": "python scripts/kag.py main datasets download karthikeyanv2k/p8-craft-61k -p runs/p8   (MEASURED to work on 2026-12-01: a 534 KB dataset downloaded cleanly)",
+    "fallback": "if the in-kernel publication fails, that is NOT a training failure. The three small artefacts can be downloaded by hand from the notebook's Output tab, and the verdict computer needs only those three.",
+    "not_a_gate": "publication success is deliberately NOT a gate. A gate that guards the transport would let a transport failure masquerade as a scientific failure."
+  },
+
+  "verification": {
+    "prereg_inputs": "runs/p8_prereg_inputs.json",
+    "prereg_verifier": "runs/_p8_verify_prereg.py",
+    "kernel_builder": "scripts/build_p8_kaggle_notebook.py",
+    "kernel": "kaggle/push_p8/p8_continue.ipynb",
+    "kernel_metadata": "kaggle/push_p8/kernel-metadata.json",
+    "dataset_bundle": "kaggle/push_p8_bundle/p8_run.py",
+    "verdict_computer": "runs/_p8_verdict.py",
+    "verdict_selftest": "runs/_p8_verdict_selftest.py",
+    "read_instrument": "scripts/p8_read.py",
+    "runbook": "P8_RUNBOOK.md",
+    "read_artefact": "runs/p8/read.json",
+    "one_command_check": "python scripts/verify_all.py --deep --online"
+  }
+}

@@ -207,6 +207,37 @@ def check_git_clean() -> tuple[bool, str]:
     return True, "the working tree is clean"
 
 
+# --------------------------------------------------------------------------
+# P8: the continuation of the 126M craft model
+# --------------------------------------------------------------------------
+def check_p8_notebook() -> tuple[bool, str]:
+    """The P8 kernel notebook AND the dataset bundle must both be built from
+    the repo's current source. A stale notebook trains on old code while the
+    record claims it trained on the pinned code - that is the drift this
+    check exists to catch."""
+    rc, out = run([sys.executable, "scripts/build_p8_kaggle_notebook.py",
+                   "--check"])
+    ok, detail = _summary(rc, out)
+    if ok and "NOTEBOOK IS CURRENT" not in out:
+        return False, "the builder did not say NOTEBOOK IS CURRENT"
+    return ok, detail
+
+
+def check_p8_verdict_selftest() -> tuple[bool, str]:
+    """The verdict computer must be able to say FAIL. A verdict computer
+    that has only ever printed PASS is untested."""
+    rc, out = run([sys.executable, "runs/_p8_verdict_selftest.py"])
+    return _summary(rc, out)
+
+
+def check_p8_prereg() -> tuple[bool, str]:
+    """Every number in P8_PREREG.json must be re-derivable from the
+    checkpoints themselves. This is the DEEP check: it loads and re-hashes
+    the 1.5 GB craft checkpoint."""
+    rc, out = run([sys.executable, "runs/_p8_verify_prereg.py"])
+    return _summary(rc, out)
+
+
 def check_git_pushed() -> tuple[bool, str]:
     rc, head = run(["git", "rev-parse", "HEAD"])
     rc2, remote = run(["git", "rev-parse", "origin/master"])
@@ -321,10 +352,16 @@ def build_checks(deep: bool, online: bool) -> list[Check]:
         Check("git: the working tree is clean", func=check_git_clean),
         Check("git: master is pushed", func=check_git_pushed),
         Check("the handover archive and every member of it", func=check_archive),
+        Check("P8's kernel notebook and bundle are built from the current "
+              "source", func=check_p8_notebook),
+        Check("P8's verdict computer can report FAIL",
+              func=check_p8_verdict_selftest),
     ]
     if deep:
         checks.append(Check("the disk reclaim still holds (re-hashes every "
                             "checkpoint)", func=check_disk_reclaim, deep=True))
+        checks.append(Check("P8's prereg is re-derived from the checkpoints",
+                            func=check_p8_prereg, deep=True))
     if online:
         checks.append(Check("the repository is really public", func=check_public,
                             online=True))

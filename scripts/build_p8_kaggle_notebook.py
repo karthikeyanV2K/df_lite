@@ -1,0 +1,889 @@
+"""Build the P8 kernel notebook: the 126M craft model, step 45,000 -> 61,035.
+
+    python scripts/build_p8_kaggle_notebook.py            # write it
+    python scripts/build_p8_kaggle_notebook.py --check    # prove it is current
+
+WHY A BUILDER AND NOT A HAND-WRITTEN NOTEBOOK
+----------------------------------------------
+The notebook is ~200 KB of JSON whose code cells are the project's own
+source files. If it were hand-written it would silently drift from the repo,
+and "the kernel ran the repo's code" would stop being true. This builder
+embeds the repo's files BY REFERENCE (it reads them at build time) and
+records their sha256, so a drift is visible in the diff and the `--check`
+mode fails loudly.
+
+The notebook cannot be pushed from this machine: every
+`kernels.KernelsApiService/*` route answers 401 with the project's token
+(measured 2026-12-01, including with no auth header at all), while the
+DATASETS api answers 200. So the notebook is uploaded by hand in the Kaggle
+browser - see P8_RUNBOOK.md.
+
+WHAT THE NOTEBOOK DOES
+-----------------------
+1. Verifies every input by sha256 (corpus, tokenizer, the 45,000-step craft
+   checkpoint, both RNG files, the 17-file frozen read set) and STOPS if any
+   byte differs. A kernel that trains on the wrong corpus is worse than no
+   kernel.
+2. Copies the resume checkpoint and the per-rank RNG state into the run dir
+   with the trainer's own names, and runs `train/pretrain.py --resume
+   --steps 61035` on 2x T4 DDP (two processes with explicit RANK/WORLD_SIZE,
+   never torchrun: on the Kaggle image torchrun dies with an ELF error).
+3. Runs the registered read: scripts/p8_read.py (P4's harmonized val-loss
+   estimator on both checkpoints, a 200-window paired bootstrap, and the
+   generation read under greedy and under temperature 1.0 + top-k 50) plus
+   the frozen reversal read.
+4. Writes a compact artefact summary - the verdict computer never needs the
+   1.5 GB checkpoint.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+BASE = "/kaggle/working/dflite"
+
+# ---- the registered numbers (P8_PREREG.json; derived in runs/_p8_derive.py)
+TARGET_STEP = 61035
+TOKENS_PER_STEP = 32768
+MAX_MINUTES = 600
+KERNEL_ID = "karthikeyanv2k/p8-craft-continuation"
+KERNEL_TITLE = "P8 craft continuation"
+
+CORPUS_DATASET = "karthikeyanv2k/p6-lm44m-pretrain-data"
+CKPT_DATASET = "karthikeyanv2k/p4-craft-ckpts"
+READSET_DATASET = "karthikeyanv2k/p3-common"
+
+CRAFT_CKPT_SHA = ("e6d9fd6077297de572ba0982356838a7"
+                  "82082dd115d12cb7d4730e38accd6729")
+TOK_SHA = ("26b1f9c67e08378096c166eab1628a34"
+           "c693656fd6a51816faf5413b9edbb727")
+TRAIN_BIN_BYTES = 4_000_000_000
+
+SOURCES = [
+    "model/gpt.py",
+    "train/pretrain.py",
+    "train/cpt_bpe.py",
+    "eval/fast_sample.py",
+    "eval/p3_eval.py",
+    "scripts/p6_eval.py",
+    "scripts/p8_read.py",
+]
+
+
+# --------------------------------------------------------------------------
+# notebook helpers (same shape as scripts/build_p4_kaggle_notebook.py)
+# --------------------------------------------------------------------------
+def code_cell(src: str) -> dict:
+    return {"cell_type": "code", "execution_count": None, "metadata": {},
+            "outputs": [], "source": src.splitlines(keepends=True)}
+
+
+def md_cell(src: str) -> dict:
+    return {"cell_type": "markdown", "metadata": {},
+            "source": src.splitlines(keepends=True)}
+
+
+def writefile_cell(dest: str, rel: str) -> dict:
+    return code_cell(f"%%writefile {dest}\n"
+                     + (ROOT / rel).read_text(encoding="utf-8"))
+
+
+def readset_manifest() -> dict[str, str]:
+    src = ROOT / "data/p3_common"
+    out: dict[str, str] = {}
+    for p in sorted(src.rglob("*")):
+        if p.is_file():
+            out[p.relative_to(src).as_posix()] = hashlib.sha256(
+                p.read_bytes()).hexdigest()
+    if len(out) != 17:
+        raise SystemExit(f"expected 17 read-set files, got {len(out)}")
+    return out
+
+
+# --------------------------------------------------------------------------
+# the cells
+# --------------------------------------------------------------------------
+HEADER = """# P8 - continue the 126M craft model to the end of the corpus
+
+The P4 craft model was trained for 45,000 steps = 1,474,560,000 tokens =
+**73.73%** of the 2,000,000,000-token corpus, and its val-loss curve was
+still descending when the schedule ended.
+
+P8 resumes that checkpoint and trains it to step **61,035** =
+1,999,994,880 tokens = **99.9997%** of the corpus. It is the same model,
+the same corpus, the same tokenizer, the same optimiser and the same seed;
+the only things that change are the number of steps and (at the seam) the
+learning rate, which a 61,035-step cosine has not yet annealed.
+
+Registered in `P8_PREREG.json` **before this kernel ran**. The gates, the
+predictions, the controls and the interpretation branches are all in that
+file, and the verdict is computed by code (`runs/_p8_verdict.py`), not by
+narrative.
+
+**The learning-rate seam is registered, not hidden.** A 61,035-step cosine
+at step 45,000 sits at 1.496044e-04, which is 2.493x the 6.0e-05 floor of
+the finished 45,000-step cosine. That is a warm restart, and gate G7 exists
+to tell "more tokens" apart from "a restarted schedule".
+
+**Inputs** (every one sha256-verified before a single step runs):
+`karthikeyanv2k/p6-lm44m-pretrain-data` (the corpus),
+`karthikeyanv2k/p4-craft-ckpts` (the 45,000-step craft checkpoint and both
+per-rank RNG states) and `karthikeyanv2k/p3-common` (the frozen read set).
+"""
+
+SETUP = """import os, pathlib, time
+BASE = '__BASE__'
+for d in ('model', 'train', 'data', 'eval', 'scripts', 'runs', 'runs/p8'):
+    pathlib.Path(BASE, d).mkdir(parents=True, exist_ok=True)
+STARTED_AT = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+print('P8 KERNEL START kernel=__KERNEL__ at', STARTED_AT)
+"""
+
+INPUT_CELL = """import hashlib, json, pathlib, shutil, time
+ROOT_IN = pathlib.Path('/kaggle/input')
+BASE = '__BASE__'
+ROOT = pathlib.Path(BASE)
+
+def sha256_file(path, chunk=8 << 20):
+    h = hashlib.sha256()
+    with pathlib.Path(path).open('rb') as f:
+        for block in iter(lambda: f.read(chunk), b''):
+            h.update(block)
+    return h.hexdigest()
+
+# The whole mount tree is printed, so a failure to find an input is
+# diagnosable from the log alone - without guessing.
+print('mount tree (files):')
+_mt = []
+for p in sorted(ROOT_IN.rglob('*')):
+    try:
+        if p.is_file():
+            _mt.append((p, p.stat().st_size))
+    except OSError:
+        pass
+for p, sz in _mt[:200]:
+    print(f'   {p}  {sz:,} B')
+if len(_mt) > 200:
+    print(f'   ... and {len(_mt)-200} more files')
+print(f'  total files under {ROOT_IN}: {len(_mt)}')
+
+# THE CORPUS LAYOUT HAS THREE KNOWN FORMS, AND THE KERNEL MUST ACCEPT ALL
+# THREE (proved by the P6 kernel's own comments):
+#   (a) <dataset>/pretrain_data/{tokenizer.json, train.bin, val.bin}
+#   (b) <dataset>/{tokenizer.json, train.bin, val.bin}   <- the p6 dataset,
+#       because `kaggle datasets create --dir-mode zip` FLATTENS the staging
+#       directory. MEASURED on the real upload: the dataset lists
+#       'meta.json', 'tokenizer.json', 'train.bin', 'val.bin' at its ROOT.
+#   (c) <mount-root>/datasets/<owner>/<slug>/{...}        <- today's mount root
+CORPUS_SLUG = '__CORPUS_SLUG__'
+
+def find_corpus(root):
+    cands = [p for p in sorted(root.glob('**/tokenizer.json'))
+             if (p.parent / 'train.bin').exists()]
+    pref = [p for p in cands if CORPUS_SLUG in p.parts]
+    if pref:
+        cands = pref
+    if not cands:
+        return None, None, []
+    reg = [p for p in cands if p.parent.name == 'pretrain_data']
+    if reg:
+        return reg[0], 'pretrain_data/', cands
+    return cands[0], 'root/', cands
+
+TOK, CORPUS_LAYOUT, _cands = find_corpus(ROOT_IN)
+assert TOK, ('corpus not mounted - no directory with a tokenizer.json AND a '
+             'sibling train.bin was found. Mount tree printed above; '
+             'candidates: ' + repr(_cands))
+CORPUS = TOK.parent
+TRAIN_BIN = CORPUS / 'train.bin'
+assert TRAIN_BIN.stat().st_size == __TRAIN_BYTES__, (
+    f'train.bin is {TRAIN_BIN.stat().st_size:,} B, expected '
+    f'{__TRAIN_BYTES__:,} B - the corpus is truncated or wrong')
+
+TOK_SHA = sha256_file(TOK)
+assert TOK_SHA == '__TOK_SHA__', f'tokenizer sha mismatch: {TOK_SHA}'
+
+# THE RESUME CHECKPOINT IS THE 45,000-STEP FINAL, not the 24,168-step
+# snapshot. Its published bytes hash to the registered value.
+ck_hits = (sorted(ROOT_IN.glob('**/craft_ckpt.pt'))
+           or sorted(ROOT_IN.glob('**/lm126m_craft/ckpt.pt')))
+assert ck_hits, ('craft checkpoint not mounted - expected craft_ckpt.pt. '
+                 'Mount tree printed above')
+CRAFT_DIR = ck_hits[0].parent
+CRAFT_CKPT = ck_hits[0]
+CRAFT_SHA = sha256_file(CRAFT_CKPT)
+assert CRAFT_SHA == '__CRAFT_SHA__', (
+    f'craft checkpoint sha mismatch: {CRAFT_SHA} != __CRAFT_SHA__')
+
+# Both per-rank RNG states must be mounted: without them the data stream
+# would RESTART and P8 would be a different experiment (control C2).
+RNG_FILES = []
+for n in ('craft_rng_rank0.pt', 'craft_rng_rank1.pt',
+          'rng_rank0.pt', 'rng_rank1.pt'):
+    if (CRAFT_DIR / n).exists():
+        RNG_FILES.append(CRAFT_DIR / n)
+assert len(RNG_FILES) == 2, (
+    f'expected BOTH per-rank RNG files, found {RNG_FILES}. Without them the '
+    'data stream restarts and P8 is not the registered experiment.')
+
+print('corpus     ', CORPUS, '(layout', CORPUS_LAYOUT + ')')
+print('tokenizer  ', TOK_SHA)
+print('craft ckpt ', CRAFT_CKPT, CRAFT_SHA)
+print('rng files  ', [str(p) for p in RNG_FILES])
+print('INPUTS VERIFIED')
+"""
+
+TRAIN_CELL = """import json, os, re, shutil, socket, subprocess, sys, threading, time
+import torch
+ROOT = pathlib.Path(BASE)
+RUN = ROOT / 'runs/p8/craft'
+RUN.mkdir(parents=True, exist_ok=True)
+
+# Copy the resume inputs into the run dir with the TRAINER'S OWN names.
+# The dataset export prefixes them with 'craft_' because the Kaggle CLI
+# skips subfolders; the trainer looks for ckpt.pt / rng_rankN.pt.
+for src in [CRAFT_CKPT] + RNG_FILES:
+    shutil.copy2(src, RUN / src.name.replace('craft_', ''))
+prev = torch.load(RUN / 'ckpt.pt', map_location='cpu', weights_only=False)
+resume_meta = {
+    'from': str(CRAFT_DIR), 'step': int(prev.get('step', 0)),
+    'final_val_loss': prev.get('final_val_loss'),
+    'bytes': (RUN / 'ckpt.pt').stat().st_size,
+    'sha256': sha256_file(RUN / 'ckpt.pt'),
+    'tokenizer_sha256': (prev.get('tokenizer') or {}).get('sha256'),
+}
+del prev
+assert resume_meta['step'] == 45000, (
+    f'resume checkpoint is at step {resume_meta["step"]}, expected 45000')
+assert resume_meta['sha256'] == '__CRAFT_SHA__', (
+    'the copied resume checkpoint is not the registered bytes '
+    f'(got {resume_meta["sha256"]})')
+assert resume_meta['tokenizer_sha256'] == TOK_SHA, (
+    f'resume checkpoint was trained with tokenizer '
+    f'{resume_meta["tokenizer_sha256"]}, expected {TOK_SHA}')
+print('RESUMING from step', resume_meta['step'], 'via', resume_meta['from'])
+print(json.dumps(resume_meta, indent=2))
+
+BATCH, BLOCK, ACCUM = 8, 1024, 2      # 32,768 tokens/step on 2 GPUs
+FILTER = ('step ', 'EVAL', 'resumed', 'time budget', 'DONE', 'Error',
+          'Traceback', 'initial', 'tokenizer')
+
+def fail_tail(*logs):
+    for log in logs:
+        txt = pathlib.Path(log).read_text(encoding='utf-8', errors='replace')
+        print(f'--- {log} (tail) ---')
+        print(chr(10).join(txt.splitlines()[-25:]), flush=True)
+
+def run_ddp(args, tag):
+    # TWO processes with explicit RANK/WORLD_SIZE, never torchrun: on this
+    # Kaggle image torchrun's child command resolved to the interpreter
+    # binary itself and died with an ELF/SyntaxError before any training.
+    s = socket.socket()
+    s.bind(('127.0.0.1', 0))
+    port = s.getsockname()[1]
+    s.close()
+    procs, files, threads = [], [], []
+
+    def pump(p, f, rank):
+        for line in p.stdout:
+            f.write(line)
+            f.flush()
+            if any(k in line for k in FILTER):
+                print(f'[r{rank}] ' + line.rstrip()[:170], flush=True)
+
+    for r in (0, 1):
+        env = dict(os.environ, RANK=str(r), WORLD_SIZE='2', LOCAL_RANK='0',
+                   MASTER_ADDR='127.0.0.1', MASTER_PORT=str(port),
+                   CUDA_VISIBLE_DEVICES=str(r), OMP_NUM_THREADS='1',
+                   PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True')
+        f = open(ROOT / 'runs' / f'{tag}_rank{r}.log', 'w', encoding='utf-8')
+        p = subprocess.Popen([sys.executable, '-u', 'train/pretrain.py'] + args,
+                             cwd=ROOT, env=env, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True, bufsize=1)
+        procs.append(p)
+        files.append(f)
+        t = threading.Thread(target=pump, args=(p, f, r), daemon=True)
+        t.start()
+        threads.append(t)
+    while True:
+        rcs = [p.poll() for p in procs]
+        if all(rc is not None for rc in rcs):
+            break
+        if any(rc not in (None, 0) for rc in rcs):
+            for p in procs:
+                if p.poll() is None:
+                    p.terminate()
+            break
+        time.sleep(0.5)
+    rcs = [p.wait() for p in procs]
+    for t in threads:
+        t.join(timeout=10)
+    for f in files:
+        f.close()
+    return rcs
+
+cmd_args = ['--data', str(CORPUS), '--out', str(RUN),
+            '--n_layer', '16', '--n_head', '12', '--n_embd', '768',
+            '--block_size', str(BLOCK), '--batch_size', str(BATCH),
+            '--accum', str(ACCUM),
+            '--steps', '__TARGET_STEP__', '--lr', '6e-4', '--warmup', '1000',
+            '--z_loss', '1e-4', '--weight_decay', '0.1', '--grad_clip', '1.0',
+            '--eval_every', '1000', '--eval_batches', '20', '--log_every', '50',
+            '--save_every', '1000', '--seed', '424243', '--device', 'cuda',
+            '--tokenizer', str(TOK), '--max_minutes', '__MAX_MIN__',
+            '--resume']
+print('+ python train/pretrain.py', ' '.join(cmd_args), flush=True)
+
+t0 = time.time()
+rcs = run_ddp(cmd_args, 'p8_train')
+wall_min = (time.time() - t0) / 60.0
+print(f'ranks rc={rcs} wall={wall_min:.1f} min', flush=True)
+if rcs != [0, 0]:
+    fail_tail(ROOT / 'runs' / 'p8_train_rank0.log',
+              ROOT / 'runs' / 'p8_train_rank1.log')
+    raise SystemExit(f'training failed: ranks {rcs}')
+
+ck = torch.load(RUN / 'ckpt.pt', map_location='cpu', weights_only=False)
+final_step = int(ck.get('step', 0))
+final_val = ck.get('final_val_loss')
+del ck
+print(f'SESSION END step={final_step}/__TARGET_STEP__ '
+      f'val_loss={final_val} wall_min={wall_min:.1f}')
+if final_step < __TARGET_STEP__:
+    print('THE CLEAN STOP FIRED BEFORE THE TARGET STEP. The checkpoint is '
+          'still the resume point: run this kernel again (a new version) and '
+          'it will continue from here. Gate G6 will report the shortfall.')
+"""
+
+READ_CELL = """import json, pathlib, subprocess, sys, time
+ROOT = pathlib.Path(BASE)
+OUT = ROOT / 'runs/p8'
+OUT.mkdir(parents=True, exist_ok=True)
+NEW_CKPT = ROOT / 'runs/p8/craft/ckpt.pt'
+OLD_CKPT = CRAFT_CKPT          # the mounted 45,000-step checkpoint
+
+def call(cmd, log):
+    t0 = time.time()
+    print('+', ' '.join(str(c) for c in cmd), flush=True)
+    with open(log, 'w', encoding='utf-8') as f:
+        p = subprocess.run([str(c) for c in cmd], cwd=ROOT, stdout=f,
+                           stderr=subprocess.STDOUT, text=True)
+    tail = pathlib.Path(log).read_text(encoding='utf-8', errors='replace')
+    print(chr(10).join(tail.splitlines()[-14:]), flush=True)
+    print(f'  rc={p.returncode} wall={(time.time()-t0)/60:.1f} min', flush=True)
+    assert p.returncode == 0, f'command failed rc={p.returncode}: {cmd}'
+    return p.returncode
+
+# 4a. THE P8 READ. The harmonized estimator (P4's), the 200-window paired
+# bootstrap, and the generation read under greedy AND temperature 1.0 +
+# top-k 50 - for BOTH checkpoints, in this session, on this device.
+call([sys.executable, 'scripts/p8_read.py',
+      '--ckpt-old', str(OLD_CKPT), '--ckpt-new', str(NEW_CKPT),
+      '--tokenizer', str(TOK), '--val_bin', str(CORPUS / 'val.bin'),
+      '--out', str(OUT / 'read.json'), '--device', 'cuda',
+      '--max_new', '200', '--prompts', '20', '--seed', '777123',
+      '--wide_windows', '200'], OUT / 'read.log')
+
+# 4b. THE FROZEN REVERSAL READ, both checkpoints, same read set, same
+# settings - so a behavioural regression cannot hide behind a better loss.
+call([sys.executable, 'eval/p3_eval.py',
+      '--ckpts', f'old={OLD_CKPT}', f'new={NEW_CKPT}',
+      '--data', 'data/p3_common', '--tokenizer', str(TOK),
+      '--limit', '100', '--batch_size', '16', '--max_new', '40',
+      '--stop_all_newlines', '--device', 'cuda',
+      '--out', str(OUT / 'reversal_read.json')], OUT / 'reversal.log')
+print('READ PHASE DONE', flush=True)
+"""
+
+STATE_CELL = """import json, pathlib, re, time
+ROOT = pathlib.Path(BASE)
+OUT = ROOT / 'runs/p8'
+CKPT = OUT / 'craft' / 'ckpt.pt'
+
+def sha256_file(path, chunk=8 << 20):
+    h = hashlib.sha256()
+    with pathlib.Path(path).open('rb') as f:
+        for block in iter(lambda: f.read(chunk), b''):
+            h.update(block)
+    return h.hexdigest()
+
+# The verdict computer must NOT need a 1.5 GB checkpoint, so the summary
+# carries everything the gates use: the full metrics trajectory (which G7
+# reads), the step, the tokenizer hash and the resume facts.
+ck = __import__('torch').load(CKPT, map_location='cpu', weights_only=False)
+summary = {
+    'step': int(ck.get('step', 0)),
+    'final_val_loss': ck.get('final_val_loss'),
+    'metrics': ck.get('metrics') or [],
+    'tokenizer': ck.get('tokenizer'),
+    'sha256': sha256_file(CKPT),
+    'bytes': CKPT.stat().st_size,
+    'tokens_total': int(ck.get('step', 0)) * __TOKENS_PER_STEP__,
+    'resume': resume_meta,
+}
+
+# The trainer's own line is the evidence for control C2 (the RNG state was
+# restored). It is parsed, not assumed.
+log = ROOT / 'runs' / 'p8_train_rank0.log'
+txt = log.read_text(encoding='utf-8', errors='replace') if log.exists() else ''
+m = re.search(r'resumed at step (\\d+) \\(rng restored: (True|False)\\)', txt)
+summary['rng_restored'] = (m.group(2) == 'True') if m else None
+summary['resume_log_line'] = m.group(0) if m else None
+summary['train_args'] = cmd_args
+summary['final_step_reached'] = summary['step'] >= __TARGET_STEP__
+(OUT / 'ckpt_summary.json').write_text(json.dumps(summary, indent=2),
+                                        encoding='utf-8')
+print('CKPT SUMMARY', json.dumps({k: v for k, v in summary.items()
+                                  if k != 'metrics'}, indent=2))
+
+art = {}
+for p in sorted((ROOT / 'runs').rglob('*')):
+    if p.is_file() and p.suffix in ('.pt', '.json', '.jsonl', '.log'):
+        art[str(p.relative_to(ROOT))] = {
+            'bytes': p.stat().st_size, 'sha256': sha256_file(p)}
+
+state = {
+    'kernel': '__KERNEL__',
+    'started_at': STARTED_AT,
+    'finished_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+    'craft_ckpt_sha256': CRAFT_SHA,
+    'tokenizer_sha256': TOK_SHA,
+    'target_step': __TARGET_STEP__,
+    'final_step': summary['step'],
+}
+(OUT / 'SESSION_STATE.json').write_text(json.dumps(state, indent=2),
+                                         encoding='utf-8')
+print(json.dumps(state, indent=2))
+
+# The manifest is written LAST so it also covers SESSION_STATE.json.
+(OUT / 'artefact_manifest.json').write_text(
+    json.dumps({'files': art}, indent=2), encoding='utf-8')
+for k, v in art.items():
+    print(f'  {k:52s} {v["bytes"]:>14,d}  {v["sha256"][:16]}...')
+"""
+
+
+PUBLISH_CELL = """import json, os, pathlib, shutil, subprocess, sys, time
+ROOT = pathlib.Path(BASE)
+OUT = ROOT / 'runs/p8'
+STAGE = ROOT / 'runs/p8/publish'
+STAGE.mkdir(parents=True, exist_ok=True)
+
+# WHY PUBLISH FROM INSIDE THE KERNEL
+# ----------------------------------
+# The DATASETS api answers 200 from the owner's machine and the KERNELS api
+# answers 401, so the project can PUBLISH and DOWNLOAD but not LAUNCH from
+# there (measured 2026-12-01). Publishing the result as a dataset from
+# inside the kernel closes the loop: the artefacts come back to the owner's
+# machine over the route that works, with no manual file carrying.
+#
+# This cell is BEST-EFFORT by design: if the publication fails, the run is
+# still a valid run and the artefacts are still in the notebook's Output
+# tab. A publication failure must never be reported as a training failure.
+
+def copy_flat(src, name):
+    if src.exists():
+        shutil.copy2(src, STAGE / name)
+        return True
+    return False
+
+copied = []
+for n in ('read.json', 'reversal_read.json', 'ckpt_summary.json',
+          'artefact_manifest.json', 'SESSION_STATE.json'):
+    if copy_flat(OUT / n, n):
+        copied.append(n)
+if copy_flat(OUT / 'craft' / 'ckpt.pt', 'craft61k_ckpt.pt'):
+    copied.append('craft61k_ckpt.pt')
+for n in ('rng_rank0.pt', 'rng_rank1.pt'):
+    if copy_flat(OUT / 'craft' / n, 'craft61k_' + n):
+        copied.append('craft61k_' + n)
+print('staged for publication:', copied, flush=True)
+
+meta = {
+    'title': 'P8 craft 61k',
+    'id': 'karthikeyanv2k/p8-craft-61k',
+    'licenses': [{'name': 'CC0-1.0'}],
+}
+(STAGE / 'dataset-metadata.json').write_text(json.dumps(meta, indent=1),
+                                              encoding='utf-8')
+summary = {}
+try:
+    summary = json.loads((OUT / 'ckpt_summary.json').read_text(encoding='utf-8'))
+except Exception:
+    pass
+(STAGE / 'README.txt').write_text(
+    'P8: the 126M craft model continued from step 45,000 to step '
+    f"{summary.get('step', '?')} on the 2B-token corpus.\\n"
+    'craft61k_ckpt.pt = the continued model. craft61k_rng_rank*.pt = the '
+    'per-rank RNG states at the end. The json files are the registered read '
+    '(P4\\'s harmonized estimator on both checkpoints, a 200-window paired '
+    'bootstrap, the generation read and the frozen reversal read).\\n'
+    'Registered in P8_PREREG.json before the run. The verdict is computed '
+    'by runs/_p8_verdict.py, not by narrative.\\n', encoding='utf-8')
+
+# The Kaggle CLI's `python -m kaggle` form is broken on the Kaggle image
+# (it resolves to the interpreter binary), so the console script is tried
+# first. Both forms are attempted; a failure of either is not fatal.
+publish_rc = None
+for argv in (['kaggle', 'datasets', 'create', '-p', str(STAGE),
+              '--dir-mode', 'zip', '--public'],
+             ['kaggle', 'datasets', 'create', '-r', '-p', str(STAGE),
+              '--dir-mode', 'zip', '--public'],
+             [sys.executable, '-m', 'kaggle', 'datasets', 'create', '-p',
+              str(STAGE), '--dir-mode', 'zip', '--public']):
+    try:
+        p = subprocess.run(argv, cwd=str(ROOT), capture_output=True, text=True,
+                           timeout=1800)
+    except Exception as e:
+        print(f'publish attempt failed: {type(e).__name__}: {e}', flush=True)
+        continue
+    publish_rc = p.returncode
+    tail = ((p.stdout or '') + (p.stderr or '')).strip().splitlines()[-6:]
+    print(f'publish {" ".join(argv[:4])} -> rc={publish_rc}', flush=True)
+    for t in tail:
+        print('   ', t, flush=True)
+    if publish_rc == 0:
+        break
+
+if publish_rc == 0:
+    print('PUBLISHED: karthikeyanv2k/p8-craft-61k', flush=True)
+else:
+    print('PUBLICATION DID NOT HAPPEN (this is not a training failure).',
+          flush=True)
+    print('The artefacts are in the Output tab of this notebook. Download '
+          'runs/p8/read.json, runs/p8/reversal_read.json and '
+          'runs/p8/ckpt_summary.json (all small) and put them in '
+          'runs/p8/ on the owner\\'s machine; then run '
+          'python runs/_p8_verdict.py', flush=True)
+"""
+
+
+def build() -> dict:
+    # The notebook and the dataset bundle are built from the SAME cell
+    # strings (plain_cells()), so the browser path and the CLI path cannot
+    # drift. `--check` compares them.
+    plain = plain_cells()
+    cells: list[dict] = []
+    cells.append(md_cell(HEADER))
+    cells.append(code_cell(plain[0]))
+    for rel in SOURCES:
+        cells.append(md_cell(f"Source: `{rel}`"))
+        cells.append(writefile_cell(rel, rel))
+    cells.append(md_cell("## 1. Discover and verify the inputs"))
+    cells.append(code_cell(plain[1]))
+    cells.append(md_cell(
+        "## 2. The continuation\n\n"
+        "2x T4 DDP, `--resume` from the 45,000-step checkpoint, "
+        f"`--steps {TARGET_STEP:,}`, 32,768 tokens/step, clean stop at "
+        f"{MAX_MINUTES} minutes. The model, the optimiser, the scaler and "
+        "BOTH ranks' RNG states are restored."))
+    cells.append(code_cell(plain[2]))
+    cells.append(md_cell(
+        "## 3. The registered read\n\n"
+        "P4's harmonized val-loss estimator and a 200-window paired "
+        "bootstrap on BOTH checkpoints, the generation read under greedy, "
+        "under temperature 1.0 and under temperature 1.0 + top-k 50, and the "
+        "frozen reversal read."))
+    cells.append(code_cell(plain[3]))
+    cells.append(md_cell("## 4. Artefact manifest and session state"))
+    cells.append(code_cell(plain[4]))
+    cells.append(md_cell(
+        "## 5. Publish the result\\n\\n"
+        "The datasets api answers 200 from the owner's machine and the "
+        "kernels api answers 401, so the project can PUBLISH and DOWNLOAD "
+        "but not LAUNCH from there. Publishing the artefacts as a dataset "
+        "from inside this kernel closes the loop. This step is best-effort: "
+        "if it fails, the run is still valid and the artefacts are still in "
+        "the Output tab."))
+    cells.append(code_cell(plain[5]))
+
+    return {"cells": cells,
+            "metadata": {"kernelspec": {"display_name": "Python 3",
+                                        "language": "python",
+                                        "name": "python3"},
+                         "language_info": {"name": "python"},
+                         "accelerator": "GPU"},
+            "nbformat": 4, "nbformat_minor": 5}
+
+
+def metadata() -> dict:
+    return {
+        "id": KERNEL_ID,
+        "title": KERNEL_TITLE,
+        "code_file": "p8_continue.ipynb",
+        "language": "python",
+        "kernel_type": "notebook",
+        "is_private": True,
+        "enable_gpu": True,
+        "enable_internet": True,
+        "machine_shape": "NvidiaTeslaT4",
+        "kernel_sources": [],
+        "dataset_sources": [CORPUS_DATASET, CKPT_DATASET, READSET_DATASET],
+        "notes": ("P8 (P8_PREREG.json): continue the 126M craft checkpoint "
+                  f"from step 45,000 to {TARGET_STEP:,} "
+                  "(1,999,994,880 tokens = 99.9997% of the 2B-token corpus), "
+                  "2x T4 DDP, --resume with both ranks' RNG states, "
+                  "then the registered read (P4's harmonized estimator on both "
+                  "checkpoints + a 200-window paired bootstrap + the "
+                  "generation and reversal reads), then publish the result "
+                  "as the dataset karthikeyanv2k/p8-craft-61k."),
+    }
+
+
+# --------------------------------------------------------------------------
+# THE DATASET BUNDLE: the same cells, but packaged so the user can start
+# the run from the browser with ONE line.
+# --------------------------------------------------------------------------
+# The kernels API refuses every request from this machine (measured
+# 2026-12-01: api.kaggle.com/v1/kernels.KernelsApiService/* answers 401
+# even with no auth header), while the DATASETS api answers 200. So the
+# notebook cannot be pushed from here and cannot be pasted into the browser
+# by hand (it is 142 KB of source).
+#
+# The bundle solves that: the same cell sources, written into a PUBLIC
+# dataset, plus a driver that materialises the sources and runs the cells.
+# The user creates a notebook, attaches four datasets, and runs one line:
+#
+#     !python /kaggle/input/p8-source/p8_run.py
+#
+# The bundle and the notebook are built from the SAME strings here, so the
+# two paths cannot drift.
+BUNDLE_SLUG = "p8-source"
+BUNDLE_TITLE = "P8 source bundle"
+
+P8_RUN = '''"""P8 driver: materialise the sources, then run the P8 cells in order.
+
+    python /kaggle/input/p8-source/p8_run.py
+
+This file and the cells it runs are produced by
+scripts/build_p8_kaggle_notebook.py. The cell sources are the SAME strings
+the notebook contains, so the browser path and the CLI path cannot drift.
+
+Every source file is verified against the manifest's sha256 BEFORE it is
+used: a kernel that trains on a corrupted model file is worse than no
+kernel, and a 1.5 GB training run cannot be re-checked afterwards.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import pathlib
+import shutil
+import sys
+import time
+
+HERE = pathlib.Path(__file__).resolve().parent
+BASE = pathlib.Path("/kaggle/working/dflite")
+DEST = {
+    "src_model_gpt.py": "model/gpt.py",
+    "src_train_pretrain.py": "train/pretrain.py",
+    "src_train_cpt_bpe.py": "train/cpt_bpe.py",
+    "src_eval_fast_sample.py": "eval/fast_sample.py",
+    "src_eval_p3_eval.py": "eval/p3_eval.py",
+    "src_scripts_p6_eval.py": "scripts/p6_eval.py",
+    "src_scripts_p8_read.py": "scripts/p8_read.py",
+}
+
+
+def sha256_file(path, chunk=8 << 20):
+    h = hashlib.sha256()
+    with pathlib.Path(path).open("rb") as f:
+        for block in iter(lambda: f.read(chunk), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def main() -> int:
+    t0 = time.time()
+    for d in ("model", "train", "data", "eval", "scripts", "runs", "runs/p8"):
+        (BASE / d).mkdir(parents=True, exist_ok=True)
+
+    manifest = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))
+    for src_name, dest in DEST.items():
+        src = HERE / src_name
+        if not src.exists():
+            raise SystemExit(f"bundle file missing: {src}")
+        want = manifest["files"][src_name]["sha256"]
+        got = sha256_file(src)
+        if got != want:
+            raise SystemExit(f"{src_name} sha mismatch: {got} != {want}")
+        out = BASE / dest
+        out.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, out)
+        print(f"  {src_name:28s} -> {dest:26s} {got[:16]}...", flush=True)
+    print(f"SOURCES VERIFIED ({len(DEST)} files)", flush=True)
+
+    sys.path.insert(0, str(HERE))
+    import cells  # noqa: E402
+
+    ns = {"__name__": "__main__", "__file__": str(BASE / "p8_run.py")}
+    for i, src in enumerate(cells.CELLS):
+        print(f"\\n===== P8 CELL {i} =====", flush=True)
+        exec(compile(src, f"<p8-cell-{i}>", "exec"), ns)
+    print(f"\\nP8 DRIVER DONE in {(time.time() - t0) / 60:.1f} min", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'''
+
+
+def plain_cells() -> list[str]:
+    """The plain-Python cells, substituted and with the read set appended.
+
+    These are the cells that do NOT use the %%writefile magic, so they can
+    be exec'd by a plain Python driver as well as run by a notebook.
+    """
+    readset = readset_manifest()
+    cells = [SETUP, INPUT_CELL, TRAIN_CELL, READ_CELL, STATE_CELL,
+             PUBLISH_CELL]
+    subs = {
+        "__BASE__": BASE,
+        "__KERNEL__": KERNEL_ID,
+        "__CORPUS_SLUG__": CORPUS_DATASET.split("/")[-1],
+        "__CRAFT_SHA__": CRAFT_CKPT_SHA,
+        "__TOK_SHA__": TOK_SHA,
+        "__TRAIN_BYTES__": str(TRAIN_BIN_BYTES),
+        "__TARGET_STEP__": str(TARGET_STEP),
+        "__TOKENS_PER_STEP__": str(TOKENS_PER_STEP),
+        "__MAX_MIN__": str(MAX_MINUTES),
+    }
+    out: list[str] = []
+    for src in cells:
+        for k, v in subs.items():
+            src = src.replace(k, v)
+        if src.startswith("import hashlib, json, pathlib, shutil, time"):
+            src += (
+                "\nREADSET = " + json.dumps(readset, indent=4) + "\n"
+                "hits = [p for p in sorted(ROOT_IN.glob('**/test_D_len8.jsonl'))\n"
+                "        if (p.parent / 'manifest.json').exists()]\n"
+                "assert len(hits) == 1, f'expected one read-set dataset, got {hits}'\n"
+                "RS_SRC = hits[0].parent\n"
+                "ds_manifest = json.loads((RS_SRC / 'manifest.json').read_text(encoding='utf-8'))\n"
+                "assert set(ds_manifest['sources'].values()) == set(READSET), \\\n"
+                "    'the attached p3-common dataset is not the frozen read set'\n"
+                "read_root = pathlib.Path(BASE, 'data/p3_common')\n"
+                "read_root.mkdir(parents=True, exist_ok=True)\n"
+                "bad = []\n"
+                "for rel, want in READSET.items():\n"
+                "    name = rel.split('/')[0] + '.jsonl' if rel.endswith('/test.jsonl') else rel\n"
+                "    srcf = RS_SRC / name\n"
+                "    dst = read_root / rel\n"
+                "    dst.parent.mkdir(parents=True, exist_ok=True)\n"
+                "    if not srcf.exists():\n"
+                "        bad.append((rel, want, None))\n"
+                "        continue\n"
+                "    shutil.copy2(srcf, dst)\n"
+                "    got = sha256_file(dst)\n"
+                "    if got != want:\n"
+                "        bad.append((rel, want, got))\n"
+                "assert not bad, f'read set differs from the frozen bytes: {bad}'\n"
+                "print('READ SET OK (17/17 sha256 identical)')\n")
+        out.append(src)
+    return out
+
+
+def write_bundle(out_dir: pathlib.Path) -> pathlib.Path:
+    """Write the dataset bundle: the driver, the cells and the sources."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    files: dict[str, dict] = {}
+    for rel in SOURCES:
+        name = "src_" + rel.replace("/", "_")
+        (out_dir / name).write_text((ROOT / rel).read_text(encoding="utf-8"),
+                                    encoding="utf-8")
+        files[name] = {"dest": rel,
+                       "sha256": hashlib.sha256(
+                           (out_dir / name).read_bytes()).hexdigest()}
+    (out_dir / "p8_run.py").write_text(P8_RUN, encoding="utf-8")
+    (out_dir / "cells.py").write_text(
+        '"""The P8 cell sources - generated by scripts/build_p8_kaggle_notebook.py.\n\n'
+        'Do not edit: `python scripts/build_p8_kaggle_notebook.py` rewrites this\n'
+        'file, and the notebook is built from the same strings.\n"""\n\n'
+        "CELLS = " + repr(plain_cells()) + "\n", encoding="utf-8")
+    for name in ("p8_run.py", "cells.py"):
+        files[name] = {"sha256": hashlib.sha256(
+            (out_dir / name).read_bytes()).hexdigest()}
+    (out_dir / "manifest.json").write_text(
+        json.dumps({"bundle": BUNDLE_SLUG, "files": files}, indent=2),
+        encoding="utf-8")
+    (out_dir / "dataset-metadata.json").write_text(
+        json.dumps({"title": BUNDLE_TITLE,
+                    "id": f"karthikeyanv2k/{BUNDLE_SLUG}",
+                    "licenses": [{"name": "CC0-1.0"}]}, indent=1),
+        encoding="utf-8")
+    return out_dir
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out_dir", default="kaggle/push_p8")
+    ap.add_argument("--bundle_dir", default="kaggle/push_p8_bundle")
+    ap.add_argument("--check", action="store_true",
+                    help="rebuild and compare with the files on disk")
+    args = ap.parse_args()
+
+    out = ROOT / args.out_dir
+    nb_path = out / "p8_continue.ipynb"
+    meta_path = out / "kernel-metadata.json"
+    bundle_dir = ROOT / args.bundle_dir
+    nb_text = json.dumps(build(), indent=1)
+    meta_text = json.dumps(metadata(), indent=1)
+
+    if args.check:
+        ok = True
+        n_pass = 0
+        n_fail = 0
+        for path, want in ((nb_path, nb_text), (meta_path, meta_text)):
+            if not path.exists():
+                print(f"MISSING {path}")
+                ok = False
+                n_fail += 1
+                continue
+            same = path.read_text(encoding="utf-8") == want
+            ok &= same
+            n_pass += int(same)
+            n_fail += int(not same)
+            print(f"{'MATCH' if same else 'DIFFERS':<8} {path}")
+        # the bundle must carry the same cells as the notebook
+        cells_path = bundle_dir / "cells.py"
+        if not cells_path.exists():
+            print(f"MISSING {cells_path}")
+            ok = False
+            n_fail += 1
+        else:
+            ns: dict = {}
+            exec(compile(cells_path.read_text(encoding="utf-8"), "cells", "exec"), ns)
+            same_cells = ns["CELLS"] == plain_cells()
+            ok &= same_cells
+            n_pass += int(same_cells)
+            n_fail += int(not same_cells)
+            print(f"{'MATCH' if same_cells else 'DIFFERS':<8} {cells_path} "
+                  f"vs the notebook's cells")
+        # A parsable summary, because scripts/verify_all.py treats a check
+        # whose output cannot be parsed as a FAILURE, not a skip.
+        print(f"{n_pass} passed, {n_fail} failed")
+        print("NOTEBOOK IS CURRENT" if ok else "NOTEBOOK IS STALE - rebuild it")
+        raise SystemExit(0 if ok else 1)
+
+    out.mkdir(parents=True, exist_ok=True)
+    nb_path.write_text(nb_text, encoding="utf-8")
+    meta_path.write_text(meta_text, encoding="utf-8")
+    write_bundle(bundle_dir)
+    srcs = {rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+            for rel in SOURCES}
+    print(f"wrote {nb_path} ({nb_path.stat().st_size / 1024:.1f} KB)")
+    print(f"wrote {meta_path}")
+    print(f"wrote {bundle_dir} (the one-line browser path)")
+    print("embedded sources:")
+    for rel, sha in srcs.items():
+        print(f"  {rel:24s} {sha}")
+    print(f"target step {TARGET_STEP:,}  tokens {TARGET_STEP * TOKENS_PER_STEP:,}")
+    print("datasets:", ", ".join(metadata()["dataset_sources"]))
+
+
+if __name__ == "__main__":
+    main()

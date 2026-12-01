@@ -207,7 +207,20 @@ def main() -> None:
                 "P7_PREREG.json", "P7_RESULT.md",
                 "kaggle/push_p6/p6_ul.ipynb",
                 "runs/_validate_mount_discovery.py",
-                "runs/_validate_p6_verify_cell.py"]
+                "runs/_validate_p6_verify_cell.py",
+                # P8 - the continuation of the 126M craft model. A handover
+                # that carries the registration but not the RUNBOOK (how to
+                # start it) or the VERDICT COMPUTER (how to read it) would
+                # be a claim without a procedure.
+                "P8_PREREG.json", "P8_RUNBOOK.md",
+                "scripts/p8_read.py",
+                "scripts/build_p8_kaggle_notebook.py",
+                "runs/_p8_verdict.py",
+                "runs/_p8_verdict_selftest.py",
+                "runs/_p8_verify_prereg.py",
+                "kaggle/push_p8/p8_continue.ipynb",
+                "kaggle/push_p8/kernel-metadata.json",
+                "kaggle/push_p8_bundle/p8_run.py"]
     missing = [r for r in required if r not in names]
     if missing:
         print("MISSING FROM THE ARCHIVE:", missing)

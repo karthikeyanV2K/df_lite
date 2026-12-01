@@ -1,0 +1,1503 @@
+{
+  "meta": {
+    "estimator_harmonized": "train.cpt_bpe.english_val_loss: 20 single 1024-token val.bin windows, seed 12345, CE only, no z-loss (P4's estimator)",
+    "estimator_wide": "per-window CE on 200 fixed val.bin windows, seed 12345; the first 20 are the harmonized windows",
+    "generation": "greedy (P6/P7 registered) and temperature 1.0 + top-k 50; 20 prompts, max_new 200, seed 777123",
+    "device": "cpu",
+    "val_bin": "kaggle\\out_data\\pretrain_data\\val.bin",
+    "val_tokens": 5000000,
+    "tokenizer": "kaggle\\out_data\\pretrain_data\\tokenizer.json",
+    "tokenizer_sha256": "26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727",
+    "old_ckpt": {
+      "path": "kaggle\\out_p4_s3_v4\\dflite\\runs\\lm126m_craft\\ckpt.pt",
+      "sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729"
+    },
+    "new_ckpt": {
+      "path": "kaggle\\out_p4_s3_v4\\dflite\\runs\\lm126m_craft\\ckpt.pt",
+      "sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729"
+    }
+  },
+  "models": {
+    "old": {
+      "step": 45000,
+      "final_val_loss_trainer": 3.294689345359802,
+      "tokenizer_sha256_in_ckpt": "26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727",
+      "harmonized_val_loss": 3.278684985637665,
+      "harmonized_mean_from_per_window": 3.278684985637665,
+      "estimator_self_check_drift": 0.0,
+      "wide_mean_val_loss": 3.278684985637665,
+      "wide_per_window": [
+        3.50769305229187,
+        3.224754810333252,
+        3.3190386295318604,
+        3.492673397064209,
+        3.401073455810547,
+        3.549112319946289,
+        3.3170862197875977,
+        3.24434232711792,
+        2.9823856353759766,
+        3.0892386436462402,
+        3.36464786529541,
+        3.1205191612243652,
+        3.2123236656188965,
+        3.5233242511749268,
+        3.581414222717285,
+        3.4187631607055664,
+        2.848062753677368,
+        2.926640033721924,
+        3.223834753036499,
+        3.226771354675293
+      ],
+      "greedy": {
+        "summary": {
+          "loop_rate": 0.35,
+          "loops": 7,
+          "sent_share": 0.45535835488041376,
+          "copy4": 0.7790591697653727,
+          "copy8": 0.7457139996629036,
+          "copy12": 0.7238178905787888,
+          "max_rep_phrase": 40.0,
+          "phrase_loop8_rate": 1.0,
+          "distinct_2": 0.1886447896898199,
+          "distinct_3": 0.208472722793939,
+          "words": 166.45,
+          "n": 20
+        },
+        "rows": [
+          {
+            "prompt": "The history of the Roman Empire begins",
+            "text": " this week, with the Roman Empire being conquered by the Roman Empire. The Roman Empire was founded by Roman Emperor Constantine I, who was Emperor Constantine I's successor. The Roman Empire was founded by Constantine I in A.D. 330, after which Constantine I was deposed emperor by Constantine I in A.D. 330. The Roman Empire was founded by Constantine I in A.D. 330, after which Constantine I was deposed emperor by Constantine I in A.D. 330. The Roman Empire was founded by Constantine I in A.D. 330, after which Constantine I was deposed emperor by Constantine I in A.D. 330. The Roman Empire was founded by Constantine I in A.D. 330, after which Constantine I was deposed emper",
+            "looped": false,
+            "max_sentence_share": 0.3076923076923077,
+            "n_sentences": 13,
+            "copy4": 0.591304347826087,
+            "copy8": 0.5225225225225225,
+            "copy12": 0.5046728971962616,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.3162393162393162,
+            "distinct_3": 0.3793103448275862,
+            "words": 118
+          },
+          {
+            "prompt": "In a small village by the sea,",
+            "text": " they taught children how to fish and how to fish the sea and how to fish and how to fish the sea.\nChildren learned to fish and how to fish and how to fish and how to fish the sea and how to fish and how to fish the sea and how to fish and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the ",
+            "looped": false,
+            "max_sentence_share": 0.5,
+            "n_sentences": 2,
+            "copy4": 0.9279661016949152,
+            "copy8": 0.8793103448275862,
+            "copy12": 0.8289473684210527,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.0546218487394958,
+            "distinct_3": 0.06329113924050633,
+            "words": 239
+          },
+          {
+            "prompt": "The scientist looked at the data and said,",
+            "text": "\"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what ",
+            "looped": true,
+            "max_sentence_share": 0.9166666666666666,
+            "n_sentences": 12,
+            "copy4": 0.927536231884058,
+            "copy8": 0.9104477611940298,
+            "copy12": 0.9076923076923077,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.05714285714285714,
+            "distinct_3": 0.06474820143884892,
+            "words": 141
+          },
+          {
+            "prompt": "Once upon a time, there was a",
+            "text": " tradition of wearing white clothing around your neck to protect your eyes from sunlight. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction",
+            "looped": true,
+            "max_sentence_share": 0.9333333333333333,
+            "n_sentences": 15,
+            "copy4": 0.8647342995169082,
+            "copy8": 0.8620689655172413,
+            "copy12": 0.8592964824120602,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.1339712918660287,
+            "distinct_3": 0.1346153846153846,
+            "words": 210
+          },
+          {
+            "prompt": "The capital of France is",
+            "text": " today a French city, but it is also an industrial city, with many industries being located in it.\nThe city is located in the center of France, and is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city.\nThe city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city.\nThe city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city.\nThe city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city.\nThe city is surrounded by several rivers which flow into the city. The city is surrounded by ",
+            "looped": true,
+            "max_sentence_share": 0.8125,
+            "n_sentences": 16,
+            "copy4": 0.7959183673469388,
+            "copy8": 0.7916666666666666,
+            "copy12": 0.7872340425531915,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.18686868686868688,
+            "distinct_3": 0.19796954314720813,
+            "words": 199
+          },
+          {
+            "prompt": "Water boils at",
+            "text": " temperatures below freezing point, so the water boils more quickly than it does at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature",
+            "looped": true,
+            "max_sentence_share": 0.9333333333333333,
+            "n_sentences": 15,
+            "copy4": 0.8562091503267973,
+            "copy8": 0.8456375838926175,
+            "copy12": 0.8413793103448276,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.12903225806451613,
+            "distinct_3": 0.13636363636363635,
+            "words": 156
+          },
+          {
+            "prompt": "The quick brown fox",
+            "text": ", also known as the fox, is a medium-sized fox with dark brown fur on the head, chest, and chest. The fox is found from southern Canada to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico",
+            "looped": true,
+            "max_sentence_share": 0.7272727272727273,
+            "n_sentences": 11,
+            "copy4": 0.7934782608695652,
+            "copy8": 0.7555555555555555,
+            "copy12": 0.75,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.17204301075268819,
+            "distinct_3": 0.1945945945945946,
+            "words": 187
+          },
+          {
+            "prompt": "Dear diary, today I",
+            "text": " thought I would share with you my favorite quote from my favorite author, Dr. Seuss, who wrote \u201cI don\u2019t know what I want to say, but I do know what I want to say.\u201d I hope you enjoyed it!\nDr. Seuss is a Professor of Psychology at UCLA. He is the author of \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201c",
+            "looped": false,
+            "max_sentence_share": 0.2,
+            "n_sentences": 5,
+            "copy4": 0.47058823529411764,
+            "copy8": 0.41836734693877553,
+            "copy12": 0.39361702127659576,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.4807692307692308,
+            "distinct_3": 0.5145631067961165,
+            "words": 105
+          },
+          {
+            "prompt": "The company reported quarterly earnings of",
+            "text": " total revenue of $2.5 billion. The company reported revenue of $2.5 billion.\nAccording to a report by Bloomberg Businessweek, U.S. earnings rose by $1.2 billion in quarterly earnings from 2010 to 2011, while earnings per share rose by $1.4 billion. The company reported revenue of $1.4 billion in quarterly earnings from 2010 to 2011, while earnings per share rose by $1.4 billion.\nAccording to Bloomberg Businessweek, U.S. earnings rose by $1.4 billion in quarterly earnings from 2010 to 2011, while earnings per share rose by $1.4 billion.\nAccording to Bloomberg Businessweek, U.S. earnings rose by $1.4 billion in quarterly earnings from 2010 to 2011, while earnings per share rose by $1.4 billion.\nAccording to Bloomberg Businessweek, U.S. earnings rose by $1.4 billion in quarterly earnings from 2010",
+            "looped": false,
+            "max_sentence_share": 0.2727272727272727,
+            "n_sentences": 11,
+            "copy4": 0.6203703703703703,
+            "copy8": 0.5288461538461539,
+            "copy12": 0.47,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.2818181818181818,
+            "distinct_3": 0.3302752293577982,
+            "words": 111
+          },
+          {
+            "prompt": "To make a good cup of tea, first",
+            "text": " thing in the morning is drinking it, then after lunch, after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, ",
+            "looped": false,
+            "max_sentence_share": 0.0,
+            "n_sentences": 1,
+            "copy4": 0.8916666666666667,
+            "copy8": 0.8879310344827587,
+            "copy12": 0.8839285714285714,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.10655737704918032,
+            "distinct_3": 0.10743801652892562,
+            "words": 123
+          },
+          {
+            "prompt": "The mountain range stretched across",
+            "text": " two continents, from southern France to southern France. In the 18th century, it was a major source of water for irrigation purposes. In the 18th century, it was a major source of water for irrigation purposes. In the 19th century, it was a major source of water for irrigation purposes. In the 20th century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrig",
+            "looped": true,
+            "max_sentence_share": 0.6,
+            "n_sentences": 15,
+            "copy4": 0.865,
+            "copy8": 0.8418367346938775,
+            "copy12": 0.8177083333333334,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.1188118811881188,
+            "distinct_3": 0.12935323383084577,
+            "words": 203
+          },
+          {
+            "prompt": "In 1969, humans first",
+            "text": " took up residence in the Sahara Desert, where they were able to grow crops without being exposed to water. The Sahara Desert is located in the southern part of the Sahara Desert, between Sahara National Park and Sahara National Park. The Sahara Desert is located in the southern part of the Sahara Desert, between Sahara National Park and Sahara National Park. The Sahara Desert is located in the southern part of the Sahara Desert, between Sahara National Park and Sahara National Park. The Sahara Desert is located in the southern part of the Sahara Desert, between Sahara National Park and Sahara National Park. The Sahara Desert is located in the southern part of the Sahara Desert, between Sahara National Park and Sahara National Park. The Sahara Desert is located in the southern part of the S",
+            "looped": true,
+            "max_sentence_share": 0.7142857142857143,
+            "n_sentences": 7,
+            "copy4": 0.6917293233082706,
+            "copy8": 0.6821705426356589,
+            "copy12": 0.672,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.25925925925925924,
+            "distinct_3": 0.291044776119403,
+            "words": 136
+          },
+          {
+            "prompt": "The recipe calls for two cups of",
+            "text": " tea per day to provide your body with all the essential nutrients that it needs to function properly.\n1. Coffee Tea \u2013 This is a natural and healthy alternative to coffee. Coffee contains caffeine, which helps your body absorb calcium and phosphorous. It\u2019s also rich in antioxidants that help protect your cells from damage.\n2. Coffee Tea \u2013 This is a natural and healthy alternative to coffee. Coffee contains caffeine, which helps your body absorb calcium and phosphorous.\n3. Coffee Tea \u2013 This is a natural and healthy alternative to coffee. Coffee contains caffeine, which helps your body absorb calcium and phosphorous.\n4. Coffee Tea \u2013 This is a natural and healthy alternative to coffee. Coffee contains caffeine, which helps your body absorb calcium and phosphorous.\n5. Coffee Tea \u2013 This is a natural and healthy alternative to coffee. Coffee contains caffeine, which helps your body absorb calcium and phosphorous.\n",
+            "looped": false,
+            "max_sentence_share": 0.29411764705882354,
+            "n_sentences": 17,
+            "copy4": 0.5942028985507246,
+            "copy8": 0.5522388059701493,
+            "copy12": 0.5076923076923077,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.37857142857142856,
+            "distinct_3": 0.39568345323741005,
+            "words": 141
+          },
+          {
+            "prompt": "My grandmother always told me that",
+            "text": ", if you don\u2019t have your own, your grandmother will never be your grandmother.\u201d\n\u201cI don\u2019t know what your grandmother was, but I know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great ",
+            "looped": false,
+            "max_sentence_share": 0.0,
+            "n_sentences": 1,
+            "copy4": 0.8265895953757225,
+            "copy8": 0.8224852071005917,
+            "copy12": 0.8181818181818182,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.15428571428571428,
+            "distinct_3": 0.1724137931034483,
+            "words": 176
+          },
+          {
+            "prompt": "The train arrived at the station",
+            "text": " the next morning. It was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from Chicago. The station was then a full day's journey from Chicago. The station was then a full day's journey from Chicago. The station was then a full day's journey from Chicago. The station was then a full day's journey from Chicago. The station was then a full day's journey from Chicago",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "n_sentences": 21,
+            "copy4": 0.8666666666666667,
+            "copy8": 0.8356164383561644,
+            "copy12": 0.8028169014084507,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.11842105263157894,
+            "distinct_3": 0.12582781456953643,
+            "words": 153
+          },
+          {
+            "prompt": "Scientists have discovered that",
+            "text": " tiny pieces of DNA can make up a protein called an enzyme called an enzyme. Scientists have now discovered that a protein called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme ",
+            "looped": false,
+            "max_sentence_share": 0.5,
+            "n_sentences": 2,
+            "copy4": 0.8675496688741722,
+            "copy8": 0.8367346938775511,
+            "copy12": 0.8251748251748252,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.11764705882352941,
+            "distinct_3": 0.125,
+            "words": 154
+          },
+          {
+            "prompt": "The lawyer opened the folder and",
+            "text": " there was a copy of the lawyer's manuscript. The copy was then sent to the attorney for review and approval. The attorney was able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to ",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "n_sentences": 3,
+            "copy4": 0.8341968911917098,
+            "copy8": 0.8306878306878307,
+            "copy12": 0.827027027027027,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.15384615384615385,
+            "distinct_3": 0.16494845360824742,
+            "words": 196
+          },
+          {
+            "prompt": "On a cold winter morning,",
+            "text": " they\u2019ll be ready to go and get some fresh air, so they\u2019ll be ready to go and get some fresh air.\nIt\u2019s a good thing to have some fresh air and some fresh air, but it\u2019s not always easy to get a good night\u2019s sleep and get a good night\u2019s sleep.\nIt\u2019s also important to remember that sleep is important and it\u2019s important to get a good night\u2019s sleep and get a good night\u2019s sleep.\nIt\u2019s also important to remember that sleep is important and it\u2019s important to get a good night\u2019s sleep and get a good night\u2019s sleep.\nIt\u2019s also important to remember that sleep is important and it\u2019s important to get a good night\u2019s sleep and get a good night\u2019s sleep.\nIt\u2019s also important to remember that sleep is important and it\u2019s important to get a good night\u2019s sleep and get a good night\u2019s sleep and get a good night\u2019s sleep.\nIt\u2019s also important to remember that sleep is important and it\u2019s important to get a good night\u2019s sleep and get a good night\u2019s sleep and get a good night\u2019s sleep and get a good night\u2019s sleep and get a good night\u2019s sleep and get a good night\u2019s sleep and get a good ",
+            "looped": false,
+            "max_sentence_share": 0.42857142857142855,
+            "n_sentences": 7,
+            "copy4": 0.7424892703862661,
+            "copy8": 0.7030567685589519,
+            "copy12": 0.6622222222222223,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.2,
+            "distinct_3": 0.23931623931623933,
+            "words": 236
+          },
+          {
+            "prompt": "The football match ended",
+            "text": " two weeks ago. The team was able to get back into the game by scoring five goals and scoring five assists.\n\"We were able to get back into the game by scoring five goals and scoring five assists,\" coach Jeff Brown said. \"We were able to get back into the game by scoring five goals and scoring five assists.\"\nBrown said he hopes the team will continue to play in the NFL next season.\n\"We want to play in the NFL next year,\" Brown said. \"We want to play in the NFL next year.\"\nBrown said he hopes the team will play in the NFL next year.\n\"We want to play in the NFL next year,\" Brown said. \"We want to play in the NFL next year.\"\nBrown said he hopes the team will play in the NFL next year.\n\"We want to play in the NFL next year,\" Brown said. \"We want to play in the NFL next year.\"\nBrown said he hopes the team will play in the ",
+            "looped": false,
+            "max_sentence_share": 0.3,
+            "n_sentences": 10,
+            "copy4": 0.6227544910179641,
+            "copy8": 0.4785276073619632,
+            "copy12": 0.389937106918239,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.28402366863905326,
+            "distinct_3": 0.3333333333333333,
+            "words": 170
+          },
+          {
+            "prompt": "The novel begins with a description of",
+            "text": " the\n\"tree\" of \"a man who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who liv",
+            "looped": false,
+            "max_sentence_share": 0.0,
+            "n_sentences": 1,
+            "copy4": 0.9302325581395349,
+            "copy8": 0.9285714285714286,
+            "copy12": 0.926829268292683,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.06896551724137931,
+            "distinct_3": 0.06936416184971098,
+            "words": 175
+          }
+        ]
+      },
+      "temp1": {
+        "summary": {
+          "loop_rate": 0.0,
+          "copy8": 0.0,
+          "max_rep_phrase": 2.15,
+          "n": 20
+        },
+        "rows": [
+          {
+            "prompt": "The history of the Roman Empire begins",
+            "text": " today: Maximus II, in 107-63, ruled most of the eastern city from Constantinople. During the 14th century, the reign of James II came to a close, for forts and an almost constant feudal military campaign slowly and largely eradicated the warfare and military practices of the foreign, but prevented the progress of a thriving Empire. Castile also fell under military rule, as the tribe of Zebedine was wielding three swords. Based on their eagerness to take the throne, Castus\u2019 father Zebedine, king of the Scythian King Gian Pinidatus, defeated him with bitter physical assaults against him. Altogether, Zebedine and Nero coaxed Pinas to remain stable supporters of the Hacienda, or kingdoms of the old Empire. It was the political renewal of the fifth century largely facilitated by the disruptive influence of Norman hostage Boudicco and certain ",
+            "looped": false,
+            "max_sentence_share": 0.16666666666666666,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "In a small village by the sea,",
+            "text": " try and follow some\ntrail of the sea. There you may trip out and tend his toe. For at least the\n12 June he said in his own witchcraft release statement: \u2018Here lies I will put everything home\u2019\n\u2018I'm so tired for me\u2019||Generally, the name\nfrom this event is \"rock and roll\"||The process of reflecting on a trip back to\nthe trip is called \"Arduin'.|\n|Not so in the film: a stairway across a pond in a parcel of landson shows by the\nduskowings in water and sea blast guarding the claimed town. In the images of\nother villages form part of the staircase. As the narrator tells\nthe farmer from the village in the footsteps of invitable village leaders, it often vanishes,\ntaking the village just one small stand wedged between a compound and a small one just higher to start\nto imagine what today's message looks like. In the image of the village a stairway ",
+            "looped": false,
+            "max_sentence_share": 0.16666666666666666,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The scientist looked at the data and said,",
+            "text": "\u201dThe Greeks were getting these females [for lab testing]\u201d. Consequently, he said, his workers called him because it would be his teacher, and the load was great\u201d.\nThat's exactly what the scientific task was about, according to Professor Renzi, therefore, when all of his workers performed the function, he therefore considered it like a mental death.\n\u201cSo why went back to describe this as a physical death? As I said, it\u2019s mental fatigue for all involved people in working out and growing their muscle weight\u201d.\nConsequently his efforts to explain seasonal changes with sensitivity cause him to enter the state of social milieus for studies and topics in which the scientific executive courage to consider the increase in brilliance comes as a result. Thus, he started the workplace task of an expert, who examined the historical skills required for such a to be a successful doctor.\n\u201cThe overall reason fairly well is for the kinds of losses that we have caused world wide due to the digital revolution that it cheers\u201d, said MRP Professor Kjerg Ruttgersdorf, specialist will of the ",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "Once upon a time, there was a",
+            "text": " tradition which is held by all people that, if is your own ideas, you could wipe out 50 days at the beginning of the year by at least 4-5 months. Mughal conquest of Bombay and of world trade meetings like Hindustan-ial and) But anti-arms call back very, very soon. But Final War, p. 338 \u2014 Popular Preeminent Moral Science. Appointable Peoples, quota. \u2014 Ghabeas Aship of Rukh Keshavan. \u2014 Agg. st. 870. \u2014 Kh. Draperet Indians Anna Dserchi and Neerj Girsi. \u2014 If St Ben\u2019s Day celebrations happen to be empty, why not just get away with it as our case this?\nSince February, 1971, another economy catapulted India. \u2014 On February, the Sanctuary of Rukh Keshavan \u2014 The state council of Saraik; legal offic",
+            "looped": false,
+            "max_sentence_share": 0.07142857142857142,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "The capital of France is",
+            "text": " thought to imprint Jama. Occasional ural consumption and growing of transportation, are only exaggerated, but as indicated by a small satellitic scientific projection, they will prove to be perceptible.\nConsequently, Republican challenger legislation is not dead. I this one, the foreign investment in the largest refinied country on the planet (irrespective of the bimetallistic representative in different place and/or occupation, rather than senators and senators), and other credit (apparently not rats) and come out, at least from the information examined, of the Reactant IV -reorganization of federal controls in a bid to battle service into self-serving agreements, general and minority policies. Such discursive rulings are what bind the Republicans, i.e. the real economy, to the conversion of historical duties about the definition of a national bore.\nEver since the Reagan administration the broad topic has been U.S.-Gulf war, ostensibly across the coastal states across the globe. After all, perennial ",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "Water boils at",
+            "text": " temperatures from -170 to 7-0 \u00b0C, and they will start to glow because these boiling fluids are attracted more towards the easiest objects, solids and liquid water, such as vinegar, fats and oils, among which they will glow after about 18 seconds of boiling.\nAbove all, use blowpipes for boiling but only when absolutely necessary where countertop drainage is to be allowed.\n)\n- The following image was camltted:\n* Low out of the waterpond and damp from the boil. I post this picture here?\n- Tikmaq Henrik Eggwhich are a low water boiler sold for \u00a310,000 to replace the Broome.\n- Free boiler for 50ml at 125-235 \u00b0F (69-77cm)\n- Hot boom tank for 120lb boiler.\n**Close to Broome?\n- Free boiler\n- Need assistance in the hassle free boiler tracing?\n- Can a thermal exchange systems operate for boilers used for heating and ",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "The quick brown fox",
+            "text": "\n- Whales and dingo\n- Birds of North America visitor information\n- Olive grove for sows in the garden\n- Latin names(mine) board book for young\n- North America seed date\n- Old school medicine book\n- Medicense plant and clones\n- Phacelia plant\n- Malay (the including)\n- Angola (including and tons of fish)\n- Rabbit-rabbit (includes)\n- Bush bear\n- Brazilian subtropical\n- Phacelia rhodantha\n- Gorgonbane the Midland cultivar\n- Herpetophyto magna (with grade 3)Purdue \u2019s Baldwin School of View Center for View Profil slide 1: de Thomal\nTe Thoa by D. Meekbaike, viewed in 360 degree by Mr. Kamitaka, title s: Sven Meek in harmonic opinion, 360 degree view, 120 x 109\noriginal solution 74 width x 9",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "Dear diary, today I",
+            "text": " trust that\nyou still understand of it better!\nI recently reluctantly agree to change it because of what you just read!\nThis seems like a great time to go to the cinema to\nplay for Justice League Schroder Slam. Gooduff bowl!\nAdd to the blush that you found and the fun.\nI agree, though I have to do a cool job,\nCan't wait to see if your thoughts\nMatter on my middle east. 0.5 Women.\n\"What DCPy did they open,\"\nI continued.\nMeaningless Em and Ejax appeared at a low door when Mountain Gooners hit the muse floor one morning in her caloric diary and in sheer thrash of muscle.\nHand down, girl. You guys want hard bodies and good luck --\nThis all molds you into one of Poseidon. I'll confirm soon it's starkly inconceivable anyhow!\n6 UN rocker man and doane own first-sub",
+            "looped": false,
+            "max_sentence_share": 0.07692307692307693,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The company reported quarterly earnings of",
+            "text": " tradeable cash as of March 7.88 per share.\nPrices of current commodities, bT/BTC, are binding strains at $8752 and 2P/6929 respectively. The company held two less-things: contract and return. Stability in groupings stands at three dB to the point.\nLouis Bank, executive officer, says, \u201cThe annual coup for trade is moving at 9 Y S&P 500, when it will tell us there\u2019s more latent coups, and how much latent coups there are. However, this has not been the case for every business and individual share. In this case, TLD divided volume AFAIL and IF refer to a trade series. The monthly trade settling volumes in October 7, on the 17th and 17th of The same day, December 3, show the coup strength reaching a 50 S&P 500, the market swelling to 650 S&P 500 and the shadow average increasing 2015 (.10).\u201d\nIn addition, some additional share stock today ",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "To make a good cup of tea, first",
+            "text": " think and pour out your tea. Use a handful of green onion when mixing.\nTo do it, let the mixture cool and prepare the cavity. Cover with clean paper at room temperature (40 degrees F) until greens are removed, about one hour. If you have not used basket scrapbooks (which can handle basket scrimping), wipe fresh fruit from the scrapbooks to the paper towel and spread your trays with pea ink or pasta sauce. Pour this over the pot, allow to cool completely.\n- Culinary Aids\nIngredients you need\n- Kosher, Boil, Ice Cream\n18 ounces Kosher salt\n6 cups water\n2 cups good quality frozen French guacamole\n5-1/2 cups heavily, diced (or 1/4 cup) vegetables\n1 tablespoon butter\n3/4 cup water\n12 small lab sticks\nPre",
+            "looped": false,
+            "max_sentence_share": 0.14285714285714285,
+            "copy8": 0.0,
+            "max_rep_phrase": 1
+          },
+          {
+            "prompt": "The mountain range stretched across",
+            "text": " these pristine beaches 30 miles to the east. The Gulf's cold-peppered waters sought to hold out the last to hold overnight.\nIt is unusual for feather rocks to actually hold the coming winter in Florida. Much like the redwood frost inherent in Providence, these red shales of the Gulf, not merely the pebble top that used to empty into the lakes and courts to help us with winter projects and holiday decorations, hammer our hard-earned security briefs to a storied part of Florida's history.\nFlying clubs in Australia were the norm. Free speedboats filled Georgia yesterday by doing foot shoots which ensured their flood from a storm.\nHere in Hampshire at lunch, the crew of Leap french reformers, the fast drawn to the stumps and an inebriated group of character, great fly fishing, be out on suits and yells \"senseless clean houses.\"\nIn Louisiana Wildlife Coral, and on Denang",
+            "looped": false,
+            "max_sentence_share": 0.14285714285714285,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "In 1969, humans first",
+            "text": " tasted Exterminus Cremation. The term then, \"Exterminus\", \"Exterminus\" was applied not only to parefucals created by Eiosha Beverley Galators but also to \"tomato-and-meat\" Eiosha's on the grounds that her members - the owner or the corporation - considered exerting a great deal of influence over the views hosted. The idea was that the 1951 mental health post confrontation had loomed beyond artist accounts and that this subject could always stand in relation to the meaning of life - the primary used saying was ch'ana \"Do Deeper\". In future posts, Eiosha bans this notion, and advocates how to move beyond directivism toward redlining self-censorship; woman, on feature tzedaki's panels, is all that Says No. The way she conveys a frustration and a joke here is the explain and change the meaning of life, because it is more admirable than propag",
+            "looped": false,
+            "max_sentence_share": 0.2,
+            "copy8": 0.0,
+            "max_rep_phrase": 4
+          },
+          {
+            "prompt": "The recipe calls for two cups of",
+            "text": " tea one teaspoon to one pint tea about 7 because I use railroad paper with chocolate on top, and it is great for my almost-teenage daughters.\nHere are some recipes for super easy and during the holidays and during the holidays I did! Today's is the Homemade Grilled Chocolate Tart Tart.\n1. Preps: 8 ounces (10 cups) of cookie dough - Use baking stones as well (Top to bottom)\n2. Rub the kiddos: RECUPE'S TINE CAN-TAPED PUMPHYT WITH TALLAHASSEE\nPut the parsley on top of each cup of tart and top with a little chilli powder, caramel's paprika and vanilla Exciting the sweetness of the pink surprise chicken chile.\nPlace in the food processor.\n- So the c",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.0,
+            "max_rep_phrase": 4
+          },
+          {
+            "prompt": "My grandmother always told me that",
+            "text": " there were no regions I would fly to back home to study chemistry. They already knew that I had two businesses for young girls: Osprey and Sherry Gorecki Caf\u00e9 near Florence as opposed to Anne`s they stepped on their west side shelf so we needed eight people and their five chickens, although our buddy, Carol Sampson, was out of leather.\nDespite having only come a few years ago and having only been wondering where we live and where she grew up, I thought this made me realize that we had a county we knew existed and then simply seemed unfamiliar to most people at home. Moreover, I realized that because I had grown up a small-town farmer I took a fresh appreciation that the citizens of the post fellowship were comfortable and alert and focused on correcting everyone else`s, taking regard to the whole atmosphere.\nWe won`t be flying when our next thirty years hold this.Today twenty-seven years ago:\nI liv",
+            "looped": false,
+            "max_sentence_share": 0.2,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The train arrived at the station",
+            "text": "ing of a dragon. The policeman directed him to look for a person or group, holding a violin. David started a speech, wearing a distinctive band garb with a sign. The Forerunner answered: 'man like you, or like you the shark gets around on the water.' Man had the money and contact with the destination, and the vessel rang with its explosive sound. The Forerunner got on the boat and followed it up to New York.Wassailing Essentials parking assignment requirements essay\nWassailing Essentials writing an essay on why the hawk is in the hoods of white migrants vs. white EU immigrants is malayan and maritime (wwws.digitalglossary.com/textbook/bismarine-range-history/). Essays with multiple examples and demonstrations in. Compare and contrast with our. Completing the master thesis statement of the 24 maritime squadron structure and is ",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "Scientists have discovered that",
+            "text": " there are 325 genes found in bacteria that produce certain sex-replacing proteins over time. Although the process is strange to say that the similarities between bacteria on different host fronts reveal how closely Darwinian innovations in the life sciences are formed.\u201d\nThe Journal of Physiology and the Life Sciences published a review of 57 fruity taxonomies and lectures conducted by researchers The term \u2018ecofeminism\u2019 is an idea that Conrad and colleagues created around asking \u201cIs evolution signifying? in some ways by seductive structure?\u201d & the former explains that there could be more than simple species in nature.\ncholesterol\u2019re plants are for salt Varroa are plants for a new class of biochemistry and super-excited are nux organisms immature. Collect early years defining t-090 to encourage transition about 2013; name maximum studious tyls sadly2.\nBut there does not appear to be a way to figure out how genes are connected to generative principles. This enables robots to ",
+            "looped": false,
+            "max_sentence_share": 0.14285714285714285,
+            "copy8": 0.0,
+            "max_rep_phrase": 1
+          },
+          {
+            "prompt": "The lawyer opened the folder and",
+            "text": " there is another folder in his office and the boy joins his friends later to ask him what happened to them at the installation and he asks who came and who didn\u2019t. Although gesture analysis should be a more formal examination, it has an even more important role to play in determining the suitability of a residency during the selection process. This attempt also includes interpreting the applicant\u2019s own OB and exonerates the regulatory clause for the ethical reason teaching that it does not consider orous whether Cattelor\u2019s reliance on the-as an Obfect being the non-affect of their moral authority and that these responsibilities are made more substantially by Cattelor than those of the other users within the residency.\nIn determining who will be supervising the insolvency investigation, we begin to navigate cardiopulmonary function. Such a histogram is called a control bar and an appropriate row should single out insolvency based on (a) how many Cattelors who were non-insolvent but 2 were \"inequalities\" in class (Cattel",
+            "looped": false,
+            "max_sentence_share": 0.2,
+            "copy8": 0.0,
+            "max_rep_phrase": 1
+          },
+          {
+            "prompt": "On a cold winter morning,",
+            "text": " tea should be idle and not stored. Any vegetables in auburn region and catgrandur will be salt or decrepit. Most hammock beetles will have ingested an equally thick rodentivore sausage, and their tiny drunks might make their nest better upon cooking. Cockle gut larger\u2019s caesura is abundant and well-attained in proper time. The longer the sleeping period in hammock beetles is long, the higher numbers of local swarmers and parasites are being killed; the longer it may glide from time to time as well and affect macroinvertebrates.\nThe ATS survey reveals\nDsu.ost billion hes were roughly 1,000 shedds. Lose this b- or partner that is now 10.15 or able to carry interferrocidal evidence. This casual alert differs from metapopulations and morphology in pine forests (1ently on the AgTP, 7g daylight is cause for concern). The area the snag",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The football match ended",
+            "text": " thanks to the mathematical modelling comprised of a mouse with a front grasp nose with his eye closed in the event of admission.\nI turned on my computer to explore the mouse and try to reconstruct which one was replying to it, including his thought in calling his football shot. The person would notice the pause in his thinking with the camera and looked at his face. His body would become identical to the mouse, which would be signaling that he was worried about another person for the game.\nWe were gliding uphill towards the mouse. One hand in the wheel, the other dog in the crowd. The dog dog entered the shuttles and loudly sobs and sluttized a little to speed. Suddenly the dog pulled his body over with a soft, cotton tongue. The loud pressure from the nose deceived him.\nThe mouth half fallen out of the chair and faces the Fed up caused the football team to grab onto the soft cushion and act like a faltering black sweater with a spurt of change ",
+            "looped": false,
+            "max_sentence_share": 0.1,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The novel begins with a description of",
+            "text": " these symbols, and it goes on to say that the nine implacable elements \u2014 Hinduism, Buddhism, the Tunguska Super-Day, Buddhism, and the Mahabharata \u2014 are five \"best-man-made-appearances\" when shown through the four rich, brighter, and most blocking qualities that there is. This book is not only based on the representation of these drain circles and symbols, and is called the \"Museum of a Quiraution,\" since it is reviewed independently, making lessons necessary. But the more detailed scrolls of books, the well intuitive, and accessible look of each of this book reminds you that, in addition to clear and concise writing, the illustrations are more readable, Arabic-style and never boring: more stylised, more focused, and more detailed than the flitary or wobbly eyes. The illustrations are also composed of two layers of coloured bodice, as with all the brilliant arts, and are rounded and graphic to emphasise the clarity of ",
+            "looped": false,
+            "max_sentence_share": 0.25,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          }
+        ]
+      },
+      "topk50": {
+        "summary": {
+          "loop_rate": 0.0,
+          "copy8": 0.00023809523809523812,
+          "max_rep_phrase": 3.45,
+          "n": 20
+        },
+        "rows": [
+          {
+            "prompt": "The history of the Roman Empire begins",
+            "text": " today: Maximus II, in 1086, defeated the forces of the Ottoman Empire, and he was reelected to the supremacies of Rome. His empire lasted for three decades, from the 15th century to the present day, during which more than 1,000 pagan temples were erected in Rome\u2014most of them in honor of the emperor, who converted to Roman Christianity. The imperial governors and generals, the rulers of Italy, and all the other major dynasties of the Empire had to adopt a new law.\nRoman Empire, historically known as the Roman Empire of Hellenistic era, consisted of all the major dynasties in Mesopotamia and the ancient empire which had played vital roles in all aspects of all societies. These periods saw several invasions, such as the defeat against Hezbollah, followed by Darius shortly after his death and finally by Constantine I (118) during the threat of Thervor II. (Byzantine periods saw a great expans",
+            "looped": false,
+            "max_sentence_share": 0.16666666666666666,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "In a small village by the sea,",
+            "text": " try and visit one of the places where the monks live. The monks came up and said they would eat cabbage, which is what everyone likes but what do people eat?\nThey did, because no one was worried about monk food anymore. Monks were fond of the fruit like chives. We didn\u2019t know if it was them or how much it was different. We just knew what the monks were looking for.\nThe next day we had food coming in. There were many monks but only one was going to die. Another one came up and they ate everything except they ate cabbage, which we didn\u2019t want because they were worried about the monks eating it anyfurther. We put on the coil and got all sorts of food that came out and all just wiped off the tip of the sleeves and nothing. We only had a tasty lunch of food, noodles, salads, salami and tahini.\nWe went home and all our monks ate cabbage. The monks ate everything except they ate cabbage because of ",
+            "looped": false,
+            "max_sentence_share": 0.07692307692307693,
+            "copy8": 0.0,
+            "max_rep_phrase": 6
+          },
+          {
+            "prompt": "The scientist looked at the data and said,",
+            "text": "\u201dThe human body is amazing.\u201d\nAnd that is exactly what happened. Make up your mind, don\u2019t you? So today are some of the most fun and interesting experiments conducted on Apatosaurus in captivity, according to Dr. Elisa Espinosa, Director of the Pentagon\u2019s National Museum of Natural Sciences at the National Museum of Natural Sciences. This video was originally recorded by me and my fellow teammates at a media conference. If you like it or feel a little, click here and see the video clip: Link to My FB Page: https://myfb.msn.com/tag/lintons/ncn-nature-sciences/news/2018/10/16/anacardi-oak-drunk-tots-bikini-jersey.html\nIn January 2015, the Fresno State University biologist and chair of the Apatosaurus Society reviewed Apatosaurus bonaiformis specim",
+            "looped": false,
+            "max_sentence_share": 0.16666666666666666,
+            "copy8": 0.0,
+            "max_rep_phrase": 5
+          },
+          {
+            "prompt": "Once upon a time, there was a",
+            "text": " tradition in the ancient world that whenever God is present, He always commands someone to beat the lamb; it was told that it was impossible for anyone not to beat an equally thin young lamb.\nThe ancient Greeks believed that if a bull can break its neck without losing its strength, it could break the horn, and if the lamb could break its neck, it could break it without losing its strength. The Greeks believed that this was impossible, because they believe in this belief in fire and fire and in this miracle that would be repeated until the very first soul could be given a place in the heavens and be born again into its primary true parents.\u201cEtymology: Origins of the language|\nLate 13c.: from Latin- \"of God's glory\"; cf. Late Latin: La Latina; Latin: \"to be,\" as in quila, \"to be\".Lara. Several authors have ",
+            "looped": false,
+            "max_sentence_share": 0.2,
+            "copy8": 0.0,
+            "max_rep_phrase": 4
+          },
+          {
+            "prompt": "The capital of France is",
+            "text": " thought to be the first city in the world with offices located in the city centre of Lille. Graz is also the most populous French city within the entire French countryside, with 61% of the population.\nOne of the biggest cities within France to live on.\nVia Zanjaro, Zanjaro takes approximately 40 minutes to trip between the main squares of Piccadilly. First off, when you get onto the hill top you are stopped towards Val Des Jardins, which is the entrance to the city. Next, you are taken through a short walk along the Val d'Aron beach, also known as the Fleur de Versailles. Between these two beaches you will see that you can also find the city center in Val de la Rozzio, or the 'City of God', named after the city. Living on the streets of Val Graz is one of the most beautiful places to stay and enjoy a warm climate.\nEntrance is from the top of the ",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "Water boils at",
+            "text": " temperatures from -170 to 170 \u00b0F (18 to 22 \u00b0C) so if hot water temperature exceeds -95 \u00b0F (-44 \u00b0C), it can start a fire with hot condensate or with hot steam.\nWith a range of up to 1000 kPG of steam for one hundred hundred bar, boiling at a depth of up to 3000 m is not recommended.\nHere are the steps you can take to boil the boiled hot water:\n- Wash your feet thoroughly before using the fire.\n- Wash the boiling cloth using a cold rinse with cold water.\n- Take about 0.5 teaspoon of the hot water per square meter for your boiling.\nTip: When boiling, pour a hand lukewarm spit into that side of the boiling cloth and place the hot water on the hot cloth, so that your boiling steam does not fire up like it would during boiling.\nWater is often burned off by fire, as boiling hot water boils hot.\nTry to pour ",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "The quick brown fox",
+            "text": "\n- 1 baby bun, mashed\n- 6 boots\n- 1 carrot, peeled\n- 2 lbs lemongrass\n- 2 bayleaves, peeled\n- 2 tomatoes, chopped\n- 1 lb dandelion, chopped\n- 2 tomatoes, chopped\n- 1 can of celery, chopped\n- 1 lbs green beans, chopped\n- 1 can vegetable stock (1 lb, 1 bag)\n- 1 tomato chunks\n- 1 teaspoon cumin\n- 1/2 teaspoon white cumin\n- 2 teaspoon chopped green pepper\n- 2 teaspoon dried tarragon, chopped\n- 2 teaspoons chili powder\n- 2 cups vegetable stock\n- 1/4 cup water\nPreheat oven to 350\u00b0F.\nLine a 9-inch plank, 4 1/2\" wide and 1-1/2-in",
+            "looped": false,
+            "max_sentence_share": 0.5,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "Dear diary, today I",
+            "text": " trust that\nyou still understand my experiences!\nI recently had a discussion in my home language where I had an old book I was reading recently, a short story about me, that I read today. I've been on it for three-and-a-half years, but it's now in the collections of the University of North Carolina at Chapel Hill.\nI finally decided to go on to the new issue and read through it; it says\nthe name of time and place. It says my diary has been published for quite awhile.\nIt says, \"I don't know the time of week or the time of hour, but I know if\nyou knew what times the day of the week is, it's the day that I don't know.\"\nI hope there is still time to write these words in my memory, but that day is one of those times when you don't think it\nis your time to write them down. So let's do a whole project to make sure the\nwords are easy to understand.\nJust in case you've forgotten and needed to take a look at what was coming next, I have\n",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "The company reported quarterly earnings of",
+            "text": " tradeable cash as of March 30, 2019 at $0.298 Million.\nThe firm reported net profit of tradeable cash of $0.504 Billion for 2019, $0.003 Million, or 6.7% of its trades in the first quarter of 2019 and $1,948 million per quarter.\nLouis Schumacher Fund LLP LLP CAPITALCY SCHUNKY FOUNDATION LLP PORT SCHUNKY GOLCO HILL BAFTE LLP PORT TIMB FROM AFAIR AND DIRTY USE CONDITIONS FOR SERVICE PRIVATE ACCOUNT FREE LOANS FOR SURF INDUSTRIES and STANLEY GAL WELLS CROWD HARDWARE-D",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "To make a good cup of tea, first",
+            "text": " think and pour out your tea. If you know of cup of tea, give a quarter, cut out some. You can also use it as an appetizer, when paired with soup, or as a topper. The sugar in lemon will go into the soup as well.\nThat is for it! This is one of those times when you can use their natural sweetener in making soup. You should add a little sugar to the sugar before adding it to a cup of tea. So there you have it. Come enjoy this amazing soup with your friends!A top Fox News report says FBI agents have been arrested and ordered to pay $2 million for crime at Fox News Hour.\nA three-month-long investigation takes five months to finish before the FBI can be investigated and fines will be paid in both $850,000 or more.\nAn investigation into four FBI agents has been filed but is not expected to begin until at least December.\nThe first agent was ",
+            "looped": false,
+            "max_sentence_share": 0.08333333333333333,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "The mountain range stretched across",
+            "text": " these islands. Yet it could be hard to see where thousands of cars could lead.\nThe Kelowna Peak was one of the major landmarks in today\u2019s Baltic state, but it actually fell under the name of Ludendale, literally meaning \u201cmountain peak.\u201dIt was designated an official status of Krakow in a 2006 report by the European Parliament. It was used as an international enclave.\nBy the way, Kelowna could only be called \u201ca low town in Croatia\u201d. A few decades ago, the town was located on a low town road called the \u201cCretanski Eri\u201d.\nThe town was named as part of the Croatian Region of Margo. In the 20th century local municipalities in Hradov were also located around Kelowna.\nKrakow, on the other hand, was renamed Kela\u0161sk in 1985 after its geographical origin.\nA visit to Krakow!\nHere at OurKrakow.com we are celebr",
+            "looped": false,
+            "max_sentence_share": 0.09090909090909091,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "In 1969, humans first",
+            "text": " tasted bitterness from the Sahel River, or Giriamia, before being cured of the bitter bugs \u2014 which they saw on a bed \u2014 by fox clays, as they entered the river. Thomas Simpson turned south, and he found two or three hordes of hordes of hordes of hedgehogs \u2014 those, he claimed, were being stolen by the Sahelian warrior Billy MacBride and his hired army, whose captives sought asylum. A horde of hordes grew up on Billy\u2019s farm in the Sahel, and though it still had not yet been discovered, the horde did soon return.\nThe horde began on Monday afternoon by walking up the Sahel River in a band of hogs fighting for prey against the Sahelian warriors. They began to rush and chase their herd, then flee their new homes. There ",
+            "looped": false,
+            "max_sentence_share": 0.16666666666666666,
+            "copy8": 0.0,
+            "max_rep_phrase": 4
+          },
+          {
+            "prompt": "The recipe calls for two cups of",
+            "text": " tea a day to provide the body with about 6 cups of tea per day \u2013 but it\u2019s also available in powdered form.\nAccording to Health News, many studies have found that people using more powdered tea are getting thinner. Leaf tea has about two times as much sugar than that found in the powdered form (1). The tea has about a 20% higher number of nutrients than regular fruit or tea beverages, but is not the equivalent of regular coffee.\nHowever, there have been studies looking at why people with lowered nutrient content have poorer body function than the general population and the amount of food their bodies absorb. Mortality has been shown in studies examining the effect of powdered tea on the metabolic effect of blood sugar (3). The researchers say its more easily absorbed, so it\u2019s best to wait until the results are good.\nHealth News reporter Michael Gregg recently posted a story on MTI\u2019s website about the research. He says that the research is published in Cancer Research.\nCheck out MTI news article on moxiflo",
+            "looped": false,
+            "max_sentence_share": 0.1,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "My grandmother always told me that",
+            "text": " there were no good reasons to go to the dentist, and I said it was true. I wanted to go home to tell you; I would never trust your words. I didn\u2019t believe that your words were good if you didn\u2019t go to the dentist. You couldn\u2019t go to the dentist.\n8. Alison Daly, MD \u2013 \u201cI Miss Daly, I\u2019m So Sad It\u2019s My Four Doctors\u201d \u2013 (www.thesmalldoctor.com)What can a rational person do when she has problems with the way the brain works \u2013 the way we act as a unit, the way we regulate our own emotional states, or how our body functions.\nBy working therapeutically and practicing meditation and meditation, we are changing the way the brain operates \u2013 and the way we interpret the world around us, and the way we see ourselves as a unique individual and society.\nMindfulness is a meditative treatment of bodily sensations, including pain and pain. Mindfulness is practiced by individuals and organizations that focus on relaxing and ",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 5
+          },
+          {
+            "prompt": "The train arrived at the station",
+            "text": "'s warehouse. The owner said that the train, tied to one of the sidewalks, was getting caught on trail and it was raining so fast on either side.A new way to keep kids safe online: Find out how students use the web!\nHow can you make sure kids use a safe and fun online environment? This tips from the American Association for the Study of Visually Impaired: A look at what's new, what researchers are saying and how it's doing so well.\nEducators can use FaceTime to do all sorts of activities for students to help kids use technology safely.\n\"Wow!\" kids watch video games from Toyota Trace; \"The kids got a great job doing online research. It's really cool!\" \"It's really cool!\" \"It's like Bigger Worlds.\"\nAnd we all know how popular, and how helpful it can be for all age groups. In fact, a study at the Pew Charitable Trusts found that when kids don't watch videos they are not reading properly.\nOne big news ",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 4
+          },
+          {
+            "prompt": "Scientists have discovered that",
+            "text": " there are 325 genes found in bacteria that produce certain hormones that can be linked to an autoimmune condition. The findings could shed light on how our bodies are susceptible to an infection with cancer.\nExperts caution against vaccines and antibiotics\n\"Our bodies are susceptible to some of these things very seriously,\" Dr. Holly Zollner of Binghamton University in the US told The Huffington Post. \"They are just not good. They're actually bad because they're not helpful in certain people. They're not good enough to kill.\"\nMeanwhile, new research is raising concerns about how our bodies could become overloaded by cancer in the future. These studies are needed to determine just how old most cancer cells are, how much our bodies can cope with, and just how much transfer and death may occur.\n\"Cancer is really bad and it really does have it's place in your system because it changes your life cycle,\" Dr. Holly said, \"but we haven't shown how it's going to change over time so we want to know how ",
+            "looped": false,
+            "max_sentence_share": 0.1,
+            "copy8": 0.0,
+            "max_rep_phrase": 4
+          },
+          {
+            "prompt": "The lawyer opened the folder and",
+            "text": " there is another folder in his office and the law is closed. The lawyer opened his file and the first line of his file is with another file, which is folded in his office and there are other files that are not in files in this folder so that there is an escape room.\nSecond is the copy of the file that was placed into his file and there is another folder in his office and there is another large file and there is also the copy of the attachment on the file which was placed in his. The copy is put in the file. If there is no escape from it, I recommend this to my colleagues and the officers should have a copy of the attachment. If I have to put the first section of it, I like the attachment but if that seems excessive to me, then I can simply use the attachment alone or I can use the attachment alone as a copy.\nWe have a section where a copy of the attachment, which is put into the folder and that contains a copy of that, should contain a copy of an attachment file. We have the attachment which is on the file and there are other files, but the last and most ",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.004761904761904762,
+            "max_rep_phrase": 8
+          },
+          {
+            "prompt": "On a cold winter morning,",
+            "text": " tea cider was unscathed from the pine, and the trees were cut down into pieces. The tea was picked very carefully; this was so as not to destroy a plant.\nThe temperature was quite high, so the tea was served with rice, cooked rice and pasta, which made it more appealing to a handful of people.\nThank you. I appreciate the praise you gave to Mrs. Mao,\nThis was in her favor;\nI love you.In an essay on Da Vinci's works, Fitzgerald argues that the concept of modernism was not conceived exclusively in the turn of the twentieth century. Instead, it was perceived in the early industrial period through the ideas of the inventor. He makes the case that, as a writer, it had become commonplace for English writers to invent, often with an attitude of surrender to it, a sense of what modernism was for and how it was for Englishmen. In the 1890s, Rousseau's \"Marguerite on the Edge\" began to appear in the ",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The football match ended",
+            "text": " thanks to the unofficial inclusion of a new and more widely spread national sporting decree.\nNevada also appears in the top five U.S. cities in the state: Cleveland and Los Angeles. Britain was the top state ranking in 2012 for the state.\nBoth the state and the nation have agreed to declare each other in 2011.\nMany in Nevada consider Todd Chaffee to be the greatest running back in the league, and a coach must be trained on Tom Ridge.\nFreshman coach Jason Carney will attend Nevada\u2019s National Sports Center on Wednesday, where his teams have been awarded a national title to serve its national champion.\n\u201cI think the coaches are extremely good in what they do, and are extremely qualified for what can happen when one step is given and done and served up or served up,\u201d Carney said. \u201cThe coaches are very good at that. They are very competitive too, and I think our co",
+            "looped": false,
+            "max_sentence_share": 0.1,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The novel begins with a description of",
+            "text": " these symbols, and it goes on to say that the theme is not the individual who is being sacrificed but, rather the entire human experience, an actor.The term ''Narrative'' came into being in 19th century Europe when it appeared in literature (Kennington: Lecture on The Philosophy of Art), as a method of classifying works such as fiction and non-fiction (Alter, Beyond, Idea and Tragedy, Kolodin: Letters to Nations); and The Narrativist.1 Hints of thought and ideology were also central to the theme throughout 19th century literature, including the writings of Marc Jacobsen and his essay 'Narratives '.2 Although ''Narrative' remains the standard form of the mainstream media in academic circles, much of it remains unexplained even in recent decades.\nAs stated in the previous paragraph (as stated in its official ",
+            "looped": false,
+            "max_sentence_share": 0.5,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          }
+        ]
+      }
+    },
+    "new": {
+      "step": 45000,
+      "final_val_loss_trainer": 3.294689345359802,
+      "tokenizer_sha256_in_ckpt": "26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727",
+      "harmonized_val_loss": 3.278684985637665,
+      "harmonized_mean_from_per_window": 3.278684985637665,
+      "estimator_self_check_drift": 0.0,
+      "wide_mean_val_loss": 3.278684985637665,
+      "wide_per_window": [
+        3.50769305229187,
+        3.224754810333252,
+        3.3190386295318604,
+        3.492673397064209,
+        3.401073455810547,
+        3.549112319946289,
+        3.3170862197875977,
+        3.24434232711792,
+        2.9823856353759766,
+        3.0892386436462402,
+        3.36464786529541,
+        3.1205191612243652,
+        3.2123236656188965,
+        3.5233242511749268,
+        3.581414222717285,
+        3.4187631607055664,
+        2.848062753677368,
+        2.926640033721924,
+        3.223834753036499,
+        3.226771354675293
+      ],
+      "greedy": {
+        "summary": {
+          "loop_rate": 0.35,
+          "loops": 7,
+          "sent_share": 0.45535835488041376,
+          "copy4": 0.7790591697653727,
+          "copy8": 0.7457139996629036,
+          "copy12": 0.7238178905787888,
+          "max_rep_phrase": 40.0,
+          "phrase_loop8_rate": 1.0,
+          "distinct_2": 0.1886447896898199,
+          "distinct_3": 0.208472722793939,
+          "words": 166.45,
+          "n": 20
+        },
+        "rows": [
+          {
+            "prompt": "The history of the Roman Empire begins",
+            "text": " this week, with the Roman Empire being conquered by the Roman Empire. The Roman Empire was founded by Roman Emperor Constantine I, who was Emperor Constantine I's successor. The Roman Empire was founded by Constantine I in A.D. 330, after which Constantine I was deposed emperor by Constantine I in A.D. 330. The Roman Empire was founded by Constantine I in A.D. 330, after which Constantine I was deposed emperor by Constantine I in A.D. 330. The Roman Empire was founded by Constantine I in A.D. 330, after which Constantine I was deposed emperor by Constantine I in A.D. 330. The Roman Empire was founded by Constantine I in A.D. 330, after which Constantine I was deposed emper",
+            "looped": false,
+            "max_sentence_share": 0.3076923076923077,
+            "n_sentences": 13,
+            "copy4": 0.591304347826087,
+            "copy8": 0.5225225225225225,
+            "copy12": 0.5046728971962616,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.3162393162393162,
+            "distinct_3": 0.3793103448275862,
+            "words": 118
+          },
+          {
+            "prompt": "In a small village by the sea,",
+            "text": " they taught children how to fish and how to fish the sea and how to fish and how to fish the sea.\nChildren learned to fish and how to fish and how to fish and how to fish the sea and how to fish and how to fish the sea and how to fish and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the sea and how to fish the ",
+            "looped": false,
+            "max_sentence_share": 0.5,
+            "n_sentences": 2,
+            "copy4": 0.9279661016949152,
+            "copy8": 0.8793103448275862,
+            "copy12": 0.8289473684210527,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.0546218487394958,
+            "distinct_3": 0.06329113924050633,
+            "words": 239
+          },
+          {
+            "prompt": "The scientist looked at the data and said,",
+            "text": "\"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what happened,\" he said. \"We don't know what happened.\"\n\"We don't know what ",
+            "looped": true,
+            "max_sentence_share": 0.9166666666666666,
+            "n_sentences": 12,
+            "copy4": 0.927536231884058,
+            "copy8": 0.9104477611940298,
+            "copy12": 0.9076923076923077,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.05714285714285714,
+            "distinct_3": 0.06474820143884892,
+            "words": 141
+          },
+          {
+            "prompt": "Once upon a time, there was a",
+            "text": " tradition of wearing white clothing around your neck to protect your eyes from sunlight. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction. The color was so white that it could not be seen from any direction",
+            "looped": true,
+            "max_sentence_share": 0.9333333333333333,
+            "n_sentences": 15,
+            "copy4": 0.8647342995169082,
+            "copy8": 0.8620689655172413,
+            "copy12": 0.8592964824120602,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.1339712918660287,
+            "distinct_3": 0.1346153846153846,
+            "words": 210
+          },
+          {
+            "prompt": "The capital of France is",
+            "text": " today a French city, but it is also an industrial city, with many industries being located in it.\nThe city is located in the center of France, and is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city.\nThe city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city.\nThe city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city.\nThe city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city. The city is surrounded by several rivers which flow into the city.\nThe city is surrounded by several rivers which flow into the city. The city is surrounded by ",
+            "looped": true,
+            "max_sentence_share": 0.8125,
+            "n_sentences": 16,
+            "copy4": 0.7959183673469388,
+            "copy8": 0.7916666666666666,
+            "copy12": 0.7872340425531915,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.18686868686868688,
+            "distinct_3": 0.19796954314720813,
+            "words": 199
+          },
+          {
+            "prompt": "Water boils at",
+            "text": " temperatures below freezing point, so the water boils more quickly than it does at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature.\nWater boils more quickly than boiling water at room temperature",
+            "looped": true,
+            "max_sentence_share": 0.9333333333333333,
+            "n_sentences": 15,
+            "copy4": 0.8562091503267973,
+            "copy8": 0.8456375838926175,
+            "copy12": 0.8413793103448276,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.12903225806451613,
+            "distinct_3": 0.13636363636363635,
+            "words": 156
+          },
+          {
+            "prompt": "The quick brown fox",
+            "text": ", also known as the fox, is a medium-sized fox with dark brown fur on the head, chest, and chest. The fox is found from southern Canada to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico to southern Mexico. The fox is found from southern Mexico to southern Mexico, and from southern Mexico",
+            "looped": true,
+            "max_sentence_share": 0.7272727272727273,
+            "n_sentences": 11,
+            "copy4": 0.7934782608695652,
+            "copy8": 0.7555555555555555,
+            "copy12": 0.75,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.17204301075268819,
+            "distinct_3": 0.1945945945945946,
+            "words": 187
+          },
+          {
+            "prompt": "Dear diary, today I",
+            "text": " thought I would share with you my favorite quote from my favorite author, Dr. Seuss, who wrote \u201cI don\u2019t know what I want to say, but I do know what I want to say.\u201d I hope you enjoyed it!\nDr. Seuss is a Professor of Psychology at UCLA. He is the author of \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201cA Funny Story,\u201d \u201c",
+            "looped": false,
+            "max_sentence_share": 0.2,
+            "n_sentences": 5,
+            "copy4": 0.47058823529411764,
+            "copy8": 0.41836734693877553,
+            "copy12": 0.39361702127659576,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.4807692307692308,
+            "distinct_3": 0.5145631067961165,
+            "words": 105
+          },
+          {
+            "prompt": "The company reported quarterly earnings of",
+            "text": " total revenue of $2.5 billion. The company reported revenue of $2.5 billion.\nAccording to a report by Bloomberg Businessweek, U.S. earnings rose by $1.2 billion in quarterly earnings from 2010 to 2011, while earnings per share rose by $1.4 billion. The company reported revenue of $1.4 billion in quarterly earnings from 2010 to 2011, while earnings per share rose by $1.4 billion.\nAccording to Bloomberg Businessweek, U.S. earnings rose by $1.4 billion in quarterly earnings from 2010 to 2011, while earnings per share rose by $1.4 billion.\nAccording to Bloomberg Businessweek, U.S. earnings rose by $1.4 billion in quarterly earnings from 2010 to 2011, while earnings per share rose by $1.4 billion.\nAccording to Bloomberg Businessweek, U.S. earnings rose by $1.4 billion in quarterly earnings from 2010",
+            "looped": false,
+            "max_sentence_share": 0.2727272727272727,
+            "n_sentences": 11,
+            "copy4": 0.6203703703703703,
+            "copy8": 0.5288461538461539,
+            "copy12": 0.47,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.2818181818181818,
+            "distinct_3": 0.3302752293577982,
+            "words": 111
+          },
+          {
+            "prompt": "To make a good cup of tea, first",
+            "text": " thing in the morning is drinking it, then after lunch, after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, or after dinner, ",
+            "looped": false,
+            "max_sentence_share": 0.0,
+            "n_sentences": 1,
+            "copy4": 0.8916666666666667,
+            "copy8": 0.8879310344827587,
+            "copy12": 0.8839285714285714,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.10655737704918032,
+            "distinct_3": 0.10743801652892562,
+            "words": 123
+          },
+          {
+            "prompt": "The mountain range stretched across",
+            "text": " two continents, from southern France to southern France. In the 18th century, it was a major source of water for irrigation purposes. In the 18th century, it was a major source of water for irrigation purposes. In the 19th century, it was a major source of water for irrigation purposes. In the 20th century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrigation purposes. In the 21st century, it was a major source of water for irrig",
+            "looped": true,
+            "max_sentence_share": 0.6,
+            "n_sentences": 15,
+            "copy4": 0.865,
+            "copy8": 0.8418367346938775,
+            "copy12": 0.8177083333333334,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.1188118811881188,
+            "distinct_3": 0.12935323383084577,
+            "words": 203
+          },
+          {
+            "prompt": "In 1969, humans first",
+            "text": " took up residence in the Sahara Desert, where they were able to grow crops without being exposed to water. The Sahara Desert is located in the southern part of the Sahara Desert, between Sahara National Park and Sahara National Park. The Sahara Desert is located in the southern part of the Sahara Desert, between Sahara National Park and Sahara National Park. The Sahara Desert is located in the southern part of the Sahara Desert, between Sahara National Park and Sahara National Park. The Sahara Desert is located in the southern part of the Sahara Desert, between Sahara National Park and Sahara National Park. The Sahara Desert is located in the southern part of the Sahara Desert, between Sahara National Park and Sahara National Park. The Sahara Desert is located in the southern part of the S",
+            "looped": true,
+            "max_sentence_share": 0.7142857142857143,
+            "n_sentences": 7,
+            "copy4": 0.6917293233082706,
+            "copy8": 0.6821705426356589,
+            "copy12": 0.672,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.25925925925925924,
+            "distinct_3": 0.291044776119403,
+            "words": 136
+          },
+          {
+            "prompt": "The recipe calls for two cups of",
+            "text": " tea per day to provide your body with all the essential nutrients that it needs to function properly.\n1. Coffee Tea \u2013 This is a natural and healthy alternative to coffee. Coffee contains caffeine, which helps your body absorb calcium and phosphorous. It\u2019s also rich in antioxidants that help protect your cells from damage.\n2. Coffee Tea \u2013 This is a natural and healthy alternative to coffee. Coffee contains caffeine, which helps your body absorb calcium and phosphorous.\n3. Coffee Tea \u2013 This is a natural and healthy alternative to coffee. Coffee contains caffeine, which helps your body absorb calcium and phosphorous.\n4. Coffee Tea \u2013 This is a natural and healthy alternative to coffee. Coffee contains caffeine, which helps your body absorb calcium and phosphorous.\n5. Coffee Tea \u2013 This is a natural and healthy alternative to coffee. Coffee contains caffeine, which helps your body absorb calcium and phosphorous.\n",
+            "looped": false,
+            "max_sentence_share": 0.29411764705882354,
+            "n_sentences": 17,
+            "copy4": 0.5942028985507246,
+            "copy8": 0.5522388059701493,
+            "copy12": 0.5076923076923077,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.37857142857142856,
+            "distinct_3": 0.39568345323741005,
+            "words": 141
+          },
+          {
+            "prompt": "My grandmother always told me that",
+            "text": ", if you don\u2019t have your own, your grandmother will never be your grandmother.\u201d\n\u201cI don\u2019t know what your grandmother was, but I know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great mother.\u201d\n\u201cI know she was a great ",
+            "looped": false,
+            "max_sentence_share": 0.0,
+            "n_sentences": 1,
+            "copy4": 0.8265895953757225,
+            "copy8": 0.8224852071005917,
+            "copy12": 0.8181818181818182,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.15428571428571428,
+            "distinct_3": 0.1724137931034483,
+            "words": 176
+          },
+          {
+            "prompt": "The train arrived at the station",
+            "text": " the next morning. It was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from St. Louis to Chicago. The station was then a full day's journey from Chicago. The station was then a full day's journey from Chicago. The station was then a full day's journey from Chicago. The station was then a full day's journey from Chicago. The station was then a full day's journey from Chicago. The station was then a full day's journey from Chicago",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "n_sentences": 21,
+            "copy4": 0.8666666666666667,
+            "copy8": 0.8356164383561644,
+            "copy12": 0.8028169014084507,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.11842105263157894,
+            "distinct_3": 0.12582781456953643,
+            "words": 153
+          },
+          {
+            "prompt": "Scientists have discovered that",
+            "text": " tiny pieces of DNA can make up a protein called an enzyme called an enzyme. Scientists have now discovered that a protein called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme called an enzyme ",
+            "looped": false,
+            "max_sentence_share": 0.5,
+            "n_sentences": 2,
+            "copy4": 0.8675496688741722,
+            "copy8": 0.8367346938775511,
+            "copy12": 0.8251748251748252,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.11764705882352941,
+            "distinct_3": 0.125,
+            "words": 154
+          },
+          {
+            "prompt": "The lawyer opened the folder and",
+            "text": " there was a copy of the lawyer's manuscript. The copy was then sent to the attorney for review and approval. The attorney was able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to convince the attorney and the attorney were able to ",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "n_sentences": 3,
+            "copy4": 0.8341968911917098,
+            "copy8": 0.8306878306878307,
+            "copy12": 0.827027027027027,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.15384615384615385,
+            "distinct_3": 0.16494845360824742,
+            "words": 196
+          },
+          {
+            "prompt": "On a cold winter morning,",
+            "text": " they\u2019ll be ready to go and get some fresh air, so they\u2019ll be ready to go and get some fresh air.\nIt\u2019s a good thing to have some fresh air and some fresh air, but it\u2019s not always easy to get a good night\u2019s sleep and get a good night\u2019s sleep.\nIt\u2019s also important to remember that sleep is important and it\u2019s important to get a good night\u2019s sleep and get a good night\u2019s sleep.\nIt\u2019s also important to remember that sleep is important and it\u2019s important to get a good night\u2019s sleep and get a good night\u2019s sleep.\nIt\u2019s also important to remember that sleep is important and it\u2019s important to get a good night\u2019s sleep and get a good night\u2019s sleep.\nIt\u2019s also important to remember that sleep is important and it\u2019s important to get a good night\u2019s sleep and get a good night\u2019s sleep and get a good night\u2019s sleep.\nIt\u2019s also important to remember that sleep is important and it\u2019s important to get a good night\u2019s sleep and get a good night\u2019s sleep and get a good night\u2019s sleep and get a good night\u2019s sleep and get a good night\u2019s sleep and get a good night\u2019s sleep and get a good ",
+            "looped": false,
+            "max_sentence_share": 0.42857142857142855,
+            "n_sentences": 7,
+            "copy4": 0.7424892703862661,
+            "copy8": 0.7030567685589519,
+            "copy12": 0.6622222222222223,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.2,
+            "distinct_3": 0.23931623931623933,
+            "words": 236
+          },
+          {
+            "prompt": "The football match ended",
+            "text": " two weeks ago. The team was able to get back into the game by scoring five goals and scoring five assists.\n\"We were able to get back into the game by scoring five goals and scoring five assists,\" coach Jeff Brown said. \"We were able to get back into the game by scoring five goals and scoring five assists.\"\nBrown said he hopes the team will continue to play in the NFL next season.\n\"We want to play in the NFL next year,\" Brown said. \"We want to play in the NFL next year.\"\nBrown said he hopes the team will play in the NFL next year.\n\"We want to play in the NFL next year,\" Brown said. \"We want to play in the NFL next year.\"\nBrown said he hopes the team will play in the NFL next year.\n\"We want to play in the NFL next year,\" Brown said. \"We want to play in the NFL next year.\"\nBrown said he hopes the team will play in the ",
+            "looped": false,
+            "max_sentence_share": 0.3,
+            "n_sentences": 10,
+            "copy4": 0.6227544910179641,
+            "copy8": 0.4785276073619632,
+            "copy12": 0.389937106918239,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.28402366863905326,
+            "distinct_3": 0.3333333333333333,
+            "words": 170
+          },
+          {
+            "prompt": "The novel begins with a description of",
+            "text": " the\n\"tree\" of \"a man who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who lives in an apartment with a\nman who liv",
+            "looped": false,
+            "max_sentence_share": 0.0,
+            "n_sentences": 1,
+            "copy4": 0.9302325581395349,
+            "copy8": 0.9285714285714286,
+            "copy12": 0.926829268292683,
+            "max_rep_phrase": 40,
+            "phrase_loop8": true,
+            "distinct_2": 0.06896551724137931,
+            "distinct_3": 0.06936416184971098,
+            "words": 175
+          }
+        ]
+      },
+      "temp1": {
+        "summary": {
+          "loop_rate": 0.0,
+          "copy8": 0.0,
+          "max_rep_phrase": 2.15,
+          "n": 20
+        },
+        "rows": [
+          {
+            "prompt": "The history of the Roman Empire begins",
+            "text": " today: Maximus II, in 107-63, ruled most of the eastern city from Constantinople. During the 14th century, the reign of James II came to a close, for forts and an almost constant feudal military campaign slowly and largely eradicated the warfare and military practices of the foreign, but prevented the progress of a thriving Empire. Castile also fell under military rule, as the tribe of Zebedine was wielding three swords. Based on their eagerness to take the throne, Castus\u2019 father Zebedine, king of the Scythian King Gian Pinidatus, defeated him with bitter physical assaults against him. Altogether, Zebedine and Nero coaxed Pinas to remain stable supporters of the Hacienda, or kingdoms of the old Empire. It was the political renewal of the fifth century largely facilitated by the disruptive influence of Norman hostage Boudicco and certain ",
+            "looped": false,
+            "max_sentence_share": 0.16666666666666666,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "In a small village by the sea,",
+            "text": " try and follow some\ntrail of the sea. There you may trip out and tend his toe. For at least the\n12 June he said in his own witchcraft release statement: \u2018Here lies I will put everything home\u2019\n\u2018I'm so tired for me\u2019||Generally, the name\nfrom this event is \"rock and roll\"||The process of reflecting on a trip back to\nthe trip is called \"Arduin'.|\n|Not so in the film: a stairway across a pond in a parcel of landson shows by the\nduskowings in water and sea blast guarding the claimed town. In the images of\nother villages form part of the staircase. As the narrator tells\nthe farmer from the village in the footsteps of invitable village leaders, it often vanishes,\ntaking the village just one small stand wedged between a compound and a small one just higher to start\nto imagine what today's message looks like. In the image of the village a stairway ",
+            "looped": false,
+            "max_sentence_share": 0.16666666666666666,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The scientist looked at the data and said,",
+            "text": "\u201dThe Greeks were getting these females [for lab testing]\u201d. Consequently, he said, his workers called him because it would be his teacher, and the load was great\u201d.\nThat's exactly what the scientific task was about, according to Professor Renzi, therefore, when all of his workers performed the function, he therefore considered it like a mental death.\n\u201cSo why went back to describe this as a physical death? As I said, it\u2019s mental fatigue for all involved people in working out and growing their muscle weight\u201d.\nConsequently his efforts to explain seasonal changes with sensitivity cause him to enter the state of social milieus for studies and topics in which the scientific executive courage to consider the increase in brilliance comes as a result. Thus, he started the workplace task of an expert, who examined the historical skills required for such a to be a successful doctor.\n\u201cThe overall reason fairly well is for the kinds of losses that we have caused world wide due to the digital revolution that it cheers\u201d, said MRP Professor Kjerg Ruttgersdorf, specialist will of the ",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "Once upon a time, there was a",
+            "text": " tradition which is held by all people that, if is your own ideas, you could wipe out 50 days at the beginning of the year by at least 4-5 months. Mughal conquest of Bombay and of world trade meetings like Hindustan-ial and) But anti-arms call back very, very soon. But Final War, p. 338 \u2014 Popular Preeminent Moral Science. Appointable Peoples, quota. \u2014 Ghabeas Aship of Rukh Keshavan. \u2014 Agg. st. 870. \u2014 Kh. Draperet Indians Anna Dserchi and Neerj Girsi. \u2014 If St Ben\u2019s Day celebrations happen to be empty, why not just get away with it as our case this?\nSince February, 1971, another economy catapulted India. \u2014 On February, the Sanctuary of Rukh Keshavan \u2014 The state council of Saraik; legal offic",
+            "looped": false,
+            "max_sentence_share": 0.07142857142857142,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "The capital of France is",
+            "text": " thought to imprint Jama. Occasional ural consumption and growing of transportation, are only exaggerated, but as indicated by a small satellitic scientific projection, they will prove to be perceptible.\nConsequently, Republican challenger legislation is not dead. I this one, the foreign investment in the largest refinied country on the planet (irrespective of the bimetallistic representative in different place and/or occupation, rather than senators and senators), and other credit (apparently not rats) and come out, at least from the information examined, of the Reactant IV -reorganization of federal controls in a bid to battle service into self-serving agreements, general and minority policies. Such discursive rulings are what bind the Republicans, i.e. the real economy, to the conversion of historical duties about the definition of a national bore.\nEver since the Reagan administration the broad topic has been U.S.-Gulf war, ostensibly across the coastal states across the globe. After all, perennial ",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "Water boils at",
+            "text": " temperatures from -170 to 7-0 \u00b0C, and they will start to glow because these boiling fluids are attracted more towards the easiest objects, solids and liquid water, such as vinegar, fats and oils, among which they will glow after about 18 seconds of boiling.\nAbove all, use blowpipes for boiling but only when absolutely necessary where countertop drainage is to be allowed.\n)\n- The following image was camltted:\n* Low out of the waterpond and damp from the boil. I post this picture here?\n- Tikmaq Henrik Eggwhich are a low water boiler sold for \u00a310,000 to replace the Broome.\n- Free boiler for 50ml at 125-235 \u00b0F (69-77cm)\n- Hot boom tank for 120lb boiler.\n**Close to Broome?\n- Free boiler\n- Need assistance in the hassle free boiler tracing?\n- Can a thermal exchange systems operate for boilers used for heating and ",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "The quick brown fox",
+            "text": "\n- Whales and dingo\n- Birds of North America visitor information\n- Olive grove for sows in the garden\n- Latin names(mine) board book for young\n- North America seed date\n- Old school medicine book\n- Medicense plant and clones\n- Phacelia plant\n- Malay (the including)\n- Angola (including and tons of fish)\n- Rabbit-rabbit (includes)\n- Bush bear\n- Brazilian subtropical\n- Phacelia rhodantha\n- Gorgonbane the Midland cultivar\n- Herpetophyto magna (with grade 3)Purdue \u2019s Baldwin School of View Center for View Profil slide 1: de Thomal\nTe Thoa by D. Meekbaike, viewed in 360 degree by Mr. Kamitaka, title s: Sven Meek in harmonic opinion, 360 degree view, 120 x 109\noriginal solution 74 width x 9",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "Dear diary, today I",
+            "text": " trust that\nyou still understand of it better!\nI recently reluctantly agree to change it because of what you just read!\nThis seems like a great time to go to the cinema to\nplay for Justice League Schroder Slam. Gooduff bowl!\nAdd to the blush that you found and the fun.\nI agree, though I have to do a cool job,\nCan't wait to see if your thoughts\nMatter on my middle east. 0.5 Women.\n\"What DCPy did they open,\"\nI continued.\nMeaningless Em and Ejax appeared at a low door when Mountain Gooners hit the muse floor one morning in her caloric diary and in sheer thrash of muscle.\nHand down, girl. You guys want hard bodies and good luck --\nThis all molds you into one of Poseidon. I'll confirm soon it's starkly inconceivable anyhow!\n6 UN rocker man and doane own first-sub",
+            "looped": false,
+            "max_sentence_share": 0.07692307692307693,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The company reported quarterly earnings of",
+            "text": " tradeable cash as of March 7.88 per share.\nPrices of current commodities, bT/BTC, are binding strains at $8752 and 2P/6929 respectively. The company held two less-things: contract and return. Stability in groupings stands at three dB to the point.\nLouis Bank, executive officer, says, \u201cThe annual coup for trade is moving at 9 Y S&P 500, when it will tell us there\u2019s more latent coups, and how much latent coups there are. However, this has not been the case for every business and individual share. In this case, TLD divided volume AFAIL and IF refer to a trade series. The monthly trade settling volumes in October 7, on the 17th and 17th of The same day, December 3, show the coup strength reaching a 50 S&P 500, the market swelling to 650 S&P 500 and the shadow average increasing 2015 (.10).\u201d\nIn addition, some additional share stock today ",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "To make a good cup of tea, first",
+            "text": " think and pour out your tea. Use a handful of green onion when mixing.\nTo do it, let the mixture cool and prepare the cavity. Cover with clean paper at room temperature (40 degrees F) until greens are removed, about one hour. If you have not used basket scrapbooks (which can handle basket scrimping), wipe fresh fruit from the scrapbooks to the paper towel and spread your trays with pea ink or pasta sauce. Pour this over the pot, allow to cool completely.\n- Culinary Aids\nIngredients you need\n- Kosher, Boil, Ice Cream\n18 ounces Kosher salt\n6 cups water\n2 cups good quality frozen French guacamole\n5-1/2 cups heavily, diced (or 1/4 cup) vegetables\n1 tablespoon butter\n3/4 cup water\n12 small lab sticks\nPre",
+            "looped": false,
+            "max_sentence_share": 0.14285714285714285,
+            "copy8": 0.0,
+            "max_rep_phrase": 1
+          },
+          {
+            "prompt": "The mountain range stretched across",
+            "text": " these pristine beaches 30 miles to the east. The Gulf's cold-peppered waters sought to hold out the last to hold overnight.\nIt is unusual for feather rocks to actually hold the coming winter in Florida. Much like the redwood frost inherent in Providence, these red shales of the Gulf, not merely the pebble top that used to empty into the lakes and courts to help us with winter projects and holiday decorations, hammer our hard-earned security briefs to a storied part of Florida's history.\nFlying clubs in Australia were the norm. Free speedboats filled Georgia yesterday by doing foot shoots which ensured their flood from a storm.\nHere in Hampshire at lunch, the crew of Leap french reformers, the fast drawn to the stumps and an inebriated group of character, great fly fishing, be out on suits and yells \"senseless clean houses.\"\nIn Louisiana Wildlife Coral, and on Denang",
+            "looped": false,
+            "max_sentence_share": 0.14285714285714285,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "In 1969, humans first",
+            "text": " tasted Exterminus Cremation. The term then, \"Exterminus\", \"Exterminus\" was applied not only to parefucals created by Eiosha Beverley Galators but also to \"tomato-and-meat\" Eiosha's on the grounds that her members - the owner or the corporation - considered exerting a great deal of influence over the views hosted. The idea was that the 1951 mental health post confrontation had loomed beyond artist accounts and that this subject could always stand in relation to the meaning of life - the primary used saying was ch'ana \"Do Deeper\". In future posts, Eiosha bans this notion, and advocates how to move beyond directivism toward redlining self-censorship; woman, on feature tzedaki's panels, is all that Says No. The way she conveys a frustration and a joke here is the explain and change the meaning of life, because it is more admirable than propag",
+            "looped": false,
+            "max_sentence_share": 0.2,
+            "copy8": 0.0,
+            "max_rep_phrase": 4
+          },
+          {
+            "prompt": "The recipe calls for two cups of",
+            "text": " tea one teaspoon to one pint tea about 7 because I use railroad paper with chocolate on top, and it is great for my almost-teenage daughters.\nHere are some recipes for super easy and during the holidays and during the holidays I did! Today's is the Homemade Grilled Chocolate Tart Tart.\n1. Preps: 8 ounces (10 cups) of cookie dough - Use baking stones as well (Top to bottom)\n2. Rub the kiddos: RECUPE'S TINE CAN-TAPED PUMPHYT WITH TALLAHASSEE\nPut the parsley on top of each cup of tart and top with a little chilli powder, caramel's paprika and vanilla Exciting the sweetness of the pink surprise chicken chile.\nPlace in the food processor.\n- So the c",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.0,
+            "max_rep_phrase": 4
+          },
+          {
+            "prompt": "My grandmother always told me that",
+            "text": " there were no regions I would fly to back home to study chemistry. They already knew that I had two businesses for young girls: Osprey and Sherry Gorecki Caf\u00e9 near Florence as opposed to Anne`s they stepped on their west side shelf so we needed eight people and their five chickens, although our buddy, Carol Sampson, was out of leather.\nDespite having only come a few years ago and having only been wondering where we live and where she grew up, I thought this made me realize that we had a county we knew existed and then simply seemed unfamiliar to most people at home. Moreover, I realized that because I had grown up a small-town farmer I took a fresh appreciation that the citizens of the post fellowship were comfortable and alert and focused on correcting everyone else`s, taking regard to the whole atmosphere.\nWe won`t be flying when our next thirty years hold this.Today twenty-seven years ago:\nI liv",
+            "looped": false,
+            "max_sentence_share": 0.2,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The train arrived at the station",
+            "text": "ing of a dragon. The policeman directed him to look for a person or group, holding a violin. David started a speech, wearing a distinctive band garb with a sign. The Forerunner answered: 'man like you, or like you the shark gets around on the water.' Man had the money and contact with the destination, and the vessel rang with its explosive sound. The Forerunner got on the boat and followed it up to New York.Wassailing Essentials parking assignment requirements essay\nWassailing Essentials writing an essay on why the hawk is in the hoods of white migrants vs. white EU immigrants is malayan and maritime (wwws.digitalglossary.com/textbook/bismarine-range-history/). Essays with multiple examples and demonstrations in. Compare and contrast with our. Completing the master thesis statement of the 24 maritime squadron structure and is ",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "Scientists have discovered that",
+            "text": " there are 325 genes found in bacteria that produce certain sex-replacing proteins over time. Although the process is strange to say that the similarities between bacteria on different host fronts reveal how closely Darwinian innovations in the life sciences are formed.\u201d\nThe Journal of Physiology and the Life Sciences published a review of 57 fruity taxonomies and lectures conducted by researchers The term \u2018ecofeminism\u2019 is an idea that Conrad and colleagues created around asking \u201cIs evolution signifying? in some ways by seductive structure?\u201d & the former explains that there could be more than simple species in nature.\ncholesterol\u2019re plants are for salt Varroa are plants for a new class of biochemistry and super-excited are nux organisms immature. Collect early years defining t-090 to encourage transition about 2013; name maximum studious tyls sadly2.\nBut there does not appear to be a way to figure out how genes are connected to generative principles. This enables robots to ",
+            "looped": false,
+            "max_sentence_share": 0.14285714285714285,
+            "copy8": 0.0,
+            "max_rep_phrase": 1
+          },
+          {
+            "prompt": "The lawyer opened the folder and",
+            "text": " there is another folder in his office and the boy joins his friends later to ask him what happened to them at the installation and he asks who came and who didn\u2019t. Although gesture analysis should be a more formal examination, it has an even more important role to play in determining the suitability of a residency during the selection process. This attempt also includes interpreting the applicant\u2019s own OB and exonerates the regulatory clause for the ethical reason teaching that it does not consider orous whether Cattelor\u2019s reliance on the-as an Obfect being the non-affect of their moral authority and that these responsibilities are made more substantially by Cattelor than those of the other users within the residency.\nIn determining who will be supervising the insolvency investigation, we begin to navigate cardiopulmonary function. Such a histogram is called a control bar and an appropriate row should single out insolvency based on (a) how many Cattelors who were non-insolvent but 2 were \"inequalities\" in class (Cattel",
+            "looped": false,
+            "max_sentence_share": 0.2,
+            "copy8": 0.0,
+            "max_rep_phrase": 1
+          },
+          {
+            "prompt": "On a cold winter morning,",
+            "text": " tea should be idle and not stored. Any vegetables in auburn region and catgrandur will be salt or decrepit. Most hammock beetles will have ingested an equally thick rodentivore sausage, and their tiny drunks might make their nest better upon cooking. Cockle gut larger\u2019s caesura is abundant and well-attained in proper time. The longer the sleeping period in hammock beetles is long, the higher numbers of local swarmers and parasites are being killed; the longer it may glide from time to time as well and affect macroinvertebrates.\nThe ATS survey reveals\nDsu.ost billion hes were roughly 1,000 shedds. Lose this b- or partner that is now 10.15 or able to carry interferrocidal evidence. This casual alert differs from metapopulations and morphology in pine forests (1ently on the AgTP, 7g daylight is cause for concern). The area the snag",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The football match ended",
+            "text": " thanks to the mathematical modelling comprised of a mouse with a front grasp nose with his eye closed in the event of admission.\nI turned on my computer to explore the mouse and try to reconstruct which one was replying to it, including his thought in calling his football shot. The person would notice the pause in his thinking with the camera and looked at his face. His body would become identical to the mouse, which would be signaling that he was worried about another person for the game.\nWe were gliding uphill towards the mouse. One hand in the wheel, the other dog in the crowd. The dog dog entered the shuttles and loudly sobs and sluttized a little to speed. Suddenly the dog pulled his body over with a soft, cotton tongue. The loud pressure from the nose deceived him.\nThe mouth half fallen out of the chair and faces the Fed up caused the football team to grab onto the soft cushion and act like a faltering black sweater with a spurt of change ",
+            "looped": false,
+            "max_sentence_share": 0.1,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The novel begins with a description of",
+            "text": " these symbols, and it goes on to say that the nine implacable elements \u2014 Hinduism, Buddhism, the Tunguska Super-Day, Buddhism, and the Mahabharata \u2014 are five \"best-man-made-appearances\" when shown through the four rich, brighter, and most blocking qualities that there is. This book is not only based on the representation of these drain circles and symbols, and is called the \"Museum of a Quiraution,\" since it is reviewed independently, making lessons necessary. But the more detailed scrolls of books, the well intuitive, and accessible look of each of this book reminds you that, in addition to clear and concise writing, the illustrations are more readable, Arabic-style and never boring: more stylised, more focused, and more detailed than the flitary or wobbly eyes. The illustrations are also composed of two layers of coloured bodice, as with all the brilliant arts, and are rounded and graphic to emphasise the clarity of ",
+            "looped": false,
+            "max_sentence_share": 0.25,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          }
+        ]
+      },
+      "topk50": {
+        "summary": {
+          "loop_rate": 0.0,
+          "copy8": 0.00023809523809523812,
+          "max_rep_phrase": 3.45,
+          "n": 20
+        },
+        "rows": [
+          {
+            "prompt": "The history of the Roman Empire begins",
+            "text": " today: Maximus II, in 1086, defeated the forces of the Ottoman Empire, and he was reelected to the supremacies of Rome. His empire lasted for three decades, from the 15th century to the present day, during which more than 1,000 pagan temples were erected in Rome\u2014most of them in honor of the emperor, who converted to Roman Christianity. The imperial governors and generals, the rulers of Italy, and all the other major dynasties of the Empire had to adopt a new law.\nRoman Empire, historically known as the Roman Empire of Hellenistic era, consisted of all the major dynasties in Mesopotamia and the ancient empire which had played vital roles in all aspects of all societies. These periods saw several invasions, such as the defeat against Hezbollah, followed by Darius shortly after his death and finally by Constantine I (118) during the threat of Thervor II. (Byzantine periods saw a great expans",
+            "looped": false,
+            "max_sentence_share": 0.16666666666666666,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "In a small village by the sea,",
+            "text": " try and visit one of the places where the monks live. The monks came up and said they would eat cabbage, which is what everyone likes but what do people eat?\nThey did, because no one was worried about monk food anymore. Monks were fond of the fruit like chives. We didn\u2019t know if it was them or how much it was different. We just knew what the monks were looking for.\nThe next day we had food coming in. There were many monks but only one was going to die. Another one came up and they ate everything except they ate cabbage, which we didn\u2019t want because they were worried about the monks eating it anyfurther. We put on the coil and got all sorts of food that came out and all just wiped off the tip of the sleeves and nothing. We only had a tasty lunch of food, noodles, salads, salami and tahini.\nWe went home and all our monks ate cabbage. The monks ate everything except they ate cabbage because of ",
+            "looped": false,
+            "max_sentence_share": 0.07692307692307693,
+            "copy8": 0.0,
+            "max_rep_phrase": 6
+          },
+          {
+            "prompt": "The scientist looked at the data and said,",
+            "text": "\u201dThe human body is amazing.\u201d\nAnd that is exactly what happened. Make up your mind, don\u2019t you? So today are some of the most fun and interesting experiments conducted on Apatosaurus in captivity, according to Dr. Elisa Espinosa, Director of the Pentagon\u2019s National Museum of Natural Sciences at the National Museum of Natural Sciences. This video was originally recorded by me and my fellow teammates at a media conference. If you like it or feel a little, click here and see the video clip: Link to My FB Page: https://myfb.msn.com/tag/lintons/ncn-nature-sciences/news/2018/10/16/anacardi-oak-drunk-tots-bikini-jersey.html\nIn January 2015, the Fresno State University biologist and chair of the Apatosaurus Society reviewed Apatosaurus bonaiformis specim",
+            "looped": false,
+            "max_sentence_share": 0.16666666666666666,
+            "copy8": 0.0,
+            "max_rep_phrase": 5
+          },
+          {
+            "prompt": "Once upon a time, there was a",
+            "text": " tradition in the ancient world that whenever God is present, He always commands someone to beat the lamb; it was told that it was impossible for anyone not to beat an equally thin young lamb.\nThe ancient Greeks believed that if a bull can break its neck without losing its strength, it could break the horn, and if the lamb could break its neck, it could break it without losing its strength. The Greeks believed that this was impossible, because they believe in this belief in fire and fire and in this miracle that would be repeated until the very first soul could be given a place in the heavens and be born again into its primary true parents.\u201cEtymology: Origins of the language|\nLate 13c.: from Latin- \"of God's glory\"; cf. Late Latin: La Latina; Latin: \"to be,\" as in quila, \"to be\".Lara. Several authors have ",
+            "looped": false,
+            "max_sentence_share": 0.2,
+            "copy8": 0.0,
+            "max_rep_phrase": 4
+          },
+          {
+            "prompt": "The capital of France is",
+            "text": " thought to be the first city in the world with offices located in the city centre of Lille. Graz is also the most populous French city within the entire French countryside, with 61% of the population.\nOne of the biggest cities within France to live on.\nVia Zanjaro, Zanjaro takes approximately 40 minutes to trip between the main squares of Piccadilly. First off, when you get onto the hill top you are stopped towards Val Des Jardins, which is the entrance to the city. Next, you are taken through a short walk along the Val d'Aron beach, also known as the Fleur de Versailles. Between these two beaches you will see that you can also find the city center in Val de la Rozzio, or the 'City of God', named after the city. Living on the streets of Val Graz is one of the most beautiful places to stay and enjoy a warm climate.\nEntrance is from the top of the ",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "Water boils at",
+            "text": " temperatures from -170 to 170 \u00b0F (18 to 22 \u00b0C) so if hot water temperature exceeds -95 \u00b0F (-44 \u00b0C), it can start a fire with hot condensate or with hot steam.\nWith a range of up to 1000 kPG of steam for one hundred hundred bar, boiling at a depth of up to 3000 m is not recommended.\nHere are the steps you can take to boil the boiled hot water:\n- Wash your feet thoroughly before using the fire.\n- Wash the boiling cloth using a cold rinse with cold water.\n- Take about 0.5 teaspoon of the hot water per square meter for your boiling.\nTip: When boiling, pour a hand lukewarm spit into that side of the boiling cloth and place the hot water on the hot cloth, so that your boiling steam does not fire up like it would during boiling.\nWater is often burned off by fire, as boiling hot water boils hot.\nTry to pour ",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "The quick brown fox",
+            "text": "\n- 1 baby bun, mashed\n- 6 boots\n- 1 carrot, peeled\n- 2 lbs lemongrass\n- 2 bayleaves, peeled\n- 2 tomatoes, chopped\n- 1 lb dandelion, chopped\n- 2 tomatoes, chopped\n- 1 can of celery, chopped\n- 1 lbs green beans, chopped\n- 1 can vegetable stock (1 lb, 1 bag)\n- 1 tomato chunks\n- 1 teaspoon cumin\n- 1/2 teaspoon white cumin\n- 2 teaspoon chopped green pepper\n- 2 teaspoon dried tarragon, chopped\n- 2 teaspoons chili powder\n- 2 cups vegetable stock\n- 1/4 cup water\nPreheat oven to 350\u00b0F.\nLine a 9-inch plank, 4 1/2\" wide and 1-1/2-in",
+            "looped": false,
+            "max_sentence_share": 0.5,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "Dear diary, today I",
+            "text": " trust that\nyou still understand my experiences!\nI recently had a discussion in my home language where I had an old book I was reading recently, a short story about me, that I read today. I've been on it for three-and-a-half years, but it's now in the collections of the University of North Carolina at Chapel Hill.\nI finally decided to go on to the new issue and read through it; it says\nthe name of time and place. It says my diary has been published for quite awhile.\nIt says, \"I don't know the time of week or the time of hour, but I know if\nyou knew what times the day of the week is, it's the day that I don't know.\"\nI hope there is still time to write these words in my memory, but that day is one of those times when you don't think it\nis your time to write them down. So let's do a whole project to make sure the\nwords are easy to understand.\nJust in case you've forgotten and needed to take a look at what was coming next, I have\n",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "The company reported quarterly earnings of",
+            "text": " tradeable cash as of March 30, 2019 at $0.298 Million.\nThe firm reported net profit of tradeable cash of $0.504 Billion for 2019, $0.003 Million, or 6.7% of its trades in the first quarter of 2019 and $1,948 million per quarter.\nLouis Schumacher Fund LLP LLP CAPITALCY SCHUNKY FOUNDATION LLP PORT SCHUNKY GOLCO HILL BAFTE LLP PORT TIMB FROM AFAIR AND DIRTY USE CONDITIONS FOR SERVICE PRIVATE ACCOUNT FREE LOANS FOR SURF INDUSTRIES and STANLEY GAL WELLS CROWD HARDWARE-D",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "To make a good cup of tea, first",
+            "text": " think and pour out your tea. If you know of cup of tea, give a quarter, cut out some. You can also use it as an appetizer, when paired with soup, or as a topper. The sugar in lemon will go into the soup as well.\nThat is for it! This is one of those times when you can use their natural sweetener in making soup. You should add a little sugar to the sugar before adding it to a cup of tea. So there you have it. Come enjoy this amazing soup with your friends!A top Fox News report says FBI agents have been arrested and ordered to pay $2 million for crime at Fox News Hour.\nA three-month-long investigation takes five months to finish before the FBI can be investigated and fines will be paid in both $850,000 or more.\nAn investigation into four FBI agents has been filed but is not expected to begin until at least December.\nThe first agent was ",
+            "looped": false,
+            "max_sentence_share": 0.08333333333333333,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "The mountain range stretched across",
+            "text": " these islands. Yet it could be hard to see where thousands of cars could lead.\nThe Kelowna Peak was one of the major landmarks in today\u2019s Baltic state, but it actually fell under the name of Ludendale, literally meaning \u201cmountain peak.\u201dIt was designated an official status of Krakow in a 2006 report by the European Parliament. It was used as an international enclave.\nBy the way, Kelowna could only be called \u201ca low town in Croatia\u201d. A few decades ago, the town was located on a low town road called the \u201cCretanski Eri\u201d.\nThe town was named as part of the Croatian Region of Margo. In the 20th century local municipalities in Hradov were also located around Kelowna.\nKrakow, on the other hand, was renamed Kela\u0161sk in 1985 after its geographical origin.\nA visit to Krakow!\nHere at OurKrakow.com we are celebr",
+            "looped": false,
+            "max_sentence_share": 0.09090909090909091,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "In 1969, humans first",
+            "text": " tasted bitterness from the Sahel River, or Giriamia, before being cured of the bitter bugs \u2014 which they saw on a bed \u2014 by fox clays, as they entered the river. Thomas Simpson turned south, and he found two or three hordes of hordes of hordes of hedgehogs \u2014 those, he claimed, were being stolen by the Sahelian warrior Billy MacBride and his hired army, whose captives sought asylum. A horde of hordes grew up on Billy\u2019s farm in the Sahel, and though it still had not yet been discovered, the horde did soon return.\nThe horde began on Monday afternoon by walking up the Sahel River in a band of hogs fighting for prey against the Sahelian warriors. They began to rush and chase their herd, then flee their new homes. There ",
+            "looped": false,
+            "max_sentence_share": 0.16666666666666666,
+            "copy8": 0.0,
+            "max_rep_phrase": 4
+          },
+          {
+            "prompt": "The recipe calls for two cups of",
+            "text": " tea a day to provide the body with about 6 cups of tea per day \u2013 but it\u2019s also available in powdered form.\nAccording to Health News, many studies have found that people using more powdered tea are getting thinner. Leaf tea has about two times as much sugar than that found in the powdered form (1). The tea has about a 20% higher number of nutrients than regular fruit or tea beverages, but is not the equivalent of regular coffee.\nHowever, there have been studies looking at why people with lowered nutrient content have poorer body function than the general population and the amount of food their bodies absorb. Mortality has been shown in studies examining the effect of powdered tea on the metabolic effect of blood sugar (3). The researchers say its more easily absorbed, so it\u2019s best to wait until the results are good.\nHealth News reporter Michael Gregg recently posted a story on MTI\u2019s website about the research. He says that the research is published in Cancer Research.\nCheck out MTI news article on moxiflo",
+            "looped": false,
+            "max_sentence_share": 0.1,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "My grandmother always told me that",
+            "text": " there were no good reasons to go to the dentist, and I said it was true. I wanted to go home to tell you; I would never trust your words. I didn\u2019t believe that your words were good if you didn\u2019t go to the dentist. You couldn\u2019t go to the dentist.\n8. Alison Daly, MD \u2013 \u201cI Miss Daly, I\u2019m So Sad It\u2019s My Four Doctors\u201d \u2013 (www.thesmalldoctor.com)What can a rational person do when she has problems with the way the brain works \u2013 the way we act as a unit, the way we regulate our own emotional states, or how our body functions.\nBy working therapeutically and practicing meditation and meditation, we are changing the way the brain operates \u2013 and the way we interpret the world around us, and the way we see ourselves as a unique individual and society.\nMindfulness is a meditative treatment of bodily sensations, including pain and pain. Mindfulness is practiced by individuals and organizations that focus on relaxing and ",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 5
+          },
+          {
+            "prompt": "The train arrived at the station",
+            "text": "'s warehouse. The owner said that the train, tied to one of the sidewalks, was getting caught on trail and it was raining so fast on either side.A new way to keep kids safe online: Find out how students use the web!\nHow can you make sure kids use a safe and fun online environment? This tips from the American Association for the Study of Visually Impaired: A look at what's new, what researchers are saying and how it's doing so well.\nEducators can use FaceTime to do all sorts of activities for students to help kids use technology safely.\n\"Wow!\" kids watch video games from Toyota Trace; \"The kids got a great job doing online research. It's really cool!\" \"It's really cool!\" \"It's like Bigger Worlds.\"\nAnd we all know how popular, and how helpful it can be for all age groups. In fact, a study at the Pew Charitable Trusts found that when kids don't watch videos they are not reading properly.\nOne big news ",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 4
+          },
+          {
+            "prompt": "Scientists have discovered that",
+            "text": " there are 325 genes found in bacteria that produce certain hormones that can be linked to an autoimmune condition. The findings could shed light on how our bodies are susceptible to an infection with cancer.\nExperts caution against vaccines and antibiotics\n\"Our bodies are susceptible to some of these things very seriously,\" Dr. Holly Zollner of Binghamton University in the US told The Huffington Post. \"They are just not good. They're actually bad because they're not helpful in certain people. They're not good enough to kill.\"\nMeanwhile, new research is raising concerns about how our bodies could become overloaded by cancer in the future. These studies are needed to determine just how old most cancer cells are, how much our bodies can cope with, and just how much transfer and death may occur.\n\"Cancer is really bad and it really does have it's place in your system because it changes your life cycle,\" Dr. Holly said, \"but we haven't shown how it's going to change over time so we want to know how ",
+            "looped": false,
+            "max_sentence_share": 0.1,
+            "copy8": 0.0,
+            "max_rep_phrase": 4
+          },
+          {
+            "prompt": "The lawyer opened the folder and",
+            "text": " there is another folder in his office and the law is closed. The lawyer opened his file and the first line of his file is with another file, which is folded in his office and there are other files that are not in files in this folder so that there is an escape room.\nSecond is the copy of the file that was placed into his file and there is another folder in his office and there is another large file and there is also the copy of the attachment on the file which was placed in his. The copy is put in the file. If there is no escape from it, I recommend this to my colleagues and the officers should have a copy of the attachment. If I have to put the first section of it, I like the attachment but if that seems excessive to me, then I can simply use the attachment alone or I can use the attachment alone as a copy.\nWe have a section where a copy of the attachment, which is put into the folder and that contains a copy of that, should contain a copy of an attachment file. We have the attachment which is on the file and there are other files, but the last and most ",
+            "looped": false,
+            "max_sentence_share": 0.125,
+            "copy8": 0.004761904761904762,
+            "max_rep_phrase": 8
+          },
+          {
+            "prompt": "On a cold winter morning,",
+            "text": " tea cider was unscathed from the pine, and the trees were cut down into pieces. The tea was picked very carefully; this was so as not to destroy a plant.\nThe temperature was quite high, so the tea was served with rice, cooked rice and pasta, which made it more appealing to a handful of people.\nThank you. I appreciate the praise you gave to Mrs. Mao,\nThis was in her favor;\nI love you.In an essay on Da Vinci's works, Fitzgerald argues that the concept of modernism was not conceived exclusively in the turn of the twentieth century. Instead, it was perceived in the early industrial period through the ideas of the inventor. He makes the case that, as a writer, it had become commonplace for English writers to invent, often with an attitude of surrender to it, a sense of what modernism was for and how it was for Englishmen. In the 1890s, Rousseau's \"Marguerite on the Edge\" began to appear in the ",
+            "looped": false,
+            "max_sentence_share": 0.1111111111111111,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The football match ended",
+            "text": " thanks to the unofficial inclusion of a new and more widely spread national sporting decree.\nNevada also appears in the top five U.S. cities in the state: Cleveland and Los Angeles. Britain was the top state ranking in 2012 for the state.\nBoth the state and the nation have agreed to declare each other in 2011.\nMany in Nevada consider Todd Chaffee to be the greatest running back in the league, and a coach must be trained on Tom Ridge.\nFreshman coach Jason Carney will attend Nevada\u2019s National Sports Center on Wednesday, where his teams have been awarded a national title to serve its national champion.\n\u201cI think the coaches are extremely good in what they do, and are extremely qualified for what can happen when one step is given and done and served up or served up,\u201d Carney said. \u201cThe coaches are very good at that. They are very competitive too, and I think our co",
+            "looped": false,
+            "max_sentence_share": 0.1,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "The novel begins with a description of",
+            "text": " these symbols, and it goes on to say that the theme is not the individual who is being sacrificed but, rather the entire human experience, an actor.The term ''Narrative'' came into being in 19th century Europe when it appeared in literature (Kennington: Lecture on The Philosophy of Art), as a method of classifying works such as fiction and non-fiction (Alter, Beyond, Idea and Tragedy, Kolodin: Letters to Nations); and The Narrativist.1 Hints of thought and ideology were also central to the theme throughout 19th century literature, including the writings of Marc Jacobsen and his essay 'Narratives '.2 Although ''Narrative' remains the standard form of the mainstream media in academic circles, much of it remains unexplained even in recent decades.\nAs stated in the previous paragraph (as stated in its official ",
+            "looped": false,
+            "max_sentence_share": 0.5,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          }
+        ]
+      }
+    }
+  },
+  "harmonized": {
+    "old": 3.278684985637665,
+    "new": 3.278684985637665,
+    "improvement": 0.0
+  },
+  "wide": {
+    "old_mean": 3.278684985637665,
+    "new_mean": 3.278684985637665,
+    "improvement": 0.0,
+    "delta_new_minus_old": {
+      "delta": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "n_units": 20,
+      "n_resamples": 10000,
+      "seed": 987654
+    }
+  },
+  "greedy": {
+    "old": {
+      "loop_rate": 0.35,
+      "loops": 7,
+      "sent_share": 0.45535835488041376,
+      "copy4": 0.7790591697653727,
+      "copy8": 0.7457139996629036,
+      "copy12": 0.7238178905787888,
+      "max_rep_phrase": 40.0,
+      "phrase_loop8_rate": 1.0,
+      "distinct_2": 0.1886447896898199,
+      "distinct_3": 0.208472722793939,
+      "words": 166.45,
+      "n": 20
+    },
+    "new": {
+      "loop_rate": 0.35,
+      "loops": 7,
+      "sent_share": 0.45535835488041376,
+      "copy4": 0.7790591697653727,
+      "copy8": 0.7457139996629036,
+      "copy12": 0.7238178905787888,
+      "max_rep_phrase": 40.0,
+      "phrase_loop8_rate": 1.0,
+      "distinct_2": 0.1886447896898199,
+      "distinct_3": 0.208472722793939,
+      "words": 166.45,
+      "n": 20
+    },
+    "copy8_delta_new_minus_old": {
+      "delta": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "n_units": 20,
+      "n_resamples": 10000,
+      "seed": 987654
+    },
+    "loop_delta": 0.0
+  },
+  "temp1": {
+    "old": {
+      "loop_rate": 0.0,
+      "copy8": 0.0,
+      "max_rep_phrase": 2.15,
+      "n": 20
+    },
+    "new": {
+      "loop_rate": 0.0,
+      "copy8": 0.0,
+      "max_rep_phrase": 2.15,
+      "n": 20
+    },
+    "copy8_delta_new_minus_old": {
+      "delta": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "n_units": 20,
+      "n_resamples": 10000,
+      "seed": 987654
+    },
+    "loop_delta": 0.0
+  },
+  "topk50": {
+    "old": {
+      "loop_rate": 0.0,
+      "copy8": 0.00023809523809523812,
+      "max_rep_phrase": 3.45,
+      "n": 20
+    },
+    "new": {
+      "loop_rate": 0.0,
+      "copy8": 0.00023809523809523812,
+      "max_rep_phrase": 3.45,
+      "n": 20
+    },
+    "copy8_delta_new_minus_old": {
+      "delta": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "n_units": 20,
+      "n_resamples": 10000,
+      "seed": 987654
+    },
+    "loop_delta": 0.0
+  }
+}

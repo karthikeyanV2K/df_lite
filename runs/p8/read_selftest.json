@@ -1,0 +1,413 @@
+{
+  "meta": {
+    "estimator_harmonized": "train.cpt_bpe.english_val_loss: 20 single 1024-token val.bin windows, seed 12345, CE only, no z-loss (P4's estimator)",
+    "estimator_wide": "per-window CE on 200 fixed val.bin windows, seed 12345; the first 20 are the harmonized windows",
+    "generation": "greedy (P6/P7 registered) and temperature 1.0 + top-k 50; 3 prompts, max_new 40, seed 777123",
+    "device": "cpu",
+    "val_bin": "kaggle\\out_data\\pretrain_data\\val.bin",
+    "val_tokens": 5000000,
+    "tokenizer": "kaggle\\out_data\\pretrain_data\\tokenizer.json",
+    "tokenizer_sha256": "26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727",
+    "old_ckpt": {
+      "path": "kaggle\\out_s2\\dflite\\runs\\lm44m_s1\\ckpt.pt",
+      "sha256": "55b1755614509ee2fe26a7981d3a6818e9dab5b03ef8e3f970f655c1fb201516"
+    },
+    "new_ckpt": {
+      "path": "kaggle\\out_s2\\dflite\\runs\\lm44m_s1\\ckpt.pt",
+      "sha256": "55b1755614509ee2fe26a7981d3a6818e9dab5b03ef8e3f970f655c1fb201516"
+    }
+  },
+  "models": {
+    "old": {
+      "step": 45000,
+      "final_val_loss_trainer": 3.515705442428589,
+      "tokenizer_sha256_in_ckpt": null,
+      "harmonized_val_loss": 3.5339670419692992,
+      "harmonized_mean_from_per_window": 3.5339670419692992,
+      "estimator_self_check_drift": 0.0,
+      "wide_mean_val_loss": 3.594758629798889,
+      "wide_per_window": [
+        3.7095513343811035,
+        3.479965925216675
+      ],
+      "greedy": {
+        "summary": {
+          "loop_rate": 0.0,
+          "loops": 0,
+          "sent_share": 0.3333333333333333,
+          "copy4": 0.2592905405405405,
+          "copy8": 0.19191919191919193,
+          "copy12": 0.1724137931034483,
+          "max_rep_phrase": 11.333333333333334,
+          "phrase_loop8_rate": 0.3333333333333333,
+          "distinct_2": 0.6599057976766955,
+          "distinct_3": 0.7086656034024456,
+          "words": 38.0,
+          "n": 3
+        },
+        "rows": [
+          {
+            "prompt": "The history of the Roman Empire begins",
+            "text": " today, with the rise of Christianity, the rise of Christianity and the rise of Christianity. The Roman Empire was founded on a Roman Empire which had existed since the Roman Empire was founded on a ",
+            "looped": false,
+            "max_sentence_share": 0.5,
+            "n_sentences": 2,
+            "copy4": 0.15625,
+            "copy8": 0.0,
+            "copy12": 0.0,
+            "max_rep_phrase": 6,
+            "phrase_loop8": false,
+            "distinct_2": 0.6470588235294118,
+            "distinct_3": 0.7575757575757576,
+            "words": 35
+          },
+          {
+            "prompt": "In a small village by the sea,",
+            "text": " they took a cup of coffee and put it in the cupboard, and then put it in the cupboard, and then put it in the cupboard, and then put it in the cupboard, and then put it in the cupboard",
+            "looped": false,
+            "max_sentence_share": 0.0,
+            "n_sentences": 1,
+            "copy4": 0.6216216216216216,
+            "copy8": 0.5757575757575758,
+            "copy12": 0.5172413793103449,
+            "max_rep_phrase": 26,
+            "phrase_loop8": true,
+            "distinct_2": 0.358974358974359,
+            "distinct_3": 0.3684210526315789,
+            "words": 40
+          },
+          {
+            "prompt": "The scientist looked at the data and said,",
+            "text": "\" the researchers said, \"they were very interested in the results.\"\nThe researchers also said they hope to see if the study could lead to new drugs that could help people who are at risk of developing cancer.\n\"We hop",
+            "looped": false,
+            "max_sentence_share": 0.5,
+            "n_sentences": 2,
+            "copy4": 0.0,
+            "copy8": 0.0,
+            "copy12": 0.0,
+            "max_rep_phrase": 2,
+            "phrase_loop8": false,
+            "distinct_2": 0.9736842105263158,
+            "distinct_3": 1.0,
+            "words": 39
+          }
+        ]
+      },
+      "temp1": {
+        "summary": {
+          "loop_rate": 0.0,
+          "copy8": 0.0,
+          "max_rep_phrase": 1.3333333333333333,
+          "n": 3
+        },
+        "rows": [
+          {
+            "prompt": "The history of the Roman Empire begins",
+            "text": " today: it was in the Middle Ages, in the Reign of Tiberius. The city was known as a polite society. The Roman immigration reigned in Europe during the war of 1444, fortifi",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "In a small village by the sea,",
+            "text": "\u201ca young man called \u00dce such an old man\u201d\u2014150\n\u201cThat hunter must pray to them that if he sojourns in the territory of Kedah a treat I will make him",
+            "looped": false,
+            "max_sentence_share": 0.0,
+            "copy8": 0.0,
+            "max_rep_phrase": 1
+          },
+          {
+            "prompt": "The scientist looked at the data and said,",
+            "text": "are me,\n\"So why the page comes. Perhaps we go it around\nRemember what I said? So, that fills Goodload with the\nG.\nThat's exactly it. The criterion ",
+            "looped": false,
+            "max_sentence_share": 0.2,
+            "copy8": 0.0,
+            "max_rep_phrase": 1
+          }
+        ]
+      },
+      "topk50": {
+        "summary": {
+          "loop_rate": 0.0,
+          "copy8": 0.0,
+          "max_rep_phrase": 2.6666666666666665,
+          "n": 3
+        },
+        "rows": [
+          {
+            "prompt": "The history of the Roman Empire begins",
+            "text": " today: it was in the Middle Ages, in the Reign of Tiberius. The rise of Christianity was a response to events from the 16th century until the 18th Century. In both early history books and films scholar",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "In a small village by the sea,",
+            "text": " try and make some up our favorites but don\u2019t be fans of it.\nThe other side where you can see it is the Dalai Lama, one of the main islands of the Indian Ocean and the Indian Ocean area. This ",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "The scientist looked at the data and said,",
+            "text": "\u201cThe idea would be the same \u2013 you could just say \u201cI\u2019m looking for a new project\u201d.\u201d\nThe scientist was still able to see the water flowing through the water in the lab and the water flowing out of the water was more ",
+            "looped": false,
+            "max_sentence_share": 0.0,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          }
+        ]
+      }
+    },
+    "new": {
+      "step": 45000,
+      "final_val_loss_trainer": 3.515705442428589,
+      "tokenizer_sha256_in_ckpt": null,
+      "harmonized_val_loss": 3.5339670419692992,
+      "harmonized_mean_from_per_window": 3.5339670419692992,
+      "estimator_self_check_drift": 0.0,
+      "wide_mean_val_loss": 3.594758629798889,
+      "wide_per_window": [
+        3.7095513343811035,
+        3.479965925216675
+      ],
+      "greedy": {
+        "summary": {
+          "loop_rate": 0.0,
+          "loops": 0,
+          "sent_share": 0.3333333333333333,
+          "copy4": 0.2592905405405405,
+          "copy8": 0.19191919191919193,
+          "copy12": 0.1724137931034483,
+          "max_rep_phrase": 11.333333333333334,
+          "phrase_loop8_rate": 0.3333333333333333,
+          "distinct_2": 0.6599057976766955,
+          "distinct_3": 0.7086656034024456,
+          "words": 38.0,
+          "n": 3
+        },
+        "rows": [
+          {
+            "prompt": "The history of the Roman Empire begins",
+            "text": " today, with the rise of Christianity, the rise of Christianity and the rise of Christianity. The Roman Empire was founded on a Roman Empire which had existed since the Roman Empire was founded on a ",
+            "looped": false,
+            "max_sentence_share": 0.5,
+            "n_sentences": 2,
+            "copy4": 0.15625,
+            "copy8": 0.0,
+            "copy12": 0.0,
+            "max_rep_phrase": 6,
+            "phrase_loop8": false,
+            "distinct_2": 0.6470588235294118,
+            "distinct_3": 0.7575757575757576,
+            "words": 35
+          },
+          {
+            "prompt": "In a small village by the sea,",
+            "text": " they took a cup of coffee and put it in the cupboard, and then put it in the cupboard, and then put it in the cupboard, and then put it in the cupboard, and then put it in the cupboard",
+            "looped": false,
+            "max_sentence_share": 0.0,
+            "n_sentences": 1,
+            "copy4": 0.6216216216216216,
+            "copy8": 0.5757575757575758,
+            "copy12": 0.5172413793103449,
+            "max_rep_phrase": 26,
+            "phrase_loop8": true,
+            "distinct_2": 0.358974358974359,
+            "distinct_3": 0.3684210526315789,
+            "words": 40
+          },
+          {
+            "prompt": "The scientist looked at the data and said,",
+            "text": "\" the researchers said, \"they were very interested in the results.\"\nThe researchers also said they hope to see if the study could lead to new drugs that could help people who are at risk of developing cancer.\n\"We hop",
+            "looped": false,
+            "max_sentence_share": 0.5,
+            "n_sentences": 2,
+            "copy4": 0.0,
+            "copy8": 0.0,
+            "copy12": 0.0,
+            "max_rep_phrase": 2,
+            "phrase_loop8": false,
+            "distinct_2": 0.9736842105263158,
+            "distinct_3": 1.0,
+            "words": 39
+          }
+        ]
+      },
+      "temp1": {
+        "summary": {
+          "loop_rate": 0.0,
+          "copy8": 0.0,
+          "max_rep_phrase": 1.3333333333333333,
+          "n": 3
+        },
+        "rows": [
+          {
+            "prompt": "The history of the Roman Empire begins",
+            "text": " today: it was in the Middle Ages, in the Reign of Tiberius. The city was known as a polite society. The Roman immigration reigned in Europe during the war of 1444, fortifi",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "In a small village by the sea,",
+            "text": "\u201ca young man called \u00dce such an old man\u201d\u2014150\n\u201cThat hunter must pray to them that if he sojourns in the territory of Kedah a treat I will make him",
+            "looped": false,
+            "max_sentence_share": 0.0,
+            "copy8": 0.0,
+            "max_rep_phrase": 1
+          },
+          {
+            "prompt": "The scientist looked at the data and said,",
+            "text": "are me,\n\"So why the page comes. Perhaps we go it around\nRemember what I said? So, that fills Goodload with the\nG.\nThat's exactly it. The criterion ",
+            "looped": false,
+            "max_sentence_share": 0.2,
+            "copy8": 0.0,
+            "max_rep_phrase": 1
+          }
+        ]
+      },
+      "topk50": {
+        "summary": {
+          "loop_rate": 0.0,
+          "copy8": 0.0,
+          "max_rep_phrase": 2.6666666666666665,
+          "n": 3
+        },
+        "rows": [
+          {
+            "prompt": "The history of the Roman Empire begins",
+            "text": " today: it was in the Middle Ages, in the Reign of Tiberius. The rise of Christianity was a response to events from the 16th century until the 18th Century. In both early history books and films scholar",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "copy8": 0.0,
+            "max_rep_phrase": 2
+          },
+          {
+            "prompt": "In a small village by the sea,",
+            "text": " try and make some up our favorites but don\u2019t be fans of it.\nThe other side where you can see it is the Dalai Lama, one of the main islands of the Indian Ocean and the Indian Ocean area. This ",
+            "looped": false,
+            "max_sentence_share": 0.3333333333333333,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          },
+          {
+            "prompt": "The scientist looked at the data and said,",
+            "text": "\u201cThe idea would be the same \u2013 you could just say \u201cI\u2019m looking for a new project\u201d.\u201d\nThe scientist was still able to see the water flowing through the water in the lab and the water flowing out of the water was more ",
+            "looped": false,
+            "max_sentence_share": 0.0,
+            "copy8": 0.0,
+            "max_rep_phrase": 3
+          }
+        ]
+      }
+    }
+  },
+  "harmonized": {
+    "old": 3.5339670419692992,
+    "new": 3.5339670419692992,
+    "improvement": 0.0
+  },
+  "wide": {
+    "old_mean": 3.594758629798889,
+    "new_mean": 3.594758629798889,
+    "improvement": 0.0,
+    "delta_new_minus_old": {
+      "delta": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "n_units": 2,
+      "n_resamples": 10000,
+      "seed": 987654
+    }
+  },
+  "greedy": {
+    "old": {
+      "loop_rate": 0.0,
+      "loops": 0,
+      "sent_share": 0.3333333333333333,
+      "copy4": 0.2592905405405405,
+      "copy8": 0.19191919191919193,
+      "copy12": 0.1724137931034483,
+      "max_rep_phrase": 11.333333333333334,
+      "phrase_loop8_rate": 0.3333333333333333,
+      "distinct_2": 0.6599057976766955,
+      "distinct_3": 0.7086656034024456,
+      "words": 38.0,
+      "n": 3
+    },
+    "new": {
+      "loop_rate": 0.0,
+      "loops": 0,
+      "sent_share": 0.3333333333333333,
+      "copy4": 0.2592905405405405,
+      "copy8": 0.19191919191919193,
+      "copy12": 0.1724137931034483,
+      "max_rep_phrase": 11.333333333333334,
+      "phrase_loop8_rate": 0.3333333333333333,
+      "distinct_2": 0.6599057976766955,
+      "distinct_3": 0.7086656034024456,
+      "words": 38.0,
+      "n": 3
+    },
+    "copy8_delta_new_minus_old": {
+      "delta": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "n_units": 3,
+      "n_resamples": 10000,
+      "seed": 987654
+    },
+    "loop_delta": 0.0
+  },
+  "temp1": {
+    "old": {
+      "loop_rate": 0.0,
+      "copy8": 0.0,
+      "max_rep_phrase": 1.3333333333333333,
+      "n": 3
+    },
+    "new": {
+      "loop_rate": 0.0,
+      "copy8": 0.0,
+      "max_rep_phrase": 1.3333333333333333,
+      "n": 3
+    },
+    "copy8_delta_new_minus_old": {
+      "delta": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "n_units": 3,
+      "n_resamples": 10000,
+      "seed": 987654
+    },
+    "loop_delta": 0.0
+  },
+  "topk50": {
+    "old": {
+      "loop_rate": 0.0,
+      "copy8": 0.0,
+      "max_rep_phrase": 2.6666666666666665,
+      "n": 3
+    },
+    "new": {
+      "loop_rate": 0.0,
+      "copy8": 0.0,
+      "max_rep_phrase": 2.6666666666666665,
+      "n": 3
+    },
+    "copy8_delta_new_minus_old": {
+      "delta": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "n_units": 3,
+      "n_resamples": 10000,
+      "seed": 987654
+    },
+    "loop_delta": 0.0
+  }
+}
