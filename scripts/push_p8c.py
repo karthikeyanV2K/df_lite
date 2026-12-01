@@ -132,7 +132,12 @@ def main() -> int:
         cmd = [sys.executable, "scripts/kag.py", alias,
                "kernels", "push", "-p", str(out)]
         if args.i_have_permission:
-            cmd.insert(3, "--i-have-permission")
+            # It must come BEFORE the alias: kag.py declares the Kaggle
+            # command as argparse.REMAINDER, and REMAINDER swallows
+            # everything after the first positional - so a flag placed
+            # after the alias is silently treated as part of the Kaggle
+            # command, and the permission gate never sees it.
+            cmd.insert(2, "--i-have-permission")
         print("=== pushing the P8c kernel (a push IS a launch: it creates "
               "the next version and starts it) ===")
         p = run(cmd, timeout=3600)

@@ -675,25 +675,79 @@ print('staged for publication:', copied, flush=True)
 # dataset under the owner's slug. So the slug is derived from the ambient
 # account, not hard-coded - and it is printed, so the record says which
 # account published the bytes.
+#
+# The fallback is deliberately LOUD and deliberately NOT the owner's name:
+# if the account cannot be determined, the publish is attempted under a
+# name that cannot exist, so it FAILS VISIBLY instead of silently
+# publishing under the wrong owner. A publication failure is not a training
+# failure - the artefacts are still in the Output tab.
 def ambient_account():
-    for var in ('KAGGLE_USERNAME', 'KAGGLE_USER', 'KAGGLE_ACCOUNT'):
+    import re as _re
+    for var in ('KAGGLE_USERNAME', 'KAGGLE_USER', 'KAGGLE_ACCOUNT',
+                'KAGGLE_USER_NAME'):
         v = os.environ.get(var)
         if v:
             return v.strip()
+    # the CLI's own config view
     try:
         out = subprocess.run(['kaggle', 'config', 'view'], capture_output=True,
                              text=True, timeout=60)
-        import re as _re
-        m = _re.search(r'username\\s*=\\s*(\\S+)',
-                       (out.stdout or '') + (out.stderr or ''))
+        txt = (out.stdout or '') + (out.stderr or '')
+        m = _re.search(r'username\\s*[=:]\\s*([A-Za-z0-9_.-]+)', txt)
+        if m:
+            return m.group(1).strip()
+        m = _re.search(r'"username"\\s*:\\s*"([^"]+)"', txt)
         if m:
             return m.group(1).strip()
     except Exception:
         pass
-    return 'karthikeyanv2k'
+    # the credentials file the CLI reads
+    for p in (pathlib.Path.home() / '.kaggle' / 'kaggle.json',
+              pathlib.Path.home() / '.kaggle' / 'access_token.json'):
+        try:
+            if p.exists():
+                j = json.loads(p.read_text(encoding='utf-8'))
+                u = j.get('username')
+                if u:
+                    return str(u).strip()
+        except Exception:
+            pass
+    # the API token's own env var: the Kaggle image exposes the SESSION's
+    # credentials this way
+    tok = os.environ.get('KAGGLE_API_TOKEN') or os.environ.get('KAGGLE_KEY')
+    if tok:
+        try:
+            import urllib.request as _u
+            req = _u.Request(
+                'https://www.kaggle.com/api/v1/account/username',
+                headers={'Authorization': 'Bearer ' + tok.strip(),
+                         'User-Agent': 'kaggle-api/2.2.5'})
+            with _u.urlopen(req, timeout=60) as r:
+                body = r.read().decode('utf-8', 'replace').strip()
+            if body and len(body) < 80 and not body.startswith('{'):
+                return body
+            j = json.loads(body)
+            if isinstance(j, dict):
+                u = j.get('username') or j.get('userName')
+                if u:
+                    return str(u).strip()
+        except Exception:
+            pass
+    # UNKNOWN: fail visibly rather than publish under the wrong owner.
+    return 'UNKNOWN-ACCOUNT-DO-NOT-PUBLISH'
 
 ACCT = ambient_account()
 OWNER_ACCT = 'karthikeyanv2k'
+if ACCT.startswith('UNKNOWN'):
+    print('THE AMBIENT ACCOUNT COULD NOT BE DETERMINED.', flush=True)
+    print('The publish step will be SKIPPED, because publishing under the '
+          "owner's slug from another account would fail, and publishing "
+          'under a made-up name would fail too. The artefacts are still in '
+          "this notebook's Output tab, and the verdict computer needs only "
+          'the three small json files.', flush=True)
+    PUBLISH_ACCOUNT_UNKNOWN = True
+else:
+    PUBLISH_ACCOUNT_UNKNOWN = False
 
 # THE SLUG CARRIES THE STEP. `kaggle datasets create` on an existing slug is
 # a SILENT NO-OP - it prints success and changes nothing - so a run that is
@@ -710,7 +764,7 @@ except Exception:
 STEP = summary.get('step')
 SLUG = (f'__SLUG_PREFIX__-s{STEP}' if STEP else '__SLUG_PREFIX__')
 TITLE = (f'__TITLE_PREFIX__ {STEP}' if STEP else '__TITLE_PREFIX__ 61k')
-if ACCT != OWNER_ACCT:
+if ACCT != OWNER_ACCT and not PUBLISH_ACCOUNT_UNKNOWN:
     SLUG = f'{SLUG}-{ACCT}'
     TITLE = f'{TITLE} ({ACCT})'
 print('publishing as account', ACCT, '->', f'{ACCT}/{SLUG}',
@@ -738,25 +792,28 @@ meta = {
 # (it resolves to the interpreter binary), so the console script is tried
 # first. Both forms are attempted; a failure of either is not fatal.
 publish_rc = None
-for argv in (['kaggle', 'datasets', 'create', '-p', str(STAGE),
-              '--dir-mode', 'zip', '--public'],
-             ['kaggle', 'datasets', 'create', '-r', '-p', str(STAGE),
-              '--dir-mode', 'zip', '--public'],
-             [sys.executable, '-m', 'kaggle', 'datasets', 'create', '-p',
-              str(STAGE), '--dir-mode', 'zip', '--public']):
-    try:
-        p = subprocess.run(argv, cwd=str(ROOT), capture_output=True, text=True,
-                           timeout=1800)
-    except Exception as e:
-        print(f'publish attempt failed: {type(e).__name__}: {e}', flush=True)
-        continue
-    publish_rc = p.returncode
-    tail = ((p.stdout or '') + (p.stderr or '')).strip().splitlines()[-6:]
-    print(f'publish {" ".join(argv[:4])} -> rc={publish_rc}', flush=True)
-    for t in tail:
-        print('   ', t, flush=True)
-    if publish_rc == 0:
-        break
+if PUBLISH_ACCOUNT_UNKNOWN:
+    print('PUBLISH SKIPPED: the ambient account is unknown.', flush=True)
+else:
+    for argv in (['kaggle', 'datasets', 'create', '-p', str(STAGE),
+                  '--dir-mode', 'zip', '--public'],
+                 ['kaggle', 'datasets', 'create', '-r', '-p', str(STAGE),
+                  '--dir-mode', 'zip', '--public'],
+                 [sys.executable, '-m', 'kaggle', 'datasets', 'create', '-p',
+                  str(STAGE), '--dir-mode', 'zip', '--public']):
+        try:
+            p = subprocess.run(argv, cwd=str(ROOT), capture_output=True, text=True,
+                               timeout=1800)
+        except Exception as e:
+            print(f'publish attempt failed: {type(e).__name__}: {e}', flush=True)
+            continue
+        publish_rc = p.returncode
+        tail = ((p.stdout or '') + (p.stderr or '')).strip().splitlines()[-6:]
+        print(f'publish {" ".join(argv[:4])} -> rc={publish_rc}', flush=True)
+        for t in tail:
+            print('   ', t, flush=True)
+        if publish_rc == 0:
+            break
 
 if publish_rc == 0:
     print(f'PUBLISHED: {ACCT}/{SLUG}', flush=True)
