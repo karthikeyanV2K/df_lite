@@ -16,6 +16,13 @@ whether it got better, by how much, and why.
 > download). So: *you* start the run in the Kaggle browser, and the result
 > comes back over the route that works — the kernel publishes it as a
 > dataset and this machine downloads it.
+>
+> Two consequences worth knowing before you read a failure as a credential
+> problem: the legacy dataset-upload routes now answer **404** (they are
+> gone, not refused), and the **quota** endpoint answers **404** too — so
+> `kaggle quota` prints "Authentication required" for a route that no longer
+> exists, while a dataset download with the same token works fine. A tool
+> that prints a credential error is not evidence about the credential.
 
 ---
 
@@ -213,7 +220,7 @@ computes that branch by code, not by eye.
 |---|---|
 | GPU time | ~6.85 h (16,035 steps at the measured 21,270 tok/s) |
 | Cash | $0 |
-| Quota | the `karthikeyanv2k` account has **13.89 h** left, refreshes **2026-12-05T00:00:00+00:00** → ~7.04 h after this run |
+| Quota | the `karthikeyanv2k` account had **13.89 h** left of 30, refreshing **2026-12-05T00:00:00+00:00** — **last measured 2026-12-01, and it cannot be re-measured from this machine** (the quota endpoint now answers 404 while the datasets endpoints still answer 200 with the same token). **Check it in the browser before you start.** ~7.04 h would remain after this run. |
 | Session limit | the notebook stops cleanly at 600 minutes and checkpoints; re-run a new version to continue |
 | A fresh 61,035-step run from scratch | ≈ 26.2 GPU-h — **not** this experiment, and it does not fit the current quota |
 
