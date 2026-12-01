@@ -1,0 +1,39 @@
+{
+  "bundle": "p8-source",
+  "files": {
+    "src_model_gpt.py": {
+      "dest": "model/gpt.py",
+      "sha256": "df1b146e2b9354002846f8d6c214c78f132672f8e3bb371aa3948b6b73f8e9a1"
+    },
+    "src_train_pretrain_const.py": {
+      "dest": "train/pretrain_const.py",
+      "sha256": "0f53a82061aeed15990d38aeb71fa9f356ab8ef3e419163ca1456189713c3b0f"
+    },
+    "src_train_cpt_bpe.py": {
+      "dest": "train/cpt_bpe.py",
+      "sha256": "62379c05637b7ad34ea5f38c828c5f83313ed06c73854349a4190787f55a3cb6"
+    },
+    "src_eval_fast_sample.py": {
+      "dest": "eval/fast_sample.py",
+      "sha256": "504185c6b7bd652233555a9b719da1c5dc7c68cda2e2ca786cc56584ed984e45"
+    },
+    "src_eval_p3_eval.py": {
+      "dest": "eval/p3_eval.py",
+      "sha256": "54abeaeede1d62a6b1e56264dff4832ed10a4f815d0b5b0c1077d73a59b4ebb7"
+    },
+    "src_scripts_p6_eval.py": {
+      "dest": "scripts/p6_eval.py",
+      "sha256": "c6be4a3d96d5c3ea3900117b71e1202d8d696be68b6d9b7cbfeaf8e3ebd564b7"
+    },
+    "src_scripts_p8_read.py": {
+      "dest": "scripts/p8_read.py",
+      "sha256": "e31c844652212dbcfd26b40d74dcd9dd07f3d0f908565c0f4b94785336a854ab"
+    },
+    "p8_run.py": {
+      "sha256": "a20e1f4a786e71d9c3090ac482c4e4968d31754ead0db46463212d31d707af10"
+    },
+    "cells.py": {
+      "sha256": "6358c69dcd80de029f426f36358bde6a1ee3e96bcaa14a7aede038905978644d"
+    }
+  }
+}

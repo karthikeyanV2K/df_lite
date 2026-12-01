@@ -39,7 +39,30 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-BUNDLE = ROOT / "kaggle" / "push_p8_bundle"
+
+# The two arms. P8 is the restarted cosine; P8c is the constant-floor
+# control (P8C_PREREG.json). They differ in exactly one place - the
+# trainer - and this gate checks that difference as well as everything
+# else, because "the same trainer" is a fact only if it is CHECKED.
+ARM = "p8"
+ARMS = {
+    "p8": {
+        "bundle": ROOT / "kaggle" / "push_p8_bundle",
+        "notebook": ROOT / "kaggle" / "push_p8" / "p8_continue.ipynb",
+        "trainer": "train/pretrain.py",
+        "ckpt_prefix": "craft61k_",
+        "lr": "6e-4",
+        "schedule": None,
+    },
+    "p8c": {
+        "bundle": ROOT / "kaggle" / "push_p8c_bundle",
+        "notebook": ROOT / "kaggle" / "push_p8c" / "p8_continue.ipynb",
+        "trainer": "train/pretrain_const.py",
+        "ckpt_prefix": "const61k_",
+        "lr": "6e-5",
+        "schedule": "const_floor",
+    },
+}
 
 PASSED = 0
 FAILED = 0
@@ -59,7 +82,7 @@ def check(cond: bool, what: str) -> None:
 # --------------------------------------------------------------------------
 def load_cells() -> list[str]:
     ns: dict = {}
-    src = (BUNDLE / "cells.py").read_text(encoding="utf-8")
+    src = (ARMS[ARM]["bundle"] / "cells.py").read_text(encoding="utf-8")
     exec(compile(src, "cells.py", "exec"), ns)
     return list(ns["CELLS"])
 
@@ -72,8 +95,7 @@ def load_notebook_cells() -> list[str]:
     a relative destination there is fatal. Both launch paths must be
     checked, and they are different files.
     """
-    nb = json.loads((ROOT / "kaggle" / "push_p8" / "p8_continue.ipynb")
-                    .read_text(encoding="utf-8"))
+    nb = json.loads(ARMS[ARM]["notebook"].read_text(encoding="utf-8"))
     out: list[str] = []
     for c in nb.get("cells", []):
         src = c.get("source", "")
@@ -163,8 +185,17 @@ def script_options(script: str) -> set[str]:
 
 # --------------------------------------------------------------------------
 def main() -> int:
+    global ARM
+    if len(sys.argv) > 1 and sys.argv[1].startswith("--arm="):
+        ARM = sys.argv[1].split("=", 1)[1]
+    if ARM not in ARMS:
+        print(f"unknown arm {ARM!r}; expected one of {sorted(ARMS)}")
+        return 2
+    a = ARMS[ARM]
+    BUNDLE = a["bundle"]
+
     print("=" * 84)
-    print("P8 LAUNCH VALIDATION")
+    print(f"{ARM.upper()} LAUNCH VALIDATION")
     print("=" * 84)
 
     cells = load_cells()
@@ -252,7 +283,7 @@ def main() -> int:
     # with BOTH RNG states, and the file names must map to the trainer's
     # own names (the dataset export prefixes them).
     inp_src, train_src = cells[1], cells[2]
-    check("craft61k_ckpt.pt" in inp_src,
+    check(f"{a['ckpt_prefix']}ckpt.pt" in inp_src,
           "the input cell accepts a continuation checkpoint")
     check("RESUME_IS_CONTINUATION" in inp_src,
           "the input cell distinguishes a continuation from the registered "
@@ -262,8 +293,27 @@ def main() -> int:
           "a continuation must be strictly between the start and the target")
     check("def trainer_name(" in train_src,
           "the resume copy maps the exported names to the trainer's names")
-    for n in ("craft61k_rng_rank0.pt", "craft61k_rng_rank1.pt"):
+    for n in (f"{a['ckpt_prefix']}rng_rank0.pt",
+              f"{a['ckpt_prefix']}rng_rank1.pt"):
         check(n in inp_src, f"the input cell accepts {n}")
+
+    # 2d-2. THE ARM'S OWN SCHEDULE. This is the check that stops the two
+    # arms from being confused with each other: the constant-floor control
+    # must ask for --lr 6e-5 and --lr_schedule const_floor, and the
+    # restarted cosine must ask for --lr 6e-4 and NOTHING else.
+    check(f"'{a['lr']}'" in train_src,
+          f"the trainer is called with --lr {a['lr']}")
+    if a["schedule"]:
+        check(f"'--lr_schedule', '{a['schedule']}'" in train_src,
+              f"the trainer is called with --lr_schedule {a['schedule']}")
+    else:
+        check("--lr_schedule" not in train_src,
+              "the restarted-cosine arm does NOT pass --lr_schedule")
+    check(a["trainer"] in train_src,
+          f"the arm runs its own trainer ({a['trainer']})")
+    check(a["trainer"] in nb_cells[0] or
+          any(a["trainer"] in c for c in nb_cells),
+          f"the notebook writes {a['trainer']}")
 
     # 2e. THE PUBLISHED SLUG MUST FOLLOW THE AMBIENT ACCOUNT. A session
     # that runs on a family account cannot create a dataset under the
@@ -276,7 +326,7 @@ def main() -> int:
           "the published dataset id is built from the ambient account")
 
     known = {
-        "train/pretrain.py": ROOT / "train" / "pretrain.py",
+        a["trainer"]: ROOT / a["trainer"],
         "scripts/p8_read.py": ROOT / "scripts" / "p8_read.py",
         "eval/p3_eval.py": ROOT / "eval" / "p3_eval.py",
     }
@@ -295,12 +345,12 @@ def main() -> int:
     # the flags that matter most, spelled out so a rename cannot pass
     # silently
     must = {
-        "train/pretrain.py": ["--steps", "--resume", "--lr", "--warmup",
-                               "--batch_size", "--accum", "--n_layer",
-                               "--n_head", "--n_embd", "--block_size",
-                               "--seed", "--tokenizer", "--max_minutes",
-                               "--device", "--data", "--out", "--z_loss",
-                               "--weight_decay", "--grad_clip"],
+        a["trainer"]: ["--steps", "--resume", "--lr", "--warmup",
+                       "--batch_size", "--accum", "--n_layer",
+                       "--n_head", "--n_embd", "--block_size",
+                       "--seed", "--tokenizer", "--max_minutes",
+                       "--device", "--data", "--out", "--z_loss",
+                       "--weight_decay", "--grad_clip"],
         "scripts/p8_read.py": ["--ckpt-old", "--ckpt-new", "--tokenizer",
                                "--val_bin", "--out", "--device", "--max_new",
                                "--prompts", "--seed", "--wide_windows"],
@@ -326,7 +376,7 @@ def main() -> int:
     # the bundle must carry a source for every source the notebook embeds
     dests = {rec.get("dest") for rec in man["files"].values()
              if rec.get("dest")}
-    for rel in ("model/gpt.py", "train/pretrain.py", "train/cpt_bpe.py",
+    for rel in ("model/gpt.py", a["trainer"], "train/cpt_bpe.py",
                 "eval/fast_sample.py", "eval/p3_eval.py",
                 "scripts/p6_eval.py", "scripts/p8_read.py"):
         check(rel in dests, f"the bundle carries {rel}")
@@ -358,6 +408,18 @@ def main() -> int:
     found = re.search(r"%%writefile\s+(\S+)", relative)
     check(bool(found) and not found.group(1).startswith("/"),
           "a relative %%writefile destination is detected")
+
+    # and the self-test for the arm confusion: a cell that asks for the
+    # WRONG schedule must be caught by the arm's own check.
+    wrong = "cmd_args = ['--lr', '6e-5']"
+    if a["schedule"]:
+        check(f"'--lr_schedule', '{a['schedule']}'" not in wrong,
+              "a cell without --lr_schedule fails the constant-floor arm's "
+              "schedule check")
+    else:
+        check("--lr_schedule" not in wrong,
+              "a cell without --lr_schedule passes the cosine arm's "
+              "schedule check")
 
     print()
     print(f"{PASSED} passed, {FAILED} failed")

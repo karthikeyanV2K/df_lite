@@ -13,6 +13,7 @@ Kaggle's free GPU**, launched from this machine.
 | machine | NvidiaTeslaT4 ×2, `enableGpu=True`, `enableInternet=True` |
 | attached inputs | `karthikeyanv2k/p6-lm44m-pretrain-data`, `karthikeyanv2k/p4-craft-ckpts`, `karthikeyanv2k/p3-common` — **all public** |
 | quota before | 13.89 h left of 30; refresh 2026-12-05T00:00:00Z |
+| quota now | **11.23 h left** (measured mid-session); the three family accounts each have **30.00 h, never used** |
 | monitor | `python scripts\p8_monitor.py` |
 | log tail | `python runs\_p8_log.py --times` |
 | verdict | `python runs\_p8_verdict.py` (after the artefacts arrive) |
@@ -69,22 +70,22 @@ The learning rate at the seam is the registered one:
 1.49e-04 is 1.496044e-04 = **2.493× the 6e-05 floor** — the warm restart the
 preregistration anticipated, and the thing gate G7 exists to diagnose.
 
-### Throughput: this instance is ~2–3× slower than P4's, and it is getting faster
+### Throughput: this instance started ~2–3× slower than P4's, and it is getting faster
 
 | | P4's craft run (Nov) | P8's session (Dec) |
 |---|---|---|
 | hardware | 2× T4 | 2× T4 |
 | trainer file | sha256 `43bafa4f…` | **the same file, byte-identical** |
 | command | identical except `--steps 45000` / `61035` | same |
-| median throughput | **20,328 tok/s** | **6,478 → 12,114 tok/s and rising** |
+| median throughput | **20,328 tok/s** | **6,478 → 15,687 tok/s and still rising** |
 
 The first measurements were alarming: 6,478 tok/s against a registered cost
 estimate of 6.85 GPU-hours, which would have needed 20.8 GPU-hours. The rate
 then climbed steadily:
 
-| step | 45,050 | 45,500 | 46,000 | 46,250 |
-|---|---|---|---|---|
-| tok/s | 6,478 | 8,866 | 11,110 | **12,114** |
+| step | 45,050 | 45,500 | 46,000 | 46,250 | 47,000 | 48,000 | 48,400 |
+|---|---|---|---|---|---|---|---|
+| tok/s | 6,478 | 8,866 | 11,110 | 12,114 | 13,745 | 15,388 | **15,687** |
 
 **What was ruled out, and how.** The trainer file is byte-identical to the
 one P4 ran (sha256 `43bafa4f5521f44a134881064e5ec267f201ffbd5bab9cc791d44188648945e9`,
@@ -96,28 +97,28 @@ tokenizer and the checkpoint are the same bytes. **What remains is the
 instance**: Kaggle's free tier hands out different machines, and this one
 started slow and is accelerating.
 
-**Consequence for the plan.** If the rate keeps climbing toward P4's
-20,328 tok/s the run reaches step 61,035 inside the notebook's 600-minute
-clean stop. If it plateaus, the clean stop fires first and the run is
-**continued in the next session** — which is why the notebook was changed to
-resume from a published continuation checkpoint and to **skip the registered
-read unless the session actually reached the target step**. A read of an
-intermediate checkpoint would be a number that is not P8's result, published
-under P8's name. That is now impossible by construction, and the launch gate
-checks it (158 checks, 0 failed).
+**Consequence for the plan.** At 15,687 tok/s the remaining 12,635 steps
+(414,010,880 tokens) need about **7.3 h**, and the session is 2.6 h old — so
+the run should reach step 61,035 just inside the notebook's 600-minute
+(36,000 s) clean stop. It is close, so the continuation path stays armed:
+the notebook resumes from a published continuation checkpoint and **skips
+the registered read unless the session actually reached the target step**.
+A read of an intermediate checkpoint would be a number that is not P8's
+result, published under P8's name. That is now impossible by construction,
+and the launch gate checks it (163 checks, 0 failed).
 
 ### The trajectory so far
 
-| step | train loss | note |
+| step | trainer eval | note |
 |---|---|---|
-| 45,050 | 3.3713 | first post-seam log line |
-| 46,000 | **EVAL val_loss 3.3027** | the first post-seam evaluation |
-| 46,250 | 3.3028 | |
+| 45,000 | 3.247622 | the **pre-seam reference** (the trainer's own series) |
+| 46,000 | **3.3027** | +0.0551 vs the pre-seam reference |
+| 47,000 | **3.3694** | +0.1218 vs the pre-seam reference |
+| 48,000 | **3.3295** | +0.0819 — coming back down |
 
-The pre-seam reference (the trainer's own eval series at step 45,000) is
-**3.247622**. The first post-seam evaluation is **+0.055 nats above it**, and
-the registered seam-bump threshold is 0.02 nats. **Gate G7 will therefore
-report `RESTART_BUMP`**, and the preregistration's consequence applies:
+The registered seam-bump threshold is 0.02 nats and the largest post-seam
+evaluation so far is **+0.1218** above the pre-seam reference, so **gate G7
+will report `RESTART_BUMP`**, and the preregistration's consequence applies:
 *the causal claim "more tokens made the model better" is withdrawn until a
 constant-floor control arm is run.* The project's quota picture makes that
 arm affordable (the three family accounts have 30 h each and have never been
@@ -156,16 +157,33 @@ noisy series.
 
 1. The session runs to step 61,035, or the 600-minute clean stop fires.
 2. The registered read runs **only** if the target step was reached.
-3. The artefacts come back as the public dataset `karthikeyanv2k/p8-craft-61k`
+3. The artefacts come back as the public dataset `karthikeyanv2k/p8-craft-61k-s61035`
    (the checkpoint, both RNG states, `read.json`, `reversal_read.json`,
    `ckpt_summary.json`, the artefact manifest, the session state), or, if the
    in-kernel publish fails, from the kernel's own Output tab via
-   `kernels output`.
+   `kernels output`. The slug carries the step because `kaggle datasets
+   create` on an existing slug is a **silent no-op** — a step-stamped slug
+   makes a collision impossible and the dataset self-describing.
 4. `python runs\_p8_verdict.py` computes the nine gates, writes
    `runs/p8_verdict.json`, and `P8_RESULT.md` is written from it.
-5. If G7 says `RESTART_BUMP`, the constant-floor control arm is registered
-   and run — on a family account's 30 h of unused quota, with the owner's
-   explicit consent.
+5. If G7 says `RESTART_BUMP` (it will), the constant-floor control arm
+   **P8c** answers the attribution question. It is already registered
+   (`P8C_PREREG.json`), built (`kaggle/push_p8c/`), and validated
+   (164 launch checks + 14 trainer-diff checks + 45 prereg checks + 13
+   verdict-selftest checks, all passing). It needs the owner's explicit
+   consent to run on a family account's 30 h of unused quota.
+
+### P8c — the constant-floor control, already armed
+
+| | |
+|---|---|
+| question | did the extra 525,434,880 tokens make the model better, or did the learning-rate restart (2.493× the floor) make it better? |
+| arm | the SAME 45,000-step checkpoint, the SAME corpus, the SAME tokens, the SAME batch, the SAME seed, the SAME optimiser and the SAME data stream — with the learning rate held **constant at 6.0e-05** |
+| trainer | `train/pretrain_const.py`, **generated** from the pinned `train/pretrain.py` by `scripts/make_pretrain_const.py`; the gate proves the two return bit-identical learning rates for all 61,036 steps under the default schedule |
+| registration | `P8C_PREREG.json` — gates C0–C4, the three C3 branches, the decision rule and the predictions, all written **before** any GPU time was spent on it |
+| verdict | `runs/_p8c_verdict.py` — computed by code; its self-test proves it can report FAIL and INVALID |
+| cost | ~7–11 GPU-h, **$0** cash, and it does **not** need P8 to finish (the 45,000-step start checkpoint is already public) |
+| permission | writing to a family account needs the owner's explicit consent (`--i-have-permission`), because their quota and their name are theirs |
 
 ---
 

@@ -1,0 +1,155 @@
+{
+  "id": "P8c",
+  "title": "the constant-floor control arm: what would 525M more tokens have done WITHOUT the learning-rate restart?",
+  "registered": "2026-12-02",
+  "registered_before": "P8 reached its target step, before P8's verdict was computed, and before any GPU time was spent on P8c. It is registered WHILE P8 is still running, on purpose: a control designed after seeing the result is a control designed to agree with the result.",
+  "why_this_arm_exists": "P8's own registration says it: 'there is no constant-LR continuation arm in P8. If G7 says RESTART_BUMP, that arm becomes mandatory before any causal claim.' P8's first post-seam evaluation (step 46,000, val_loss 3.3027) is 0.055 nats above the pre-seam reference (3.247622), and G7's registered bump threshold is 0.02 nats, so G7 will very probably report RESTART_BUMP. P8c is the arm that answers the question P8 cannot answer alone.",
+  "gpu_hours_spent_before_this_registration": 0.0,
+  "cash": 0,
+
+  "machine": {
+    "_comment": "The thresholds the verdict computer reads. They are here, in the registration, so that the verdict cannot drift from the contract. The verdict computer (runs/_p8c_verdict.py) reads THIS block - it does not carry its own copy of a number.",
+    "target_step": 61035,
+    "start_step": 45000,
+    "tokens_per_step": 32768,
+    "tokens_total": 1999994880,
+    "arm_tokens": 525434880,
+    "constant_lr": 6.0e-05,
+    "constant_lr_rtol": 1e-09,
+    "craft_ckpt_sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729",
+    "tokenizer_sha256": "26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727",
+    "old_harmonized_calibration": 3.2787,
+    "old_harmonized_tolerance": 0.020,
+    "improvement_min": 0.050,
+    "c3_branch_threshold": 0.020,
+    "copy8_regression_max": 0.02,
+    "copy8_topk_max": 0.02,
+    "newline_rate_max": 0.01,
+    "task_accuracy_drop_max": 0.02,
+    "prediction_band": [3.10, 3.19]
+  },
+
+  "the_question": "Did the extra 525,434,880 tokens make the model better, or did the learning-rate restart (2.493x the floor at the seam) make it better?",
+
+  "arms": {
+    "P8": {
+      "registered_in": "P8_PREREG.json",
+      "description": "continue the 45,000-step craft checkpoint to step 61,035 on a 61,035-step cosine schedule. The learning rate at the seam is 1.496044e-04 = 2.493x the 6.0e-05 floor, and it anneals back to the floor at step 61,035.",
+      "status": "RUNNING (kernel karthikeyanv2k/p8-craft-continuation, version 3)"
+    },
+    "P8c": {
+      "description": "continue the SAME 45,000-step craft checkpoint to step 61,035 with the learning rate held CONSTANT at 6.0e-05 - the floor the finished 45,000-step cosine ended at - for the same 16,035 steps and therefore the same 525,434,880 tokens.",
+      "why_the_constant_floor_is_the_right_control": "it is the smallest possible counterfactual: same model, same bytes, same data stream, same number of tokens, same everything - and the ONLY difference is that the schedule does not restart. A constant-LR arm at 6e-05 asks 'what would the extra tokens have done if the schedule had simply continued?'",
+      "the_LR_is_held_from": "step 45,000 (the resume point) to step 61,035; the warmup is already over at the resume point, so there is no warmup in P8c's continuation"
+    }
+  },
+
+  "what_is_held_identical_and_how_it_is_verified": {
+    "checkpoint_bytes": "sha256 e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729, step 45,000, with BOTH per-rank RNG states. P8c resumes from the same bytes.",
+    "corpus": "the same 2,000,000,000-token uint16 corpus (tokenizer sha256 26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727), sampled uniformly at random with replacement, exactly as P4 and P8.",
+    "tokens": "16,035 steps x 32,768 tokens = 525,434,880 tokens; 45,000 + 16,035 = 61,035 steps = 1,999,994,880 tokens = 99.9997% of the corpus. P8c's dose is IDENTICAL to P8's, step for step.",
+    "batch": "batch_size 8 x accum 2 x world 2 x block_size 1024 = 32,768 tokens per optimizer step, on 2x T4 DDP (two processes with explicit RANK/WORLD_SIZE, never torchrun).",
+    "seed": "424243, with the per-rank RNG states restored from the checkpoint, so the data stream CONTINUES rather than restarting (P8's control C2).",
+    "optimiser": "AdamW, betas (0.9, 0.95), eps 1e-8, weight decay 0.1 (no decay on 1-D parameters and the token embedding), grad clip 1.0, z_loss 1e-4.",
+    "model": "16 layers, 12 heads, 768 embedding, block 1024, vocab 16384, tied embeddings, RMSNorm + RoPE + SwiGLU - 125,854,464 parameters.",
+    "trainer": "train/pretrain_const.py. It is a copy of train/pretrain.py (sha256 43bafa4f5521f44a134881064e5ec267f201ffbd5bab9cc791d44188648945e9) with EXACTLY ONE functional change: the learning-rate schedule can be held at the floor instead of following the cosine. The mode is named const_floor, it is selected with `--lr_schedule const_floor`, and `--lr` IS then the constant value itself (6.0e-05), not a peak that decays to a floor. The file is GENERATED by scripts/make_pretrain_const.py, so it cannot drift from the trainer it claims to be; the launch gate for P8c DIFFS the two files and asserts that under the default 'cosine' schedule they return bit-identical learning rates for all 61,036 steps, and that 'const_floor' returns exactly 6.0e-05 for every step past the warmup. So 'the same trainer' is a checked fact and not a claim.",
+    "estimator": "P4's exact harmonized one (train.cpt_bpe.english_val_loss, 20 FIXED windows, seed 12345), applied to BOTH checkpoints in the SAME session - never a number copied from another session.",
+    "read_instrument": "scripts/p8_read.py (sha256 44c8266237c99cae49e9340bd9fe7d46fb6a161b03ae78b929c7104489a19771), the same instrument P8 uses, plus the frozen reversal read (eval/p3_eval.py) with the same settings."
+  },
+
+  "gates": [
+    {
+      "id": "C0",
+      "name": "the estimator has not drifted since P4",
+      "passes_when": "the 45,000-step checkpoint scores within 0.020 nats of P4's registered 3.2787 on the harmonized estimator, in P8c's own session",
+      "why": "a control that measures a different thing than the treatment is not a control. This is P8's gate G0, unchanged.",
+      "not_a_gate_on_P8": "C0 is about the INSTRUMENT, not about P8."
+    },
+    {
+      "id": "C1",
+      "name": "the control arm is sound",
+      "passes_when": "step == 61,035; the tokenizer sha256 matches; the RNG was restored (the trainer's own line says 'rng restored: True'); tokens == 1,999,994,880; the resume checkpoint's sha256 matches; every logged val loss is finite; the learning rate in every logged eval equals 6.0e-05 exactly (relative tolerance 1e-09)",
+      "why": "the constant-floor arm is only a control if the floor really was constant and the data stream really did continue."
+    },
+    {
+      "id": "C2",
+      "name": "the constant-floor continuation improved the model too",
+      "passes_when": "P8c's harmonized improvement over the 45,000-step start is >= 0.050 nats, measured on the 20 fixed windows in the same session",
+      "why": "the same bar P8's gate G1 sets. If the extra tokens helped under a constant floor, the tokens did work; if they did not, then P8's gain was the schedule."
+    },
+    {
+      "id": "C3",
+      "name": "P8 against P8c: the comparison that answers the question",
+      "passes_when": "the paired difference (P8's endpoint minus P8c's endpoint) on the 20 fixed windows, measured in ONE session, falls in the registered branch",
+      "branches": {
+        "NOT_SEPARABLE": "|P8 - P8c| <= 0.020 nats. The two schedules ended in the same place. The tokens are the plausible cause and the restart added nothing measurable.",
+        "SCHEDULE_ADVANTAGE": "P8 is better than P8c by more than 0.020 nats. The restart helped. P8's causal claim ('more tokens made the model better') MUST BE WITHDRAWN: the tokens alone are not the driver.",
+        "TOKENS_ONLY_WINS": "P8c is better than P8 by more than 0.020 nats. The constant floor ended HIGHER. The restart hurt, the tokens are the driver, and the restart is a liability - a concrete, actionable finding about how to schedule the next run."
+      },
+      "one_shot": "this comparison is computed ONCE, from the two endpoints measured in the same session, and it is computed BY CODE (runs/_p8c_verdict.py), never by eye."
+    },
+    {
+      "id": "C4",
+      "name": "the control arm did not regress the model",
+      "passes_when": "P8c's greedy copy8 <= the 45,000-step start's + 0.02 AND P8c's top-k-50 copy8 <= 0.02 AND the newline rate <= 1% AND the task accuracy >= the start's - 0.02",
+      "why": "the same bars as P8's gates G4 and G5. A control that is worse than the start is still a valid control, but it says the extra tokens were actively harmful at a constant floor, which is a different claim and must be visible rather than hidden."
+    }
+  ],
+
+  "the_decision_rule_registered_before_the_arm_runs": {
+    "P8_causal_claim_SUPPORTED_if": "P8's own gates G0, G1, G3, G4, G5, G6 passed AND C3's branch is NOT_SEPARABLE or TOKENS_ONLY_WINS",
+    "P8_causal_claim_WITHDRAWN_if": "P8's own gate G7 reported RESTART_BUMP AND C3's branch is SCHEDULE_ADVANTAGE. In that case the sentence 'more tokens made the model better' is removed from every document that carries it, exactly as P6's claim was withdrawn by P7.",
+    "if_C2_fails": "the constant-floor continuation did not improve the model. That does NOT make P8's gain a schedule effect by itself; it means the two arms disagree and the honest report is that the attribution is unresolved. Say exactly that.",
+    "if_C1_fails": "the control arm is invalid and NO comparison is claimed. A broken control cannot support any conclusion, including a negative one.",
+    "the_decision_is_computed_by_code": "runs/_p8c_verdict.py, with a self-test that proves it can report FAIL (and that it reports FAIL when the control is broken).",
+    "the_decision_is_one_shot": "the arms are run, the comparison is computed once, and the branch is reported as computed. A rule written before the experiment can still turn out to be ambiguous afterwards; if that happens, DISCLOSE it rather than quietly picking the convenient reading."
+  },
+
+  "predictions": {
+    "_comment": "derived from artefacts only, and registered before the arm runs. They are bands, not points, because the honest uncertainty is large.",
+    "P8c_harmonized_endpoint": {
+      "point": 3.14,
+      "band": [3.10, 3.19],
+      "derivation": "the craft model's own tail slope is -0.010015 +- 0.002304 nats per 1,000 steps (11 points, 35,000 to 45,000, R2 0.677). P8c runs at a CONSTANT 6.0e-05, which is BELOW the average learning rate of that tail segment (the 45,000-step cosine annealed from ~1.5e-04 to 6.0e-05, averaging about 1.0e-04), so the tail slope over-predicts P8c's gain: the point estimate applies a 0.6x factor for the lower average learning rate and the band spans 0.45x to 0.8x of the tail extrapolation.",
+      "not_a_point_claim": "the band is the prediction. If P8c lands outside it, that is a finding about the schedule, not a failed prediction to be explained away."
+    },
+    "P8_observed_harmonized_endpoint": {
+      "from_P8_PREREG": 3.0906,
+      "note": "P8's projection is a straight-line extrapolation of the SAME tail slope, which IGNORES the restart bump. The first post-seam evaluation was 0.055 nats ABOVE the pre-seam reference, so the observed endpoint is expected to be WORSE than 3.0906 if the bump persists."
+    },
+    "C3_branch_prediction": {
+      "branch": "NOT_SEPARABLE or TOKENS_ONLY_WINS",
+      "reasoning": "P8c's average learning rate over the segment is LOWER than P8's (6.0e-05 against a cosine averaging ~1.0e-04), so P8c is expected to gain a little less than P8 from the tokens alone; but P8c avoids the restart bump that P8's first post-seam evaluation already shows. The two effects point in opposite directions and the registered comparison decides between them. SCHEDULE_ADVANTAGE is the less likely branch, but it is registered precisely because it is the branch that would cost the claim."
+    },
+    "honest_uncertainty": "the difference between the two arms is predicted to be within about 0.05 nats, and the instrument's own repeatability is 0.037-0.047 nats (train/pretrain.py's val_loss() draws fresh random windows every call; two evaluations of the SAME model differ by that much). C3's 0.020-nat branch threshold is therefore BELOW the repeatability of the trainer's eval - which is why C3 is measured on the DETERMINISTIC fixed-window estimator and not on the trainer's series."
+  },
+
+  "cost": {
+    "gpu_hours": "6.85 at P4's measured 20,328 tok/s; the instance measured for P8 started at 6,478 tok/s and climbed to ~13,200, so budget 11-21 GPU-h and measure",
+    "cash": 0,
+    "which_account": "the three family accounts have 30 h each and have never been used. P8c needs at most ~21 GPU-h and does not fit the owner's remaining quota after P8. Running it on a family account requires the OWNER'S EXPLICIT CONSENT (scripts/kag.py --i-have-permission), because that account's quota and name are theirs. All three inputs are PUBLIC, so any account can run the arm.",
+    "one_shot": "P8c is ONE arm. It is not a sweep, not a seed sweep and not a hyper-parameter search."
+  },
+
+  "controls": {
+    "the_same_file_as_both_arms": "the read instrument used with the same file as both arms must return an improvement of exactly +0.000000 with a bootstrap CI of [0.000000, 0.000000]. P4's instrument was proven to do this; P8c repeats it.",
+    "the_45,000_step_start": "both arms are compared against the SAME 45,000-step checkpoint, measured in the SAME session as the comparison, so the baseline is never a number copied from another session.",
+    "the_rng_state": "the trainer's own log line 'rng restored: True' is parsed, not assumed. A control arm whose data stream restarted would be a different experiment.",
+    "the_constant_lr": "every logged eval's learning rate must equal 6.0e-05 exactly (relative tolerance 1e-09). A control arm whose LR drifted would be a different experiment.",
+    "the_trainer_diff": "the launch gate diffs train/pretrain_const.py against train/pretrain.py and asserts that the ONLY functional difference is the learning-rate schedule."
+  },
+
+  "not_a_gate": [
+    "publication success is not a gate: a gate that guards the transport lets a transport failure masquerade as a scientific failure",
+    "the throughput is not a gate: the number of sessions the arm takes is a transport fact, not a scientific one",
+    "the instance is not a gate: the estimator is deterministic on fixed windows, so a slow instance changes the COST and not the MEASUREMENT"
+  ],
+
+  "verification": {
+    "prereg_verifier": "runs/_p8c_verify_prereg.py - re-derives every registered number from the checkpoints and asserts that the trainer diff is exactly the schedule",
+    "launch_validator": "runs/_p8c_validate_launch.py - compiles every cell, checks every flag against the real argparse, checks the writefile paths, and checks the trainer diff",
+    "verdict_computer": "runs/_p8c_verdict.py",
+    "verdict_selftest": "runs/_p8c_verdict_selftest.py - must be able to report FAIL, including when the control is broken",
+    "read_instrument": "scripts/p8_read.py"
+  }
+}

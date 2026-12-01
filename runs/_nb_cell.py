@@ -1,28 +1,30 @@
-"""READ-ONLY: print the FULL source of one notebook cell.
+"""Print one cell's source from a notebook, by index or by a marker.
 
-    python runs/_nb_cell.py kaggle/push_p4_s3/p4_craft.ipynb 23
+    python runs/_nb_cell.py kaggle/push_p8c/p8_continue.ipynb 2
+    python runs/_nb_cell.py kaggle/push_p8c/p8_continue.ipynb --find cmd_args
 """
-from __future__ import annotations
-
 import json
 import pathlib
 import sys
 
+nb_path = pathlib.Path(sys.argv[1])
+nb = json.loads(nb_path.read_text(encoding="utf-8"))
+cells = []
+for c in nb["cells"]:
+    src = c.get("source", "")
+    if isinstance(src, list):
+        src = "".join(src)
+    cells.append((c.get("cell_type"), src))
 
-def main() -> int:
-    p = pathlib.Path(sys.argv[1])
-    want = int(sys.argv[2])
-    nb = json.loads(p.read_text(encoding="utf-8"))
-    for i, c in enumerate(nb.get("cells", [])):
-        if i != want:
-            continue
-        src = c.get("source", "")
-        if isinstance(src, list):
-            src = "".join(src)
-        print(f"===== cell {i} [{c.get('cell_type')}] =====")
-        print(src)
-    return 0
+if len(sys.argv) > 2 and sys.argv[2] == "--find":
+    marker = sys.argv[3]
+    for i, (kind, src) in enumerate(cells):
+        if marker in src:
+            print(f"=== cell {i} ({kind}) ===")
+            print(src)
+    sys.exit(0)
 
-
-if __name__ == "__main__":
-    sys.exit(main())
+i = int(sys.argv[2])
+kind, src = cells[i]
+print(f"=== cell {i} ({kind}) ===")
+print(src)

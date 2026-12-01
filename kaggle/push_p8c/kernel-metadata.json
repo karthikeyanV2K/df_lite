@@ -1,0 +1,18 @@
+{
+ "id": "karthikeyanv2k/p8c-const-floor",
+ "title": "P8c constant-floor control",
+ "code_file": "p8_continue.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": true,
+ "machine_shape": "NvidiaTeslaT4",
+ "kernel_sources": [],
+ "dataset_sources": [
+  "karthikeyanv2k/p6-lm44m-pretrain-data",
+  "karthikeyanv2k/p4-craft-ckpts",
+  "karthikeyanv2k/p3-common"
+ ],
+ "notes": "P8 (P8_PREREG.json): continue the 126M craft checkpoint from step 45,000 to 61,035 (1,999,994,880 tokens = 99.9997% of the 2B-token corpus), 2x T4 DDP, --resume with both ranks' RNG states, then the registered read (P4's harmonized estimator on both checkpoints + a 200-window paired bootstrap + the generation and reversal reads), then publish the result as the dataset karthikeyanv2k/p8-craft-61k."
+}

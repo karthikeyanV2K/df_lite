@@ -246,6 +246,50 @@ def check_p8_launch() -> tuple[bool, str]:
     return _summary(rc, out)
 
 
+# --------------------------------------------------------------------------
+# P8c: the constant-floor control arm
+# --------------------------------------------------------------------------
+def check_p8c_notebook() -> tuple[bool, str]:
+    """P8c's kernel notebook AND its dataset bundle must both be built from
+    the current source - including the GENERATED trainer, which is only
+    current if scripts/make_pretrain_const.py has been re-run."""
+    rc, out = run([sys.executable, "scripts/make_pretrain_const.py",
+                   "--check"])
+    ok, detail = _summary(rc, out)
+    if not ok:
+        return False, detail
+    rc2, out2 = run([sys.executable, "scripts/build_p8_kaggle_notebook.py",
+                     "--arm", "p8c", "--out_dir", "kaggle/push_p8c",
+                     "--bundle_dir", "kaggle/push_p8c_bundle", "--check"])
+    ok2, detail2 = _summary(rc2, out2)
+    if ok2 and "NOTEBOOK IS CURRENT" not in out2:
+        return False, "the builder did not say NOTEBOOK IS CURRENT"
+    return ok2, detail2
+
+
+def check_p8c_prereg() -> tuple[bool, str]:
+    """Every number in P8C_PREREG.json must be re-derivable: the dose, the
+    constant learning rate, the checkpoint hash, the schedule mode."""
+    rc, out = run([sys.executable, "runs/_p8c_verify_prereg.py"])
+    return _summary(rc, out)
+
+
+def check_p8c_launch() -> tuple[bool, str]:
+    """P8c's launch path must be valid before a family's GPU quota is
+    spent, and the control's trainer must differ from the pinned trainer
+    ONLY in the learning-rate schedule."""
+    rc, out = run([sys.executable, "runs/_p8c_validate_launch.py"])
+    return _summary(rc, out)
+
+
+def check_p8c_verdict_selftest() -> tuple[bool, str]:
+    """The P8c verdict computer must be able to say FAIL and INVALID. A
+    control arm's verdict computer that has only ever printed PASS is
+    untested."""
+    rc, out = run([sys.executable, "runs/_p8c_verdict_selftest.py"])
+    return _summary(rc, out)
+
+
 def check_git_pushed() -> tuple[bool, str]:
     rc, head = run(["git", "rev-parse", "HEAD"])
     rc2, remote = run(["git", "rev-parse", "origin/master"])
@@ -366,12 +410,20 @@ def build_checks(deep: bool, online: bool) -> list[Check]:
               func=check_p8_verdict_selftest),
         Check("P8's launch path is valid before a 7-hour GPU wait",
               func=check_p8_launch),
+        Check("P8c's control notebook and its generated trainer are current",
+              func=check_p8c_notebook),
+        Check("P8c's verdict computer can report FAIL and INVALID",
+              func=check_p8c_verdict_selftest),
+        Check("P8c's launch path is valid and the control differs from the "
+              "pinned trainer only in the schedule", func=check_p8c_launch),
     ]
     if deep:
         checks.append(Check("the disk reclaim still holds (re-hashes every "
                             "checkpoint)", func=check_disk_reclaim, deep=True))
         checks.append(Check("P8's prereg is re-derived from the checkpoints",
                             func=check_p8_prereg, deep=True))
+        checks.append(Check("P8c's prereg is re-derived from the checkpoints",
+                            func=check_p8c_prereg, deep=True))
     if online:
         checks.append(Check("the repository is really public", func=check_public,
                             online=True))
