@@ -251,3 +251,7 @@ computes that branch by code, not by eye.
   its proof
 - `runs/_p8_verify_prereg.py` — re-derives every registered number from the
   checkpoints (44 checks)
+- `runs/_p8_validate_launch.py` — proves the launch path before you spend
+  the GPU hours: every cell compiles, and every flag the kernel passes is
+  accepted by the script it calls (122 checks). It has a self-test that
+  proves it catches a broken cell and a bogus flag.

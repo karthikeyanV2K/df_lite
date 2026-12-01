@@ -1,0 +1,256 @@
+"""VALIDATE THE P8 LAUNCH PATH before a 7-hour GPU wait.
+
+    python runs/_p8_validate_launch.py
+
+WHY THIS EXISTS
+---------------
+The P8 kernel runs for ~6.85 GPU-hours and only then does the read phase.
+If the read phase has a typo in a command line - a flag that does not
+exist, a script that cannot be imported, a syntax error in a cell - the
+whole run is spent and it fails at the very end, on the owner's time.
+
+Three things are checked here, all statically, in seconds:
+
+  1. EVERY CELL COMPILES.  The cells are Python source; a syntax error in
+     one of them is a failure that costs the entire run.
+
+  2. EVERY COMMAND'S FLAGS EXIST.  Each command the kernel runs is
+     resolved to its target script, the flags are extracted from the cell's
+     AST (not from a regex over the text), and the target script is asked
+     for its real option list with `--help`.  A flag the script does not
+     accept is a failure here, not at hour 7.
+
+  3. THE BUNDLE'S MANIFEST MATCHES ITS FILES.  The bundle is what the
+     browser path actually runs; a manifest that does not match its bytes
+     would abort the run in the kernel (which is the right behaviour, but
+     it should be caught HERE).
+
+This script can and does fail: the self-test at the end deliberately
+invents a bad flag and a broken cell and asserts that both are caught.
+"""
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+BUNDLE = ROOT / "kaggle" / "push_p8_bundle"
+
+PASSED = 0
+FAILED = 0
+
+
+def check(cond: bool, what: str) -> None:
+    global PASSED, FAILED
+    if cond:
+        PASSED += 1
+    else:
+        FAILED += 1
+        print(f"  FAIL  {what}")
+
+
+# --------------------------------------------------------------------------
+# the cells
+# --------------------------------------------------------------------------
+def load_cells() -> list[str]:
+    ns: dict = {}
+    src = (BUNDLE / "cells.py").read_text(encoding="utf-8")
+    exec(compile(src, "cells.py", "exec"), ns)
+    return list(ns["CELLS"])
+
+
+def list_strings(node: ast.AST) -> list[str]:
+    if isinstance(node, ast.List):
+        return [e.value for e in node.elts
+                if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+    return []
+
+
+def resolve(node: ast.AST, assigns: dict[str, list[str]],
+            alias: dict[str, str]) -> list[str]:
+    """Resolve an expression to the string constants it carries."""
+    if isinstance(node, ast.List):
+        return list_strings(node)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return resolve(node.left, assigns, alias) + resolve(node.right, assigns, alias)
+    if isinstance(node, ast.Name):
+        name = alias.get(node.id, node.id)
+        return assigns.get(name, [])
+    return []
+
+
+def commands_in(cell: str) -> dict[str, list[str]]:
+    """Map target-script -> the flags the cell passes to it.
+
+    The commands are found by AST, not by text search, so a flag mentioned
+    in a comment or in a docstring cannot be mistaken for a real argument.
+    """
+    tree = ast.parse(cell)
+    assigns: dict[str, list[str]] = {}
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, ast.List)):
+            assigns[node.targets[0].id] = list_strings(node.value)
+
+    # `run_ddp(args, tag)` binds the name `args` to the list that is
+    # actually passed. Resolve that alias.
+    alias: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "run_ddp" and node.args
+                and isinstance(node.args[0], ast.Name)):
+            alias["args"] = node.args[0].id
+
+    out: dict[str, list[str]] = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        name = func.id if isinstance(func, ast.Name) else (
+            func.attr if isinstance(func, ast.Attribute) else "")
+        if name not in ("Popen", "call", "run"):
+            continue
+        if not node.args:
+            continue
+        vals = resolve(node.args[0], assigns, alias)
+        scripts = [v for v in vals
+                   if v.endswith(".py") and "/" in v]
+        if not scripts:
+            continue
+        flags = [v for v in vals if v.startswith("--")]
+        for s in scripts:
+            out.setdefault(s, [])
+            for f in flags:
+                if f not in out[s]:
+                    out[s].append(f)
+    return out
+
+
+def script_options(script: str) -> set[str]:
+    """The real option list of a script, from its own --help."""
+    p = subprocess.run([sys.executable, str(ROOT / script), "--help"],
+                       cwd=str(ROOT), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=600)
+    out = (p.stdout or "") + (p.stderr or "")
+    import re
+    return set(re.findall(r"--[A-Za-z0-9][A-Za-z0-9_-]*", out))
+
+
+# --------------------------------------------------------------------------
+def main() -> int:
+    print("=" * 84)
+    print("P8 LAUNCH VALIDATION")
+    print("=" * 84)
+
+    cells = load_cells()
+    check(len(cells) == 6,
+          f"the bundle carries the 6 registered cells (got {len(cells)})")
+
+    # 1. every cell compiles
+    for i, c in enumerate(cells):
+        try:
+            ast.parse(c)
+            check(True, f"cell {i} parses")
+        except SyntaxError as e:
+            check(False, f"cell {i} has a syntax error: {e}")
+
+    # 2. every command's flags exist
+    all_commands: dict[str, set[str]] = {}
+    for i, c in enumerate(cells):
+        cmds = commands_in(c)
+        if cmds:
+            print(f"  cell {i}: " + ", ".join(
+                f"{s} ({len(f)} flags)" for s, f in sorted(cmds.items())))
+        for script, flags in cmds.items():
+            all_commands.setdefault(script, set()).update(flags)
+
+    known = {
+        "train/pretrain.py": ROOT / "train" / "pretrain.py",
+        "scripts/p8_read.py": ROOT / "scripts" / "p8_read.py",
+        "eval/p3_eval.py": ROOT / "eval" / "p3_eval.py",
+    }
+    for script, flags in sorted(all_commands.items()):
+        check(script in known,
+              f"the kernel calls a script this check knows: {script}")
+        if script not in known:
+            continue
+        opts = script_options(script)
+        check(bool(opts), f"{script} --help printed its options")
+        for f in sorted(flags):
+            check(f in opts, f"{script} accepts {f}")
+        print(f"  {script}: {len(flags)} flag(s) checked against "
+              f"{len(opts)} real option(s)")
+
+    # the flags that matter most, spelled out so a rename cannot pass
+    # silently
+    must = {
+        "train/pretrain.py": ["--steps", "--resume", "--lr", "--warmup",
+                               "--batch_size", "--accum", "--n_layer",
+                               "--n_head", "--n_embd", "--block_size",
+                               "--seed", "--tokenizer", "--max_minutes",
+                               "--device", "--data", "--out", "--z_loss",
+                               "--weight_decay", "--grad_clip"],
+        "scripts/p8_read.py": ["--ckpt-old", "--ckpt-new", "--tokenizer",
+                               "--val_bin", "--out", "--device", "--max_new",
+                               "--prompts", "--seed", "--wide_windows"],
+        "eval/p3_eval.py": ["--ckpts", "--data", "--tokenizer", "--limit",
+                            "--batch_size", "--max_new", "--stop_all_newlines",
+                            "--device", "--out"],
+    }
+    for script, flags in must.items():
+        used = all_commands.get(script, set())
+        for f in flags:
+            check(f in used, f"{script} is called with {f}")
+
+    # 3. the bundle's manifest matches its bytes
+    man = json.loads((BUNDLE / "manifest.json").read_text(encoding="utf-8"))
+    for name, rec in man["files"].items():
+        p = BUNDLE / name
+        check(p.exists(), f"bundle file present: {name}")
+        if not p.exists():
+            continue
+        h = hashlib.sha256(p.read_bytes()).hexdigest()
+        check(h == rec["sha256"], f"bundle file's sha256 matches: {name}")
+
+    # the bundle must carry a source for every source the notebook embeds
+    dests = {rec.get("dest") for rec in man["files"].values()
+             if rec.get("dest")}
+    for rel in ("model/gpt.py", "train/pretrain.py", "train/cpt_bpe.py",
+                "eval/fast_sample.py", "eval/p3_eval.py",
+                "scripts/p6_eval.py", "scripts/p8_read.py"):
+        check(rel in dests, f"the bundle carries {rel}")
+
+    # ---- the SELF-TEST: this gate must be able to FAIL
+    print()
+    print("  self-test: a deliberately broken cell and a bogus flag")
+    bad_cell = "def f(:\n    pass\n"
+    try:
+        ast.parse(bad_cell)
+        caught = False
+    except SyntaxError:
+        caught = True
+    check(caught, "a syntactically broken cell is caught")
+
+    bogus = commands_in("import subprocess\n"
+                        "subprocess.run([sys.executable, 'scripts/p8_read.py',\n"
+                        "                '--not_a_real_flag', 'x'])\n")
+    check(bool(bogus.get("scripts/p8_read.py")),
+          "the AST walk finds the command")
+    check("--not_a_real_flag" in bogus.get("scripts/p8_read.py", []),
+          "the AST walk extracts the flag")
+    opts = script_options("scripts/p8_read.py")
+    check("--not_a_real_flag" not in opts,
+          "a flag the script does not accept is caught")
+
+    print()
+    print(f"{PASSED} passed, {FAILED} failed")
+    return 0 if FAILED == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

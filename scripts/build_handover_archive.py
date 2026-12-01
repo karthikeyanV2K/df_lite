@@ -218,6 +218,7 @@ def main() -> None:
                 "runs/_p8_verdict.py",
                 "runs/_p8_verdict_selftest.py",
                 "runs/_p8_verify_prereg.py",
+                "runs/_p8_validate_launch.py",
                 "kaggle/push_p8/p8_continue.ipynb",
                 "kaggle/push_p8/kernel-metadata.json",
                 "kaggle/push_p8_bundle/p8_run.py"]

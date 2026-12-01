@@ -238,6 +238,14 @@ def check_p8_prereg() -> tuple[bool, str]:
     return _summary(rc, out)
 
 
+def check_p8_launch() -> tuple[bool, str]:
+    """The launch path must be valid BEFORE a 7-hour GPU wait: every cell
+    must compile and every command's flags must exist in the script it
+    calls. A typo in the read phase would otherwise cost the whole run."""
+    rc, out = run([sys.executable, "runs/_p8_validate_launch.py"])
+    return _summary(rc, out)
+
+
 def check_git_pushed() -> tuple[bool, str]:
     rc, head = run(["git", "rev-parse", "HEAD"])
     rc2, remote = run(["git", "rev-parse", "origin/master"])
@@ -356,6 +364,8 @@ def build_checks(deep: bool, online: bool) -> list[Check]:
               "source", func=check_p8_notebook),
         Check("P8's verdict computer can report FAIL",
               func=check_p8_verdict_selftest),
+        Check("P8's launch path is valid before a 7-hour GPU wait",
+              func=check_p8_launch),
     ]
     if deep:
         checks.append(Check("the disk reclaim still holds (re-hashes every "
