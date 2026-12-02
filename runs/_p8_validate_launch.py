@@ -39,6 +39,9 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import build_p8_kaggle_notebook as builder  # noqa: E402
+ARM_SOURCES = builder.ARM_SOURCES
 
 # The two arms. P8 is the restarted cosine; P8c is the constant-floor
 # control (P8C_PREREG.json). They differ in exactly one place - the
@@ -62,6 +65,26 @@ ARMS = {
         "lr": "6e-5",
         "schedule": "const_floor",
     },
+}
+
+# Modules that are stdlib or third-party on the Kaggle image: an import of
+# one of these needs no shipped file. Everything else a shipped script
+# imports must BE a shipped file - this is the check that was missing when
+# train/ckpt_utils.py and eval/batchgen.py were not shipped and BOTH arms
+# died at the read phase AFTER training had already cost ~9.5 GPU-h.
+_KNOWN = {
+    "torch", "numpy", "json", "math", "os", "sys", "time", "pathlib",
+    "argparse", "hashlib", "re", "random", "subprocess", "shutil",
+    "collections", "itertools", "typing", "functools", "dataclasses",
+    "contextlib", "abc", "io", "gc", "warnings", "urllib", "threading",
+    "socket", "unicodedata", "tokenizers", "safetensors", "tqdm",
+    "matplotlib", "pandas", "zlib", "struct", "pickle", "tempfile",
+    "traceback", "importlib", "textwrap", "statistics", "datetime", "copy",
+    "weakref", "logging", "unittest", "fractions", "decimal", "csv",
+    "heapq", "bisect", "array", "enum", "platform", "psutil", "pyarrow",
+    "transformers", "sentencepiece", "http", "ssl", "base64", "glob",
+    "types", "inspect", "operator", "string", "uuid", "zipfile", "tarfile",
+    "errno", "signal", "atexit", "math",
 }
 
 PASSED = 0
@@ -249,11 +272,53 @@ def main() -> int:
             check(parent in created or parent.split("/")[0] in created,
                   f"notebook cell {i}: the setup cell creates '{parent}' "
                   f"(it creates {sorted(created)})")
-    check(n_writefile == 7,
-          f"the notebook writes all 7 source files (found {n_writefile})")
+    check(n_writefile == len(ARM_SOURCES[ARM]),
+          f"the notebook writes all {len(ARM_SOURCES[ARM])} source files "
+          f"(found {n_writefile})")
     check(not any("%%writefile" in c for c in cells),
           "the bundle's cells contain no %%writefile (it copies files "
           "directly, so its paths are absolute by construction)")
+
+    # 2b-2. THE IMPORT GRAPH CLOSES. Every module a shipped script imports
+    # must be stdlib/third-party ON THE KAGGLE IMAGE or BE a shipped file.
+    # This is the check that did not exist when BOTH arms reached step
+    # 61,035 and then died: scripts/p8_read.py imports train/cpt_bpe.py,
+    # which imports ckpt_utils and batchgen, and neither file was shipped.
+    # Training was complete; the read could not start. ~9.5 GPU-h per arm
+    # sat in a kernel output folder instead of a published dataset.
+    SEARCH_DIRS = [ROOT, ROOT / "train", ROOT / "eval", ROOT / "scripts"]
+    shipped_rel = set(ARM_SOURCES[ARM])
+
+    def resolve_local(mod: str) -> str | None:
+        """Map a module name to its file, the way the kernel resolves it."""
+        cand = [ROOT / (mod.replace(".", "/") + ".py")]
+        cand += [d / (mod.split(".")[0] + ".py") for d in SEARCH_DIRS[1:]]
+        for c in cand:
+            if c.exists():
+                return c.relative_to(ROOT).as_posix()
+        return None
+
+    for rel in sorted(shipped_rel):
+        src = (ROOT / rel).read_text(encoding="utf-8")
+        try:
+            tree = ast.parse(src)
+        except SyntaxError as e:
+            check(False, f"{rel} parses (SyntaxError: {e})")
+            continue
+        for node in ast.walk(tree):
+            names = []
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 \
+                    and node.module:
+                names = [node.module]
+            for m in names:
+                top = m.split(".")[0]
+                if top in _KNOWN or top == "__future__":
+                    continue
+                got = resolve_local(m)
+                check(got is not None and got in shipped_rel,
+                      f"{rel} imports '{m}' -> shipped as {got}")
 
     # 2c. THE READ MUST BE TIED TO THE TARGET STEP.
     # A session that stops short (the free GPU session is capped) holds an

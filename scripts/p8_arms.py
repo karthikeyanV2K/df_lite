@@ -46,6 +46,12 @@ ARMS: dict[str, dict] = {
         "kernel": "p8-craft-continuation",
         "dataset_prefix": "p8-craft-61k",
         "label": "P8  (the restarted cosine)",
+        # the recovery session: the training session REACHED 61,035 and
+        # died in the read phase; this kernel performs the registered read
+        "recovery_kernel": "p8-craft-read-recovery",
+        "recovered_dataset": "karthikeyanv2k/p8-61k-recovered",
+        "recovered_ckpt_sha": "67346011b3e85f0772e7b2470bbf12310d7eff885b3db"
+                              "d695cfed5a0fd456c35",
     },
     "p8c": {
         "alias": "main",
@@ -53,6 +59,10 @@ ARMS: dict[str, dict] = {
         "kernel": "p8c-constant-floor-control",
         "dataset_prefix": "p8c-const-61k",
         "label": "P8c (the constant-floor control)",
+        "recovery_kernel": "p8c-const-floor-read-recovery",
+        "recovered_dataset": "karthikeyanv2k/p8c-61k-recovered",
+        "recovered_ckpt_sha": "66dac4353dc7715b47b93e50126bb082a537757e4ec"
+                              "e358ca28ccff79f0abc96",
     },
 }
 

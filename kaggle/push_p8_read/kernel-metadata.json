@@ -1,0 +1,19 @@
+{
+ "id": "karthikeyanv2k/p8-read-recovery",
+ "title": "P8 craft read recovery",
+ "code_file": "p8_continue.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": true,
+ "machine_shape": "NvidiaTeslaT4",
+ "kernel_sources": [],
+ "dataset_sources": [
+  "karthikeyanv2k/p6-lm44m-pretrain-data",
+  "karthikeyanv2k/p4-craft-ckpts",
+  "karthikeyanv2k/p3-common",
+  "karthikeyanv2k/p8-61k-recovered"
+ ],
+ "notes": "Read recovery: the arm already reached step 61,035; this session runs the registered read on the recovered checkpoint and publishes under the registered slug."
+}

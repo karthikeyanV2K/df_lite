@@ -1,17 +1,29 @@
 {
   "bundle": "p8-source",
   "files": {
-    "src_model_gpt.py": {
-      "dest": "model/gpt.py",
-      "sha256": "df1b146e2b9354002846f8d6c214c78f132672f8e3bb371aa3948b6b73f8e9a1"
-    },
     "src_train_pretrain_const.py": {
       "dest": "train/pretrain_const.py",
       "sha256": "0f53a82061aeed15990d38aeb71fa9f356ab8ef3e419163ca1456189713c3b0f"
     },
+    "src_train_pretrain.py": {
+      "dest": "train/pretrain.py",
+      "sha256": "7ed99dd8be8b641ae240d7b1e3d521240258ddb154bf171b82509d6ca3f789b6"
+    },
+    "src_model_gpt.py": {
+      "dest": "model/gpt.py",
+      "sha256": "df1b146e2b9354002846f8d6c214c78f132672f8e3bb371aa3948b6b73f8e9a1"
+    },
+    "src_train_ckpt_utils.py": {
+      "dest": "train/ckpt_utils.py",
+      "sha256": "fdda47f04df0d914bb7ef8c05273ffd1c2ee2f380b207f2dd125f16c4209d5d0"
+    },
     "src_train_cpt_bpe.py": {
       "dest": "train/cpt_bpe.py",
       "sha256": "62379c05637b7ad34ea5f38c828c5f83313ed06c73854349a4190787f55a3cb6"
+    },
+    "src_eval_batchgen.py": {
+      "dest": "eval/batchgen.py",
+      "sha256": "bcbb94d7bdb5bf425032a4489067a33377bebdafb2e758c2b0a742f2d17a2938"
     },
     "src_eval_fast_sample.py": {
       "dest": "eval/fast_sample.py",
@@ -30,7 +42,7 @@
       "sha256": "e31c844652212dbcfd26b40d74dcd9dd07f3d0f908565c0f4b94785336a854ab"
     },
     "p8_run.py": {
-      "sha256": "a20e1f4a786e71d9c3090ac482c4e4968d31754ead0db46463212d31d707af10"
+      "sha256": "5a19e0a38e3489bdfc7710e2b637264a996ee74572d7c0e6cb899e1c511f6a5a"
     },
     "cells.py": {
       "sha256": "e30decdc6da48984d77f30cc69ff799e7bcc0a9c9df92e8fc13fc356556cc460"

@@ -138,20 +138,26 @@ TRAIN_BIN_BYTES = 4_000_000_000
 SOURCES = [
     "model/gpt.py",
     "train/pretrain.py",
+    "train/ckpt_utils.py",
     "train/cpt_bpe.py",
+    "eval/batchgen.py",
     "eval/fast_sample.py",
     "eval/p3_eval.py",
     "scripts/p6_eval.py",
     "scripts/p8_read.py",
 ]
 
-# The P8c arm swaps ONE source - the trainer - for the GENERATED
-# train/pretrain_const.py. Everything else is byte-identical, and the
-# launch gate diffs the two trainers to prove it.
+# The P8c arm ADDS the generated train/pretrain_const.py as the trainer it
+# RUNS, and KEEPS the pinned train/pretrain.py because the read instrument
+# imports PackedCorpus from it (scripts/p8_read.py line 68, train/cpt_bpe.py
+# line 69). Shipping the module does not make the control cosine-scheduled:
+# the control's identity is which trainer the train command EXECUTES, and
+# the launch gate checks that (--lr 6e-5 --lr_schedule const_floor).
+_ARM_NO_TRAINER = [s for s in SOURCES if s != "train/pretrain.py"]
 ARM_SOURCES = {
     "p8": list(SOURCES),
-    "p8c": ["train/pretrain_const.py" if s == "train/pretrain.py" else s
-            for s in SOURCES],
+    "p8c": (["train/pretrain_const.py", "train/pretrain.py"]
+            + [s for s in _ARM_NO_TRAINER if s != "train/pretrain.py"]),
 }
 
 

@@ -21,7 +21,7 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 BASE = pathlib.Path("/kaggle/working/dflite")
-DEST = {'src_model_gpt.py': 'model/gpt.py', 'src_train_pretrain_const.py': 'train/pretrain_const.py', 'src_train_cpt_bpe.py': 'train/cpt_bpe.py', 'src_eval_fast_sample.py': 'eval/fast_sample.py', 'src_eval_p3_eval.py': 'eval/p3_eval.py', 'src_scripts_p6_eval.py': 'scripts/p6_eval.py', 'src_scripts_p8_read.py': 'scripts/p8_read.py'}
+DEST = {'src_train_pretrain_const.py': 'train/pretrain_const.py', 'src_train_pretrain.py': 'train/pretrain.py', 'src_model_gpt.py': 'model/gpt.py', 'src_train_ckpt_utils.py': 'train/ckpt_utils.py', 'src_train_cpt_bpe.py': 'train/cpt_bpe.py', 'src_eval_batchgen.py': 'eval/batchgen.py', 'src_eval_fast_sample.py': 'eval/fast_sample.py', 'src_eval_p3_eval.py': 'eval/p3_eval.py', 'src_scripts_p6_eval.py': 'scripts/p6_eval.py', 'src_scripts_p8_read.py': 'scripts/p8_read.py'}
 
 
 def sha256_file(path, chunk=8 << 20):

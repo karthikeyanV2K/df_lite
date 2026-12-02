@@ -133,17 +133,20 @@ def live_log(tok: str, owner: str, kernel: str) -> list[str]:
     return out
 
 
-def poll(arm: str) -> str:
+def poll(arm: str, recovery: bool = False) -> str:
     """One observation of one arm. Returns the kernel's status."""
     OWNER = p8_arms.owner_of(arm)
     KERNEL = p8_arms.ARMS[arm]["kernel"]
+    if recovery:
+        KERNEL = p8_arms.ARMS[arm]["recovery_kernel"]
     RESULT_DATASET = p8_arms.dataset_slug(arm, OWNER, p8_arms.TARGET_STEP)
     tok = p8_arms.token_of(arm)
 
     if True:
         print("=" * 76)
         print(f"{p8_arms.ARMS[arm]['label']}  "
-              f"{time.strftime('%Y-%m-%d %H:%M:%S')} local")
+              f"{time.strftime('%Y-%m-%d %H:%M:%S')} local"
+              + ("  [read recovery]" if recovery else ""))
         print(f"  {OWNER}/{KERNEL}")
         print("=" * 76)
 
@@ -238,6 +241,10 @@ def main() -> int:
     ap.add_argument("--arm", default="p8",
                     choices=sorted(p8_arms.ARMS) + ["both"],
                     help="which arm to watch; 'both' prints one then the other")
+    ap.add_argument("--recovery", action="store_true",
+                    help="watch the arm's READ-RECOVERY kernel instead of "
+                         "the training kernel (both training sessions "
+                         "reached 61,035 and died in the read phase)")
     ap.add_argument("--watch", action="store_true",
                     help="keep polling until the run is not RUNNING")
     ap.add_argument("--every", type=int, default=300, help="poll seconds")
@@ -247,7 +254,7 @@ def main() -> int:
     while True:
         statuses = {}
         for arm in arms:
-            statuses[arm] = poll(arm)
+            statuses[arm] = poll(arm, recovery=args.recovery)
         if not args.watch:
             return 0
         running = [a for a, s in statuses.items()

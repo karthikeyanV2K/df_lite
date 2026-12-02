@@ -263,6 +263,63 @@ the final verdict agrees with it — is how a record becomes a story.
 
 ---
 
+## 5. THE READ-PHASE FAILURE AND THE RECOVERY (2026-12-02, ~10:30)
+
+**Both arms reached step 61,035. Both arms then failed the read phase, and
+the publish cell never ran.**
+
+| | |
+|---|---|
+| training outcome | `EVAL step 61035 val_loss 3.1904` (P8); `ranks rc=[0, 0] wall=567.0 min` — the training itself SUCCEEDED in both arms |
+| failure | `ModuleNotFoundError: No module named 'ckpt_utils'` — in BOTH arms, at the same place |
+| root cause | `scripts/p8_read.py` imports `train/cpt_bpe.py`, which imports `ckpt_utils` and `batchgen`. The builder's hand-written SOURCES list shipped 7 files and **not** those two. The launch gate (163 checks) verified every command's flags against the scripts' real `--help`, compiled every cell, and checked every `%%writefile` path — but never asked **whether every module a shipped script imports was itself shipped** |
+| cost | ~9.5 GPU-h per arm produced valid checkpoints that sat in the kernels' Output folders; the registered read did not run; nothing was published |
+| why both arms | the two arms are built from ONE set of cell strings, so a missing source is a missing source everywhere — the shared-instrument design propagated the bug to both arms instead of hiding it in one |
+
+**What the gate now checks** (the check that did not exist): the launch gate
+walks the import graph of every shipped file and fails if any non-stdlib
+import does not resolve to another shipped file. It caught a SECOND latent
+bug on its first run: the read instrument imports `PackedCorpus` from
+`train/pretrain.py`, which the P8c arm did not ship (it ships the generated
+`pretrain_const.py`). Both arms now validate 190+/190+.
+
+**The recovery (all sha256-verified):**
+
+1. Both checkpoints were downloaded from the kernels' Output tabs (Kaggle
+   saves `/kaggle/working` even on an ERROR exit):
+   `p8/craft/ckpt.pt` 1,510,374,853 B, sha256 `67346011b3e85f07…`, **step
+   61035**, tokenizer sha matches; `p8c/craft/ckpt.pt` sha256
+   `66dac4353dc7715b…`, **step 61035**, tokenizer sha matches.
+2. Both were uploaded as public datasets `karthikeyanv2k/p8-61k-recovered`
+   and `karthikeyanv2k/p8c-61k-recovered` (checkpoint + both RNG files +
+   the ORIGINAL rank-0 training logs).
+3. Two **read-recovery kernels** were built
+   (`scripts/build_p8_read_kernel.py`) that import the registered
+   READ/STATE/PUBLISH cells from the same builder, so the read commands
+   cannot drift; they assert the recovered sha256, restore the original
+   training log (so `rng restored: True` is parsed from the session that
+   actually trained), run the registered read on BOTH checkpoints in one
+   session, and publish under the REGISTERED step-stamped slugs. They
+   train nothing. Validated 55/55 by `runs/_p8_read_validate.py`.
+4. Pushed and launched: `karthikeyanv2k/p8-craft-read-recovery` (owner's
+   4.42 h remaining) and `vvkarthikeyan/p8c-const-floor-read-recovery`
+   (family-acc1, 22.47 h remaining, consent given).
+
+The kernel-slug trap fired twice more on the way: the CLI derives a
+kernel's slug from its TITLE, so the metadata id `p8-read-recovery`
+produced the kernel `p8-craft-read-recovery`, and `p8c-read-recovery`
+produced `p8c-const-floor-read-recovery`. Both recovery slugs are now in
+`scripts/p8_arms.py` with the rest of the measured facts.
+
+**Preliminary, NOT the registered read** (the checkpoints' own
+`final_val_loss`, a different random draw of the same estimator): P8
+**3.2434**, P8c **3.2463** — 0.0029 apart, well inside the instrument's
+own draw-to-draw spread (0.0367–0.0471 measured at the 45,000 seam). The
+registered read decides; this line exists so the record is not surprised
+by it later.
+
+---
+
 ## 4. THE ARTEFACTS THAT MUST SURVIVE
 
 The model's own bytes are worth ~$0; the **knowledge** is the asset. The
