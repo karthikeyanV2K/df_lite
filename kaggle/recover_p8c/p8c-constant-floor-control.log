@@ -1,4 +1,4 @@
-[{"stream_name":"stderr","time":7.586462096,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+﻿[{"stream_name":"stderr","time":7.586462096,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
 ,{"stream_name":"stderr","time":7.586505497,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
 ,{"stream_name":"stderr","time":8.70808813,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
 ,{"stream_name":"stderr","time":8.708136598,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
@@ -8,7 +8,7 @@
 ,{"stream_name":"stderr","time":9.350194306,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
 ,{"stream_name":"stderr","time":9.350199332,"data":"0.00s - to python to disable frozen modules.\n"}
 ,{"stream_name":"stderr","time":9.350202947,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
-,{"stream_name":"stdout","time":10.545403598,"data":"P8 KERNEL START kernel=vvkarthikeyan/p8c-const-floor at 2026-12-01T20:37:36Z\n"}
+,{"stream_name":"stdout","time":10.545403598,"data":"P8 KERNEL START kernel=family-acc1/p8c-const-floor at 2026-12-01T20:37:36Z\n"}
 ,{"stream_name":"stdout","time":10.574860604,"data":"Writing /kaggle/working/dflite/model/gpt.py\n"}
 ,{"stream_name":"stdout","time":10.609868399,"data":"Writing /kaggle/working/dflite/train/pretrain_const.py\n"}
 ,{"stream_name":"stdout","time":10.643776806,"data":"Writing /kaggle/working/dflite/train/cpt_bpe.py\n"}

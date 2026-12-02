@@ -1,0 +1,64 @@
+{
+  "prereg": "P8C_PREREG.json",
+  "headline": {
+    "p8_harmonized": 3.2575186133384704,
+    "p8c_harmonized": 3.259750247001648,
+    "p8c_improvement_nats": 0.018937766551971436,
+    "delta_p8_minus_p8c": -0.002231633663177579,
+    "c3_branch": "NOT_SEPARABLE",
+    "p8_seam_branch": "RESTART_BUMP",
+    "p8c_prediction_band": [
+      3.1,
+      3.19
+    ],
+    "p8c_inside_prediction_band": false
+  },
+  "gates": [
+    {
+      "id": "C0",
+      "name": "the estimator has not drifted since P4",
+      "status": "PASS",
+      "measured": "|old 3.278688 - P4 3.2787| = 0.000012",
+      "threshold": "<= 0.02",
+      "why": "a control that measures a different thing than the treatment is not a control"
+    },
+    {
+      "id": "C1",
+      "name": "the control arm is sound",
+      "status": "PASS",
+      "measured": "final_step=ok; all_val_loss_finite=ok; tokenizer_sha=ok; rng_restored=ok; tokens_total=ok; resume_sha=ok; constant_lr=ok",
+      "threshold": "all seven checks true",
+      "why": "the constant-floor arm is only a control if the floor really was constant and the data stream really did continue"
+    },
+    {
+      "id": "C2",
+      "name": "the constant-floor continuation improved the model too",
+      "status": "FAIL",
+      "measured": "improvement +0.018938 nats (3.278688 -> 3.259750)",
+      "threshold": ">= 0.05",
+      "why": "if the extra tokens helped under a constant floor, the tokens did work; if they did not, P8's gain was the schedule"
+    },
+    {
+      "id": "C3",
+      "name": "P8 against P8c: the comparison that answers the question",
+      "status": "PASS",
+      "measured": "P8 3.257519 vs P8c 3.259750; delta(P8-P8c) -0.002232 nats; branch NOT_SEPARABLE",
+      "threshold": "|delta| <= 0.02 -> NOT_SEPARABLE; delta < -0.02 -> SCHEDULE_ADVANTAGE; delta > 0.02 -> TOKENS_ONLY_WINS",
+      "why": "the two schedules ended in the same place. The tokens are the plausible cause and the restart added nothing measurable.  [source: the two arms' own reads (the deterministic fixed-window estimator, 20 windows, seed 12345), assembled from TWO sessions; runs/p8c/compare_read.json would make it a one-session measurement]"
+    },
+    {
+      "id": "C4",
+      "name": "the control arm did not regress the model",
+      "status": "PASS",
+      "measured": "greedy copy8 0.746 -> 0.627; top-k50 copy8 0.002; newline rate 0.000% -> 0.000%; task accuracy 0.0000 -> 0.0000",
+      "threshold": "greedy new <= old + 0.02 AND top-k50 new <= 0.02 AND newline rate <= 1.0% AND task accuracy new >= old - 0.02",
+      "why": "a control that is worse than the start is still a valid control, but it says the extra tokens were actively harmful at a constant floor, which is a different claim and must be visible"
+    }
+  ],
+  "failed_gates": [
+    "C2"
+  ],
+  "decision": "UNRESOLVED",
+  "decision_why": "C2 failed: the constant-floor continuation did not improve the model by the registered minimum, so P8's causal claim is NOT reinstated and the attribution is UNRESOLVED - the two arms disagree and this verdict says exactly that. Separately, P8's own G7 reported RESTART_BUMP, so P8's claim remains withdrawn per P8's own registration.",
+  "c3_source": "the two arms' own reads (the deterministic fixed-window estimator, 20 windows, seed 12345), assembled from TWO sessions; runs/p8c/compare_read.json would make it a one-session measurement"
+}

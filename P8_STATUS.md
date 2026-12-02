@@ -1,9 +1,11 @@
-# P8 STATUS — the 126M craft model's continuation to the end of the corpus
+﻿# P8 STATUS — the 126M craft model's continuation to the end of the corpus
 
-**One line:** P8 resumes the 126M craft checkpoint at step 45,000 and trains
+**One line:** P8 resumed the 126M craft checkpoint at step 45,000, trained
 it to step **61,035** = 1,999,994,880 tokens = **99.9997%** of the 2B-token
-corpus, then measures whether it got better. **The run is IN FLIGHT on
-Kaggle's free GPU**, launched from this machine.
+corpus, and was measured. **THE RUN IS COMPLETE — the verdict is in
+`P8_RESULT.md`** (improvement +0.021 nats, 9× below prediction; restart
+neutral at the endpoint; attribution UNRESOLVED; P8's causal claim not
+reinstated). This file keeps the launch, throughput and incident records.
 
 | | |
 |---|---|
@@ -302,11 +304,11 @@ bug on its first run: the read instrument imports `PackedCorpus` from
    session, and publish under the REGISTERED step-stamped slugs. They
    train nothing. Validated 55/55 by `runs/_p8_read_validate.py`.
 4. Pushed and launched: `karthikeyanv2k/p8-craft-read-recovery` (owner's
-   4.42 h remaining) and `vvkarthikeyan/p8c-const-floor-read-recovery`
+   4.42 h remaining) and `family-acc1/p8c-const-floor-read-recovery`
    (family-acc1, 22.47 h remaining, consent given).
 
 **P8c's registered read is IN** (published at
-`vvkarthikeyan/p8c-const-61k-s61035-vvkarthikeyan`, artefacts copied to
+`family-acc1/p8c-const-61k-s61035-family-acc1`, artefacts copied to
 `runs/p8c/`):
 
 | P8c registered read (20 fixed windows, seed 12345, both checkpoints in ONE session) | |

@@ -1,0 +1,116 @@
+{
+  "prereg": "P8_PREREG.json",
+  "artefacts": {
+    "read": "runs\\p8\\read.json",
+    "reversal_read": "runs\\p8\\reversal_read.json",
+    "ckpt_summary": "runs\\p8\\ckpt_summary.json"
+  },
+  "headline": {
+    "old_harmonized_val_loss": 3.2786880135536194,
+    "new_harmonized_val_loss": 3.2575186133384704,
+    "improvement_nats": 0.021169400215149015,
+    "predicted_improvement_nats": 0.1881,
+    "predicted_harmonized_new": 3.0906,
+    "wide_delta_new_minus_old": {
+      "delta": -0.024744913578033448,
+      "ci_lo": -0.02739886945486069,
+      "ci_hi": -0.022103142261505126,
+      "n_units": 200,
+      "n_resamples": 10000,
+      "seed": 987654
+    },
+    "seam_branch": "RESTART_BUMP"
+  },
+  "gates": [
+    {
+      "id": "G0",
+      "name": "estimator calibration",
+      "status": "PASS",
+      "measured": "|old 3.278688 - P4 3.2787| = 0.000012",
+      "threshold": "<= 0.02",
+      "why": "if the estimator has drifted, every other gate is meaningless"
+    },
+    {
+      "id": "G1",
+      "name": "the extra tokens helped",
+      "status": "FAIL",
+      "measured": "improvement +0.021169 nats (3.278688 -> 3.257519)",
+      "threshold": ">= 0.05",
+      "why": "the point prediction is 0.1881 nats"
+    },
+    {
+      "id": "G2",
+      "name": "the gain has the predicted size",
+      "status": "FAIL",
+      "measured": "improvement +0.021169 nats",
+      "threshold": "0.1 <= improvement <= 0.3",
+      "why": "outside the band the curve did not predict the run"
+    },
+    {
+      "id": "G3",
+      "name": "the gain generalises off the 20 fixed windows",
+      "status": "PASS",
+      "measured": "delta(new-old) -0.024745 [-0.027399, -0.022103] over 200 windows",
+      "threshold": "ci_hi < 0.0",
+      "why": "the 20-window estimator is deterministic but narrow"
+    },
+    {
+      "id": "G4",
+      "name": "generation does not regress",
+      "status": "PASS",
+      "measured": "greedy copy8 0.746 -> 0.765; temp1 copy8 0.000; top-k50 copy8 0.000",
+      "threshold": "greedy new <= old + 0.02 AND top-k50 new <= 0.02",
+      "why": "a better loss can still come with worse generations"
+    },
+    {
+      "id": "G5",
+      "name": "the frozen behavioural read does not regress",
+      "status": "PASS",
+      "measured": "newline rate 0.000% -> 0.000%; task accuracy 0.0000 -> 0.0000 (14 cells, 1600 predictions)",
+      "threshold": "newline rate <= 1.0% AND task accuracy new >= old - 0.02",
+      "why": "P4's V4 gate was 0/3200 newlines (0.000%)"
+    },
+    {
+      "id": "G6",
+      "name": "run integrity",
+      "status": "PASS",
+      "measured": "final_step=ok; all_val_loss_finite=ok; tokenizer_sha=ok; rng_restored=ok; tokens_total=ok; resume_sha=ok",
+      "threshold": "all six checks true",
+      "why": "a checkpoint that exists is not a checkpoint that is good"
+    },
+    {
+      "id": "G7",
+      "name": "seam diagnostic (registered branch)",
+      "status": "FAIL",
+      "measured": "branch RESTART_BUMP; pre-seam 3.247622, max post-seam 3.369374, 17 post-seam evals; lr mismatches 17",
+      "threshold": "branch in {NO_BUMP, MILD_BUMP} and zero lr mismatches",
+      "why": "the gain is a SCHEDULE effect (the 2.493x LR restart plus the re-anneal); the claim 'more tokens helped' must be withdrawn until a constant-floor control arm is run"
+    },
+    {
+      "id": "G7lr",
+      "name": "the logged learning rate is the registered schedule",
+      "status": "FAIL",
+      "measured": "[{\"step\": 46000, \"logged\": 0.00013935360854521684, \"want\": 0.00013934360391125848}, {\"step\": 47000, \"logged\": 0.00012961424886668936, \"want\": 0.00012960477976187664}, {\"step\": 48000, \"logged\": 0.00012042349252574496, \"want\": 0.00012041458487398955}, {\"step\": 49000, \"logged\": 0.00011180650138930801, \"want\": 0.00011179817957741114}, {\"step\": 50000, \"logged\": 0.00010378686650649581, \"want\": 0.0001037791533173836}]",
+      "threshold": "zero mismatches",
+      "why": "a mismatch means the schedule is not the registered one"
+    },
+    {
+      "id": "G8",
+      "name": "capacity gap at 2.0B tokens",
+      "status": "NOT_RUN",
+      "measured": "the 44M base continuation is registered as P9, not P8",
+      "threshold": "no verdict claimed",
+      "why": "the 1.47B-token gap (0.2553 nats) remains the only measured one"
+    }
+  ],
+  "failed_gates": [
+    "G1",
+    "G7"
+  ],
+  "verdict": "FAIL",
+  "verdict_meaning": {
+    "PASS": "the continuation made the model better on the registered estimator, the gain generalised off the 20 fixed windows, nothing regressed, and the post-seam trajectory shows no restart bump.",
+    "FAIL": "at least one registered gate failed. The failed gate's row is the finding; the numbers above it are the measurements that led to it.",
+    "FAIL_with_G7": "the model got better, but the post-seam trajectory shows a restart bump: the gain cannot be attributed to the extra tokens alone. The claim must be withdrawn until a constant-floor control arm is run."
+  }
+}
