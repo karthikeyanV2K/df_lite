@@ -305,6 +305,28 @@ bug on its first run: the read instrument imports `PackedCorpus` from
    4.42 h remaining) and `vvkarthikeyan/p8c-const-floor-read-recovery`
    (family-acc1, 22.47 h remaining, consent given).
 
+**P8c's registered read is IN** (published at
+`vvkarthikeyan/p8c-const-61k-s61035-vvkarthikeyan`, artefacts copied to
+`runs/p8c/`):
+
+| P8c registered read (20 fixed windows, seed 12345, both checkpoints in ONE session) | |
+|---|---|
+| harmonized old (the 45,000-step start) | **3.2786880** — reproduces P4's 3.2787; the instrument has not drifted (**C0 PASS**) |
+| harmonized new (61,035, constant floor) | **3.2597502** |
+| improvement | **+0.01894 nats** |
+| C2 (registered threshold ≥ 0.050) | **FAIL — the constant-floor continuation improved the model by less than the registration predicted** |
+| greedy copy8 | 0.746 → 0.627 (C4 will report this) |
+| resume proof | `resumed at step 45000 (rng restored: True)` parsed from the ORIGINAL training log; resume sha `e6d9fd60…` = the registered start (**C1's provenance checks PASS**) |
+
+**What C2's failure means, in one sentence:** at a constant 6.0e-05 floor
+the extra 525,434,880 tokens bought only 0.019 nats (0.0012 nats per 1k
+steps — 8× flatter than the pre-seam tail slope of −0.0100), so the model
+was nearly converged under the finished schedule, and any larger gain P8
+shows at its endpoint will have come from the RESTART, not the tokens.
+
+The verdict computer refuses to run until P8's read arrives (it needs both
+endpoints, by design). P8's recovery kernel is queued for a free GPU.
+
 The kernel-slug trap fired twice more on the way: the CLI derives a
 kernel's slug from its TITLE, so the metadata id `p8-read-recovery`
 produced the kernel `p8-craft-read-recovery`, and `p8c-read-recovery`

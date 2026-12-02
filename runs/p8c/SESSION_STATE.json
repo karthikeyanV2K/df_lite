@@ -1,0 +1,9 @@
+{
+  "kernel": "vvkarthikeyan/p8c-read-recovery",
+  "started_at": "2026-12-02T13:45:40Z",
+  "finished_at": "2026-12-02T14:02:46Z",
+  "craft_ckpt_sha256": "e6d9fd6077297de572ba0982356838a782082dd115d12cb7d4730e38accd6729",
+  "tokenizer_sha256": "26b1f9c67e08378096c166eab1628a34c693656fd6a51816faf5413b9edbb727",
+  "target_step": 61035,
+  "final_step": 61035
+}

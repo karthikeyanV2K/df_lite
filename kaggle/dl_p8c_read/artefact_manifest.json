@@ -1,0 +1,44 @@
+{
+  "files": {
+    "runs/p8c/ckpt_summary.json": {
+      "bytes": 7799,
+      "sha256": "42bb5fa64de4b6e0c93b21fccb5b72981f5454fae97ef0c1cf6d63529f05c00e"
+    },
+    "runs/p8c/craft/ckpt.pt": {
+      "bytes": 1510374853,
+      "sha256": "66dac4353dc7715b47b93e50126bb082a537757e4ece358ca28ccff79f0abc96"
+    },
+    "runs/p8c/craft/rng_rank0.pt": {
+      "bytes": 6839,
+      "sha256": "2f838150acf3d9f50ab235f57a84bb1f88d6f1dd74d81eaec4df733203aae0b2"
+    },
+    "runs/p8c/craft/rng_rank1.pt": {
+      "bytes": 6839,
+      "sha256": "a6768351a00eff7f466ee2e016b220076b98a4aa09d8f05e57c3d667c5a31c8b"
+    },
+    "runs/p8c/read.json": {
+      "bytes": 168162,
+      "sha256": "a58677424bda213ec45a8bda2a7cf18cb90c7a52569ea22618aca51a22a924bb"
+    },
+    "runs/p8c/read.log": {
+      "bytes": 783,
+      "sha256": "400021b6ed7eca342aabdd7af908840951c9b47effbf9beaef5ae8e40b2a3bc3"
+    },
+    "runs/p8c/reversal.log": {
+      "bytes": 1685,
+      "sha256": "517d23587f620862290c75ec2e883301d855c3909d07a382e4ce6dd037b43676"
+    },
+    "runs/p8c/reversal_read.json": {
+      "bytes": 340598,
+      "sha256": "ee93e70a5bca38c051dd3bcb7364941383dd2b49b8e27052ef1c2c7e92d141ab"
+    },
+    "runs/p8c_train_rank0.log": {
+      "bytes": 18649,
+      "sha256": "6bd3da426fae0b481fbabca402be8aebb36601916d4cd8fc2b4f677f85da6944"
+    },
+    "runs/p8c_train_rank1.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}
