@@ -220,6 +220,28 @@ def main() -> int:
               "case3 branch NOT_SEPARABLE")
         check(v3["decision"] == "SUPPORTED", "case3 decision SUPPORTED")
 
+        # CASE 3b: the endpoints are the same BUT C2 failed (the constant
+        # floor did not improve the model by the registered minimum). The
+        # registered rule says a failed C2 means the attribution is
+        # UNRESOLVED - the claim is NOT reinstated on a same-endpoint
+        # comparison alone. (The original ordering printed SUPPORTED here;
+        # that was a code/contract mismatch, fixed before the real data
+        # arrived.)
+        v3b = run_case(
+            tmp, "case3b",
+            make_read(old_h, old_h - 0.001, 0.746, 0.60),
+            make_reversal(0.50, 0.52),
+            make_summary(target, True, 3.20, post_steps),
+            make_read(old_h, old_h - 0.001, 0.746, 0.60),
+            p8_summ_ok, p8_verdict_ok)
+        s3b = statuses(v3b)
+        print("CASE 3b same endpoints but C2 failed")
+        check(v3b["headline"]["c3_branch"] == "NOT_SEPARABLE",
+              "case3b branch NOT_SEPARABLE")
+        check(s3b["C2"] == "FAIL", "case3b C2 FAIL")
+        check(v3b["decision"] == "UNRESOLVED",
+              "case3b decision UNRESOLVED (a failed C2 blocks SUPPORTED)")
+
         # CASE 4: the restart won -> P8's causal claim is WITHDRAWN.
         v4 = run_case(
             tmp, "case4",

@@ -250,19 +250,32 @@ def main() -> int:
                         "tokens made the model better' is removed from every "
                         "document that carries it, exactly as P6's claim was "
                         "withdrawn by P7.")
-    elif p8_own_ok and branch in ("NOT_SEPARABLE", "TOKENS_ONLY_WINS"):
-        decision = "SUPPORTED"
-        decision_why = (f"P8's own gates {', '.join(p8_must)} passed and C3's "
-                        f"branch is {branch}. The extra tokens are the "
-                        "plausible driver and the learning-rate restart adds "
-                        "no measurable advantage.")
     elif not c2_ok:
+        # REGISTERED ORDER, FIXED BEFORE THE DATA ARRIVED: the registration
+        # says "if_C2_fails: ... the two arms disagree and the honest report
+        # is that the attribution is unresolved. Say exactly that." The
+        # original ordering let SUPPORTED fire on a failed C2 when the
+        # branch was NOT_SEPARABLE - contradicting the contract. C2's
+        # failure now blocks the reinstatement of P8's claim regardless of
+        # branch, and only the direct endpoint comparison (above) can
+        # withdraw it outright.
         decision = "UNRESOLVED"
         decision_why = ("C2 failed: the constant-floor continuation did not "
-                        "improve the model. That does NOT make P8's gain a "
-                        "schedule effect by itself; the two arms disagree and "
-                        "the honest report is that the attribution is "
-                        "unresolved.")
+                        "improve the model by the registered minimum, so "
+                        "P8's causal claim is NOT reinstated and the "
+                        "attribution is UNRESOLVED - the two arms disagree "
+                        "and this verdict says exactly that."
+                        + (f" Separately, P8's own G7 reported "
+                           f"{p8_seam}, so P8's claim remains withdrawn per "
+                           "P8's own registration."
+                           if p8_seam == "RESTART_BUMP" else ""))
+    elif p8_own_ok and branch in ("NOT_SEPARABLE", "TOKENS_ONLY_WINS"):
+        decision = "SUPPORTED"
+        decision_why = (f"P8's own gates {', '.join(p8_must)} passed, C2 "
+                        "passed and C3's branch is "
+                        f"{branch}. The extra tokens are the plausible "
+                        "driver and the learning-rate restart adds no "
+                        "measurable advantage.")
     else:
         decision = "UNRESOLVED"
         decision_why = ("The registered branches did not select a decision: "
